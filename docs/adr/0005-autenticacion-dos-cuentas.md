@@ -1,6 +1,6 @@
 # 0005. Autenticación: contraseña, invitaciones, roles, tope configurable y límites de abuso
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura. Debe revisarlo `seguridad`.
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06). Debe revisarlo `seguridad`.
 - Fecha: 2026-12-05. Revisado el 2026-12-06: pasa de 2 cuentas a unas 10 (P-05), con roles, administración del dueño, aceptación de términos y límites de abuso. El nombre del archivo se conserva para no romper los enlaces, aunque ya no se trata de «dos cuentas».
 - Entradas: requisitos HU-02, HU-03, HU-18, HU-19, CA-03 a CA-07, CA-43 a CA-50, NF-08, NF-09, NF-12 y P-21
 

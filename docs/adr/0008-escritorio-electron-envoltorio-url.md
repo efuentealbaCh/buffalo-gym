@@ -1,6 +1,6 @@
 # 0008. App de escritorio con Electron: envoltorio fino que carga la PWA publicada
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura. Reemplaza al [ADR 0002](0002-pwa-sin-electron.md).
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06). Reemplaza al [ADR 0002](0002-pwa-sin-electron.md).
 - Fecha: 2026-12-06
 - Prioridad: **Should** (RE-01, P-26). Se aborda después del MVP; nada del MVP depende de este ADR.
 - Entradas: decisión del usuario D-01; requisitos HU-20, CA-77 a CA-82 y NF-16; [stack y hosting, sección Electron](../investigacion/stack-y-hosting.md#electron-en-munch-mate)

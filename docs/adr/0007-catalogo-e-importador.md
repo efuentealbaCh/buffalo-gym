@@ -1,6 +1,6 @@
 # 0007. Catálogo: importador independiente de la fuente; fase 1 con la lista propia en CSV
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura. No es asesoría legal: la fase 2 (imágenes de terceros) depende de P-25 y de `legal`.
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06). No es asesoría legal: la fase 2 (imágenes de terceros) depende de P-25 y de `legal`.
 - Fecha: 2026-12-05. Revisado el 2026-12-06 con P-01:
   - la fase 1 usa la lista propia `catalog/own/nombres-ejercicios.csv`;
   - una ilustración genérica por parte del cuerpo;

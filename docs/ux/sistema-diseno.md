@@ -267,7 +267,7 @@ Marcadores con variables: `{unit}` (kg o lb), `{n}` (cantidad, con plural), `{v}
 | S-03 | ¿Quién cambia el tope de cuentas? | El dueño, desde la app (sin conexión no). Si el `arquitecto` lo deja solo en configuración del servidor, el control pasa a solo lectura |
 | S-04 | Límites por persona (200, 100, 1.000, 5) | Solo lectura en la app; se cambian en la configuración |
 | S-05 | Exportar sin conexión | Permitido con los datos locales; si algo exige red, se avisa. Pendiente de `arquitecto` («exportar local por definir») |
-| S-06 | Tema por defecto y «automático» | Oscuro; elección manual en Ajustes. «Seguir al sistema» no está en el MVP |
+| S-06 | Tema por defecto y «automático» | Oscuro por defecto; en Ajustes se elige oscuro, claro o «seguir al sistema» (decisión del usuario, 2026-12-06: entra desde el inicio) |
 | S-07 | Tipografías | Barlow y Barlow Condensed servidas desde la app: dependencia por aprobar |
 | S-08 | Borrar la cuenta | Para miembro: escribir su usuario; para dueño con otros miembros: primero traspasar el rol (CA-45) |
 | S-09 | Aceptar una conexión | No comparte nada hasta que cada persona lo active; la hoja lo dice con tres puntos (qué podrá ver, qué nunca, estado por defecto) |

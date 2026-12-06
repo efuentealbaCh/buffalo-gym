@@ -1,6 +1,6 @@
 # 0003. Hosting gratuito: Cloudflare + Render Free + Neon Free
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura. No se despliega nada: el despliegue queda fuera del alcance del MVP y requiere ✅producción.
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06). No se despliega nada: el despliegue queda fuera del alcance del MVP y requiere ✅producción.
 - Fecha: 2026-12-05. Revisado el 2026-12-06 para unos 10 usuarios (P-05, NF-10), con los límites de los proveedores vueltos a consultar.
 - Entradas: [stack y hosting, sección B](../investigacion/stack-y-hosting.md#b-hosting-gratuito); requisitos NF-03, NF-10, P-13, P-14 y P-15
 

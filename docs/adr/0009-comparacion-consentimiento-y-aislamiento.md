@@ -1,6 +1,6 @@
 # 0009. Comparar entre personas: conexiones, permisos revocables y consultas en línea
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura. Debe revisarlo `seguridad`, y `legal` debe revisar el consentimiento (NF-13).
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06). Debe revisarlo `seguridad`, y `legal` debe revisar el consentimiento (NF-13).
 - Fecha: 2026-12-06
 - Entradas: requisitos RC-01 y RC-05 (Must, P-03), HU-14, HU-15, CA-51 a CA-59, NF-08, NF-13 y P-27; supuesto de `pm` «los datos de otras personas nunca se guardan en el dispositivo sin conexión»
 

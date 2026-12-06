@@ -58,3 +58,20 @@ Cada una tiene un valor por defecto, que se asume mientras no haya respuesta. El
 
 ## Catálogo propio (2026-12-06)
 - [catalog/own/nombres-ejercicios.csv](../catalog/own/nombres-ejercicios.csv): 285 nombres escritos por Claude, sin copiar de ninguna base. Falta mapear músculos y equipamiento a la taxonomía (`taxonomy.ts`), añadir instrucciones (mínimo 3 pasos) e imágenes, y la revisión del usuario de los nombres y alias chilenos (Q-17).
+
+## Decisiones del usuario para la construcción (2026-12-06)
+Sustituyen a las dudas Q-01 a Q-23 de arriba cuando se contradicen. Detalle del plan: el orquestador (olas 0 a 9, hitos M0, M1, M2).
+
+| ID | Decisión |
+|---|---|
+| D-1 | ✅arquitectura dada, incluido el esquema inicial solo en la base local, con AQ-01 a AQ-25 por defecto |
+| D-1b | Permiso para construir la primera versión completa del producto (MVP) |
+| D-E | Electron: mejora inmediatamente posterior al MVP; se deja en la planificación como Must de la fase siguiente (paso 24) para empezar la conversión al terminar M2 |
+| D-F | Tipografías Barlow servidas desde la propia app (`@fontsource`, licencia OFL) |
+| D-2 | `legal` entra ahora (paso 11c); sus textos pasan por revisión humana antes de invitar a una persona real |
+| D-3 | Dependencias complementarias aprobadas (Tailwind, Base UI, Testcontainers, jsdom, etc.) |
+| D-4 | Auditorías 18, 20 y 21 en paralelo |
+| D-5 | Paso 19 (hosting preparado, sin desplegar) adelantado, con esfuerzo high por la regla de producción |
+| D-6 | No se difiere nada: tema oscuro, claro y «seguir al sistema» desde el inicio (`user_settings.theme` admite `dark`, `light` y `system`); la CLI de restablecer contraseña del dueño entra para poder probarla |
+| D-7 | `reviewer` revisa cada PR de 14, 15a, 15b y 15e, además de la revisión final |
+| D-8 | Los agentes pueden hacer commits en su propia rama `feature/*`; push, PR y merge los hace la sesión principal |

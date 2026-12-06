@@ -1,6 +1,6 @@
 # 0004. Sesión con cookie en el mismo origen mediante proxy `/api/*`
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura.
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06).
 - Fecha: 2026-12-05. Revisado el 2026-12-06: se ajusta a unos 10 usuarios y a la app de escritorio (ADR 0008); la decisión no cambia.
 - Entradas: SU-08 de [stack y hosting](../investigacion/stack-y-hosting.md); riesgo del mismo nombre en los [requisitos](../requisitos/buffalo-gym-mvp.md#riesgos)
 

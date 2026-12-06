@@ -1,6 +1,6 @@
 # 0006. Offline-first con IndexedDB, outbox y sincronización por cursor y por dispositivo
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura.
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06).
 - Fecha: 2026-12-05. Revisado el 2026-12-06. Cambios:
   - estado de sincronización por dispositivo (ADR 0011);
   - intervalo ajustado a 10 usuarios (ADR 0003);

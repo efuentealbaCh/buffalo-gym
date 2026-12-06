@@ -1,6 +1,6 @@
 # 0001. Stack de Munch Mate recortado
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura.
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06).
 - Fecha: 2026-12-05. Revisado el 2026-12-06 con los [requisitos aprobados](../requisitos/buffalo-gym-mvp.md): ~10 usuarios, Electron como Should y fuentes de la dirección «Brasa».
 - Entradas: [stack y hosting](../investigacion/stack-y-hosting.md), [UX](../ux/buffalo-gym-mvp.md)
 

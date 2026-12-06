@@ -1,6 +1,6 @@
 # 0012. Repositorio público, gitflow, conventional commits y CI
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura. `seguridad` debe revisar las reglas del repositorio.
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06). `seguridad` debe revisar las reglas del repositorio.
 - Fecha: 2026-12-06
 - Entradas: requisitos P-02, NF-14 y D-04; licencia Apache-2.0 (`LICENSE`); `.gitignore` actual; [observaciones pendientes](../pending.md) (GitHub Actions, `paths-filter`)
 

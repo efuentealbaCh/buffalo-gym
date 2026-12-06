@@ -1,6 +1,6 @@
 # Arquitectura
 
-- **Estado: Propuesto, pendiente de ✅arquitectura.** Es la versión final, que reemplaza el borrador PROVISIONAL del 2026-12-05. Nada está implementado.
+- **Estado: Aprobado (✅arquitectura dada por el usuario el 2026-12-06, incluido el esquema inicial solo en la base local).** Es la versión final, que reemplaza el borrador PROVISIONAL del 2026-12-05. Nada está implementado.
 - Fecha: 2026-12-06.
 - Base:
   - los [requisitos aprobados del MVP](requisitos/buffalo-gym-mvp.md) (✅requisitos del 2026-12-06, con sus [decisiones](requisitos/buffalo-gym-mvp.md#decisiones-del-usuario));
@@ -125,7 +125,7 @@ El detalle está en el [ADR 0001](adr/0001-stack-recortado.md). Las versiones so
 Afecta solo a `apps/web` y al ícono de `apps/desktop`. La fuente de verdad es el [sistema de diseño](ux/sistema-diseno.md) de `ux` (paso 11 de [tareas](tareas/buffalo-gym-mvp.md)) y su prototipo navegable. `frontend` lo implementa así:
 
 - **Tokens:** las variables CSS de `:root` (oscuro) y `[data-theme="light"]` (claro) del sistema de diseño se copian a `apps/web/src/styles/theme.css` y se exponen a Tailwind 4 con `@theme`. Los componentes solo usan `var(--token)`.
-- **Tema:** el oscuro va por defecto (CA-76). El claro se elige en Ajustes. La elección se guarda en `user_settings.theme`, que se sincroniza con el resto de los ajustes (ADR 0006), y se aplica con `data-theme` en `<html>`. No hay «seguir al sistema» en el MVP.
+- **Tema:** el oscuro va por defecto (CA-76). El claro y «seguir al sistema» se eligen en Ajustes (decisión del usuario del 2026-12-06: los tres modos desde el inicio; con «sistema» se usa `prefers-color-scheme`). La elección se guarda en `user_settings.theme`, que se sincroniza con el resto de los ajustes (ADR 0006), y se aplica con `data-theme` en `<html>`.
 - **Tipografías:** Barlow Condensed (títulos y cifras, `tabular-nums`) y Barlow (texto). Ambas tienen licencia OFL-1.1, se sirven desde la app con el subconjunto latino y nunca desde Google Fonts (NF-12, AQ-15).
 - **Íconos** a partir de `docs/marketing/marca/logo-c-barra-*.svg`:
 
@@ -386,7 +386,7 @@ CREATE TABLE exercise_prefs (                                                   
 CREATE TABLE user_settings (                                                          -- una fila por usuario; su id de sincronización es user_id
   user_id        uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   weight_unit    text NOT NULL DEFAULT 'kg' CHECK (weight_unit IN ('kg','lb')),       -- CA-60
-  theme          text NOT NULL DEFAULT 'dark' CHECK (theme IN ('dark','light')),      -- sistema de diseño §8
+  theme          text NOT NULL DEFAULT 'dark' CHECK (theme IN ('dark','light','system')),      -- sistema de diseño §8
   equipment      text[] NOT NULL DEFAULT '{}',                                        -- «Mi gimnasio» (RP-01)
   my_gym_enabled boolean NOT NULL DEFAULT false,
   /* sync */
@@ -930,7 +930,7 @@ Ninguna detiene el trabajo. Cada una tiene su valor por defecto, que se aplica s
 | AQ-20 | ¿Cloudflare deja usar Workers sin tarjeta? | Se supone que sí; `devops` lo verifica antes de desplegar | `devops` |
 | AQ-21 | ¿La app de escritorio entra en el MVP (P-26)? | No, es Should y va justo después | usuario |
 | AQ-22 | ¿Las invitaciones pendientes siguen valiendo tras traspasar el rol de dueño? | Sí | usuario |
-| AQ-23 | ¿Tema claro? | Sí, como lo define el sistema de diseño: oscuro por defecto, claro a elección y guardado en `user_settings.theme`. Sin «seguir al sistema» | usuario, `ux` |
+| AQ-23 | ¿Tema claro? | Resuelta por el usuario (2026-12-06): oscuro, claro y «seguir al sistema» desde el inicio; oscuro por defecto; guardado en `user_settings.theme` (`dark`/`light`/`system`) | usuario, `ux` |
 | AQ-24 | ¿Distancias en metros, sin millas? | Sí (P-22 solo habla de peso) | usuario |
 | AQ-25 | ¿Borrar la cuenta se confirma escribiendo el nombre de usuario (S-08 de la UX) o con la contraseña? | La API exige la **contraseña** (volver a autenticarse antes de una acción irreversible). `ux` ajusta la hoja de confirmación | `ux`, `seguridad` |
 

@@ -1,6 +1,6 @@
 # 0011. Dispositivos: registro por usuario, ligado a la sesión, sin huellas
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura. `legal` debe revisarlo por NF-15.
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06). `legal` debe revisarlo por NF-15.
 - Fecha: 2026-12-06
 - Entradas: requisitos RD-01 (Must) y RD-02 (Should) de P-16, HU-17, CA-67 a CA-72 y NF-15
 

@@ -1,6 +1,6 @@
 # 0010. Unidades kg/lb: se guarda lo ingresado y el kg canónico es exacto
 
-- Estado: **Propuesto**, pendiente de ✅arquitectura.
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06).
 - Fecha: 2026-12-06
 - Entradas: requisitos RU-01 (Must, P-22), HU-16, CA-20, CA-36, CA-52, CA-60 a CA-66 y NF-05
 
