@@ -39,6 +39,13 @@ const envSchema = z
     if (env.NODE_ENV === 'production' && !env.PROXY_SECRET) {
       ctx.addIssue({ code: 'custom', path: ['PROXY_SECRET'], message: 'es obligatorio en produccion (ADR 0004)' });
     }
+    if (env.NODE_ENV === 'production' && (!env.SETUP_CODE || env.SETUP_CODE.length < 16 || env.SETUP_CODE.startsWith('change-me'))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SETUP_CODE'],
+        message: 'en produccion debe tener al menos 16 caracteres y no ser el valor de ejemplo',
+      });
+    }
   });
 
 export type Env = z.infer<typeof envSchema>;

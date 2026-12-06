@@ -28,8 +28,19 @@ describe('loadEnv (autenticacion)', () => {
 
   it('exige PROXY_SECRET en produccion, sin imprimir valores', () => {
     expect(() => loadEnv({ NODE_ENV: 'production', PUBLIC_ORIGIN: 'https://app.example.com' })).toThrow(/PROXY_SECRET/);
-    const env = loadEnv({ NODE_ENV: 'production', PUBLIC_ORIGIN: 'https://app.example.com', PROXY_SECRET: 'x'.repeat(16) });
+    const env = loadEnv({ NODE_ENV: 'production', PUBLIC_ORIGIN: 'https://app.example.com', PROXY_SECRET: 'x'.repeat(16), SETUP_CODE: 'a'.repeat(16) });
     expect(env.PROXY_SECRET).toBe('x'.repeat(16));
+  });
+
+  it('en produccion exige un SETUP_CODE de al menos 16 caracteres y rechaza el valor de ejemplo', () => {
+    const prod = { NODE_ENV: 'production', PUBLIC_ORIGIN: 'https://app.example.com', PROXY_SECRET: 'x'.repeat(16) };
+    expect(() => loadEnv(prod)).toThrow(/SETUP_CODE/);
+    expect(() => loadEnv({ ...prod, SETUP_CODE: 'corto' })).toThrow(/SETUP_CODE/);
+    expect(() => loadEnv({ ...prod, SETUP_CODE: 'change-me' })).toThrow(/SETUP_CODE/);
+    expect(() => loadEnv({ ...prod, SETUP_CODE: 'change-me-change-me-change-me' })).toThrow(/SETUP_CODE/);
+    expect(loadEnv({ ...prod, SETUP_CODE: 'a'.repeat(16) }).SETUP_CODE).toBe('a'.repeat(16));
+    // En desarrollo sigue siendo opcional y corto.
+    expect(loadEnv({ SETUP_CODE: 'corto' }).SETUP_CODE).toBe('corto');
   });
 
   it('exige que PUBLIC_ORIGIN sea solo un origen (sin ruta ni barra final)', () => {

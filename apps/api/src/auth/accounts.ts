@@ -101,15 +101,21 @@ export interface NewAccountInput {
   device: DeviceInput;
 }
 
+async function assertSetupAllowed(deps: AccountDeps, setupCode: string, q: Queryable): Promise<void> {
+  const [existing] = await q<{ total: number }[]>`SELECT count(*)::int AS total FROM users`;
+  if ((existing?.total ?? 0) > 0) throw new ApiError('SETUP_ALREADY_DONE');
+  if (!deps.config.setupCode || !safeEqual(setupCode, deps.config.setupCode)) throw new ApiError('SETUP_CODE_INVALID');
+}
+
 /** `POST /auth/setup` (CA-03): crea al dueno si no hay usuarios y el codigo de instalacion es correcto. */
 export async function setupOwner(deps: AccountDeps, input: NewAccountInput & { setupCode: string }): Promise<AuthResult> {
   assertCurrentLegal(input.legal);
+  // Se rechaza barato antes de hashear; la transaccion lo vuelve a comprobar bajo el candado.
+  await assertSetupAllowed(deps, input.setupCode, deps.sql);
   const passwordHash = await hashPassword(input.password);
   return deps.sql.begin(async (tx) => {
     await lockRegistration(tx);
-    const [existing] = await tx<{ total: number }[]>`SELECT count(*)::int AS total FROM users`;
-    if ((existing?.total ?? 0) > 0) throw new ApiError('SETUP_ALREADY_DONE');
-    if (!deps.config.setupCode || !safeEqual(input.setupCode, deps.config.setupCode)) throw new ApiError('SETUP_CODE_INVALID');
+    await assertSetupAllowed(deps, input.setupCode, tx);
     await ensureAppSettings(tx, deps.config.defaultMaxAccounts);
     const now = deps.now();
     const user = await insertUser(tx, { username: input.username, displayName: input.displayName, passwordHash, role: 'owner', now });
@@ -118,23 +124,34 @@ export async function setupOwner(deps: AccountDeps, input: NewAccountInput & { s
   }) as Promise<AuthResult>;
 }
 
+/** Devuelve la invitacion si sirve; si no, el error con el motivo (CA-04). */
+async function findUsableInvitation(q: Queryable, codeHash: Buffer, now: Date, lock: boolean): Promise<{ id: string }> {
+  const rows = lock
+    ? await q<{ id: string; expires_at: Date; used_at: Date | null; revoked_at: Date | null }[]>`
+        SELECT id, expires_at, used_at, revoked_at FROM invitations WHERE code_hash = ${codeHash} FOR UPDATE`
+    : await q<{ id: string; expires_at: Date; used_at: Date | null; revoked_at: Date | null }[]>`
+        SELECT id, expires_at, used_at, revoked_at FROM invitations WHERE code_hash = ${codeHash}`;
+  const invitation = rows[0];
+  if (!invitation) throw new ApiError('INVITATION_INVALID');
+  if (invitation.used_at) throw new ApiError('INVITATION_USED');
+  if (invitation.revoked_at) throw new ApiError('INVITATION_REVOKED');
+  if (invitation.expires_at.getTime() <= now.getTime()) throw new ApiError('INVITATION_EXPIRED');
+  return { id: invitation.id };
+}
+
 /**
  * `POST /auth/register` (CA-04, CA-43, CA-49). Una transaccion con candado (I-7): valida el
  * codigo, comprueba el tope, crea la cuenta con sus aceptaciones y consume la invitacion.
  */
 export async function registerMember(deps: AccountDeps, input: NewAccountInput & { invitationCode: string }): Promise<AuthResult> {
-  const passwordHash = await hashPassword(input.password);
   const codeHash = sha256(input.invitationCode.trim());
+  // Se rechaza barato antes de hashear; la transaccion lo vuelve a comprobar bajo el candado.
+  await findUsableInvitation(deps.sql, codeHash, deps.now(), false);
+  const passwordHash = await hashPassword(input.password);
   return deps.sql.begin(async (tx) => {
     await lockRegistration(tx);
     const now = deps.now();
-    const rows = await tx<{ id: string; expires_at: Date; used_at: Date | null; revoked_at: Date | null }[]>`
-      SELECT id, expires_at, used_at, revoked_at FROM invitations WHERE code_hash = ${codeHash} FOR UPDATE`;
-    const invitation = rows[0];
-    if (!invitation) throw new ApiError('INVITATION_INVALID');
-    if (invitation.used_at) throw new ApiError('INVITATION_USED');
-    if (invitation.revoked_at) throw new ApiError('INVITATION_REVOKED');
-    if (invitation.expires_at.getTime() <= now.getTime()) throw new ApiError('INVITATION_EXPIRED');
+    const invitation = await findUsableInvitation(tx, codeHash, now, true);
     await assertAccountCapacity(tx);
     assertCurrentLegal(input.legal);
     const user = await insertUser(tx, { username: input.username, displayName: input.displayName, passwordHash, role: 'member', now });

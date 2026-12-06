@@ -284,6 +284,38 @@ describe('traspaso de propiedad (CA-45)', () => {
     expect((await new Client(app).register(code, { username: 'berta' })).status).toBe(201);
   });
 
+  it('dos traspasos simultaneos: uno gana y el otro es 403 FORBIDDEN, nunca 500', async () => {
+    const berta = await memberClient(app, owner, 'berta', 'Berta');
+    expect(berta.cookie).not.toBeNull();
+    const bertaId = (await app.sql`SELECT id FROM users WHERE username = 'berta'`)[0]?.id as string;
+    // Se retiene la fila del dueno hasta que ambas peticiones esten esperando: llegan juntas a la carrera.
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let locked!: () => void;
+    const hasLock = new Promise<void>((resolve) => (locked = resolve));
+    const holder = app.sql.begin(async (tx) => {
+      await tx`SELECT id FROM users WHERE id = ${ownerId} FOR UPDATE`;
+      locked();
+      await released;
+    });
+    await hasLock;
+    const first = owner.post(`/admin/users/${anaId}/transfer-ownership`, { password: PASSWORD });
+    const second = owner.post(`/admin/users/${bertaId}/transfer-ownership`, { password: PASSWORD });
+    const deadline = Date.now() + 8000;
+    let waiting = 0;
+    while (Date.now() < deadline && waiting < 2) {
+      waiting = (await app.sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock'`)[0]?.n as number;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    release();
+    await holder;
+    expect(waiting).toBe(2);
+    const results = await Promise.all([first, second]);
+    expect(results.map((r) => r.status).sort()).toEqual([204, 403]);
+    expect(results.find((r) => r.status === 403)?.body.error.code).toBe('FORBIDDEN');
+    expect(await app.sql`SELECT 1 FROM users WHERE role = 'owner'`).toHaveLength(1);
+  });
+
   it('traspasarse a si mismo es 403 FORBIDDEN', async () => {
     expect((await owner.post(`/admin/users/${ownerId}/transfer-ownership`, { password: PASSWORD })).status).toBe(403);
   });

@@ -27,6 +27,9 @@ describe('reglas de entrada', () => {
     expect(usernameSchema.safeParse('a'.repeat(31)).success).toBe(false);
     expect(usernameSchema.safeParse('ana perez').success).toBe(false);
     expect(usernameSchema.safeParse('ñandú').success).toBe(false);
+    // Caracteres que el regex con /iu aceptaba por plegado de mayúsculas (rompían el CHECK de la base).
+    expect(usernameSchema.safeParse('\u017Fana').success).toBe(false); // ſ
+    expect(usernameSchema.safeParse('\u212Aana').success).toBe(false); // K (signo Kelvin)
     expect(usernameSchema.safeParse('ana@x').success).toBe(false);
   });
 

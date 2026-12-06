@@ -19,7 +19,7 @@ export const usernameSchema = z
   .string()
   .min(3)
   .max(30)
-  .regex(/^[a-z0-9._-]+$/iu)
+  .regex(/^[A-Za-z0-9._-]+$/) // sin /iu: el plegado de mayúsculas aceptaba ſ y K (signo Kelvin)
   .transform((value) => value.toLowerCase());
 export const displayNameSchema = z.string().min(1).max(40);
 /** Contraseña nueva: 10 a 128 caracteres. */

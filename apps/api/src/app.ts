@@ -3,7 +3,7 @@ import express from 'express';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { mountAccountApi } from './auth/index.ts';
-import { errorHandler } from './auth/errors.ts';
+import { ApiError, errorHandler } from './auth/errors.ts';
 import type { AppConfig } from './config/env.ts';
 import type { Sql } from './db/client.ts';
 
@@ -22,7 +22,12 @@ export function createApp(deps: AppDeps): express.Express {
     pinoHttp({
       logger: deps.logger,
       // Nunca registrar credenciales (ADR 0012).
-      redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
+      redact: [
+        'req.headers.cookie',
+        'req.headers.authorization',
+        'req.headers["x-proxy-secret"]',
+        'res.headers["set-cookie"]',
+      ],
     }),
   );
 
@@ -35,6 +40,9 @@ export function createApp(deps: AppDeps): express.Express {
     mountAccountApi(app, { sql: deps.db, config: deps.config, now: deps.now ?? (() => new Date()), logger: deps.logger });
     // Las rutas de otros modulos de /api (catalogo, sync...) se montan aqui, despues de las guardas.
   }
+
+  // Cualquier otra ruta de /api responde con el sobre de error del contrato.
+  app.use('/api', (_req, _res, next) => next(new ApiError('NOT_FOUND')));
 
   app.use(errorHandler(deps.logger));
   return app;
