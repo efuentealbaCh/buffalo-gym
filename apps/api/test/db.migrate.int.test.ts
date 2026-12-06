@@ -1,10 +1,14 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, describeDatabaseTarget, type Sql } from '../src/db/client.ts';
 import { loadMigrations, MIGRATION_LOCK_NAME, migrate } from '../src/db/migrate.ts';
+
+const REAL_DIR = fileURLToPath(new URL('../src/db/migrations/', import.meta.url));
 
 let container: StartedPostgreSqlContainer;
 let admin: Sql;
@@ -43,16 +47,16 @@ function migrationsDir(files: Record<string, string>): string {
   return dir;
 }
 
-describe('migrate sobre la migracion real (0001_init)', () => {
+describe('migrate sobre las migraciones reales', () => {
   it('aplica sobre una base vacia, y una segunda corrida no hace nada', async () => {
     const sql = await freshDb();
     const first = await migrate(sql);
-    expect(first).toEqual({ applied: ['0001'], alreadyApplied: 0 });
+    expect(first).toEqual({ applied: ['0001', '0002'], alreadyApplied: 0 });
     const second = await migrate(sql);
-    expect(second).toEqual({ applied: [], alreadyApplied: 1 });
+    expect(second).toEqual({ applied: [], alreadyApplied: 2 });
 
     const rows = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM schema_migrations`;
-    expect(rows[0]?.n).toBe(1);
+    expect(rows[0]?.n).toBe(2);
     const tables = await sql<{ n: number }[]>`
       SELECT count(*)::int AS n FROM information_schema.tables
       WHERE table_schema = 'public' AND table_name <> 'schema_migrations'`;
@@ -63,7 +67,33 @@ describe('migrate sobre la migracion real (0001_init)', () => {
     const sql = await freshDb();
     await migrate(sql);
     await sql.unsafe('DROP SCHEMA public CASCADE; CREATE SCHEMA public').simple();
-    expect(await migrate(sql)).toEqual({ applied: ['0001'], alreadyApplied: 0 });
+    expect(await migrate(sql)).toEqual({ applied: ['0001', '0002'], alreadyApplied: 0 });
+  });
+
+  it('0002 se aplica sobre una base que solo tiene 0001 y conserva las invitaciones existentes', async () => {
+    const sql = await freshDb();
+    // Base "de antes": solo 0001, con una invitacion ya creada.
+    const only0001 = migrationsDir({});
+    copyFileSync(join(REAL_DIR, '0001_init.sql'), join(only0001, '0001_init.sql'));
+    expect(await migrate(sql, { dir: only0001 })).toEqual({ applied: ['0001'], alreadyApplied: 0 });
+    const hasColumn = await sql<{ n: number }[]>`
+      SELECT count(*)::int AS n FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'invitations' AND column_name = 'code_hint'`;
+    expect(hasColumn[0]?.n).toBe(0);
+    const [owner] = await sql<{ id: string }[]>`
+      INSERT INTO users (username, display_name, password_hash, role, adult_declared_at)
+      VALUES ('owner', 'Owner', 'x', 'owner', now()) RETURNING id`;
+    await sql`
+      INSERT INTO invitations (created_by, code_hash, expires_at)
+      VALUES (${owner?.id as string}, ${randomBytes(32)}, now() + interval '1 day')`;
+
+    // Se agrega 0002 (el archivo real) y el runner aplica solo esa.
+    copyFileSync(join(REAL_DIR, '0002_invitation_code_hint.sql'), join(only0001, '0002_invitation_code_hint.sql'));
+    expect(await migrate(sql, { dir: only0001 })).toEqual({ applied: ['0002'], alreadyApplied: 1 });
+    expect(await migrate(sql, { dir: only0001 })).toEqual({ applied: [], alreadyApplied: 2 });
+
+    const rows = await sql<{ code_hint: string | null }[]>`SELECT code_hint FROM invitations`;
+    expect(rows).toEqual([{ code_hint: null }]);
   });
 
   it('dos instancias arrancando a la vez se serializan: una aplica y la otra no hace nada', async () => {
@@ -75,9 +105,9 @@ describe('migrate sobre la migracion real (0001_init)', () => {
 
     const results = await Promise.all([migrate(a), migrate(b)]);
     const applied = results.map((r) => r.applied.length).sort();
-    expect(applied).toEqual([0, 1]);
+    expect(applied).toEqual([0, 2]);
     const rows = await a<{ n: number }[]>`SELECT count(*)::int AS n FROM schema_migrations`;
-    expect(rows[0]?.n).toBe(1);
+    expect(rows[0]?.n).toBe(2);
   });
 });
 
@@ -102,7 +132,7 @@ describe('candado advisory (AQ-07)', () => {
 
     release();
     await holder;
-    expect(await migrate(sql)).toEqual({ applied: ['0001'], alreadyApplied: 0 });
+    expect(await migrate(sql)).toEqual({ applied: ['0001', '0002'], alreadyApplied: 0 });
   });
 });
 
@@ -171,7 +201,7 @@ describe('loadMigrations', () => {
 
   it('lee la carpeta real con checksum SHA-256', () => {
     const migrations = loadMigrations();
-    expect(migrations.map((m) => `${m.version}_${m.name}`)).toEqual(['0001_init']);
+    expect(migrations.map((m) => `${m.version}_${m.name}`)).toEqual(['0001_init', '0002_invitation_code_hint']);
     expect(migrations[0]?.checksum).toMatch(/^[0-9a-f]{64}$/);
   });
 
