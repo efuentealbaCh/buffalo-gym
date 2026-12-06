@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 177" width="236" height="177" role="img" aria-labelledby="t">
+<title id="t">Hombros: figura de frente con los deltoides resaltados en naranja</title>
+<!-- Brasa: fondo #362B25, disco #2A211D, trazo hueso #F6F1E8, resalte brasa #F26A21, detalle arena #E9C9A0 -->
+<rect width="236" height="177" rx="16" fill="#362B25"/>
+<circle cx="118" cy="88" r="72" fill="#2A211D"/>
+<g fill="none" stroke="#F6F1E8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="118" cy="32" r="12" stroke-width="5"/>
+<path d="M86 58Q118 50 150 58L146 118Q145 134 140 150H96Q91 134 90 118Z" stroke-width="5"/>
+<path d="M82 64Q64 70 60 94L56 128M154 64Q172 70 176 94L180 128" stroke-width="10"/>
+</g>
+<ellipse cx="82" cy="68" rx="14" ry="15" fill="#F26A21"/>
+<ellipse cx="154" cy="68" rx="14" ry="15" fill="#F26A21"/>
+</svg>

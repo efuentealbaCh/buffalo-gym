@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-labelledby="t">
+<title id="t">Buffalo Gym</title>
+<!-- Propuesta C-16 (CA-75): cuernos en U (hueso) sobre barra con discos (brasa), sin cabeza. Carbon/hueso 16,19; carbon/brasa 5,95. La adopta marketing como archivo de marca. -->
+<rect width="32" height="32" rx="6" fill="#1A1412"/>
+<path d="M7.5 5.5C7.5 15 10.8 19 16 19S24.5 15 24.5 5.5" fill="none" stroke="#F6F1E8" stroke-width="4.2" stroke-linecap="round"/>
+<path d="M6 25.5H26" fill="none" stroke="#F26A21" stroke-width="3" stroke-linecap="round"/>
+<rect x="3" y="21.5" width="3.2" height="8" rx="1.2" fill="#F26A21"/>
+<rect x="25.8" y="21.5" width="3.2" height="8" rx="1.2" fill="#F26A21"/>
+</svg>

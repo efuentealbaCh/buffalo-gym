@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 177" width="236" height="177" role="img" aria-labelledby="t">
+<title id="t">Piernas: dos piernas con muslos y rodillas resaltados en naranja</title>
+<!-- Brasa: fondo #362B25, disco #2A211D, trazo hueso #F6F1E8, resalte brasa #F26A21, detalle arena #E9C9A0 -->
+<rect width="236" height="177" rx="16" fill="#362B25"/>
+<circle cx="118" cy="88" r="72" fill="#2A211D"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M104 44L98 96L100 142M132 44L138 96L136 142" stroke="#F6F1E8" stroke-width="28"/>
+<path d="M104 44L98 96L100 142M132 44L138 96L136 142" stroke="#F26A21" stroke-width="18"/>
+<path d="M88 28H148" stroke="#F6F1E8" stroke-width="7"/>
+<path d="M90 158H110M126 158H146" stroke="#F6F1E8" stroke-width="7"/>
+</g>
+</svg>

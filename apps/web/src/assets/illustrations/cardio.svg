@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 177" width="236" height="177" role="img" aria-labelledby="t">
+<title id="t">Cardio: corazón con una línea de pulso en naranja</title>
+<!-- Brasa: fondo #362B25, disco #2A211D, trazo hueso #F6F1E8, resalte brasa #F26A21, detalle arena #E9C9A0 -->
+<rect width="236" height="177" rx="16" fill="#362B25"/>
+<circle cx="118" cy="88" r="72" fill="#2A211D"/>
+<path d="M118 148C62 112 54 72 82 58C98 50 112 58 118 70C124 58 138 50 154 58C182 72 174 112 118 148Z" fill="none" stroke="#F6F1E8" stroke-width="6" stroke-linejoin="round"/>
+<path d="M42 92H86L98 64L116 118L130 82L138 92H194" fill="none" stroke="#F26A21" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
