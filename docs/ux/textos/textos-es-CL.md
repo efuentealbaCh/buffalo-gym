@@ -19,7 +19,7 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `auth.offline.first` | El primer ingreso en este dispositivo necesita conexión. Si ya ingresaste antes, abre la app: tus datos están guardados aquí. | Ingreso sin conexión y sin sesión previa | |
 | `auth.server.waking` | El servidor está despertando; puede tardar hasta 1 minuto. No pierdes nada. | Ingreso, aviso de carga | Se muestra mientras el servidor responde por primera vez |
 | `auth.error.credentials` | Usuario o contraseña incorrectos. | Ingreso, error bajo el formulario | Mismo texto para cuenta inexistente y clave mala (no se distingue) |
-| `auth.error.throttle` | Demasiados intentos. Espera 15 minutos y vuelve a probar. | Ingreso, tras 429 | 15 minutos es el valor del prototipo; si el backend usa `Retry-After` distinto, usar `{n}` minutos. Confirmar con `backend` |
+| `auth.error.throttle` | Demasiados intentos. Espera 15 minutos y vuelve a probar. | Ingreso, tras 429 | Confirmado: el freno de ingreso es de 15 minutos (ADR 0005; `Retry-After` 900 s). Texto fijo y correcto hoy. Propuesta para la fase siguiente, si el tiempo puede variar: `Demasiados intentos. Espera {n} y vuelve a probar.`, donde `{n}` lo formatea el cliente desde `Retry-After` («15 minutos», «1 minuto», «45 segundos»). Requiere que `frontend` pase `n` y actualice `auth-pages.test.tsx` y el E2E |
 | `auth.field.user` | Nombre de usuario | Ingreso y registro, etiqueta | |
 | `auth.field.password` | Contraseña | Ingreso y registro, etiqueta | |
 | `auth.password.forgot` | ¿Olvidaste tu contraseña? Pídele al dueño que la restablezca. | Ingreso, bajo el formulario | Sin recuperación por correo en el MVP |
@@ -58,6 +58,8 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `auth.consent.version` | Versión {v} | Bajo cada casilla legal | `{v}` = `termsVersion` o `privacyVersion` |
 | `auth.error.consent` | Marca las tres casillas para crear la cuenta. | Error de `LEGAL_ACCEPTANCE_REQUIRED` | |
 | `auth.register.submit` | Crear cuenta | Registro, botón principal | |
+| `auth.field.setupCode` | Código de instalación | Alta del dueño, etiqueta del campo | Lo entrega quien administra el servidor. Error: `error.SETUP_CODE_INVALID` |
+| `auth.field.invitationCode` | Código de invitación | Registro, etiqueta del campo | Se rellena solo si entra por el enlace de invitación. Errores: `auth.invite.*` |
 
 ## Instalación
 
@@ -303,6 +305,34 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `account.delete.transfer` | Traspasar el rol de dueño | Diálogo, enlace | |
 | `account.delete.confirmLabel` | Escribe tu usuario para confirmar | Campo del diálogo | Equivale a `account.delete.confirm` del MVP |
 | `account.delete.cta` | Borrar para siempre | Diálogo, botón destructivo | Solo activo si el usuario coincide |
+| `account.password.title` | Cambiar contraseña | Pantalla de cambio de contraseña, título | También sirve para el cambio obligatorio (`error.PASSWORD_CHANGE_REQUIRED`) |
+| `account.password.current` | Contraseña actual | Cambio de contraseña, campo | |
+| `account.password.new` | Contraseña nueva | Cambio de contraseña, campo | Mismas reglas que `auth.password.rules` y `auth.error.password` |
+| `account.password.submit` | Cambiar contraseña | Cambio de contraseña, botón principal | |
+| `account.error.password` | La contraseña no es correcta. | Cambio de contraseña o borrar la cuenta, si `INVALID_CREDENTIALS` | Variante de `error.INVALID_CREDENTIALS` para pantallas con contraseña actual |
+| `account.legal.terms` | Términos de uso | Cuenta, enlace a los términos | |
+| `common.copied` | Copiado | Aviso breve tras copiar un enlace o código | Confirmación tras `common.copy`. Anunciar también a lectores de pantalla |
+| `admin.tab.invites` | Invitaciones | Administración, pestaña | |
+| `admin.tab.users` | Usuarios | Administración, pestaña | |
+| `admin.tab.limits` | Límites | Administración, pestaña | |
+| `admin.cap.down` | Bajar el tope | Administración, botón de cupo (etiqueta accesible) | |
+| `admin.cap.up` | Subir el tope | Administración, botón de cupo (etiqueta accesible) | |
+| `admin.cap.value` | {n} de {max} | Administración, valor del cupo | `{n}` = cuentas activas, `{max}` = `maxAccounts` |
+| `admin.invite.status.pending` | Pendiente | Lista de invitaciones, estado | |
+| `admin.invite.status.used` | Usada | Lista de invitaciones, estado | |
+| `admin.invite.status.expired` | Caducada | Lista de invitaciones, estado | |
+| `admin.invite.status.revoked` | Retirada | Lista de invitaciones, estado | |
+| `admin.invite.revoke` | Retirar | Invitación pendiente, botón | Anula la invitación; no borra la cuenta de nadie |
+| `admin.invite.expires` | Vence {fecha} | Invitación pendiente, fecha | `{fecha}` en dd-mm-aaaa |
+| `admin.invite.created` | Creada {fecha} | Invitación, fecha de creación | `{fecha}` en dd-mm-aaaa |
+| `admin.invite.usedBy` | Usada por {nombre} | Invitación usada | `{nombre}` = `displayName` de quien se registró |
+| `admin.invite.link` | Enlace de invitación | Invitación recién creada, etiqueta del enlace | Se muestra completo solo una vez (`admin.invite.shown`) |
+| `admin.invite.cap` | Para reactivar, primero hay que liberar un cupo. | Reactivar con el tope lleno | Usado con `error.ACCOUNT_LIMIT_REACHED` |
+| `admin.user.active` | Activa | Lista de usuarios, estado | |
+| `admin.user.disabled` | Desactivada | Lista de usuarios, estado | |
+| `admin.user.reactivate` | Reactivar | Usuario desactivado, botón | Si no hay cupo, ver `admin.invite.cap` |
+| `admin.user.meta` | @{usuario} · alta {fecha} · {n} dispositivo / @{usuario} · alta {fecha} · {n} dispositivos | Lista de usuarios, línea secundaria | Plural por `{n}` (dispositivos). `{fecha}` en dd-mm-aaaa |
+| `admin.transfer.open` | Traspasar el rol de dueño | Administración, acción para abrir el traspaso | Mismo texto que `admin.transfer.title` |
 
 ## Cierre de sesión
 
@@ -339,6 +369,10 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `legal.privacy.who.title` | Borrador 0-draft | Privacidad, sección 2 | Provisional: «Quién puede verlos» |
 | `legal.privacy.who.body` | Borrador 0-draft | Idem | Provisional: «{legal.privacy.who}: solo las conexiones que tú autorizas. El dueño, como administrador técnico, puede tener acceso técnico a la base de datos.» |
 | `legal.terms.title` | Borrador 0-draft | Privacidad, aceptación registrada | Provisional: «Aceptación registrada» |
+| `legal.page.draft` | Borrador: requiere revisión de un abogado humano. | Franja superior de las páginas legales | No es contenido legal: es el aviso de estado. Se quita cuando `legal` publique la versión final. Mismo texto que el marcador de `docs/legal/*` |
+| `legal.page.version` | Versión {v} | Encabezado de la página legal | `{v}` = versión legal vigente |
+| `legal.page.terms` | Términos de uso | Título de la página de términos | |
+| `legal.page.privacy` | Aviso de privacidad | Título de la página de privacidad | |
 
 ## Administración (solo dueño)
 
@@ -468,6 +502,14 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `common.close` | Cerrar | Diálogos | |
 | `common.cancel` | Cancelar | Diálogos | |
 | `common.back` | Volver | Encabezados de detalle | |
+| `app.name` | Buffalo Gym | Título de la app, instalación | Nombre propio; no se traduce |
+| `app.loading` | Cargando… | Estado de carga (lector de pantalla) | |
+| `shell.skip` | Saltar al contenido | Primer enlace de teclado | Visible solo al recibir foco |
+| `nav.label` | Navegación principal | Etiqueta accesible de la barra de pestañas | Solo lectores de pantalla |
+| `common.showPassword` | Mostrar contraseña | Botón del campo de contraseña (etiqueta accesible) | |
+| `common.hidePassword` | Ocultar contraseña | Botón del campo de contraseña (etiqueta accesible) | Alterna con `common.showPassword` |
+| `pwa.update.title` | Hay una versión nueva | Aviso de actualización de la app | |
+| `pwa.update.cta` | Actualizar | Aviso de actualización, botón | Recarga la app con la versión nueva. Confirmar con `frontend` cómo se comporta sin conexión |
 | `picker.title` | Agregar ejercicio | Selector de ejercicios, título | |
 | `picker.hint` | Tus favoritos y los que más usas, primero. | Selector, pie | |
 
@@ -478,7 +520,9 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 - Textos legales: `privacy.*` y `legal.*` llevan `Borrador 0-draft`; `legal` los redacta. Los consentimientos (`auth.consent.*`, `auth.error.consent`) también requieren revisión de `legal`.
 - Textos nuevos sin pantalla en el prototipo (decisión de `ux`): `home.greeting`, `session.record`, `routines.deleted`, `routines.undo`, `account.error.password`, texto de cambio de contraseña (`error.PASSWORD_CHANGE_REQUIRED`), límite de notas.
 - Claves del MVP §8 unidas a otra clave: `home.empty` → `home.empty.title`/`.body`; `install.guide.*` → `install.*`; `catalog.clear` → `catalog.empty.clear`; `account.delete.confirm` → `account.delete.confirmLabel`; `catalog.count` queda con plural.
-- `auth.error.throttle` dice 15 minutos (prototipo). Confirmar con `backend` si el `Retry-After` real es distinto.
+- `auth.error.throttle` dice 15 minutos: coincide con el freno de ingreso (ADR 0005, 900 s). Si se quiere `{n}` con la duración real, `frontend` debe pasar `n` y actualizar `auth-pages.test.tsx` y el E2E (propuesta en la tabla).
+- `admin.invite.revoke` = «Retirar», pero `error.INVITATION_LIMIT_REACHED` dice «cancela alguna». Unificar en «retira» requiere cambiar `AdminPage.test.tsx` (decisión de `ux`).
+- `pwa.update.*`, `admin.invite.*` y `account.password.*`: confirmar con `frontend` la conducta sin conexión de la actualización y el flujo de cambio de contraseña obligatorio (`error.PASSWORD_CHANGE_REQUIRED` lleva a esa pantalla).
 - `error.DEVICE_LIMIT_REACHED` depende de `DELETE /devices` (Should, RD-02). Si no entra en el MVP, cambiar el texto.
 - `error.PAYLOAD_TOO_LARGE`: confirmar con `frontend` si el cliente divide los envíos.
 - `storage.persist.title` y `storage.persist.body` describen el comportamiento del navegador; confirmar con `frontend`.
