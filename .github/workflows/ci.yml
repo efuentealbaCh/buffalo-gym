@@ -1,0 +1,177 @@
+# CI de Buffalo Gym (ADR 0012). Sin despliegue y sin publicar.
+name: ci
+
+on:
+  pull_request:
+    branches: [develop, main, 'release/**', 'hotfix/**']
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Acciones fijadas por SHA: actions/checkout v7.0.1, actions/setup-node v7.2.0.
+  CI: true
+
+jobs:
+  hygiene:
+    name: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          # En un PR se revisan los commits reales, no el merge sintetico.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Archivos prohibidos
+        run: bash infra/scripts/check-repo-hygiene.sh
+      - name: Formato de commits
+        env:
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$PR_BASE_REF" ]; then
+            bash infra/scripts/check-commits.sh "origin/$PR_BASE_REF"
+          else
+            bash infra/scripts/check-commits.sh "$PUSH_BEFORE"
+          fi
+
+  # Decide si hay cambios que no son solo documentacion (docs/** o *.md).
+  # Es un job y no `paths-ignore` para que `hygiene` corra siempre y los checks
+  # requeridos queden "skipped" (verdes) en vez de pendientes en PR de solo docs.
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - id: diff
+        env:
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -n "$PR_BASE_REF" ]; then
+            files="$(git diff --name-only "origin/$PR_BASE_REF...HEAD")"
+          elif git rev-parse --verify --quiet "${PUSH_BEFORE}^{commit}" >/dev/null; then
+            files="$(git diff --name-only "$PUSH_BEFORE" HEAD)"
+          else
+            files="(desconocido)"
+          fi
+          code=false
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in docs/* | *.md) ;; *) code=true ;; esac
+          done <<<"$files"
+          [ "$files" = "(desconocido)" ] && code=true
+          echo "code=$code" >>"$GITHUB_OUTPUT"
+          echo "Cambios de codigo: $code"
+
+  check:
+    name: check
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: catalog:check
+        run: |
+          if [ -f apps/api/src/catalog-import/cli.ts ]; then
+            pnpm catalog:check
+          else
+            echo "::warning::catalog:check omitido: pendiente del paso 14b"
+          fi
+      - run: pnpm build
+
+  integration:
+    name: integration
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: tests
+        run: |
+          if compgen -G 'apps/api/test/*.int.test.ts' >/dev/null; then
+            echo "found=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "found=false" >>"$GITHUB_OUTPUT"
+            echo "::warning::integration omitido: aun no hay pruebas de integracion (apps/api/test/*.int.test.ts)"
+          fi
+      - if: steps.tests.outputs.found == 'true'
+        run: corepack enable
+      - if: steps.tests.outputs.found == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.tests.outputs.found == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.tests.outputs.found == 'true'
+        run: pnpm --filter @app/shared build
+      - if: steps.tests.outputs.found == 'true'
+        run: pnpm test:int
+
+  e2e:
+    name: e2e
+    needs: changes
+    if: >-
+      needs.changes.outputs.code == 'true' &&
+      github.event_name == 'pull_request' &&
+      (github.base_ref == 'develop' || github.base_ref == 'main' || startsWith(github.base_ref, 'release/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: tests
+        run: |
+          if compgen -G 'apps/web/e2e/*.spec.ts' >/dev/null; then
+            echo "found=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "found=false" >>"$GITHUB_OUTPUT"
+            echo "::warning::e2e omitido: aun no hay pruebas (apps/web/e2e/*.spec.ts)"
+          fi
+      - if: steps.tests.outputs.found == 'true'
+        run: corepack enable
+      - if: steps.tests.outputs.found == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.tests.outputs.found == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.tests.outputs.found == 'true'
+        run: pnpm --filter @app/web exec playwright install --with-deps chromium webkit
+      - if: steps.tests.outputs.found == 'true'
+        run: pnpm --filter @app/shared build
+      - if: steps.tests.outputs.found == 'true'
+        run: pnpm test:e2e

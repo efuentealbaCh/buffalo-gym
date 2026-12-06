@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  argon2: true
+  cpu-features: false
+  esbuild: true
+  protobufjs: false
+  ssh2: false
+  workerd: true
+minimumReleaseAgeExclude:
+  - '@fontsource/barlow-condensed@5.3.1'
+  - '@fontsource/barlow@5.3.1'
+  - '@tanstack/react-router@1.171.0'
+  - '@tanstack/router-core@1.172.0'
+  - '@tanstack/router-generator@1.169.1'
+  - '@tanstack/router-plugin@1.170.1'
+  - react-hook-form@7.93.0

@@ -1,0 +1,31 @@
+{
+  "name": "buffalo-gym",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Buffalo Gym: PWA offline-first (monorepo pnpm).",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "env:init": "bash infra/scripts/env-init.sh",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @app/api db:migrate",
+    "db:backup": "bash infra/scripts/pending.sh 19 'db:backup'",
+    "db:restore": "bash infra/scripts/pending.sh 19 'db:restore'",
+    "catalog:check": "pnpm --filter @app/api catalog:check",
+    "catalog:import": "pnpm --filter @app/api catalog:import",
+    "catalog:validate": "pnpm --filter @app/api catalog:validate",
+    "admin": "pnpm --filter @app/api admin",
+    "dev": "pnpm --filter @app/shared build && pnpm --parallel --filter @app/shared --filter @app/api --filter @app/web dev",
+    "typecheck": "pnpm --filter @app/shared build && pnpm --filter \"./packages/*\" --filter \"./apps/*\" typecheck",
+    "test": "pnpm --filter \"./packages/*\" --filter \"./apps/*\" test",
+    "test:int": "pnpm --filter @app/api test:int",
+    "test:e2e": "pnpm --filter @app/web test:e2e",
+    "build": "pnpm --filter @app/shared build && pnpm --filter @app/api build && pnpm --filter @app/web build",
+    "check:repo": "bash infra/scripts/check-repo-hygiene.sh && bash infra/scripts/check-commits.sh"
+  }
+}

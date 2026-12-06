@@ -1,0 +1,38 @@
+{
+  "name": "@app/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:int": "vitest run --config vitest.int.config.ts --passWithNoTests",
+    "db:migrate": "bash ../../infra/scripts/pending.sh 14 src/db/migrate.ts node --env-file-if-exists=../../.env src/db/migrate.ts",
+    "catalog:check": "bash ../../infra/scripts/pending.sh 14b src/catalog-import/cli.ts node --env-file-if-exists=../../.env src/catalog-import/cli.ts check",
+    "catalog:import": "bash ../../infra/scripts/pending.sh 14b src/catalog-import/cli.ts node --env-file-if-exists=../../.env src/catalog-import/cli.ts import",
+    "catalog:validate": "bash ../../infra/scripts/pending.sh 14b src/catalog-import/cli.ts node --env-file-if-exists=../../.env src/catalog-import/cli.ts validate",
+    "admin": "bash ../../infra/scripts/pending.sh 15a src/admin/cli.ts node --env-file-if-exists=../../.env src/admin/cli.ts"
+  },
+  "dependencies": {
+    "@app/shared": "workspace:*",
+    "argon2": "0.45.2",
+    "cookie-parser": "1.4.7",
+    "express": "5.3.0",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "postgres": "3.4.10",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/cookie-parser": "1.4.10",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.4",
+    "testcontainers": "12.2.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
