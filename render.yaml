@@ -1,0 +1,63 @@
+# Blueprint de la API en Render (ADR 0003). PREPARADO, NO DESPLEGADO: crear el servicio exige
+# la aprobacion ✅produccion del usuario y su cuenta de Render (docs/operations.md, «Publicacion»).
+# Sin Dockerfile: runtime Node nativo, plan Free, Ohio (misma zona que Neon aws-us-east-2).
+services:
+  - type: web
+    name: buffalo-gym-api
+    runtime: node
+    plan: free
+    region: ohio
+    # Los despliegues los dispara una persona (Manual Deploy), no cada push: produccion requiere aprobacion.
+    autoDeployTrigger: "off"
+    # `--prod=false` instala tambien las devDependencies (tsc), aunque NODE_ENV sea production.
+    # `--filter @app/api...` instala solo la API y lo que necesita (@app/shared), no la web.
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile --prod=false --filter @app/api... &&
+      pnpm --filter @app/shared build &&
+      pnpm --filter @app/api build
+    # migrate && start con candado advisory (AQ-07). Si migrar falla, la API no arranca y el
+    # despliegue falla: la version anterior sigue sirviendo.
+    startCommand: bash infra/scripts/start-api.sh
+    # No toca la base: no despierta a Neon ni gasta sus horas de computo.
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      # Secretos y valores propios del despliegue: se piden en el panel al crear el Blueprint
+      # (sync: false). Nunca se escriben en este archivo.
+      - key: DATABASE_URL # Neon, conexion DIRECTA (no la del pooler) con ?sslmode=require
+        sync: false
+      - key: PUBLIC_ORIGIN # https://<app>.<subdominio>.workers.dev (origen unico, ADR 0004)
+        sync: false
+      - key: SETUP_CODE
+        sync: false
+      - key: PROXY_SECRET # el mismo valor que el secreto PROXY_SECRET del Worker
+        sync: false
+      # Valores no secretos (docs/architecture.md, «Variables de entorno»).
+      - key: DEFAULT_MAX_ACCOUNTS
+        value: "10"
+      - key: INVITATION_TTL_DAYS
+        value: "7"
+      - key: SESSION_TTL_DAYS
+        value: "180"
+      - key: LIMIT_CUSTOM_EXERCISES
+        value: "200"
+      - key: LIMIT_ROUTINES
+        value: "100"
+      - key: LIMIT_NOTE_CHARS
+        value: "1000"
+      - key: LIMIT_PENDING_INVITATIONS
+        value: "5"
+      - key: LIMIT_DEVICES
+        value: "10"
+      - key: RATE_LIMIT_USER_PER_MIN
+        value: "60"
+      - key: RATE_LIMIT_IP_PER_MIN
+        value: "300"
+      - key: RATE_LIMIT_AUTH_IP_PER_MIN
+        value: "20"
