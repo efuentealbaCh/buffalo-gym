@@ -147,7 +147,28 @@ describe('integridad del runner', () => {
   });
 });
 
+describe('lockTimeoutMs', () => {
+  it.each([Number.NaN, -1, 0, 1.5, Number.POSITIVE_INFINITY])('rechaza %s', async (value) => {
+    const sql = await freshDb();
+    await expect(migrate(sql, { lockTimeoutMs: value })).rejects.toThrow(/lockTimeoutMs debe ser un entero positivo/);
+    // No toco la base: ni siquiera creo schema_migrations.
+    const rows = await sql<{ m: string | null }[]>`SELECT to_regclass('schema_migrations')::text AS m`;
+    expect(rows[0]?.m).toBeNull();
+  });
+});
+
 describe('loadMigrations', () => {
+  it('el checksum no depende del fin de linea (LF o CRLF)', () => {
+    const body = ['CREATE TABLE a (', '  id int PRIMARY KEY', ');', ''];
+    const lf = loadMigrations(migrationsDir({ '0001_a.sql': body.join('\n') }))[0];
+    const crlf = loadMigrations(migrationsDir({ '0001_a.sql': body.join('\r\n') }))[0];
+    expect(crlf?.checksum).toBe(lf?.checksum);
+    expect(crlf?.sql).toBe(lf?.sql);
+    expect(crlf?.sql).not.toContain('\r');
+    const changed = loadMigrations(migrationsDir({ '0001_a.sql': body.join('\n').replace('int', 'bigint') }))[0];
+    expect(changed?.checksum).not.toBe(lf?.checksum);
+  });
+
   it('lee la carpeta real con checksum SHA-256', () => {
     const migrations = loadMigrations();
     expect(migrations.map((m) => `${m.version}_${m.name}`)).toEqual(['0001_init']);

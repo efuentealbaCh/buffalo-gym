@@ -17,6 +17,64 @@ const SYNC_TABLES = [
   'custom_exercises', 'exercise_prefs', 'user_settings', 'routines', 'workouts', 'workout_exercises', 'workout_sets',
 ];
 
+const EXPECTED_INDEXES = [
+  'CREATE UNIQUE INDEX app_settings_pkey ON public.app_settings USING btree (id)',
+  'CREATE INDEX applied_mutations_age ON public.applied_mutations USING btree (applied_at)',
+  'CREATE UNIQUE INDEX applied_mutations_pkey ON public.applied_mutations USING btree (user_id, mutation_id)',
+  'CREATE UNIQUE INDEX auth_sessions_device_id_key ON public.auth_sessions USING btree (device_id)',
+  'CREATE UNIQUE INDEX auth_sessions_pkey ON public.auth_sessions USING btree (id)',
+  'CREATE UNIQUE INDEX auth_sessions_token_hash_key ON public.auth_sessions USING btree (token_hash)',
+  'CREATE INDEX auth_sessions_user ON public.auth_sessions USING btree (user_id)',
+  'CREATE UNIQUE INDEX catalog_exercises_pkey ON public.catalog_exercises USING btree (id)',
+  'CREATE UNIQUE INDEX catalog_exercises_source_id_source_key_key ON public.catalog_exercises USING btree (source_id, source_key)',
+  'CREATE UNIQUE INDEX catalog_sources_pkey ON public.catalog_sources USING btree (id)',
+  'CREATE UNIQUE INDEX catalog_versions_pkey ON public.catalog_versions USING btree (id)',
+  'CREATE UNIQUE INDEX connections_id_user_a_user_b_status_key ON public.connections USING btree (id, user_a, user_b, status)',
+  'CREATE UNIQUE INDEX connections_pkey ON public.connections USING btree (id)',
+  'CREATE UNIQUE INDEX connections_user_a_user_b_key ON public.connections USING btree (user_a, user_b)',
+  'CREATE INDEX connections_user_b ON public.connections USING btree (user_b)',
+  'CREATE UNIQUE INDEX custom_exercises_id_user_id_key ON public.custom_exercises USING btree (id, user_id)',
+  'CREATE UNIQUE INDEX custom_exercises_pkey ON public.custom_exercises USING btree (id)',
+  'CREATE INDEX custom_exercises_user_seq ON public.custom_exercises USING btree (user_id, seq)',
+  'CREATE UNIQUE INDEX devices_id_user_id_key ON public.devices USING btree (id, user_id)',
+  'CREATE UNIQUE INDEX devices_pkey ON public.devices USING btree (id)',
+  'CREATE INDEX devices_user ON public.devices USING btree (user_id)',
+  'CREATE UNIQUE INDEX exercise_prefs_pkey ON public.exercise_prefs USING btree (user_id, exercise_id)',
+  'CREATE INDEX exercise_prefs_user_seq ON public.exercise_prefs USING btree (user_id, seq)',
+  'CREATE UNIQUE INDEX invitations_code_hash_key ON public.invitations USING btree (code_hash)',
+  'CREATE INDEX invitations_pending ON public.invitations USING btree (created_by) WHERE ((used_at IS NULL) AND (revoked_at IS NULL))',
+  'CREATE UNIQUE INDEX invitations_pkey ON public.invitations USING btree (id)',
+  'CREATE UNIQUE INDEX legal_acceptances_pkey ON public.legal_acceptances USING btree (user_id, document, version)',
+  'CREATE INDEX login_attempts_ip ON public.login_attempts USING btree (ip, attempted_at)',
+  'CREATE UNIQUE INDEX login_attempts_pkey ON public.login_attempts USING btree (id)',
+  'CREATE INDEX login_attempts_user ON public.login_attempts USING btree (username_key, attempted_at)',
+  'CREATE UNIQUE INDEX routines_id_user_id_key ON public.routines USING btree (id, user_id)',
+  'CREATE UNIQUE INDEX routines_pkey ON public.routines USING btree (id)',
+  'CREATE INDEX routines_user_seq ON public.routines USING btree (user_id, seq)',
+  'CREATE UNIQUE INDEX share_events_pkey ON public.share_events USING btree (id)',
+  'CREATE INDEX share_events_user ON public.share_events USING btree (user_id, created_at)',
+  'CREATE UNIQUE INDEX share_grants_pkey ON public.share_grants USING btree (connection_id, owner_id, category)',
+  'CREATE UNIQUE INDEX share_hidden_exercises_pkey ON public.share_hidden_exercises USING btree (connection_id, owner_id, exercise_id)',
+  'CREATE UNIQUE INDEX user_settings_pkey ON public.user_settings USING btree (user_id)',
+  'CREATE INDEX user_settings_user_seq ON public.user_settings USING btree (user_id, seq)',
+  'CREATE UNIQUE INDEX users_one_owner ON public.users USING btree ((true)) WHERE (role = \'owner\'::text)',
+  'CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)',
+  'CREATE UNIQUE INDEX users_username_key ON public.users USING btree (username)',
+  'CREATE UNIQUE INDEX workout_exercises_id_user_id_key ON public.workout_exercises USING btree (id, user_id)',
+  'CREATE INDEX workout_exercises_parent ON public.workout_exercises USING btree (workout_id, user_id)',
+  'CREATE UNIQUE INDEX workout_exercises_pkey ON public.workout_exercises USING btree (id)',
+  'CREATE INDEX workout_exercises_user_exercise ON public.workout_exercises USING btree (user_id, exercise_id) WHERE (deleted_at IS NULL)',
+  'CREATE INDEX workout_exercises_user_seq ON public.workout_exercises USING btree (user_id, seq)',
+  'CREATE UNIQUE INDEX workout_sets_id_user_id_key ON public.workout_sets USING btree (id, user_id)',
+  'CREATE INDEX workout_sets_parent ON public.workout_sets USING btree (workout_exercise_id, user_id)',
+  'CREATE UNIQUE INDEX workout_sets_pkey ON public.workout_sets USING btree (id)',
+  'CREATE INDEX workout_sets_user_seq ON public.workout_sets USING btree (user_id, seq)',
+  'CREATE UNIQUE INDEX workouts_id_user_id_key ON public.workouts USING btree (id, user_id)',
+  'CREATE UNIQUE INDEX workouts_pkey ON public.workouts USING btree (id)',
+  'CREATE INDEX workouts_user_seq ON public.workouts USING btree (user_id, seq)',
+  'CREATE INDEX workouts_user_started ON public.workouts USING btree (user_id, started_at) WHERE (deleted_at IS NULL)',
+];
+
 const CHECK = '23514';
 const UNIQUE = '23505';
 const FOREIGN_KEY = '23503';
@@ -156,6 +214,13 @@ describe('0001_init sobre una base vacia', () => {
 
     const applied = await sql<{ version: string; name: string }[]>`SELECT version, name FROM schema_migrations`;
     expect(applied).toEqual([{ version: '0001', name: 'init' }]);
+  });
+
+  it('tiene exactamente los indices esperados (nombre y definicion)', async () => {
+    const rows = await sql<{ indexdef: string }[]>`
+      SELECT indexdef FROM pg_indexes
+      WHERE schemaname = 'public' AND tablename <> 'schema_migrations' ORDER BY indexname`;
+    expect(rows.map((r) => r.indexdef)).toEqual(EXPECTED_INDEXES);
   });
 
   it('no necesita extensiones', async () => {
@@ -454,16 +519,19 @@ describe('trigger de sincronizacion (seq y updated_at)', () => {
   it('asigna seq creciente desde change_seq, comun a todas las tablas, e ignora el que envie el cliente', async () => {
     await inTx(async (tx) => {
       const user = await newUser(tx);
+      const base = BigInt(first(await tx<{ n: string }[]>`SELECT nextval('change_seq') AS n`).n);
       const workoutId = randomUUID();
       const insert = async (): Promise<bigint> => {
+        // -1 es un valor imposible para la secuencia: si el trigger lo respetara, se veria.
         const row = first(await tx<{ seq: string }[]>`
           INSERT INTO routines (id, user_id, name, client_updated_at, seq)
-          VALUES (${randomUUID()}, ${user}, 'R', now(), 1) RETURNING seq`);
+          VALUES (${randomUUID()}, ${user}, 'R', now(), -1) RETURNING seq`);
         return BigInt(row.seq);
       };
       const s1 = await insert();
       const s2 = await insert();
-      expect(s1).toBeGreaterThan(1n);
+      expect(s1).not.toBe(-1n);
+      expect(s1).toBeGreaterThan(base);
       expect(s2).toBeGreaterThan(s1);
 
       // Otra tabla comparte la secuencia.
@@ -671,6 +739,282 @@ describe('restricciones de cuentas y datos', () => {
       await violation(tx, CHECK, (sp) => insert(sp, { expires: '2026-11-30T00:00:00Z' }));
       await violation(tx, CHECK, (sp) => insert(sp, { expires: '2026-12-08T00:00:00Z', used: true, revoked: true }));
       await insert(tx, { expires: '2026-12-08T00:00:00Z' });
+    });
+  });
+});
+
+// --- I-3 (a nivel de esquema) --------------------------------------------------------------
+
+describe('I-3: un upsert no puede pisar filas ajenas', () => {
+  // Cada persona tiene su propio padre: el hijo siempre cuelga de un padre propio.
+  interface Person {
+    user: string;
+    workout: string;
+    we: string;
+  }
+  async function newPerson(tx: Tx): Promise<Person> {
+    const user = await newUser(tx);
+    const workout = await newWorkout(tx, user);
+    return { user, workout, we: await newWorkoutExercise(tx, user, workout) };
+  }
+
+  // El patron de la API: INSERT ... ON CONFLICT (id) DO UPDATE ... WHERE t.user_id = $sesion.
+  // `marker` cambia en la fila si el upsert la actualiza. Devuelve las filas afectadas.
+  interface Entity {
+    table: string;
+    markerColumn: string;
+    upsert: (tx: Tx, id: string, p: Person, marker: string) => Promise<number>;
+  }
+  const entities: Entity[] = [
+    {
+      table: 'custom_exercises',
+      markerColumn: 'name',
+      upsert: async (tx, id, p, marker) =>
+        (await tx`
+          INSERT INTO custom_exercises (id, user_id, name, body_part, primary_muscle, equipment, tracking_type, client_updated_at)
+          VALUES (${id}, ${p.user}, ${marker}, 'arms', 'biceps', ${['dumbbell']}, 'reps', now())
+          ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, client_updated_at = EXCLUDED.client_updated_at
+          WHERE custom_exercises.user_id = ${p.user} RETURNING id`).length,
+    },
+    {
+      table: 'routines',
+      markerColumn: 'name',
+      upsert: async (tx, id, p, marker) =>
+        (await tx`
+          INSERT INTO routines (id, user_id, name, client_updated_at)
+          VALUES (${id}, ${p.user}, ${marker}, now())
+          ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, client_updated_at = EXCLUDED.client_updated_at
+          WHERE routines.user_id = ${p.user} RETURNING id`).length,
+    },
+    {
+      table: 'workouts',
+      markerColumn: 'notes',
+      upsert: async (tx, id, p, marker) =>
+        (await tx`
+          INSERT INTO workouts (id, user_id, started_at, status, notes, client_updated_at)
+          VALUES (${id}, ${p.user}, now(), 'active', ${marker}, now())
+          ON CONFLICT (id) DO UPDATE SET notes = EXCLUDED.notes, client_updated_at = EXCLUDED.client_updated_at
+          WHERE workouts.user_id = ${p.user} RETURNING id`).length,
+    },
+    {
+      table: 'workout_exercises',
+      markerColumn: 'exercise_name',
+      upsert: async (tx, id, p, marker) =>
+        (await tx`
+          INSERT INTO workout_exercises
+            (id, user_id, workout_id, position, exercise_id, exercise_source, exercise_name, tracking_type, client_updated_at)
+          VALUES (${id}, ${p.user}, ${p.workout}, 1, ${randomUUID()}, 'catalog', ${marker}, 'reps', now())
+          ON CONFLICT (id) DO UPDATE SET exercise_name = EXCLUDED.exercise_name, client_updated_at = EXCLUDED.client_updated_at
+          WHERE workout_exercises.user_id = ${p.user} RETURNING id`).length,
+    },
+    {
+      table: 'workout_sets',
+      markerColumn: 'reps',
+      upsert: async (tx, id, p, marker) =>
+        (await tx`
+          INSERT INTO workout_sets (id, user_id, workout_exercise_id, position, reps, client_updated_at)
+          VALUES (${id}, ${p.user}, ${p.we}, 1, ${Number(marker)}, now())
+          ON CONFLICT (id) DO UPDATE SET reps = EXCLUDED.reps, client_updated_at = EXCLUDED.client_updated_at
+          WHERE workout_sets.user_id = ${p.user} RETURNING id`).length,
+    },
+  ];
+
+  async function snapshot(tx: Tx, table: string, markerColumn: string, id: string): Promise<{ owner: string; marker: string; seq: string }[]> {
+    return tx<{ owner: string; marker: string; seq: string }[]>`
+      SELECT user_id::text AS owner, ${tx(markerColumn)}::text AS marker, seq::text AS seq FROM ${tx(table)} WHERE id = ${id}`;
+  }
+
+  it.each(entities)('$table: el upsert de otra persona sobre un id existente no devuelve filas ni cambia nada', async (entity) => {
+    await inTx(async (tx) => {
+      const alice = await newPerson(tx);
+      const bob = await newPerson(tx);
+      const id = randomUUID();
+      const m = (n: number): string => (entity.table === 'workout_sets' ? String(n) : `marca-${n}`);
+
+      expect(await entity.upsert(tx, id, alice, m(1))).toBe(1);
+      const before = await snapshot(tx, entity.table, entity.markerColumn, id);
+      expect(before).toEqual([{ owner: alice.user, marker: m(1), seq: before[0]?.seq }]);
+
+      // Bob intenta pisar el id de Alice: 0 filas (la API responde NOT_FOUND) y la fila no cambia.
+      expect(await entity.upsert(tx, id, bob, m(2))).toBe(0);
+      expect(await snapshot(tx, entity.table, entity.markerColumn, id)).toEqual(before);
+
+      // El dueno si puede actualizar su propia fila.
+      expect(await entity.upsert(tx, id, alice, m(3))).toBe(1);
+      const after = await snapshot(tx, entity.table, entity.markerColumn, id);
+      expect(after[0]?.marker).toBe(m(3));
+      expect(after[0]?.owner).toBe(alice.user);
+    });
+  });
+
+  it('exercise_prefs y user_settings: la clave incluye user_id, asi que no hay fila ajena que pisar', async () => {
+    await inTx(async (tx) => {
+      const alice = await newUser(tx);
+      const bob = await newUser(tx);
+      const exerciseId = randomUUID();
+
+      const prefs = (user: string, note: string) => tx`
+        INSERT INTO exercise_prefs (user_id, exercise_id, exercise_source, note, client_updated_at)
+        VALUES (${user}, ${exerciseId}, 'catalog', ${note}, now())
+        ON CONFLICT (user_id, exercise_id) DO UPDATE SET note = EXCLUDED.note, client_updated_at = EXCLUDED.client_updated_at
+        RETURNING user_id`;
+      await prefs(alice, 'de alice');
+      await prefs(bob, 'de bob');
+      const notes = await tx<{ user_id: string; note: string }[]>`SELECT user_id, note FROM exercise_prefs WHERE exercise_id = ${exerciseId}`;
+      expect(new Map(notes.map((n) => [n.user_id, n.note]))).toEqual(new Map([[alice, 'de alice'], [bob, 'de bob']]));
+
+      const settings = (user: string, unit: string) => tx`
+        INSERT INTO user_settings (user_id, weight_unit, client_updated_at) VALUES (${user}, ${unit}, now())
+        ON CONFLICT (user_id) DO UPDATE SET weight_unit = EXCLUDED.weight_unit, client_updated_at = EXCLUDED.client_updated_at
+        RETURNING user_id`;
+      await settings(alice, 'kg');
+      await settings(bob, 'lb');
+      const units = await tx<{ user_id: string; weight_unit: string }[]>`SELECT user_id, weight_unit FROM user_settings`;
+      expect(new Map(units.map((u) => [u.user_id, u.weight_unit]))).toEqual(new Map([[alice, 'kg'], [bob, 'lb']]));
+    });
+  });
+});
+
+// --- restricciones adicionales (rangos, enumeraciones y claves) ---------------------------
+
+describe('restricciones adicionales', () => {
+  async function withWorkoutExercise(fn: (tx: Tx, user: string, workout: string, we: string) => Promise<void>): Promise<void> {
+    await inTx(async (tx) => {
+      const user = await newUser(tx);
+      const workout = await newWorkout(tx, user);
+      await fn(tx, user, workout, await newWorkoutExercise(tx, user, workout));
+    });
+  }
+
+  it('invitations: used_by exige used_at', async () => {
+    await inTx(async (tx) => {
+      const owner = await newUser(tx, 'owner');
+      const member = await newUser(tx);
+      await violation(tx, CHECK, (sp) => sp`
+        INSERT INTO invitations (created_by, code_hash, expires_at, used_by)
+        VALUES (${owner}, ${randomBytes(32)}, now() + interval '1 day', ${member})`);
+      await tx`
+        INSERT INTO invitations (created_by, code_hash, expires_at, used_at, used_by)
+        VALUES (${owner}, ${randomBytes(32)}, now() + interval '1 day', now(), ${member})`;
+    });
+  });
+
+  it('invitations: code_hash es unico', async () => {
+    await inTx(async (tx) => {
+      const owner = await newUser(tx, 'owner');
+      const hash = randomBytes(32);
+      const insert = (sp: Tx) => sp`
+        INSERT INTO invitations (created_by, code_hash, expires_at) VALUES (${owner}, ${hash}, now() + interval '1 day')`;
+      await insert(tx);
+      await violation(tx, UNIQUE, insert);
+    });
+  });
+
+  it('share_hidden_exercises: exercise_id debe existir en el catalogo', async () => {
+    await inTx(async (tx) => {
+      const [x, y] = [await newUser(tx), await newUser(tx)];
+      const conn = await newConnection(tx, x, y);
+      await violation(tx, FOREIGN_KEY, (sp) => sp`
+        INSERT INTO share_hidden_exercises (connection_id, user_a, user_b, owner_id, exercise_id)
+        VALUES (${conn.id}, ${conn.a}, ${conn.b}, ${x}, ${randomUUID()})`);
+    });
+  });
+
+  it('legal_acceptances: clave (user, document, version), documento y version validos', async () => {
+    await inTx(async (tx) => {
+      const user = await newUser(tx);
+      const insert = (sp: Tx, document: string, version: string) => sp`
+        INSERT INTO legal_acceptances (user_id, document, version) VALUES (${user}, ${document}, ${version})`;
+      await insert(tx, 'terms', '2026-12');
+      await insert(tx, 'privacy', '2026-12');
+      await insert(tx, 'terms', '2027-01');
+      await violation(tx, UNIQUE, (sp) => insert(sp, 'terms', '2026-12'));
+      await violation(tx, CHECK, (sp) => insert(sp, 'cookies', '2026-12'));
+      await violation(tx, CHECK, (sp) => insert(sp, 'terms', ''));
+      await violation(tx, CHECK, (sp) => insert(sp, 'terms', 'v'.repeat(21)));
+    });
+  });
+
+  it('devices: enumeraciones, longitud del nombre, os_major y pending_count', async () => {
+    await inTx(async (tx) => {
+      const user = await newUser(tx);
+      const insert = (sp: Tx, c: { name?: string; form?: string; os?: string; major?: number | null; mode?: string; pending?: number }) => sp`
+        INSERT INTO devices (user_id, name, form_factor, os, os_major, app_mode, pending_count)
+        VALUES (${user}, ${c.name ?? 'Tel'}, ${c.form ?? 'phone'}, ${c.os ?? 'android'}, ${c.major ?? null},
+                ${c.mode ?? 'browser'}, ${c.pending ?? 0})`;
+      await insert(tx, { major: 0 });
+      await insert(tx, { major: 999, name: 'n'.repeat(40) });
+      await violation(tx, CHECK, (sp) => insert(sp, { name: '' }));
+      await violation(tx, CHECK, (sp) => insert(sp, { name: 'n'.repeat(41) }));
+      await violation(tx, CHECK, (sp) => insert(sp, { form: 'watch' }));
+      await violation(tx, CHECK, (sp) => insert(sp, { os: 'beos' }));
+      await violation(tx, CHECK, (sp) => insert(sp, { mode: 'native' }));
+      await violation(tx, CHECK, (sp) => insert(sp, { major: 1000 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { major: -1 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { pending: -1 }));
+    });
+  });
+
+  it('workout_sets: rangos de position, reps, duration_s y distance_m', async () => {
+    await withWorkoutExercise(async (tx, user, _workout, we) => {
+      const insert = (sp: Tx, c: { position?: number; reps?: number; duration?: number; distance?: string }) => sp`
+        INSERT INTO workout_sets (id, user_id, workout_exercise_id, position, reps, duration_s, distance_m, client_updated_at)
+        VALUES (${randomUUID()}, ${user}, ${we}, ${c.position ?? 0}, ${c.reps ?? null}, ${c.duration ?? null}, ${c.distance ?? null}, now())`;
+      await insert(tx, { position: 99, reps: 1000, duration: 86400, distance: '1000000' });
+      await insert(tx, { position: 0, reps: 0, duration: 0, distance: '0' });
+      await violation(tx, CHECK, (sp) => insert(sp, { position: 100 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { position: -1 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { reps: 1001 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { reps: -1 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { duration: 86401 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { duration: -1 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { distance: '1000000.01' }));
+      await violation(tx, CHECK, (sp) => insert(sp, { distance: '-0.01' }));
+    });
+  });
+
+  it('workout_exercises: rangos de position y rest_s', async () => {
+    await withWorkoutExercise(async (tx, user, workout) => {
+      const insert = (sp: Tx, c: { position?: number; rest?: number }) => sp`
+        INSERT INTO workout_exercises
+          (id, user_id, workout_id, position, exercise_id, exercise_source, exercise_name, tracking_type, rest_s, client_updated_at)
+        VALUES (${randomUUID()}, ${user}, ${workout}, ${c.position ?? 0}, ${randomUUID()}, 'custom', 'Remo', 'reps', ${c.rest ?? null}, now())`;
+      await insert(tx, { position: 99, rest: 900 });
+      await insert(tx, { position: 0, rest: 0 });
+      await violation(tx, CHECK, (sp) => insert(sp, { position: 100 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { position: -1 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { rest: 901 }));
+      await violation(tx, CHECK, (sp) => insert(sp, { rest: -1 }));
+      await violation(tx, CHECK, (sp) => sp`
+        INSERT INTO workout_exercises
+          (id, user_id, workout_id, position, exercise_id, exercise_source, exercise_name, tracking_type, client_updated_at)
+        VALUES (${randomUUID()}, ${user}, ${workout}, 0, ${randomUUID()}, 'otro', 'Remo', 'reps', now())`);
+    });
+  });
+
+  it('applied_mutations: status valido y clave (user, mutation)', async () => {
+    await inTx(async (tx) => {
+      const user = await newUser(tx);
+      const mutation = randomUUID();
+      const insert = (sp: Tx, id: string, status: string) => sp`
+        INSERT INTO applied_mutations (user_id, mutation_id, status) VALUES (${user}, ${id}, ${status})`;
+      await insert(tx, mutation, 'applied');
+      await insert(tx, randomUUID(), 'stale');
+      await insert(tx, randomUUID(), 'rejected');
+      await violation(tx, CHECK, (sp) => insert(sp, randomUUID(), 'pending'));
+      await violation(tx, UNIQUE, (sp) => insert(sp, mutation, 'applied'));
+    });
+  });
+
+  it('share_events: event y category validos', async () => {
+    await inTx(async (tx) => {
+      const user = await newUser(tx);
+      const insert = (sp: Tx, event: string, category: string | null) => sp`
+        INSERT INTO share_events (user_id, event, category) VALUES (${user}, ${event}, ${category})`;
+      await insert(tx, 'grant_added', 'records');
+      await insert(tx, 'connection_ended', null);
+      await violation(tx, CHECK, (sp) => insert(sp, 'connection_deleted', null));
+      await violation(tx, CHECK, (sp) => insert(sp, 'grant_added', 'workouts'));
     });
   });
 });

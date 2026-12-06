@@ -18,6 +18,8 @@ import { createDb, describeDatabaseTarget, type Sql } from './client.ts';
  *   si una futura lo necesita, hay que revisar este runner antes.
  */
 
+// OJO (paso 19, devops): `tsc` no copia los `.sql` a `dist/`. Para `migrate && start` en produccion
+// hay que copiar `src/db/migrations` a `dist/db/migrations` en el build.
 const MIGRATIONS_DIR = fileURLToPath(new URL('./migrations/', import.meta.url));
 const FILE_PATTERN = /^(\d{4})_([a-z0-9_]+)\.sql$/;
 /** Nombre del candado advisory; las pruebas lo usan para comprobar que el runner lo toma. */
@@ -51,7 +53,8 @@ export function loadMigrations(dir: string = MIGRATIONS_DIR): MigrationFile[] {
   const migrations = names.map((file): MigrationFile => {
     const match = FILE_PATTERN.exec(file);
     if (!match) throw new Error(`Nombre de migracion invalido: ${file} (esperado NNNN_nombre.sql)`);
-    const sql = readFileSync(`${dir}/${file}`, 'utf8');
+    // Se normaliza el fin de linea: un checkout con CRLF (Windows) no debe cambiar el checksum.
+    const sql = readFileSync(`${dir}/${file}`, 'utf8').replace(/\r\n/g, '\n');
     return {
       version: match[1] as string,
       name: match[2] as string,
@@ -70,7 +73,10 @@ export function loadMigrations(dir: string = MIGRATIONS_DIR): MigrationFile[] {
 
 export async function migrate(sql: Sql, options: MigrateOptions = {}): Promise<MigrateResult> {
   const migrations = loadMigrations(options.dir);
-  const lockTimeoutMs = Math.trunc(options.lockTimeoutMs ?? DEFAULT_LOCK_TIMEOUT_MS);
+  const lockTimeoutMs = options.lockTimeoutMs ?? DEFAULT_LOCK_TIMEOUT_MS;
+  if (!Number.isInteger(lockTimeoutMs) || lockTimeoutMs <= 0) {
+    throw new Error(`lockTimeoutMs debe ser un entero positivo (recibido: ${lockTimeoutMs})`);
+  }
 
   const result = await sql.begin(async (tx): Promise<MigrateResult> => {
     await tx.unsafe(`SET LOCAL lock_timeout = ${lockTimeoutMs}`);
