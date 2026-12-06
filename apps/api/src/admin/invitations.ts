@@ -1,5 +1,6 @@
 import type { Queryable } from '../auth/queryable.ts';
-import { assertAccountCapacity } from '../auth/accounts.ts';
+import type { ValidateInvitationResponse } from '@app/shared';
+import { assertAccountCapacity, findUsableInvitation } from '../auth/accounts.ts';
 import { generateInvitationCode, sha256 } from '../auth/crypto.ts';
 import type { AccountDeps } from '../auth/deps.ts';
 import { ApiError } from '../auth/errors.ts';
@@ -54,6 +55,8 @@ export async function listInvitations(deps: AccountDeps) {
     createdAt: row.created_at.toISOString(),
     expiresAt: row.expires_at.toISOString(),
     status: statusOf(row, now),
+    // Pendiente de dba: la base solo guarda el SHA-256 del codigo; la pista exige una columna nueva.
+    codeHint: null,
     usedBy: row.used_by_name === null ? null : { displayName: row.used_by_name },
   }));
 }
@@ -68,4 +71,15 @@ export async function revokeInvitation(deps: AccountDeps, id: string): Promise<v
     if (row.used_at) throw new ApiError('INVITATION_USED');
     if (!row.revoked_at) await tx`UPDATE invitations SET revoked_at = ${now} WHERE id = ${id}`;
   });
+}
+
+/**
+ * `POST /auth/invitations/validate`: dice quien invita y hasta cuando vale, sin consumir nada. Falla
+ * con los mismos errores que el registro (CA-04) y ademas avisa si ya no caben mas cuentas.
+ */
+export async function validateInvitation(deps: AccountDeps, code: string): Promise<ValidateInvitationResponse> {
+  const invitation = await findUsableInvitation(deps.sql, sha256(code.trim()), deps.now(), false);
+  await assertAccountCapacity(deps.sql);
+  const [inviter] = await deps.sql<{ display_name: string }[]>`SELECT display_name FROM users WHERE id = ${invitation.createdBy}`;
+  return { invitedBy: { displayName: inviter?.display_name ?? '' }, expiresAt: invitation.expiresAt.toISOString() };
 }
