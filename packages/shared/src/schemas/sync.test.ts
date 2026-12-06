@@ -110,6 +110,12 @@ describe('pull', () => {
     expect(pullResponseSchema.safeParse(response).success).toBe(true);
   });
 
+  it('catalogVersion 0 significa que aún no hay catálogo importado; no admite negativos', () => {
+    const base = { changes: [], cursor: 0, hasMore: false };
+    expect(pullResponseSchema.safeParse({ ...base, catalogVersion: 0 }).success).toBe(true);
+    expect(pullResponseSchema.safeParse({ ...base, catalogVersion: -1 }).success).toBe(false);
+  });
+
   it('un cambio vivo exige `data` válida y una lápida no', () => {
     const base = { cursor: 1, hasMore: false, catalogVersion: 1 };
     const one = (change: unknown) => pullResponseSchema.safeParse({ ...base, changes: [change] }).success;

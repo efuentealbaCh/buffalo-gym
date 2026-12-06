@@ -8,6 +8,7 @@ import {
   userLimitsSchema,
   userRoleSchema,
   usernameSchema,
+  isoDateTimeSchema,
   uuidSchema,
 } from './common.ts';
 import { deviceInputSchema } from './devices.ts';
@@ -54,6 +55,18 @@ export const loginRequestSchema = z.object({
   password: currentPasswordSchema,
   device: deviceInputSchema,
 });
+/**
+ * `POST /auth/invitations/validate` (público, mismo límite por IP que el resto de `/auth/*`):
+ * comprueba una invitación antes de registrar. Si no sirve, responde con el mismo error que
+ * `/auth/register` (INVITATION_INVALID, _USED, _EXPIRED o _REVOKED).
+ */
+export const validateInvitationRequestSchema = z.object({ invitationCode: z.string().min(1).max(200) });
+export const validateInvitationResponseSchema = z.object({
+  invitedBy: z.object({ displayName: displayNameSchema }),
+  expiresAt: isoDateTimeSchema,
+});
+export type ValidateInvitationRequest = z.infer<typeof validateInvitationRequestSchema>;
+export type ValidateInvitationResponse = z.infer<typeof validateInvitationResponseSchema>;
 /** Respuesta de setup, register y login (más la cookie `bg_session`). */
 export const authSessionResponseSchema = z.object({ user: userSchema, deviceId: uuidSchema });
 export type SetupRequest = z.infer<typeof setupRequestSchema>;

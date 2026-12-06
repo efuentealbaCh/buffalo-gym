@@ -14,10 +14,12 @@ import {
   registerRequestSchema,
   setupRequestSchema,
   userSchema,
+  validateInvitationRequestSchema,
+  validateInvitationResponseSchema,
 } from './auth.ts';
 import { displayNameSchema, passwordSchema, usernameSchema } from './common.ts';
 import { deviceInputSchema } from './devices.ts';
-import { ID_1, device, legal, user } from './fixtures.ts';
+import { ID_1, NOW, device, legal, user } from './fixtures.ts';
 
 describe('reglas de entrada', () => {
   it('username: 3 a 30 caracteres [a-z0-9._-], sin distinguir mayúsculas, se guarda en minúsculas', () => {
@@ -137,5 +139,16 @@ describe('respuestas y cuenta propia', () => {
     expect(legalAcceptRequestSchema.safeParse({ termsVersion: '1.0-borrador', privacyVersion: '1.0-borrador' }).success).toBe(true);
     expect(deleteAccountRequestSchema.safeParse({ password: 'x' }).success).toBe(true);
     expect(deleteAccountRequestSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('POST /auth/invitations/validate: pide el código y devuelve quién invita y la vigencia', () => {
+    expect(validateInvitationRequestSchema.safeParse({ invitationCode: 'abc' }).success).toBe(true);
+    expect(validateInvitationRequestSchema.safeParse({ invitationCode: '' }).success).toBe(false);
+    expect(validateInvitationRequestSchema.safeParse({ invitationCode: 'a'.repeat(201) }).success).toBe(false);
+    expect(validateInvitationResponseSchema.safeParse({ invitedBy: { displayName: 'Dueño' }, expiresAt: NOW }).success).toBe(true);
+    expect(validateInvitationResponseSchema.safeParse({ invitedBy: { displayName: 'Dueño' } }).success).toBe(false);
+    // No hay forma de que la respuesta devuelva el código ni datos de la cuenta.
+    const parsed = validateInvitationResponseSchema.parse({ invitedBy: { displayName: 'D', username: 'x' }, expiresAt: NOW, code: 'zzz' });
+    expect(parsed).toEqual({ invitedBy: { displayName: 'D' }, expiresAt: NOW });
   });
 });

@@ -103,6 +103,7 @@ export const pullResponseSchema = z.object({
   changes: z.array(pullChangeSchema),
   cursor: z.number().int().min(0),
   hasMore: z.boolean(),
-  catalogVersion: z.number().int().positive(),
+  /** 0: aún no hay catálogo importado (el cliente no descarga nada). */
+  catalogVersion: z.number().int().min(0),
 });
 export type PullResponse = z.infer<typeof pullResponseSchema>;

@@ -51,6 +51,8 @@ export const invitationSchema = z.object({
   createdAt: isoDateTimeSchema,
   expiresAt: isoDateTimeSchema,
   status: invitationStatusSchema,
+  /** Pista del código (sus últimos caracteres) para reconocer cada invitación; nunca el código completo. */
+  codeHint: z.string().min(1).max(8).nullish(),
   usedBy: z.object({ displayName: z.string() }).nullable(),
 });
 export const invitationListResponseSchema = z.array(invitationSchema);
