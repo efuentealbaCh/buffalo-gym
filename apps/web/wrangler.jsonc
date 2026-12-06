@@ -1,0 +1,26 @@
+// Worker de Cloudflare (ADR 0003 y 0004). PREPARADO, NO DESPLEGADO: `wrangler deploy` exige
+// ✅produccion y la sesion del usuario en Cloudflare (docs/operations.md, «Publicacion»).
+// Sirve `dist/` como estaticos (gratis e ilimitados, sin invocar al Worker) y solo pasa por
+// `worker/index.ts` lo de `/api/*`, que reenvia a la API de Render con X-Proxy-Secret.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "buffalo-gym",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // Origen publico de la API en Render. No es secreto. Placeholder que falla cerrado (503) hasta
+    // que se cree el servicio y se escriba aqui su URL real (https://buffalo-gym-api.onrender.com u otra).
+    "API_ORIGIN": "https://change-me.example.invalid"
+  }
+  // Secreto (no va aqui): PROXY_SECRET.
+  //   Produccion: `pnpm --filter @app/web exec wrangler secret put PROXY_SECRET`
+  //   Local (`wrangler dev`): archivo apps/web/.dev.vars (ignorado por git), ver .env.example.
+}
