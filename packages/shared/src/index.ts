@@ -1,5 +1,20 @@
-import { z } from 'zod';
-
-/** Respuesta de GET /api/healthz (no toca la base). */
-export const healthzResponseSchema = z.object({ status: z.literal('ok') });
-export type HealthzResponse = z.infer<typeof healthzResponseSchema>;
+/** `@app/shared`: contratos (zod), taxonomía, códigos de error y funciones puras del dominio. Sin red ni base de datos. */
+export * from './desktop.ts';
+export * from './errors.ts';
+export * from './legal.ts';
+export * from './taxonomy.ts';
+export * from './domain/consistency.ts';
+export * from './domain/exercise-order.ts';
+export * from './domain/gym-filter.ts';
+export * from './domain/last-time.ts';
+export * from './domain/normalize.ts';
+export * from './domain/records.ts';
+export * from './domain/units.ts';
+export * from './schemas/admin.ts';
+export * from './schemas/auth.ts';
+export * from './schemas/catalog.ts';
+export * from './schemas/common.ts';
+export * from './schemas/devices.ts';
+export * from './schemas/entities.ts';
+export * from './schemas/sharing.ts';
+export * from './schemas/sync.ts';
