@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de icono · Buffalo Gym (logo C) · PROVISIONAL</title>
+<style>
+body{margin:0;padding:24px;background:#1A1412;color:#F6F1E8;font:500 15px/1.5 system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;color:#E9C9A0}
+p{color:#BFB2A6;max-width:70ch;margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end}
+figure{margin:0;text-align:center;font-size:12px;color:#BFB2A6}
+.bg-l{background:#F6F1E8;padding:12px;border-radius:8px}.bg-d{background:#0E0B0A;padding:12px;border-radius:8px}
+img,svg{display:block;margin:0 auto 6px}
+.pix{image-rendering:pixelated}
+.mask{position:relative;width:256px;height:256px}
+.mask img{width:256px;height:256px}
+.mask .circ{position:absolute;inset:0;border:2px dashed #7CC4FF;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,0) ;pointer-events:none}
+.clip{border-radius:50%;overflow:hidden;width:128px;height:128px}
+.clip.sq{border-radius:22%}
+</style>
+</head>
+<body>
+<h1>Prueba de icono: logo C «Cuernos-barra»</h1>
+<p>Página de comprobación manual para CA-75. Ábrela y mira cada tamaño al 100 % (zoom del navegador en 100 %). Rutas relativas a <code>docs/marketing/marca/</code>. Solo comparación: los archivos de marca los mantiene <code>marketing</code>.</p>
+
+<h2>1. Favicon actual (simplificado) a 16, 32 y 48 px, sobre fondo claro y oscuro</h2>
+<div class="row">
+  <figure class="bg-l"><img src="../../marketing/marca/logo-c-barra-favicon.svg" width="16" height="16" alt="Favicon 16 px sobre claro">16 claro</figure>
+  <figure class="bg-d"><img src="../../marketing/marca/logo-c-barra-favicon.svg" width="16" height="16" alt="Favicon 16 px sobre oscuro">16 oscuro</figure>
+  <figure class="bg-l"><img src="../../marketing/marca/logo-c-barra-favicon.svg" width="32" height="32" alt="Favicon 32 px sobre claro">32 claro</figure>
+  <figure class="bg-d"><img src="../../marketing/marca/logo-c-barra-favicon.svg" width="32" height="32" alt="Favicon 32 px sobre oscuro">32 oscuro</figure>
+  <figure class="bg-l"><img src="../../marketing/marca/logo-c-barra-favicon.svg" width="48" height="48" alt="Favicon 48 px">48</figure>
+  <figure class="bg-d"><img src="../../marketing/marca/logo-c-barra-favicon.svg" width="192" height="192" alt="Favicon 192 px">192</figure>
+</div>
+
+<h2>2. Propuesta «C-16» para 16 y 32 px (glifo mínimo: cuernos en U y barra con discos)</h2>
+<p>Se dibuja en una cuadrícula de 32 unidades. Se pierde la cabeza y se conserva lo que hace único al logo C: los dos cuernos sobre una barra. Contraste del glifo: hueso sobre carbón 16,19; brasa sobre carbón 5,95 (no texto, mínimo 3).</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="c16" viewBox="0 0 32 32">
+<rect width="32" height="32" rx="6" fill="#1A1412"/>
+<path d="M7.500 5.500C7.500 15 10.800 19 16 19S24.500 15 24.500 5.500" fill="none" stroke="#F6F1E8" stroke-width="4.200" stroke-linecap="round"/>
+<path d="M6 25.500H26" stroke="#F26A21" stroke-width="3" stroke-linecap="round"/>
+<rect x="3" y="21.500" width="3.200" height="8" rx="1.200" fill="#F26A21"/>
+<rect x="25.800" y="21.500" width="3.200" height="8" rx="1.200" fill="#F26A21"/>
+</symbol></defs></svg>
+<div class="row">
+  <figure class="bg-l"><svg width="16" height="16" role="img" aria-label="C-16 a 16 px"><use href="#c16"/></svg>16 claro</figure>
+  <figure class="bg-d"><svg width="16" height="16" role="img" aria-label="C-16 a 16 px oscuro"><use href="#c16"/></svg>16 oscuro</figure>
+  <figure class="bg-l"><svg width="32" height="32" role="img" aria-label="C-16 a 32 px"><use href="#c16"/></svg>32 claro</figure>
+  <figure class="bg-d"><svg width="32" height="32" role="img" aria-label="C-16 a 32 px oscuro"><use href="#c16"/></svg>32 oscuro</figure>
+  <figure class="bg-d"><svg width="128" height="128" role="img" aria-label="C-16 ampliado"><use href="#c16"/></svg>128</figure>
+</div>
+
+<h2>3. Icono maskable (512 × 512) con zona segura</h2>
+<p>El círculo punteado azul es la zona segura (diámetro 80 %, radio 204,8 de 512). Todo el dibujo debe quedar dentro. Abajo, el mismo icono recortado con tres máscaras habituales.</p>
+<div class="row">
+  <figure><div class="mask"><img src="../../marketing/marca/logo-c-barra-maskable.svg" alt="Icono maskable con zona segura"><span class="circ"></span></div>zona segura</figure>
+  <figure><div class="clip"><img src="../../marketing/marca/logo-c-barra-maskable.svg" width="128" height="128" alt="Recorte circular"></div>círculo</figure>
+  <figure><div class="clip sq"><img src="../../marketing/marca/logo-c-barra-maskable.svg" width="128" height="128" alt="Recorte cuadrado redondeado"></div>cuadrado redondeado</figure>
+  <figure><div class="clip" style="border-radius:35%"><img src="../../marketing/marca/logo-c-barra-maskable.svg" width="128" height="128" alt="Recorte squircle"></div>squircle</figure>
+</div>
+<p>Medición por geometría (no por píxeles): esquina más lejana del dibujo a 204,8 del centro; margen de 1 a 3 %. Revisar a mano en esta página.</p>
+
+<h2>4. apple-touch-icon (180 px, sin esquinas transparentes)</h2>
+<p>iOS rellena de negro lo transparente y aplica su propio redondeo. Usar el maskable (fondo a sangre) exportado a 180 × 180 PNG, no el favicon con esquinas redondeadas.</p>
+<div class="row"><figure><img src="../../marketing/marca/logo-c-barra-maskable.svg" width="180" height="180" alt="apple-touch-icon 180 px">180</figure></div>
+</body>
+</html>

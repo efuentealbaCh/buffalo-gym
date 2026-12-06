@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="es-CL" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buffalo Gym · Prototipo navegable · Dirección A Brasa · PROVISIONAL</title>
+<style>
+/* ===== Tokens (docs/ux/sistema-diseno.md). Los componentes usan solo var(--...). ===== */
+:root{
+  color-scheme:dark;
+  --bg:#1A1412;--surface:#2A211D;--raised:#362B25;--text:#F6F1E8;--muted:#BFB2A6;
+  --primary:#F26A21;--on-primary:#1A1412;--border:#8A7A6E;--line:#45372F;
+  --focus:#7CC4FF;--ok:#7DD69A;--warn:#F2C14E;--warn-bg:#3B2E14;--danger:#FF8A80;--danger-bg:#3A1E1B;
+  --accent-text:#E9C9A0;--accent-fill:#A63D0F;--on-accent-fill:#F6F1E8;
+  --disabled-bg:#362B25;--disabled-fg:#8A7A6E;--scrim:rgba(8,5,4,.72);--stage:#0E0B0A;
+  --shadow-sheet:0 -12px 40px rgba(0,0,0,.55);--shadow-pop:0 8px 28px rgba(0,0,0,.5);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --r-xs:6px;--r-s:10px;--r-m:12px;--r-l:16px;--r-xl:20px;--r-full:999px;
+  --dur-fast:100ms;--dur:160ms;--dur-slow:240ms;--ease:cubic-bezier(.2,0,0,1);
+  --display:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --ui:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+[data-theme=light]{
+  color-scheme:light;
+  --bg:#F6F1E8;--surface:#FFFFFF;--raised:#EDE5D8;--text:#1A1412;--muted:#5E524B;
+  --primary:#A63D0F;--on-primary:#FFFFFF;--border:#857568;--line:#DDD3C4;
+  --focus:#1F6FB2;--ok:#1E6B3A;--warn:#7A5200;--warn-bg:#FBE9C0;--danger:#B3261E;--danger-bg:#FBE4E1;
+  --accent-text:#A63D0F;--accent-fill:#A63D0F;--on-accent-fill:#FFFFFF;
+  --disabled-bg:#EDE5D8;--disabled-fg:#857568;--scrim:rgba(26,20,18,.55);--stage:#E4DCCD;
+  --shadow-sheet:0 -8px 28px rgba(26,20,18,.22);--shadow-pop:0 8px 24px rgba(26,20,18,.2);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--stage);color:var(--text);font:500 16px/1.4 var(--ui);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;text-align:inherit}
+ul,ol{list-style:none}
+a{color:var(--primary);font-weight:700}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ic{display:inline-flex;width:24px;height:24px;flex:none}.ic svg{width:100%;height:100%}.ic.s{width:18px;height:18px}.ic.l{width:32px;height:32px}
+.muted{color:var(--muted)}.sm{font-size:14px}.cap{font-size:13px}.center{text-align:center}.sp{flex:1}
+.row{display:flex;align-items:center;gap:var(--s3)}.between{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.stack>*+*{margin-top:var(--s3)}.stack-l>*+*{margin-top:var(--s5)}
+.h-xl{font:800 64px/.9 var(--display);text-transform:uppercase}
+.h-l{font:800 34px/1 var(--display);text-transform:uppercase}
+.h-m{font:700 26px/1.05 var(--display);text-transform:uppercase}
+.h-s{font:700 20px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.num{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.kicker{color:var(--muted);font-size:14px;font-weight:600}
+h1:focus,h2:focus{outline:none}
+body.keys [data-key]{outline:1px dashed var(--warn);outline-offset:2px}
+body.keys [data-key]::after{content:" {" attr(data-key) "}";font:600 11px/1 monospace;color:var(--warn);text-transform:none;letter-spacing:0}
+
+/* ===== Chrome del prototipo ===== */
+.proto{display:grid;grid-template-columns:300px 1fr;gap:24px;padding:24px;max-width:900px;margin:0 auto;align-items:start}
+.panel{position:sticky;top:16px;background:var(--surface);border-radius:var(--r-l);padding:var(--s4);font-size:14px}
+.panel summary{font:700 18px var(--display);text-transform:uppercase;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.panel fieldset{border:0;margin-top:var(--s3)}
+.panel legend{font-weight:700;color:var(--accent-text);margin-bottom:4px}
+.panel label{display:flex;align-items:center;gap:8px;min-height:36px}
+.panel select{width:100%;height:44px;border-radius:var(--r-m);background:var(--bg);border:1px solid var(--border);padding:0 10px}
+.panel .opts{display:flex;flex-wrap:wrap;gap:2px 14px}
+.panel p{color:var(--muted);margin-top:var(--s3);font-size:13px}
+.stage{display:flex;justify-content:center}
+.phone{position:relative;width:390px;height:812px;background:var(--bg);border-radius:40px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line),0 0 0 8px var(--stage),0 0 0 9px var(--line)}
+#viewport{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.pad{padding:var(--s4) 20px var(--s5)}
+.screen.full{min-height:100%}
+.demo{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);border:1px dashed var(--border);border-radius:var(--r-m);padding:6px 10px;margin-top:var(--s3)}
+.demo select{height:44px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--border);padding:0 8px;flex:1;min-width:0}
+
+/* ===== Componentes ===== */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:0 20px;border-radius:14px;background:var(--primary);color:var(--on-primary);font:800 24px var(--display);text-transform:uppercase;letter-spacing:.03em;text-align:center;transition:transform var(--dur-fast) var(--ease),filter var(--dur-fast) var(--ease)}
+.btn:active{transform:scale(.98);filter:brightness(.92)}
+.btn.m{min-height:52px;font-size:21px}.btn.s{min-height:44px;font-size:17px;width:auto;padding:0 16px;border-radius:12px}
+.btn.sec{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.txt{background:transparent;color:var(--primary);min-height:44px;font:700 16px var(--ui);text-transform:none;letter-spacing:0}
+.btn.danger{background:var(--danger);color:var(--bg)}
+.btn.dangero{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn[aria-disabled=true]{background:var(--disabled-bg);color:var(--disabled-fg);border:0;cursor:not-allowed;filter:none;transform:none}
+.btn[aria-busy=true]{cursor:progress;filter:none;transform:none}
+.btn .spin{display:none}.btn[aria-busy=true] .spin{display:inline-block}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.ib{width:44px;height:44px;border-radius:var(--r-m);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ib.on{color:var(--primary)}
+.top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
+.top h1{text-align:center}
+.card{background:var(--surface);border-radius:var(--r-l);padding:14px 16px}
+.card.hero{border-radius:var(--r-xl);padding:18px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 8px;border-radius:var(--r-xs);background:var(--raised);color:var(--accent-text);white-space:nowrap}
+.tag.pr{background:var(--accent-fill);color:var(--on-accent-fill)}
+.tag.ok{color:var(--ok)}.tag.wn{color:var(--warn)}.tag.dg{color:var(--danger)}
+.notice{display:flex;gap:var(--s3);align-items:flex-start;padding:12px 14px;border-radius:var(--r-m);background:var(--surface);font-size:14px;margin-top:var(--s3)}
+.notice .ic{margin-top:1px}
+.notice.warn{background:var(--warn-bg);color:var(--warn)}
+.notice.danger{background:var(--danger-bg);color:var(--text)}.notice.danger .ic{color:var(--danger)}
+.notice.ok .ic{color:var(--ok)}
+.notice b{display:block}
+.notice .btn{margin-top:8px}
+.offbar{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 20px;background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:600}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ok);min-height:44px}
+.sync.wn{color:var(--warn)}.sync.dg{color:var(--danger)}
+.field{margin-top:var(--s4)}
+.field label,.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.in{width:100%;min-height:52px;border-radius:14px;background:var(--surface);border:1px solid var(--border);padding:0 14px;font-size:16px}
+textarea.in{padding:12px 14px;min-height:88px;resize:vertical}
+select.in{appearance:auto}
+.in:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.in[aria-invalid=true]{border:2px solid var(--danger)}
+.in.sm{min-height:44px;border-radius:var(--r-m);text-align:center;padding:0 6px;font-size:16px}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.err{display:flex;gap:6px;align-items:flex-start;font-size:14px;color:var(--danger);margin-top:6px;font-weight:600}
+.pw{position:relative}.pw .ib{position:absolute;right:4px;top:4px;background:transparent}
+.check{display:flex;gap:var(--s3);align-items:flex-start;min-height:44px;padding:8px 0;font-size:15px}
+.check input{width:24px;height:24px;flex:none;accent-color:var(--primary);margin-top:0}
+.chips{display:flex;gap:var(--s2);flex-wrap:wrap}
+.chip{min-height:44px;padding:0 14px;border-radius:var(--r-m);border:1px solid var(--border);display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true],.chip[aria-checked=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border-radius:var(--r-m);padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--muted);text-align:center;padding:0 6px}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.li{display:grid;grid-template-columns:1fr auto;gap:var(--s3);align-items:center;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li b{display:block;font-weight:600;font-size:15px;line-height:1.25}.li small{display:block;color:var(--muted);font-size:13px}
+.li.thumbed{grid-template-columns:56px 1fr auto;min-height:72px}
+.thumb{width:56px;height:48px;border-radius:var(--r-s);background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--accent-text)}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600}
+.sw .trk{width:52px;height:32px;border-radius:var(--r-full);border:2px solid var(--border);background:var(--surface);position:relative;flex:none}
+.sw .trk::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform var(--dur) var(--ease)}
+.sw[aria-checked=true] .trk{background:var(--primary);border-color:var(--primary)}
+.sw[aria-checked=true] .trk::after{transform:translateX(20px);background:var(--on-primary)}
+.sw .trk .ic{position:absolute;left:6px;top:4px;width:18px;height:18px;color:var(--on-primary);opacity:0;z-index:1}.sw[aria-checked=true] .trk .ic{opacity:1}
+.sw .trk .ic{display:inline-flex}
+.skel{background:linear-gradient(90deg,var(--surface),var(--raised),var(--surface));background-size:200% 100%;border-radius:var(--r-m);animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.indet{height:6px;border-radius:3px;background:var(--raised);overflow:hidden;margin-top:var(--s3)}
+.indet i{display:block;height:100%;width:40%;background:var(--primary);border-radius:3px;animation:ind 1.2s var(--ease) infinite}
+@keyframes ind{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.empty{text-align:center;padding:var(--s6) var(--s4)}
+.empty .art{width:96px;height:96px;margin:0 auto var(--s4);border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--accent-text)}
+.empty .art .ic{width:44px;height:44px}
+.empty p{color:var(--muted);margin:6px 0 var(--s4)}
+.empty .btn+.btn{margin-top:var(--s2)}
+.tabs{height:78px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding:6px 8px 12px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:13px;font-weight:600;border-radius:var(--r-m);min-height:56px}
+.tab[aria-current=page]{color:var(--primary)}
+.menu{display:flex;flex-direction:column}
+.menu .li{grid-template-columns:28px 1fr auto;min-height:56px}
+.menu .li .ic{color:var(--accent-text)}
+.menu button.li{width:100%;text-align:left}
+.sect{font:700 18px var(--display);text-transform:uppercase;color:var(--accent-text);margin:var(--s5) 0 var(--s2)}
+.logo{border-radius:20%}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.day{height:50px;border-radius:var(--r-s);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);line-height:1.15}
+.day b{font:700 18px var(--display);color:var(--text)}
+.day.done{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent-fill)}.day.done b{color:var(--on-accent-fill)}
+.day.today{border:2px solid var(--primary);color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-block:1px solid var(--line)}
+.stats div{padding:8px 0}.stats b{display:block;font:800 30px/1 var(--display);font-variant-numeric:tabular-nums}.stats span{font-size:13px;color:var(--muted)}
+.exl li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;min-height:56px;border-bottom:1px solid var(--line)}
+.exl .n{font:800 24px var(--display);color:var(--primary)}
+.exl b{display:block;font-size:15px;font-weight:600}.exl small{display:block;font-size:13px;color:var(--muted)}
+.exl .num{font-size:20px}
+
+/* sesión */
+.prog{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin-top:10px}
+.prog i{height:5px;border-radius:3px;background:var(--raised)}.prog i.d{background:var(--primary)}
+.rest{display:flex;align-items:center;gap:18px;margin-top:12px}
+.ring{position:relative;width:120px;height:120px;flex:none}
+.ring svg{width:120px;height:120px}
+.ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 40px/1 var(--display);font-variant-numeric:tabular-nums}
+.ring small{font:600 13px var(--ui);color:var(--muted)}
+.sets li{display:grid;grid-template-columns:36px 1fr auto 28px;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line)}
+.sets .num{font-size:22px}.sets .k{font:800 18px var(--display);color:var(--muted)}
+.now{margin-top:12px;border-radius:var(--r-xl);background:var(--surface);border:2px solid var(--primary);padding:12px 14px 14px}
+.stepper{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;margin-top:8px;background:var(--bg);border-radius:14px;padding:4px}
+.stepper .pm{width:56px;height:56px;border-radius:var(--r-m);background:var(--raised);display:flex;align-items:center;justify-content:center}
+.stepper .v{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0}
+.stepper input{width:100%;max-width:140px;background:transparent;border:0;text-align:right;font:800 44px/1 var(--display);font-variant-numeric:tabular-nums;min-height:56px}
+.stepper input[aria-invalid=true]{color:var(--danger)}
+.stepper .v small{font:600 14px var(--ui);color:var(--muted);min-width:32px}
+.stepper.bad{outline:2px solid var(--danger)}
+
+/* comparación */
+.cmp{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;align-items:center;margin-top:8px}
+.bar{height:26px;border-radius:var(--r-xs);background:var(--primary);min-width:6px}
+.bar.f{background:repeating-linear-gradient(135deg,var(--accent-text) 0 6px,var(--surface) 6px 9px);border:1px solid var(--accent-text)}
+.cmp .val{display:flex;align-items:center;gap:8px}
+.cmp .val .num{font-size:20px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.vs .card{text-align:center}.vs .num{font-size:34px;line-height:1;display:block}
+
+/* hojas y avisos */
+#sheet{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;background:var(--scrim)}
+#sheetPanel{width:100%;max-height:88%;overflow:auto;background:var(--surface);border-radius:24px 24px 0 0;padding:var(--s2) 20px var(--s5);box-shadow:var(--shadow-sheet);animation:up var(--dur-slow) var(--ease)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#sheetPanel .grab{width:40px;height:5px;border-radius:3px;background:var(--border);margin:6px auto var(--s4)}
+#sheetPanel h2{font:800 28px/1 var(--display);text-transform:uppercase;margin-bottom:var(--s2)}
+#sheetPanel .btn{margin-top:var(--s3)}
+.keybox{font:800 34px var(--display);letter-spacing:.06em;text-align:center;background:var(--bg);border:2px dashed var(--border);border-radius:var(--r-m);padding:14px;margin-top:var(--s3);user-select:all}
+#toast{position:absolute;left:16px;right:16px;bottom:94px;z-index:30;background:var(--text);color:var(--bg);border-radius:var(--r-m);padding:12px 16px;font-weight:600;font-size:14px;box-shadow:var(--shadow-pop)}
+
+@media (max-width:900px){.proto{grid-template-columns:1fr;padding:0}.panel{position:static;border-radius:0}.phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.skel{background:var(--surface)}}
+#s-register[data-mode=owner] .inv-only,#s-register[data-mode=invite] .own-only{display:none}
+</style>
+</head>
+<body>
+
+<!-- ===== Sprite ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <defs/>
+ <!-- Favicon simplificado del logo C «Cuernos-barra» (docs/marketing/marca/logo-c-barra-favicon.svg) -->
+ <symbol id="logo-s" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#1A1412"/><g transform="translate(256 256) scale(1.12) translate(-256 -256)"><mask id="k63r" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0"><g transform="translate(256 340) scale(0.9) translate(-256 -320)"><path d="M256 222 L322 230 L352 272 L340 328 L318 344 L308 402 L292 420 L296 444 L274 434 L256 456 L238 434 L216 444 L220 420 L204 402 L194 344 L172 328 L160 272 L190 230 Z" fill="none" stroke-width="22"/><path d="M256 222 L322 230 L352 272 L340 328 L318 344 L308 402 L292 420 L296 444 L274 434 L256 456 L238 434 L216 444 L220 420 L204 402 L194 344 L172 328 L160 272 L190 230 Z"/><path d="M256 178 L278 204 L308 192 L312 220 L346 228 L330 248 L348 274 L310 266 L292 288 L274 270 L256 296 L238 270 L220 288 L202 266 L164 274 L182 248 L166 228 L200 220 L204 192 L234 204 Z" fill="none" stroke-width="22"/><path d="M256 178 L278 204 L308 192 L312 220 L346 228 L330 248 L348 274 L310 266 L292 288 L274 270 L256 296 L238 270 L220 288 L202 266 L164 274 L182 248 L166 228 L200 220 L204 192 L234 204 Z"/></g></g></mask><g mask="url(#k63r)"><g fill="#F6F1E8"><path d="M244 310 C196 306 202 174 142 174 H70 V218 H136 C166 220 160 338 226 354 Z"/><path d="M244 310 C196 306 202 174 142 174 H70 V218 H136 C166 220 160 338 226 354 Z" transform="matrix(-1 0 0 1 512 0)"/></g></g><g fill="#F26A21"><rect x="88" y="124" width="46" height="144" rx="12"/><rect x="378" y="124" width="46" height="144" rx="12"/></g><g transform="translate(256 340) scale(0.9) translate(-256 -320)"><mask id="k63h" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0"><path d="M180 288 L244 308 L232 344 L192 328 Z"/><path d="M180 288 L244 308 L232 344 L192 328 Z" transform="matrix(-1 0 0 1 512 0)"/><path d="M256 178 L278 204 L308 192 L312 220 L346 228 L330 248 L348 274 L310 266 L292 288 L274 270 L256 296 L238 270 L220 288 L202 266 L164 274 L182 248 L166 228 L200 220 L204 192 L234 204 Z" fill="none" stroke-width="22"/></g></mask><g mask="url(#k63h)"><g fill="#F26A21"><path d="M256 222 L322 230 L352 272 L340 328 L318 344 L308 402 L292 420 L296 444 L274 434 L256 456 L238 434 L216 444 L220 420 L204 402 L194 344 L172 328 L160 272 L190 230 Z"/></g></g><g fill="#A63D0F"><path d="M256 178 L278 204 L308 192 L312 220 L346 228 L330 248 L348 274 L310 266 L292 288 L274 270 L256 296 L238 270 L220 288 L202 266 L164 274 L182 248 L166 228 L200 220 L204 192 L234 204 Z"/></g></g></g></symbol>
+ <!-- Iconos de interfaz (propios, trazo 2 px) -->
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z" fill="currentColor"/></symbol>
+ <symbol id="i-staro" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-off" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8zM3 3l18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-sync" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8zM9 13l2.5 2.5L16 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 5M17 6h3a3 3 0 0 1-3 5M12 14v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c.6-3.500 3-5 6.500-5s5.900 1.500 6.500 5M16.500 4.500a3.500 3.500 0 0 1 0 6.500M21.500 20c-.3-2.500-1.500-4-3.500-4.700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15V4h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8 3h8v18H8zM11 18h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.500v.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="proto">
+<!-- ===== Panel de control del prototipo ===== -->
+<aside class="panel" aria-label="Controles del prototipo">
+ <details open>
+  <summary>Controles del prototipo</summary>
+  <label class="lbl" for="pSel" style="margin-top:8px;display:block">Pantalla</label>
+  <select id="pSel">
+   <optgroup label="Acceso">
+    <option value="login">Ingreso</option><option value="register">Registro con invitación</option><option value="setup">Crear cuenta de dueño (primera vez)</option><option value="install">Guía de instalación</option>
+   </optgroup>
+   <optgroup label="Uso diario">
+    <option value="home">Hoy</option><option value="session">Sesión activa</option><option value="summary">Resumen de sesión</option><option value="exercises">Ejercicios (catálogo)</option><option value="exercise-new">Crear ejercicio propio</option><option value="routines">Rutinas</option><option value="routine-new">Crear rutina</option><option value="routine-edit">Editar rutina</option><option value="progress">Progreso</option>
+   </optgroup>
+   <optgroup label="Cuenta">
+    <option value="account">Cuenta y ajustes</option><option value="devices">Mis dispositivos</option><option value="privacy">Privacidad y términos</option><option value="admin">Administración (dueño)</option>
+   </optgroup>
+   <optgroup label="Amigos">
+    <option value="friends">Amigos y conexiones</option><option value="friend">Lo que ve un amigo (control)</option><option value="compare">Comparar con un amigo</option>
+   </optgroup>
+  </select>
+  <fieldset><legend>Estado forzado</legend><div class="opts" id="pSt">
+   <label><input type="radio" name="st" value="normal" checked> Normal</label>
+   <label><input type="radio" name="st" value="loading"> Cargando</label>
+   <label><input type="radio" name="st" value="empty"> Vacío</label>
+   <label><input type="radio" name="st" value="error"> Error</label>
+   <label><input type="radio" name="st" value="offline"> Sin conexión</label>
+  </div></fieldset>
+  <fieldset><legend>Tema</legend><div class="opts"><label><input type="radio" name="theme" value="dark" checked> Oscuro</label><label><input type="radio" name="theme" value="light"> Claro</label></div></fieldset>
+  <fieldset><legend>Unidad de peso</legend><div class="opts"><label><input type="radio" name="unit" value="kg" checked> kg</label><label><input type="radio" name="unit" value="lb"> lb</label></div></fieldset>
+  <fieldset><legend>Rol</legend><div class="opts"><label><input type="radio" name="role" value="owner" checked> Dueño</label><label><input type="radio" name="role" value="member"> Miembro</label></div></fieldset>
+  <fieldset><legend>Dispositivo (guía)</legend><div class="opts"><label><input type="radio" name="dev" value="android" checked> Android</label><label><input type="radio" name="dev" value="ios"> iPhone</label></div></fieldset>
+  <label><input type="checkbox" id="pKeys"> Mostrar claves de texto</label>
+  <p>Prototipo de diseño, sin lógica real ni red. Datos ficticios. Los textos son de relleno en español de Chile y están pendientes de <code>redactor-ux</code> (claves entre llaves al activar la casilla). Teclado: Tab, Enter, Esc cierra hojas.</p>
+ </details>
+</aside>
+
+<div class="stage">
+<div class="phone" id="app">
+ <div class="offbar" id="offBar" role="status" hidden><i data-i="off" class="s"></i><span data-key="sync.offline.pending">Sin conexión · 3 cambios por sincronizar</span></div>
+ <main id="viewport">
+
+<!-- ================= INGRESO ================= -->
+<section class="screen" id="s-login" hidden aria-labelledby="h-login">
+ <div class="pad">
+  <div class="center stack" style="padding:var(--s5) 0 var(--s3)">
+   <svg class="logo" width="88" height="88" role="img" aria-label="Buffalo Gym"><use href="#logo-s"/></svg>
+   <h1 id="h-login" class="h-l" tabindex="-1" data-key="auth.login.title">Ingresar</h1>
+   <p class="muted" data-key="auth.login.subtitle">Registra tu entrenamiento, con o sin señal.</p>
+  </div>
+  <div class="notice warn" data-st="offline"><i data-i="off"></i><div data-key="auth.offline.first">El primer ingreso en este dispositivo necesita conexión. Si ya ingresaste antes, abre la app: tus datos están guardados aquí.</div></div>
+  <div class="notice warn" data-st="loading" role="status"><i data-i="sync"></i><div data-key="auth.server.waking">El servidor está despertando; puede tardar hasta 1 minuto. No pierdes nada.<div class="indet"><i></i></div></div></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i>
+   <div>
+    <div data-vg="loginErr" data-v="1" data-key="auth.error.credentials">Usuario o contraseña incorrectos.</div>
+    <div data-vg="loginErr" data-v="2" data-key="auth.error.throttle">Demasiados intentos. Espera 15 minutos y vuelve a probar.</div>
+   </div></div>
+  <div class="demo" data-st="error"><label for="loginVar">Variante (solo prototipo)</label><select id="loginVar" data-vgsel="loginErr"><option value="1">Credenciales</option><option value="2">Freno tras 10 intentos</option></select></div>
+  <form data-submit="login" novalidate class="stack" style="margin-top:var(--s2)">
+   <div class="field"><label for="lgU" data-key="auth.field.user">Nombre de usuario</label><input class="in" id="lgU" autocomplete="username" autocapitalize="none" value="nico"></div>
+   <div class="field"><label for="lgP" data-key="auth.field.password">Contraseña</label>
+    <div class="pw"><input class="in" id="lgP" type="password" autocomplete="current-password" value="demo-demo-demo"><button class="ib" type="button" data-act="showpw" data-target="lgP" aria-label="Mostrar contraseña"><i data-i="eye"></i></button></div></div>
+   <p class="hint" data-key="auth.password.forgot">¿Olvidaste tu contraseña? Pídele al dueño que la restablezca.</p>
+   <button class="btn" type="submit" data-busy data-needs-net style="margin-top:var(--s4)"><span class="spin"></span><span data-key="auth.login.submit">Ingresar</span></button>
+   <p class="hint" data-st="offline" data-key="auth.offline.reason">Desactivado: sin conexión.</p>
+  </form>
+  <div class="stack center" style="margin-top:var(--s5)">
+   <button class="btn txt" data-go="register" data-key="auth.login.haveInvite">Tengo una invitación</button>
+   <button class="btn txt" data-go="setup" data-key="auth.login.firstOwner">Primera vez en esta instalación: crear cuenta de dueño</button>
+  </div>
+ </div>
+</section>
+
+<!-- ================= REGISTRO ================= -->
+<section class="screen" id="s-register" data-mode="invite" hidden aria-labelledby="h-register">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-register" class="h-s" tabindex="-1"><span class="inv-only" data-key="auth.register.title">Crear cuenta</span><span class="own-only" data-key="auth.setup.title">Cuenta de dueño</span></h1><span></span></div>
+  <div class="notice warn" data-st="offline"><i data-i="off"></i><div data-key="auth.offline.register">Para crear la cuenta necesitas conexión.</div></div>
+  <div data-st="loading" role="status"><p class="muted" data-key="auth.register.checking">Revisando la invitación…</p><div class="skel" style="height:52px;margin-top:12px"></div><div class="skel" style="height:52px;margin-top:12px"></div><div class="skel" style="height:52px;margin-top:12px"></div><div class="indet"><i></i></div></div>
+  <div data-st="error" role="alert">
+   <div class="notice danger"><i data-i="warn"></i><div>
+    <div data-vg="regErr" data-v="invalid"><b data-key="auth.invite.invalid.title">Esta invitación no es válida</b><span data-key="auth.invite.invalid.body">Revisa que copiaste el enlace completo o pide otra.</span></div>
+    <div data-vg="regErr" data-v="used"><b data-key="auth.invite.used.title">Esta invitación ya se usó</b><span data-key="auth.invite.used.body">Cada invitación sirve una sola vez. Pide otra a quien te invitó.</span></div>
+    <div data-vg="regErr" data-v="expired"><b data-key="auth.invite.expired.title">Esta invitación caducó</b><span data-key="auth.invite.expired.body">Duran 7 días. Pide una nueva.</span></div>
+    <div data-vg="regErr" data-v="revoked"><b data-key="auth.invite.revoked.title">Esta invitación fue retirada</b><span data-key="auth.invite.revoked.body">Quien te invitó la canceló. Pregúntale.</span></div>
+    <div data-vg="regErr" data-v="cap"><b data-key="auth.invite.cap.title">No hay cupo por ahora</b><span data-key="auth.invite.cap.body">Se alcanzó el máximo de cuentas. Avisa a quien te invitó.</span></div>
+   </div></div>
+   <div class="demo"><label for="regVar">Motivo (solo prototipo)</label><select id="regVar" data-vgsel="regErr"><option value="invalid">Inválida</option><option value="used">Usada</option><option value="expired">Caducada</option><option value="revoked">Retirada</option><option value="cap">Tope de cuentas</option></select></div>
+   <button class="btn sec m" data-go="login" style="margin-top:var(--s4)" data-key="auth.back.login">Volver a ingresar</button>
+  </div>
+  <form data-submit="register" novalidate data-st="normal offline empty">
+   <div class="card inv-only" style="margin-top:var(--s2)"><div class="kicker" data-key="auth.invite.from">Invitación de Nico</div><div class="sm muted" data-key="auth.invite.valid">Válida hasta 13-12-2026 · un solo uso</div></div>
+   <p class="own-only muted" style="margin-top:var(--s2)" data-key="auth.setup.body">Eres la primera persona de esta instalación: serás el dueño y podrás invitar a otras.</p>
+   <div class="field"><label for="rgN" data-key="auth.field.displayName">Nombre visible</label><input class="in" id="rgN" autocomplete="name" aria-describedby="rgNe"><div class="err" id="rgNe" hidden><i data-i="warn" class="s"></i><span data-key="auth.error.required">Escribe un nombre.</span></div></div>
+   <div class="field"><label for="rgU" data-key="auth.field.user">Nombre de usuario</label><input class="in" id="rgU" autocomplete="username" autocapitalize="none" aria-describedby="rgUh"><div class="hint" id="rgUh" data-key="auth.field.user.hint">Sin espacios. Tus amigos lo usan para invitarte.</div></div>
+   <div class="field"><label for="rgP" data-key="auth.field.password">Contraseña</label><div class="pw"><input class="in" id="rgP" type="password" autocomplete="new-password" aria-describedby="rgPh"><button class="ib" type="button" data-act="showpw" data-target="rgP" aria-label="Mostrar contraseña"><i data-i="eye"></i></button></div><div class="hint" id="rgPh" data-key="auth.password.rules">Mínimo {n} caracteres.</div></div>
+   <fieldset style="border:0;margin-top:var(--s4)"><legend class="lbl" data-key="auth.consent.legend">Antes de crear la cuenta</legend>
+    <label class="check"><input type="checkbox" id="rgT"><span><span data-key="auth.consent.terms">Acepto los</span> <a href="#privacy" data-go="privacy">términos de uso</a></span></label>
+    <label class="check"><input type="checkbox" id="rgV"><span><span data-key="auth.consent.privacy">Acepto el</span> <a href="#privacy" data-go="privacy">aviso de privacidad</a></span></label>
+    <label class="check"><input type="checkbox" id="rgA"><span data-key="auth.consent.age">Declaro que soy mayor de 18 años</span></label>
+    <div class="err" id="rgCe" hidden><i data-i="warn" class="s"></i><span data-key="auth.error.consent">Marca las tres casillas para crear la cuenta.</span></div>
+   </fieldset>
+   <button class="btn" type="submit" data-busy data-needs-net style="margin-top:var(--s4)"><span class="spin"></span><span data-key="auth.register.submit">Crear cuenta</span></button>
+   <p class="hint" data-st="offline" data-key="auth.offline.reason">Desactivado: sin conexión.</p>
+  </form>
+ </div>
+</section>
+
+<!-- ================= INSTALAR ================= -->
+<section class="screen" id="s-install" hidden aria-labelledby="h-install">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-install" class="h-s" tabindex="-1" data-key="install.title">Instalar Buffalo Gym</h1><span></span></div>
+  <div data-st="loading" role="status"><p class="muted" data-key="install.detecting">Reconociendo tu dispositivo…</p><div class="skel" style="height:90px;margin-top:12px"></div><div class="skel" style="height:90px;margin-top:12px"></div></div>
+  <div data-st="empty" class="empty"><div class="art"><i data-i="check"></i></div><h2 class="h-m" data-key="install.done.title">Ya está instalada</h2><p data-key="install.done.body">Abres Buffalo Gym como app propia. No hace falta nada más.</p><button class="btn" data-go="home" data-key="install.done.cta">Ir a Hoy</button></div>
+  <div data-st="error" role="alert"><div class="notice danger"><i data-i="warn"></i><div data-dev="ios"><b data-key="install.ios.browser.title">Abre esta página en Safari</b><span data-key="install.ios.browser.body">En iPhone solo Safari puede agregar la app al inicio. Copia el enlace y pégalo en Safari.</span><button class="btn s sec" data-act="toast" data-msg="Enlace copiado (simulado)" style="margin-top:8px"><i data-i="copy" class="s"></i><span data-key="install.copyLink">Copiar enlace</span></button></div><div data-dev="android"><b data-key="install.android.fail.title">No se pudo abrir la instalación</b><span data-key="install.android.fail.body">Usa el menú de Chrome: Instalar app.</span></div></div></div>
+  <div data-st="normal offline">
+   <div class="notice" data-st="offline"><i data-i="info"></i><div data-key="install.offline">Esta guía se ve sin conexión. Para instalar, vuelve a abrir la página con señal.</div></div>
+   <div class="stack-l" style="margin-top:var(--s3)">
+    <!-- Android -->
+    <div data-dev="android">
+     <p class="muted" data-key="install.android.lead">Te detectamos en Android con Chrome.</p>
+     <button class="btn" style="margin-top:var(--s3)" data-act="toast" data-msg="Aquí Chrome muestra su ventana de instalación" data-key="install.android.cta"><i data-i="dl"></i>Instalar app</button>
+     <p class="hint" data-key="install.android.alt">Si no aparece la ventana: menú ⋮ de Chrome, luego «Instalar app».</p>
+     <ol class="stack" style="margin-top:var(--s4)"><li class="card row"><b class="num h-m" style="color:var(--primary)">1</b><span data-key="install.android.s1">Toca el menú ⋮ de Chrome, arriba a la derecha.</span></li><li class="card row"><b class="num h-m" style="color:var(--primary)">2</b><span data-key="install.android.s2">Elige «Instalar app» o «Agregar a la pantalla principal».</span></li><li class="card row"><b class="num h-m" style="color:var(--primary)">3</b><span data-key="install.android.s3">Confirma. Buffalo Gym queda en tu lista de apps.</span></li></ol>
+    </div>
+    <!-- iPhone -->
+    <div data-dev="ios">
+     <p class="muted" data-key="install.ios.lead">Te detectamos en iPhone con Safari.</p>
+     <ol class="stack" style="margin-top:var(--s3)"><li class="card row"><b class="num h-m" style="color:var(--primary)">1</b><span><span data-key="install.ios.s1">Toca el botón Compartir</span> <i data-i="share" class="s"></i><span data-key="install.ios.s1b"> en la barra de Safari.</span></span></li><li class="card row"><b class="num h-m" style="color:var(--primary)">2</b><span data-key="install.ios.s2">Baja y elige «Agregar a inicio».</span></li><li class="card row"><b class="num h-m" style="color:var(--primary)">3</b><span data-key="install.ios.s3">Toca «Agregar». Abre Buffalo Gym desde el ícono nuevo.</span></li></ol>
+     <div class="notice warn"><i data-i="warn"></i><div><b data-key="install.ios.limits.title">Qué debes saber en iPhone</b><span data-key="install.ios.limits.body">iOS puede borrar los datos guardados en el teléfono si no la instalas o no la usas por un tiempo. Sincroniza seguido y exporta tus datos de vez en cuando. Los avisos push no están disponibles.</span></div></div>
+    </div>
+    <div class="stack">
+     <button class="btn sec m" data-act="storage" data-key="storage.persist.cta">Pedir almacenamiento seguro</button>
+     <button class="btn m" data-go="home" data-key="install.next">Seguir: marcar «Mi gimnasio»</button>
+     <button class="btn txt" data-act="dismissInstall" data-key="install.dismiss">Ahora no (no vuelve a salir por 30 días)</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= HOY ================= -->
+<section class="screen" id="s-home" data-nav hidden aria-labelledby="h-home">
+ <div class="pad">
+  <div class="between">
+   <div class="row"><svg class="logo" width="40" height="40" role="img" aria-label="Buffalo Gym"><use href="#logo-s"/></svg><h1 id="h-home" class="h-s" tabindex="-1" data-key="nav.today">Hoy</h1></div>
+   <div class="row" style="gap:4px">
+    <span class="sync" data-st="normal loading empty"><i data-i="sync" class="s"></i><span data-key="sync.ok">Sincronizado</span></span>
+    <span class="sync wn" data-st="offline"><i data-i="off" class="s"></i><span data-key="sync.offline.pending.short">3 pendientes</span></span>
+    <button class="sync dg" data-st="error" data-act="retry"><i data-i="warn" class="s"></i><span data-key="sync.failed">Falló el envío · Reintentar</span></button>
+    <button class="ib" data-go="account" aria-label="Cuenta y ajustes"><i data-i="user"></i></button>
+   </div>
+  </div>
+  <div class="notice" id="resumeCard" hidden><i data-i="bar"></i><div style="flex:1"><b data-key="home.resume">Sesión en curso: Empuje A</b><span class="muted" id="resumeMeta">2 de 16 series</span></div><button class="btn s" data-go="session" data-key="home.resume.cta">Continuar</button></div>
+  <div class="notice" data-st="error" role="alert"><i data-i="warn"></i><div data-key="home.error">No se pudo sincronizar. Tus registros siguen en este teléfono.</div></div>
+  <div class="notice" data-st="normal"><i data-i="phone"></i><div style="flex:1"><b data-key="install.banner.title">Instala la app</b><span class="muted" data-key="install.banner.body">Se abre más rápido y funciona sin señal.</span><button class="btn s sec" data-go="install" style="margin-top:8px" data-key="install.banner.cta">Ver cómo</button></div></div>
+  <div data-st="loading" role="status" style="margin-top:var(--s4)"><div class="skel" style="height:210px"></div><div class="skel" style="height:56px;margin-top:12px"></div><div class="skel" style="height:56px;margin-top:12px"></div></div>
+  <div data-st="empty" class="empty"><div class="art"><i data-i="list"></i></div><h2 class="h-m" data-key="home.empty.title">Aún no tienes rutinas</h2><p data-key="home.empty.body">Crea una rutina o entrena libre y arma el día sobre la marcha.</p><button class="btn" data-go="routine-new" data-key="home.empty.create">Crear rutina</button><button class="btn sec m" data-act="startFree" data-key="home.freeSession">Entreno libre</button></div>
+  <div data-st="normal offline error">
+   <div class="card hero" style="margin-top:var(--s4)">
+    <div class="kicker" data-key="home.date">Domingo 06-12-2026</div>
+    <div class="h-xl" style="margin-top:14px" data-key="home.next.name">Empuje A</div>
+    <div class="muted" style="margin-top:6px" data-key="home.next.meta">5 ejercicios · 16 series · unos 55 min</div>
+    <button class="btn" style="margin-top:14px" data-act="start" data-key="home.start">Empezar sesión</button>
+    <button class="btn sec m" style="margin-top:8px" data-act="startFree" data-key="home.freeSession">Entreno libre</button>
+   </div>
+   <ul class="exl" style="margin-top:6px">
+    <li><span class="n">1</span><span><b>Press de banca con barra</b><small>4 series · 6 a 8 reps</small></span><span class="num w" data-kg="62.5"></span></li>
+    <li><span class="n">2</span><span><b>Press inclinado con mancuernas</b><small>3 series · 8 a 10 reps</small></span><span class="num w" data-kg="22"></span></li>
+    <li><span class="n">3</span><span><b>Press militar con mancuernas</b><small>3 series · 8 a 10 reps</small></span><span class="num w" data-kg="16"></span></li>
+   </ul>
+   <div class="week" role="img" aria-label="Semana: entrenaste lunes, martes y jueves; hoy es domingo">
+    <div class="day done">lun<b>30</b></div><div class="day done">mar<b>1</b></div><div class="day">mié<b>2</b></div><div class="day done">jue<b>3</b></div><div class="day">vie<b>4</b></div><div class="day">sáb<b>5</b></div><div class="day today">hoy<b>6</b></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= SESIÓN ================= -->
+<section class="screen full" id="s-session" hidden aria-labelledby="h-session">
+ <div class="pad">
+  <div class="between">
+   <button class="ib" data-act="minimize" aria-label="Minimizar la sesión (sigue en curso)"><i data-i="down"></i></button>
+   <div class="center"><h1 class="h-s" id="h-session" tabindex="-1" data-key="session.title">Empuje A</h1><div class="muted cap" id="sessMeta">18:42 · 2 de 16 series</div></div>
+   <button class="btn s sec" data-act="finish" data-key="session.finish">Terminar</button>
+  </div>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <div data-st="error" role="alert"><div class="notice danger"><i data-i="warn"></i><div><b data-key="session.error.storage.title">No se puede guardar en este teléfono</b><span data-key="session.error.storage">El almacenamiento está lleno o bloqueado. Lo que registres ahora podría perderse. Libera espacio o exporta la sesión.</span><button class="btn s sec" data-act="toast" data-msg="Sesión exportada (simulado)" data-key="session.error.storage.cta">Exportar sesión</button></div></div></div>
+  <div data-st="empty" class="empty"><div class="art"><i data-i="bar"></i></div><h2 class="h-m" data-key="session.empty.title">Entreno libre: aún sin ejercicios</h2><p data-key="session.empty.body">Agrega el primero y empieza a registrar.</p><button class="btn" data-sheet="pick-session" data-key="session.exercise.add">Agregar ejercicio</button></div>
+  <div data-st="normal loading error offline">
+   <div style="margin-top:14px"><div class="kicker" data-key="session.exercise.pos">Ejercicio 1 de 5</div><h2 class="h-l" style="font-size:31px;margin-top:2px" data-key="session.exercise.name">Press de banca con barra</h2><div style="font-size:13px;color:var(--warn);margin-top:4px" data-key="session.note">Nota: banco 2, agarre a un dedo de la marca.</div></div>
+   <div class="rest" id="rest" hidden>
+    <div class="ring"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="57" fill="none" stroke="var(--raised)" stroke-width="10"/><circle id="ringArc" cx="64" cy="64" r="57" fill="none" stroke="var(--primary)" stroke-width="10" stroke-linecap="round" stroke-dasharray="358" stroke-dashoffset="0" transform="rotate(-90 64 64)"/></svg><span><span id="restT">2:30</span><small id="restOf">de 2:30</small></span></div>
+    <div style="flex:1"><div class="h-s" style="margin-bottom:8px" data-key="session.rest.title">Descanso</div><div class="row" style="gap:8px"><button class="btn s sec" style="flex:1" data-act="rest" data-d="-15">-15 s</button><button class="btn s sec" style="flex:1" data-act="rest" data-d="15">+15 s</button></div><button class="btn s" style="width:100%;margin-top:8px;background:var(--text);color:var(--bg)" data-act="restSkip" data-key="session.rest.skip">Saltar descanso</button></div>
+   </div>
+   <div class="sr-only" id="restLive" role="status" style="position:absolute;left:-9999px"></div>
+   <ul class="sets" id="sets" style="margin-top:12px"></ul>
+   <div class="now" id="now">
+    <div class="between"><div class="h-s" id="nowT" data-key="session.set.label">Serie 3 de 4</div><div class="cap" style="color:var(--accent-text);font-weight:600" id="nowLast">La última vez: 62,5 kg × 7</div></div>
+    <div class="stepper" id="stW"><button class="pm" data-act="wm" aria-label="Bajar peso"><i data-i="minus"></i></button><div class="v"><input id="inW" inputmode="decimal" aria-label="Peso" aria-describedby="wErr"><small class="u"></small></div><button class="pm" data-act="wp" aria-label="Subir peso"><i data-i="plus"></i></button></div>
+    <div class="err" id="wErr" hidden><i data-i="warn" class="s"></i><span data-key="session.error.invalidNumber">Escribe un peso mayor que 0. No se guardó.</span></div>
+    <div class="row" style="margin-top:8px;gap:6px"><span class="cap muted" data-key="session.step.label">Paso:</span><div class="chips" id="stepChips" role="group" aria-label="Tamaño del paso de peso"></div></div>
+    <div class="stepper"><button class="pm" data-act="rm" aria-label="Bajar repeticiones"><i data-i="minus"></i></button><div class="v"><input id="inR" inputmode="numeric" aria-label="Repeticiones"><small data-key="session.reps.unit">reps</small></div><button class="pm" data-act="rp" aria-label="Subir repeticiones"><i data-i="plus"></i></button></div>
+    <button class="btn" style="margin-top:10px" data-act="setdone"><i data-i="check" class="l"></i><span data-key="session.set.done">Serie hecha</span></button>
+    <div class="row" style="margin-top:6px"><button class="btn txt" style="flex:1" data-act="warm" data-key="session.set.warmup">Marcar calentamiento</button><button class="btn txt" style="flex:1" data-sheet="discard" data-key="session.discard">Descartar sesión</button></div>
+   </div>
+   <div class="card" id="exDone" hidden style="margin-top:12px;text-align:center"><div class="h-m" data-key="session.exercise.done">Ejercicio completo</div><button class="btn" style="margin-top:12px" data-act="finish" data-key="session.finish.cta">Terminar sesión</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= RESUMEN ================= -->
+<section class="screen" id="s-summary" hidden aria-labelledby="h-summary">
+ <div class="pad">
+  <div class="top"><button class="ib" data-go="session" aria-label="Volver a la sesión"><i data-i="back"></i></button><h1 id="h-summary" class="h-s" tabindex="-1" data-key="summary.title">Resumen de la sesión</h1><span></span></div>
+  <div data-st="loading" role="status"><p class="muted" data-key="summary.saving">Guardando la sesión…</p><div class="skel" style="height:110px;margin-top:12px"></div><div class="skel" style="height:56px;margin-top:12px"></div><div class="skel" style="height:56px;margin-top:12px"></div></div>
+  <div data-st="empty" class="empty"><div class="art"><i data-i="bar"></i></div><h2 class="h-m" data-key="summary.empty.title">No registraste series</h2><p data-key="summary.empty.body">Puedes volver a la sesión o descartarla.</p><button class="btn" data-go="session" data-key="summary.empty.back">Volver a la sesión</button><button class="btn dangero m" data-sheet="discard" data-key="session.discard">Descartar sesión</button></div>
+  <div data-st="error" role="alert"><div class="notice danger"><i data-i="warn"></i><div><b data-key="summary.error.title">No se pudo guardar en este teléfono</b><span data-key="session.error.storage">El almacenamiento está lleno o bloqueado.</span></div></div><button class="btn m" style="margin-top:12px" data-act="retry" data-key="summary.error.retry">Reintentar</button><button class="btn sec m" style="margin-top:8px" data-act="toast" data-msg="Sesión exportada (simulado)" data-key="session.error.storage.cta">Exportar sesión</button></div>
+  <div data-st="normal offline">
+   <div class="notice ok" data-st="normal" role="status"><i data-i="sync"></i><div data-key="summary.saved">Sesión guardada.</div></div>
+   <div class="notice warn" data-st="offline" role="status"><i data-i="off"></i><div data-key="summary.saved.offline">Guardada en este teléfono. Se enviará cuando vuelva la señal.</div></div>
+   <div class="kicker" style="margin-top:var(--s4)" data-key="home.date">Domingo 06-12-2026</div>
+   <h2 class="h-l" data-key="home.next.name">Empuje A</h2>
+   <div class="stats"><div><b id="sumDur">38</b><span data-key="summary.min">minutos</span></div><div><b id="sumSets">3</b><span data-key="summary.sets">series</span></div><div><b class="w" id="sumVol" data-kg="1150" data-bare></b><span class="vu"></span><span data-key="summary.volume"> movidos</span></div></div>
+   <div class="sect" data-key="summary.records">Récords de hoy</div>
+   <div class="li"><span class="row"><i data-i="trophy" class="ic" style="color:var(--primary)"></i><span><b>Press de banca con barra</b><small data-key="summary.record.weight">Mayor peso</small></span></span><span class="num w" data-kg="65" data-x="7" style="font-size:22px"></span></div>
+   <div class="sect" data-key="summary.exercises">Ejercicios</div>
+   <ul id="sumList"></ul>
+   <button class="btn" style="margin-top:var(--s5)" data-act="saveSession" data-busy data-key="summary.save"><span class="spin"></span>Guardar y ver historial</button>
+   <button class="btn sec m" style="margin-top:8px" data-go="session" data-key="summary.edit">Corregir series</button>
+  </div>
+ </div>
+</section>
+
+<!-- ================= EJERCICIOS ================= -->
+<section class="screen" id="s-exercises" data-nav hidden aria-labelledby="h-exercises">
+ <div class="pad">
+  <div class="between"><h1 class="h-l" id="h-exercises" tabindex="-1" data-key="catalog.title">Ejercicios</h1><button class="ib on" data-go="exercise-new" aria-label="Crear ejercicio propio" style="background:var(--primary);color:var(--on-primary)"><i data-i="plus"></i></button></div>
+  <div class="field" style="margin-top:12px"><label for="q" class="lbl" style="position:absolute;left:-9999px" data-key="catalog.search.label">Buscar ejercicio</label><div class="pw"><input class="in" id="q" type="search" placeholder="Buscar por nombre o alias" data-key="catalog.search.placeholder" autocomplete="off"></div></div>
+  <div class="chips" style="margin-top:10px"><button class="chip" id="chipMy" aria-pressed="true"><i data-i="check" class="s"></i><span data-key="catalog.myGym">Mi gimnasio</span></button><button class="chip" data-act="toast" data-msg="Filtro de ejemplo">Grupo<i data-i="down" class="s"></i></button><button class="chip" data-act="toast" data-msg="Filtro de ejemplo">Equipo<i data-i="down" class="s"></i></button></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div><b data-key="catalog.error.title">La descarga quedó incompleta</b><span data-key="catalog.error.body">Mostramos lo que alcanzó a bajar.</span><button class="btn s sec" data-act="retry" data-key="catalog.error.retry">Reintentar</button></div></div>
+  <div data-st="loading" role="status"><p class="muted" style="margin-top:12px" data-key="catalog.downloading">Descargando el catálogo… 40 %</p><div class="indet"><i></i></div><div class="skel" style="height:64px;margin-top:12px"></div><div class="skel" style="height:64px;margin-top:8px"></div><div class="skel" style="height:64px;margin-top:8px"></div></div>
+  <p class="kicker" id="exCount" style="margin:12px 0 2px" aria-live="polite"></p>
+  <ul id="exList"></ul>
+  <div id="exEmpty" class="empty" hidden><div class="art"><i data-i="search"></i></div><h2 class="h-m" data-key="catalog.empty.title">No encontramos ese ejercicio</h2><p data-key="catalog.empty.body">Prueba con otro nombre o crea uno propio.</p><button class="btn m" data-act="clearFilters" data-key="catalog.empty.clear">Limpiar filtros</button><button class="btn sec m" data-go="exercise-new" data-key="catalog.empty.create">Crear ejercicio propio</button></div>
+ </div>
+</section>
+
+<!-- ================= CREAR EJERCICIO ================= -->
+<section class="screen" id="s-exercise-new" hidden aria-labelledby="h-exnew">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-exnew" class="h-s" tabindex="-1" data-key="exercise.new.title">Ejercicio propio</h1><span></span></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div data-key="exercise.error.limit">Llegaste al límite de 200 ejercicios propios. Borra alguno para crear otro.</div></div>
+  <div class="notice" data-st="offline"><i data-i="off"></i><div data-key="exercise.offline">Puedes crearlo sin señal. Se guarda aquí y se envía después.</div></div>
+  <form data-submit="exnew" novalidate>
+   <div class="field"><label for="exN" data-key="exercise.field.name">Nombre</label><input class="in" id="exN" aria-describedby="exNe" placeholder="Ej.: Remo con anillas" aria-invalid="false"><div class="err" id="exNe" hidden><i data-i="warn" class="s"></i><span data-key="exercise.error.name">Escribe un nombre.</span></div></div>
+   <div class="field"><label for="exM" data-key="exercise.field.muscle">Músculo principal</label><select class="in" id="exM" aria-describedby="exMe"><option value="">Elige uno</option><option>Pectoral</option><option>Espalda</option><option>Hombros</option><option>Bíceps</option><option>Tríceps</option><option>Cuádriceps</option><option>Isquiotibiales</option><option>Glúteos</option><option>Abdomen</option></select><div class="err" id="exMe" hidden><i data-i="warn" class="s"></i><span data-key="exercise.error.muscle">Elige el músculo principal.</span></div></div>
+   <fieldset class="field" style="border:0"><legend class="lbl" data-key="exercise.field.equipment">Equipamiento</legend><div class="chips" id="exEq"><button type="button" class="chip" aria-pressed="false">Barra</button><button type="button" class="chip" aria-pressed="false">Mancuernas</button><button type="button" class="chip" aria-pressed="false">Máquina</button><button type="button" class="chip" aria-pressed="false">Polea</button><button type="button" class="chip" aria-pressed="true">Peso corporal</button><button type="button" class="chip" aria-pressed="false">Banco</button></div><div class="err" id="exEe" hidden><i data-i="warn" class="s"></i><span data-key="exercise.error.equipment">Elige al menos un equipamiento.</span></div></fieldset>
+   <fieldset class="field" style="border:0"><legend class="lbl" data-key="exercise.field.type">Cómo se registra</legend><div class="seg" role="group" aria-label="Tipo de registro" id="exType" style="grid-auto-flow:row;grid-template-columns:1fr 1fr"><button type="button" aria-pressed="true">Peso y reps</button><button type="button" aria-pressed="false">Solo reps</button><button type="button" aria-pressed="false">Tiempo</button><button type="button" aria-pressed="false">Distancia y tiempo</button></div></fieldset>
+   <div class="field"><label for="exA" data-key="exercise.field.alias">Alias (opcional)</label><input class="in" id="exA" placeholder="Como lo dicen en tu gimnasio"><div class="hint" data-key="exercise.field.alias.hint">Sirve para encontrarlo al buscar. Solo tú lo ves.</div></div>
+   <div class="field"><label for="exO" data-key="exercise.field.note">Nota (opcional)</label><textarea class="in" id="exO" maxlength="1000" aria-describedby="exOc"></textarea><div class="hint" id="exOc" data-key="exercise.field.note.hint">Hasta 1.000 caracteres. Solo tú la ves.</div></div>
+   <button class="btn" type="submit" data-busy style="margin-top:var(--s5)"><span class="spin"></span><span data-key="exercise.save">Guardar ejercicio</span></button>
+  </form>
+ </div>
+</section>
+
+<!-- ================= RUTINAS ================= -->
+<section class="screen" id="s-routines" data-nav hidden aria-labelledby="h-routines">
+ <div class="pad">
+  <div class="between"><h1 class="h-l" id="h-routines" tabindex="-1" data-key="nav.routines">Rutinas</h1><button class="btn s" data-go="routine-new" data-key="routines.new"><i data-i="plus" class="s"></i>Nueva</button></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div><b data-key="routines.error">No se pudieron traer tus rutinas nuevas</b><span data-key="routines.error.body">Ves las que están en este teléfono.</span><button class="btn s sec" data-act="retry" data-key="common.retry">Reintentar</button></div></div>
+  <div data-st="loading" role="status"><div class="skel" style="height:74px;margin-top:12px"></div><div class="skel" style="height:74px;margin-top:8px"></div></div>
+  <div data-st="empty" class="empty"><div class="art"><i data-i="list"></i></div><h2 class="h-m" data-key="routines.empty.title">Aún no tienes rutinas</h2><p data-key="routines.empty.body">Una rutina es tu plan: ejercicios, series y descansos.</p><button class="btn" data-go="routine-new" data-key="routines.empty.cta">Crear mi primera rutina</button></div>
+  <ul id="rtList" data-st="normal offline error" style="margin-top:var(--s3)"></ul>
+ </div>
+</section>
+
+<!-- ================= CREAR / EDITAR RUTINA ================= -->
+<section class="screen" id="s-routine-edit" hidden aria-labelledby="h-reedit">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver sin guardar"><i data-i="back"></i></button><h1 id="h-reedit" class="h-s" tabindex="-1"></h1><span></span></div>
+  <div class="notice" data-st="offline"><i data-i="off"></i><div data-key="routines.offline">Puedes editar sin señal. Los cambios quedan pendientes.</div></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div data-key="routines.error.limit">Llegaste al límite de 100 rutinas.</div></div>
+  <div class="field"><label for="reN" data-key="routines.field.name">Nombre de la rutina</label><input class="in" id="reN" aria-describedby="reNe" placeholder="Ej.: Empuje A"><div class="err" id="reNe" hidden><i data-i="warn" class="s"></i><span data-key="routines.error.name">Falta el nombre de la rutina.</span></div></div>
+  <div class="sect" data-key="routines.exercises">Ejercicios</div>
+  <ol id="reList" class="stack"></ol>
+  <div class="empty" id="reEmpty" hidden style="padding:var(--s5) 0"><div class="art"><i data-i="bar"></i></div><p data-key="routines.noExercises">Esta rutina no tiene ejercicios todavía.</p></div>
+  <div class="err" id="reEe" hidden><i data-i="warn" class="s"></i><span data-key="routines.error.exercises">Agrega al menos un ejercicio.</span></div>
+  <button class="btn sec m" style="margin-top:var(--s3)" data-sheet="pick-routine" data-key="routines.addExercise"><i data-i="plus" class="s"></i>Agregar ejercicio</button>
+  <button class="btn" style="margin-top:var(--s5)" data-act="saveRoutine" data-busy data-key="routines.save"><span class="spin"></span>Guardar rutina</button>
+  <p class="hint center" data-key="routines.history.note">Cambiar o borrar una rutina no modifica tu historial.</p>
+ </div>
+</section>
+
+<!-- ================= PROGRESO ================= -->
+<section class="screen" id="s-progress" data-nav hidden aria-labelledby="h-progress">
+ <div class="pad">
+  <div class="between"><h1 class="h-l" id="h-progress" tabindex="-1" data-key="nav.progress">Progreso</h1><span class="tag">Esta semana</span></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div><b data-key="progress.error">No se pudo traer lo nuevo</b><span data-key="progress.error.body">Ves lo guardado en este teléfono.</span><button class="btn s sec" data-act="retry" data-key="common.retry">Reintentar</button></div></div>
+  <div data-st="loading" role="status"><div class="skel" style="height:80px;margin-top:12px"></div><div class="skel" style="height:56px;margin-top:8px"></div><div class="skel" style="height:56px;margin-top:8px"></div></div>
+  <div data-st="empty" class="empty"><div class="art"><i data-i="chart"></i></div><h2 class="h-m" data-key="progress.empty.title">Aún no hay sesiones</h2><p data-key="progress.empty.body">Cuando termines tu primera sesión verás aquí tus récords y tu historial.</p><button class="btn" data-go="home" data-key="progress.empty.cta">Ir a entrenar</button></div>
+  <div data-st="normal offline error">
+   <div class="stats"><div><b>3</b><span>sesiones</span></div><div><b>48</b><span>series</span></div><div><b class="w" data-kg="17235" data-bare></b><span class="vu"></span><span> movidos</span></div></div>
+   <button class="card row" style="width:100%;margin-top:var(--s4)" data-go="friends"><i data-i="users" class="l" style="color:var(--primary)"></i><span style="flex:1"><b data-key="progress.friends.title">Compararte con amigos</b><span class="muted sm" style="display:block" data-key="progress.friends.body">Solo ven lo que tú decidas compartir.</span></span><i data-i="right"></i></button>
+   <div class="sect" data-key="progress.records">Récords recientes</div>
+   <div class="li"><span class="row"><i data-i="trophy" style="color:var(--primary)"></i><span><b>Press de banca</b><small>06-12-2026</small></span></span><span class="num w" data-kg="65" data-x="7" style="font-size:21px"></span></div>
+   <div class="li"><span class="row"><i data-i="trophy" style="color:var(--primary)"></i><span><b>Sentadilla con barra</b><small>03-12-2026</small></span></span><span class="num w" data-kg="90" data-x="5" style="font-size:21px"></span></div>
+   <div class="sect" data-key="progress.history">Historial</div>
+   <div class="li"><span><b>Piernas A</b><small>03-12-2026 · 58 min · 17 series</small></span><span class="num w" data-kg="6840" style="font-size:20px"></span></div>
+   <div class="li"><span><b>Empuje A</b><small>01-12-2026 · 52 min · 16 series</small></span><span class="num w" data-kg="5415" style="font-size:20px"></span></div>
+   <div class="li"><span><b>Tirón A</b><small>30-11-2026 · 49 min · 15 series</small></span><span class="num w" data-kg="4980" style="font-size:20px"></span></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= CUENTA Y AJUSTES ================= -->
+<section class="screen" id="s-account" hidden aria-labelledby="h-account">
+ <div class="pad">
+  <div class="top"><button class="ib" data-go="home" aria-label="Volver a Hoy"><i data-i="back"></i></button><h1 id="h-account" class="h-s" tabindex="-1" data-key="account.title">Cuenta y ajustes</h1><span></span></div>
+  <div data-st="loading" role="status"><div class="skel" style="height:72px"></div><div class="skel" style="height:120px;margin-top:12px"></div><div class="skel" style="height:200px;margin-top:12px"></div></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div><b data-key="account.error.title">No se pudo guardar el cambio</b><span data-key="account.error.body">Volvimos a la configuración anterior. Prueba de nuevo.</span></div></div>
+  <div class="notice warn" data-st="offline"><i data-i="off"></i><div data-key="account.offline">Sin conexión: tus ajustes se guardan aquí y se envían después. Borrar la cuenta necesita conexión.</div></div>
+  <div data-st="normal offline error empty">
+   <div class="card row" style="margin-top:var(--s3)"><span class="ib" style="background:var(--raised)"><i data-i="user"></i></span><span style="flex:1"><b>Nico</b><span class="muted sm" style="display:block">@nico</span></span><span class="tag pr" data-role="owner" data-key="account.role.owner">Dueño</span><span class="tag" data-role="member" data-key="account.role.member">Miembro</span></div>
+
+   <div class="sect" data-key="account.units">Unidad de peso</div>
+   <div class="seg" role="group" aria-label="Unidad de peso" id="unitSeg"><button data-act="unit" data-unit="kg" aria-pressed="true">kg</button><button data-act="unit" data-unit="lb" aria-pressed="false">lb</button></div>
+   <p class="hint" id="unitHint" data-key="account.units.hint">100 kg = 220,5 lb. Tu historial no cambia: solo cómo se muestra.</p>
+   <p class="hint" id="unitStep" data-key="account.units.steps">Pasos del peso: 1,25, 2,5 y 5 kg.</p>
+
+   <div class="sect" data-key="account.theme">Apariencia</div>
+   <div class="seg" role="group" aria-label="Tema" id="themeSeg"><button data-act="theme" data-theme="dark" aria-pressed="true">Oscuro</button><button data-act="theme" data-theme="light" aria-pressed="false">Claro</button></div>
+
+   <div class="sect" data-key="account.social">Amigos</div>
+   <div class="menu">
+    <button class="li" data-go="friends"><i data-i="users"></i><span><b data-key="friends.title">Amigos y conexiones</b><small data-key="account.friends.sub">1 solicitud pendiente</small></span><i data-i="right"></i></button>
+   </div>
+   <div class="sect" data-key="account.device">Este teléfono</div>
+   <div class="menu">
+    <button class="li" data-go="install"><i data-i="phone"></i><span><b data-key="install.title">Instalar Buffalo Gym</b><small data-key="account.install.sub">Guía para tu dispositivo</small></span><i data-i="right"></i></button>
+    <button class="li" data-go="devices"><i data-i="lock"></i><span><b data-key="devices.title">Mis dispositivos</b><small data-key="account.devices.sub">2 dispositivos</small></span><i data-i="right"></i></button>
+   </div>
+   <div class="sect" data-key="account.data">Mis datos</div>
+   <div class="menu">
+    <button class="li" data-act="export"><i data-i="dl"></i><span><b data-key="account.export">Exportar mis datos</b><small id="expSub" data-key="account.export.sub">JSON y CSV</small></span><i data-i="right"></i></button>
+    <button class="li" data-go="privacy"><i data-i="info"></i><span><b data-key="privacy.title">Privacidad y términos</b><small data-key="account.privacy.sub">Qué se guarda y quién lo ve</small></span><i data-i="right"></i></button>
+   </div>
+   <div data-role="owner">
+    <div class="sect" data-key="account.admin">Administración</div>
+    <div class="menu"><button class="li" data-go="admin"><i data-i="users"></i><span><b data-key="admin.title">Invitaciones y usuarios</b><small data-key="account.admin.sub">7 de 10 cuentas</small></span><i data-i="right"></i></button></div>
+   </div>
+   <div class="sect" data-key="account.session">Sesión</div>
+   <button class="btn sec m" data-act="logout" data-key="account.logout">Cerrar sesión</button>
+   <button class="btn dangero m" style="margin-top:var(--s3)" data-sheet="delete" data-key="account.delete">Borrar mi cuenta</button>
+   <p class="hint" data-st="offline" data-key="account.delete.offline">Borrar la cuenta requiere conexión.</p>
+   <p class="hint center" style="margin-top:var(--s5)">Buffalo Gym · versión de ejemplo 0.0.0</p>
+  </div>
+ </div>
+</section>
+
+<!-- ================= MIS DISPOSITIVOS ================= -->
+<section class="screen" id="s-devices" hidden aria-labelledby="h-devices">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-devices" class="h-s" tabindex="-1" data-key="devices.title">Mis dispositivos</h1><span></span></div>
+  <div data-st="loading" role="status"><div class="skel" style="height:130px"></div><div class="skel" style="height:130px;margin-top:12px"></div></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div data-key="devices.error">No se pudo traer la lista. Ves este teléfono.</div></div>
+  <div class="notice" data-st="offline"><i data-i="off"></i><div data-key="devices.offline">Sin conexión: ves solo lo que sabe este teléfono.</div></div>
+  <div data-st="normal offline error empty">
+   <ul class="stack" style="margin-top:var(--s3)">
+    <li class="card"><div class="between"><b class="h-s">Mi Pixel</b><span class="tag pr" data-key="devices.current">Este dispositivo</span></div><dl class="sm muted" style="margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px"><dt>Tipo</dt><dd>Teléfono</dd><dt>Sistema</dt><dd>Android 15</dd><dt>Instalada</dt><dd>Sí</dd><dt>Última sincronización</dt><dd>hoy 18:05</dd><dt>Pendientes</dt><dd>0</dd></dl><div class="row" style="margin-top:8px"><button class="btn s sec" data-act="toast" data-msg="Cambiar nombre (ejemplo)" data-key="devices.rename">Cambiar nombre</button><button class="btn s sec" data-act="toast" data-msg="Corregir tipo o sistema (ejemplo)" data-key="devices.fix">Corregir tipo</button></div></li>
+    <li class="card"><div class="between"><b class="h-s">iPad del living</b></div><dl class="sm muted" style="margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px"><dt>Tipo</dt><dd>Computador (mal reconocido)</dd><dt>Sistema</dt><dd>macOS</dd><dt>Instalada</dt><dd>No</dd><dt>Última sincronización</dt><dd>hace 14 días</dd><dt>Pendientes</dt><dd>5</dd></dl><div class="notice warn"><i data-i="warn"></i><div data-key="devices.stale">Hace más de 7 días que no sincroniza. Ábrela con señal para enviar sus 5 cambios.</div></div><div class="row" style="margin-top:8px"><button class="btn s sec" data-act="toast" data-msg="Corregir tipo o sistema (ejemplo)" data-key="devices.fix">Corregir tipo</button></div></li>
+   </ul>
+   <p class="hint" data-key="devices.note">Cerrar sesión a distancia llegará más adelante.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ================= PRIVACIDAD ================= -->
+<section class="screen" id="s-privacy" hidden aria-labelledby="h-privacy">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-privacy" class="h-s" tabindex="-1" data-key="privacy.title">Privacidad y términos</h1><span></span></div>
+  <div class="notice warn"><i data-i="info"></i><div>Texto de relleno. El contenido legal lo redacta <code>legal</code> y lo revisa una persona antes de usarse.</div></div>
+  <div class="sect" data-key="legal.privacy.summary.title">Qué datos se guardan</div>
+  <p class="muted" data-key="legal.privacy.summary.body">{legal.privacy.summary}: tu nombre visible, usuario, entrenamientos, rutinas, notas, tus dispositivos y lo que compartes con tus amigos.</p>
+  <div class="sect" data-key="legal.privacy.who.title">Quién puede verlos</div>
+  <p class="muted" data-key="legal.privacy.who.body">{legal.privacy.who}: solo las conexiones que tú autorizas. El dueño, como administrador técnico, puede tener acceso técnico a la base de datos.</p>
+  <div class="sect" data-key="legal.terms.title">Aceptación registrada</div>
+  <div class="li"><span><b>Términos de uso</b><small>Versión {v} · aceptados el 06-12-2026</small></span></div>
+  <div class="li"><span><b>Aviso de privacidad</b><small>Versión {v} · aceptado el 06-12-2026</small></span></div>
+  <div class="li"><span><b>Mayoría de edad declarada</b><small>06-12-2026</small></span></div>
+ </div>
+</section>
+
+<!-- ================= ADMINISTRACIÓN ================= -->
+<section class="screen" id="s-admin" hidden aria-labelledby="h-admin">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-admin" class="h-s" tabindex="-1" data-key="admin.title">Invitaciones y usuarios</h1><span></span></div>
+  <div data-role="member"><div class="empty"><div class="art"><i data-i="lock"></i></div><h2 class="h-m" data-key="admin.denied.title">Solo el dueño puede ver esto</h2><p data-key="admin.denied.body">Si necesitas algo, pídeselo a quien administra Buffalo Gym.</p><button class="btn" data-go="home" data-key="common.back.home">Volver a Hoy</button></div></div>
+  <div data-role="owner">
+   <div class="notice warn" data-st="offline"><i data-i="off"></i><div data-key="admin.offline">La administración necesita conexión.</div></div>
+   <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div><b data-key="admin.error">No se pudo cargar la lista</b><button class="btn s sec" data-act="retry" data-key="common.retry">Reintentar</button></div></div>
+   <div class="card" style="margin-top:var(--s3)" data-st="normal offline error empty loading"><div class="between"><span><b data-key="admin.cap.label">Cuentas activas</b><span class="muted sm" style="display:block" data-key="admin.cap.hint">Tope máximo, configurable</span></span><span class="num h-m" id="capTxt">7 de 10</span></div><div class="row" style="margin-top:8px"><button class="btn s sec" data-act="cap" data-d="-1" aria-label="Bajar el tope" data-needs-net><i data-i="minus" class="s"></i></button><button class="btn s sec" data-act="cap" data-d="1" aria-label="Subir el tope" data-needs-net><i data-i="plus" class="s"></i></button><span class="muted sm">Tope</span></div></div>
+   <div class="seg" role="tablist" aria-label="Administración" style="margin-top:var(--s4)"><button role="tab" id="tb-inv" aria-selected="true" aria-controls="pn-inv" data-tab="adm">Invitaciones</button><button role="tab" id="tb-usr" aria-selected="false" aria-controls="pn-usr" data-tab="adm">Usuarios</button><button role="tab" id="tb-lim" aria-selected="false" aria-controls="pn-lim" data-tab="adm">Límites</button></div>
+   <div data-st="loading" role="status"><div class="skel" style="height:64px;margin-top:12px"></div><div class="skel" style="height:64px;margin-top:8px"></div><div class="skel" style="height:64px;margin-top:8px"></div></div>
+   <div data-st="normal offline error empty">
+    <div role="tabpanel" id="pn-inv" aria-labelledby="tb-inv" data-tabgroup="adm">
+     <button class="btn m" style="margin-top:var(--s3)" data-sheet="invite-new" data-needs-net data-key="admin.invite.new"><i data-i="plus" class="s"></i>Nueva invitación</button>
+     <div data-st="empty" class="empty"><div class="art"><i data-i="link"></i></div><h2 class="h-m" data-key="admin.invite.empty.title">Aún no invitaste a nadie</h2><p data-key="admin.invite.empty.body">Crea una invitación y compártela por tu mensajería. Sirve una vez y dura 7 días.</p></div>
+     <ul data-st="normal offline error" id="invList"></ul>
+     <p class="hint" data-key="admin.invite.limit">Hasta 5 invitaciones pendientes a la vez.</p>
+    </div>
+    <div role="tabpanel" id="pn-usr" aria-labelledby="tb-usr" data-tabgroup="adm" hidden>
+     <div data-st="empty" class="empty"><p data-key="admin.users.empty">Solo estás tú por ahora.</p></div>
+     <ul data-st="normal offline error" id="usrList"></ul>
+     <p class="hint" data-key="admin.users.note">Ves quién tiene cuenta, no sus entrenamientos.</p>
+    </div>
+    <div role="tabpanel" id="pn-lim" aria-labelledby="tb-lim" data-tabgroup="adm" hidden>
+     <ul style="margin-top:var(--s3)"><li class="li"><span data-key="admin.limit.exercises">Ejercicios propios por persona</span><span class="num h-s">200</span></li><li class="li"><span data-key="admin.limit.routines">Rutinas por persona</span><span class="num h-s">100</span></li><li class="li"><span data-key="admin.limit.note">Largo de las notas</span><span class="num h-s">1.000</span></li><li class="li"><span data-key="admin.limit.invites">Invitaciones pendientes</span><span class="num h-s">5</span></li></ul>
+     <p class="hint" data-key="admin.limit.hint">Se cambian en la configuración del servidor, no desde la app.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= AMIGOS ================= -->
+<section class="screen" id="s-friends" hidden aria-labelledby="h-friends">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-friends" class="h-s" tabindex="-1" data-key="friends.title">Amigos y conexiones</h1><span></span></div>
+  <div class="notice warn" data-st="offline"><i data-i="off"></i><div data-key="friends.offline">Las conexiones necesitan conexión. Este teléfono no guarda datos de otras personas.</div></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div><b data-key="friends.error">No se pudo traer tus conexiones</b><button class="btn s sec" data-act="retry" data-key="common.retry">Reintentar</button></div></div>
+  <div data-st="loading" role="status"><div class="skel" style="height:96px;margin-top:12px"></div><div class="skel" style="height:72px;margin-top:8px"></div></div>
+  <div data-st="empty" class="empty"><div class="art"><i data-i="users"></i></div><h2 class="h-m" data-key="friends.empty.title">Aún no te conectas con nadie</h2><p data-key="friends.empty.body">Invita a un amigo por su nombre de usuario. No se comparte nada hasta que cada uno lo decida.</p><button class="btn" data-sheet="friend-invite" data-needs-net data-key="friends.invite">Invitar a un amigo</button></div>
+  <div data-st="normal offline error">
+   <button class="btn m" style="margin-top:var(--s3)" data-sheet="friend-invite" data-needs-net data-key="friends.invite"><i data-i="plus" class="s"></i>Invitar a un amigo</button>
+   <div class="sect" data-key="friends.requests">Solicitudes</div>
+   <div class="card"><b>Camila quiere conectarse contigo</b><p class="muted sm" style="margin:4px 0 8px" data-key="friends.request.body">Antes de aceptar, mira qué implica.</p><button class="btn s" data-sheet="friend-accept" data-key="friends.request.review">Revisar solicitud</button></div>
+   <div class="sect" data-key="friends.connected">Conectados</div>
+   <ul class="menu">
+    <li><button class="li" data-go="friend"><span><b>María</b><small data-key="friends.row.sees">Ves: récords · Te ve: récords</small></span><i data-i="right"></i></button></li>
+    <li><button class="li" data-go="friend"><span><b>Pedro</b><small data-key="friends.row.none">Aún no comparten nada</small></span><i data-i="right"></i></button></li>
+   </ul>
+   <div class="sect" data-key="friends.sent">Invitaciones enviadas</div>
+   <div class="li"><span><b>@javier</b><small data-key="friends.sent.waiting">Esperando respuesta</small></span><button class="btn s sec" data-act="toast" data-msg="Invitación cancelada" data-key="friends.sent.cancel">Cancelar</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= CONTROL DE LO QUE VE UN AMIGO ================= -->
+<section class="screen" id="s-friend" hidden aria-labelledby="h-friend">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-friend" class="h-s" tabindex="-1">María</h1><span></span></div>
+  <div class="notice warn" data-st="offline"><i data-i="off"></i><div data-key="friend.offline">Sin conexión: no puedes cambiar lo que compartes. Se hace en línea para que el cambio llegue enseguida.</div></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div><b data-key="friend.error">No se pudo guardar el cambio</b><span data-key="friend.error.body">Lo que comparte no cambió. Prueba de nuevo.</span></div></div>
+  <div data-st="loading" role="status"><div class="skel" style="height:140px;margin-top:12px"></div><div class="skel" style="height:140px;margin-top:8px"></div></div>
+  <div data-st="empty" class="empty"><div class="art"><i data-i="eye"></i></div><h2 class="h-m" data-key="friend.empty.title">No compartes nada con María</h2><p data-key="friend.empty.body">Por defecto no ve nada. Si quieres, activa lo que prefieras.</p><button class="btn" data-act="shareAll" data-needs-net data-key="friend.empty.cta">Elegir qué compartir</button></div>
+  <div data-st="normal offline error">
+   <p class="muted" style="margin-top:var(--s2)" data-key="friend.lead">Tú decides qué ve María. Puedes cambiarlo o retirarlo cuando quieras.</p>
+   <div class="sect" data-key="friend.sees.you">Lo que María ve de ti</div>
+   <div class="card">
+    <div class="between"><span><b data-key="share.records">Récords</b><span class="muted sm" style="display:block" data-key="share.records.hint">Tu mayor peso y tus mejores repeticiones por ejercicio.</span></span></div>
+    <button class="sw" role="switch" aria-checked="true" data-share="rec" data-needs-net style="margin-top:6px"><span class="trk"><i data-i="check"></i></span><span class="swl">Compartido</span></button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:8px 0">
+    <div class="between"><span><b data-key="share.consistency">Constancia</b><span class="muted sm" style="display:block" data-key="share.consistency.hint">Cuántas sesiones haces por semana, últimas 4 semanas.</span></span></div>
+    <button class="sw" role="switch" aria-checked="false" data-share="con" data-needs-net style="margin-top:6px"><span class="trk"><i data-i="check"></i></span><span class="swl">No compartido</span></button>
+   </div>
+   <details class="card" style="margin-top:var(--s3)"><summary class="between" style="min-height:44px;cursor:pointer"><b data-key="share.hide.title">Ocultar ejercicios concretos</b><i data-i="down" class="s"></i></summary>
+    <ul id="hideList"></ul></details>
+   <div class="notice"><i data-i="lock"></i><div><b data-key="share.never.title">Nunca se comparte</b><span data-key="share.never.body">Notas, alias, ejercicios propios, peso corporal ni el detalle de tus sesiones.</span></div></div>
+   <p class="hint" data-key="share.delay">María ve el cambio en su próxima consulta (hasta 60 segundos).</p>
+   <div class="sect" data-key="friend.sees.her">Lo que tú ves de María</div>
+   <div class="card"><div class="between"><span data-key="share.records">Récords</span><span class="tag ok"><i data-i="check" class="s"></i><span>Compartido contigo</span></span></div><div class="between" style="margin-top:8px"><span data-key="share.consistency">Constancia</span><span class="tag"><i data-i="minus" class="s"></i><span>No compartido contigo</span></span></div></div>
+   <button class="btn m" style="margin-top:var(--s4)" data-go="compare" data-key="friend.compare">Comparar con María</button>
+   <div class="sect" data-key="friend.stop.title">Dejar de compartir</div>
+   <button class="btn dangero m" data-sheet="friend-revoke" data-needs-net data-key="friend.stop">Dejar de compartir o eliminar la conexión</button>
+  </div>
+ </div>
+</section>
+
+<!-- ================= COMPARAR ================= -->
+<section class="screen" id="s-compare" hidden aria-labelledby="h-compare">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-compare" class="h-s" tabindex="-1" data-key="compare.title">Tú y María</h1><span></span></div>
+  <div class="notice warn" data-st="offline" role="status"><i data-i="off"></i><div data-key="compare.offline">Comparar necesita conexión. Este teléfono no guarda datos de otras personas.</div></div>
+  <div data-st="loading" role="status"><p class="muted" data-key="compare.loading">Consultando lo que María compartió…</p><div class="skel" style="height:100px;margin-top:12px"></div><div class="skel" style="height:140px;margin-top:8px"></div></div>
+  <div data-st="error" role="alert"><div class="notice danger"><i data-i="warn"></i><div><div data-vg="cmpErr" data-v="fail"><b data-key="compare.error.title">No se pudo consultar</b><span data-key="compare.error.body">Revisa tu conexión y prueba de nuevo.</span><button class="btn s sec" data-act="retry" data-key="common.retry">Reintentar</button></div><div data-vg="cmpErr" data-v="stopped"><b data-key="compare.stopped.title">María dejó de compartir</b><span data-key="compare.stopped.body">Ya no puedes ver sus datos. Tus datos siguen siendo solo tuyos.</span></div></div></div>
+   <div class="demo"><label for="cmpVar">Caso (solo prototipo)</label><select id="cmpVar" data-vgsel="cmpErr"><option value="fail">Falló la consulta</option><option value="stopped">Dejó de compartir</option></select></div></div>
+  <div data-st="empty" class="empty"><div class="art"><i data-i="chart"></i></div><h2 class="h-m" data-key="compare.empty.title">Sin datos para comparar</h2><p data-key="compare.empty.body">Aún no hay datos de este ejercicio para comparar.</p><button class="btn sec m" data-act="back" data-key="common.back">Volver</button></div>
+  <div data-st="normal">
+   <div class="seg" role="tablist" aria-label="Qué comparar" style="margin-top:var(--s3)"><button role="tab" id="tb-ex" aria-selected="true" aria-controls="pn-ex" data-tab="cmp">Por ejercicio</button><button role="tab" id="tb-gen" aria-selected="false" aria-controls="pn-gen" data-tab="cmp">Constancia</button></div>
+   <div role="tabpanel" id="pn-ex" aria-labelledby="tb-ex" data-tabgroup="cmp">
+    <div class="field"><label for="cmpEx" data-key="compare.exercise">Ejercicio</label><select class="in" id="cmpEx"><option>Press de banca con barra</option><option>Sentadilla con barra</option></select></div>
+    <div class="vs" style="margin-top:var(--s4)"><div class="card"><span class="cap muted" data-key="compare.you">Tú</span><span class="num w" data-kg="65" data-x="7"></span><span class="cap muted" data-key="compare.best">Tu mejor marca</span></div><div class="card"><span class="cap muted">María</span><span class="num w" data-kg="70" data-x="5"></span><span class="cap muted" data-key="compare.best">Su mejor marca</span></div></div>
+    <div class="sect" data-key="compare.maxweight">Mayor peso</div>
+    <div class="cmp" role="img" aria-label="Mayor peso: tú 65 kilos, María 70 kilos"><span class="cap">Tú</span><div class="val"><div class="bar" style="width:64%"></div><span class="num w" data-kg="65"></span></div><span class="cap">María</span><div class="val"><div class="bar f" style="width:69%"></div><span class="num w" data-kg="70"></span></div></div>
+    <div class="sect" data-key="compare.repsByWeight">Más repeticiones por peso</div>
+    <table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr class="muted"><th scope="col" style="text-align:left;padding:6px 0">Peso</th><th scope="col" style="text-align:right">Tú</th><th scope="col" style="text-align:right">María</th></tr></thead><tbody>
+     <tr style="border-top:1px solid var(--line)"><th scope="row" style="text-align:left;padding:10px 0;font-weight:600" class="w" data-kg="60" data-bare></th><td class="num" style="text-align:right;font-size:20px">10</td><td class="num" style="text-align:right;font-size:20px">12</td></tr>
+     <tr style="border-top:1px solid var(--line)"><th scope="row" style="text-align:left;padding:10px 0;font-weight:600" class="w" data-kg="65" data-bare></th><td class="num" style="text-align:right;font-size:20px">7</td><td class="num" style="text-align:right;font-size:20px">8</td></tr>
+     <tr style="border-top:1px solid var(--line)"><th scope="row" style="text-align:left;padding:10px 0;font-weight:600" class="w" data-kg="70" data-bare></th><td style="text-align:right" class="muted">sin dato</td><td class="num" style="text-align:right;font-size:20px">5</td></tr></tbody></table>
+    <p class="hint">Peso en <span class="u"></span>. Los calentamientos no cuentan. Los valores de María se muestran en tu unidad.</p>
+   </div>
+   <div role="tabpanel" id="pn-gen" aria-labelledby="tb-gen" data-tabgroup="cmp" hidden>
+    <div class="sect" data-key="compare.weekly">Sesiones por semana, últimas 4 semanas</div>
+    <div class="cmp" style="grid-template-columns:96px 1fr" role="img" aria-label="Sesiones por semana. Semana del 9: tú 3, María 2. Semana del 16: tú 3, María 4. Semana del 23: tú 4, María 3. Semana del 30: tú 3, María 3.">
+     <span class="cap">9-11 · Tú</span><div class="val"><div class="bar" style="width:45%"></div><span class="num">3</span></div><span class="cap">9-11 · María</span><div class="val"><div class="bar f" style="width:30%"></div><span class="num">2</span></div>
+     <span class="cap">16-11 · Tú</span><div class="val"><div class="bar" style="width:45%"></div><span class="num">3</span></div><span class="cap">16-11 · María</span><div class="val"><div class="bar f" style="width:60%"></div><span class="num">4</span></div>
+     <span class="cap">23-11 · Tú</span><div class="val"><div class="bar" style="width:60%"></div><span class="num">4</span></div><span class="cap">23-11 · María</span><div class="val"><div class="bar f" style="width:45%"></div><span class="num">3</span></div>
+     <span class="cap">30-11 · Tú</span><div class="val"><div class="bar" style="width:45%"></div><span class="num">3</span></div><span class="cap">30-11 · María</span><div class="val"><div class="bar f" style="width:45%"></div><span class="num">3</span></div>
+    </div>
+    <p class="hint" data-key="compare.weekly.hint">Semanas desde el lunes. La barra rayada es María.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+ </main>
+ <nav class="tabs" id="tabs" aria-label="Principal" hidden>
+  <button class="tab" data-go="home" data-tabfor="home"><i data-i="home"></i><span data-key="nav.today">Hoy</span></button>
+  <button class="tab" data-go="exercises" data-tabfor="exercises"><i data-i="bar"></i><span data-key="nav.exercises">Ejercicios</span></button>
+  <button class="tab" data-go="routines" data-tabfor="routines"><i data-i="list"></i><span data-key="nav.routines">Rutinas</span></button>
+  <button class="tab" data-go="progress" data-tabfor="progress"><i data-i="chart"></i><span data-key="nav.progress">Progreso</span></button>
+ </nav>
+ <div id="sheet" hidden><div id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="grab" aria-hidden="true"></div><div id="sheetBody"></div></div></div>
+ <div id="toast" role="status" hidden></div>
+</div>
+</div>
+</div>
+
+<!-- ================= Hojas inferiores (plantillas) ================= -->
+<template id="t-discard"><h2 id="sheetTitle" data-key="session.discard.title">¿Descartar la sesión?</h2><p class="muted" data-key="session.discard.confirm">Se perderán las series registradas. No se puede deshacer.</p><button class="btn" data-act="close" data-key="session.discard.keep">Seguir entrenando</button><button class="btn dangero m" data-act="discard" data-key="session.discard.cta">Descartar</button></template>
+<template id="t-logout"><h2 id="sheetTitle" data-key="logout.title">¿Cerrar sesión?</h2><p class="muted" data-key="logout.body">Tus datos quedan guardados y los verás al volver a ingresar.</p><button class="btn" data-act="close" data-key="common.cancel">Cancelar</button><button class="btn sec m" data-act="doLogout" data-key="logout.cta">Cerrar sesión</button></template>
+<template id="t-logout-pending"><h2 id="sheetTitle" data-key="logout.pending.title">Tienes cambios sin enviar</h2><p class="muted" data-key="logout.pending.body">3 cambios no se han sincronizado. Si cierras sesión ahora, se perderán.</p><button class="btn" data-act="close" data-key="logout.pending.keep">Esperar y sincronizar</button><button class="btn dangero m" data-act="doLogout" data-key="logout.pending.discard">Cerrar sesión y descartar 3 cambios</button></template>
+<template id="t-delete"><h2 id="sheetTitle" data-key="account.delete.title">Borrar mi cuenta</h2>
+ <div data-role="owner"><div class="notice danger"><i data-i="warn"></i><div data-key="account.delete.owner">Eres el dueño y hay otras personas con cuenta. Antes de borrar la tuya, traspasa el rol de dueño.</div></div><button class="btn m" data-sheet="transfer" data-needs-net data-key="account.delete.transfer">Traspasar el rol de dueño</button></div>
+ <div data-role="member"><p class="muted" data-key="account.delete.body">Se borrarán tus datos del servidor y de este teléfono, y tus conexiones. No se puede deshacer. Exporta tus datos antes si los quieres.</p>
+  <div class="field"><label for="delU" data-key="account.delete.confirmLabel">Escribe tu usuario para confirmar</label><input class="in" id="delU" autocapitalize="none" placeholder="nico" data-delconfirm></div>
+  <button class="btn danger" id="delBtn" aria-disabled="true" data-act="doDelete" data-needs-net style="margin-top:12px" data-key="account.delete.cta">Borrar para siempre</button></div>
+ <p class="hint" data-st="offline" data-key="account.delete.offline">Borrar la cuenta requiere conexión.</p>
+ <button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
+<template id="t-transfer"><h2 id="sheetTitle" data-key="admin.transfer.title">Traspasar el rol de dueño</h2><p class="muted" data-key="admin.transfer.body">La otra persona será la dueña y tú pasarás a ser miembro.</p><div class="field"><label for="trU" data-key="admin.transfer.pick">Elige a quién</label><select class="in" id="trU"><option>María (@maria)</option><option>Camila (@camila)</option></select></div><button class="btn danger" style="margin-top:12px" data-act="toast" data-msg="Rol traspasado (simulado)" data-key="admin.transfer.cta">Traspasar</button><button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
+<template id="t-pick-routine"><h2 id="sheetTitle" data-key="picker.title">Agregar ejercicio</h2><p class="hint" data-key="picker.hint">Tus favoritos y los que más usas, primero.</p><ul class="menu" id="pickList"></ul><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
+<template id="t-pick-session"><h2 id="sheetTitle" data-key="picker.title">Agregar ejercicio</h2><p class="hint" data-key="picker.hint">Tus favoritos y los que más usas, primero.</p><ul class="menu" id="pickListS"></ul><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
+<template id="t-routine-menu"><h2 id="sheetTitle" data-key="routines.menu.title">Rutina</h2><ul class="menu"><li><button class="li" data-act="rtEdit"><i data-i="list"></i><b data-key="routines.edit">Editar</b><span></span></button></li><li><button class="li" data-act="rtDup"><i data-i="copy"></i><b data-key="routines.duplicate">Duplicar</b><span></span></button></li><li><button class="li" data-sheet="routine-delete" style="color:var(--danger)"><i data-i="trash" style="color:var(--danger)"></i><b data-key="routines.delete">Eliminar</b><span></span></button></li></ul><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
+<template id="t-routine-delete"><h2 id="sheetTitle" data-key="routines.delete.title">¿Eliminar la rutina?</h2><p class="muted" data-key="routines.delete.body">Tu historial no cambia. Podrás deshacerlo unos segundos.</p><button class="btn danger" data-act="rtDel" data-key="routines.delete.cta">Eliminar</button><button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
+<template id="t-invite-new"><h2 id="sheetTitle" data-key="admin.invite.new.title">Nueva invitación</h2><div id="invForm"><div class="field"><label for="invExp" data-key="admin.invite.expiry">Dura</label><select class="in" id="invExp"><option>7 días (recomendado)</option><option>3 días</option><option>14 días</option></select></div><p class="hint" data-key="admin.invite.once">Sirve una sola vez. La persona deberá aceptar los términos.</p><button class="btn" data-act="invCreate" style="margin-top:12px" data-key="admin.invite.create">Crear invitación</button></div>
+ <div id="invDone" hidden><p class="muted" data-key="admin.invite.shown">Cópiala ahora y envíala por tu mensajería. No se vuelve a mostrar completa.</p><div class="keybox" id="invCode">bg-7Kq2-X9mP</div><button class="btn m" style="margin-top:12px" data-act="toast" data-keep data-msg="Copiado (simulado)" data-key="common.copy"><i data-i="copy" class="s"></i>Copiar</button></div>
+ <button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
+<template id="t-reset-pwd"><h2 id="sheetTitle" data-key="admin.reset.title">Restablecer contraseña</h2><div id="rpForm"><p class="muted" data-key="admin.reset.body">Se cerrarán las sesiones de esta persona y deberá cambiar la clave al ingresar.</p><button class="btn" data-act="rpDo" style="margin-top:12px" data-key="admin.reset.cta">Restablecer</button></div><div id="rpDone" hidden><p class="muted" data-key="admin.reset.shown">Clave temporal. Se muestra una sola vez.</p><div class="keybox">Tz7-Kq4-Ma9</div><button class="btn m" style="margin-top:12px" data-act="toast" data-keep data-msg="Copiado (simulado)" data-key="common.copy"><i data-i="copy" class="s"></i>Copiar</button></div><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
+<template id="t-deactivate"><h2 id="sheetTitle" data-key="admin.deactivate.title">¿Desactivar la cuenta?</h2><p class="muted" data-key="admin.deactivate.body">No podrá ingresar. Sus datos se conservan hasta que se borren a pedido.</p><button class="btn danger" data-act="toast" data-msg="Cuenta desactivada (simulado)" data-key="admin.deactivate.cta">Desactivar</button><button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
+<template id="t-friend-invite"><h2 id="sheetTitle" data-key="friends.invite.title">Invitar a un amigo</h2><p class="muted" data-key="friends.invite.body">Escribe su nombre de usuario. Si acepta, podrán elegir qué compartir. Por defecto no se comparte nada.</p><div class="field"><label for="fiU" data-key="friends.invite.field">Nombre de usuario</label><input class="in" id="fiU" autocapitalize="none" placeholder="@usuario"></div><button class="btn" style="margin-top:12px" data-act="toast" data-msg="Invitación enviada (simulado)" data-needs-net data-key="friends.invite.cta">Enviar invitación</button><button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
+<template id="t-friend-accept"><h2 id="sheetTitle" data-key="friends.accept.title">Camila quiere conectarse</h2><p class="muted" data-key="friends.accept.body">Si aceptas, ustedes podrán ver lo que cada uno decida compartir.</p><ul class="stack" style="margin-top:12px"><li class="notice"><i data-i="eye"></i><div data-key="friends.accept.can">Camila podrá ver, solo si tú lo activas: tus récords y tu constancia.</div></li><li class="notice"><i data-i="lock"></i><div data-key="friends.accept.never">Nunca verá tus notas, alias, ejercicios propios, peso corporal ni el detalle de tus sesiones.</div></li><li class="notice"><i data-i="check"></i><div data-key="friends.accept.default">Al aceptar, no se comparte nada. Tú eliges después, y puedes retirarlo cuando quieras.</div></li></ul><button class="btn" style="margin-top:12px" data-act="toast" data-msg="Conexión aceptada (simulado)" data-needs-net data-key="friends.accept.cta">Aceptar conexión</button><button class="btn dangero m" data-act="toast" data-msg="Solicitud rechazada" data-key="friends.accept.reject">Rechazar</button></template>
+<template id="t-friend-revoke"><h2 id="sheetTitle" data-key="friend.revoke.title">Dejar de compartir con María</h2><p class="muted" data-key="friend.revoke.body">María dejará de ver tus datos desde su próxima consulta y recibirá un aviso neutro. No guarda nada tuyo en su teléfono.</p><button class="btn danger" data-act="toast" data-msg="Dejaste de compartir con María (simulado)" data-needs-net data-key="friend.revoke.all">Dejar de compartir todo</button><button class="btn dangero m" data-act="toast" data-msg="Conexión eliminada (simulado)" data-needs-net data-key="friend.revoke.remove">Eliminar la conexión</button><button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KG=0.45359237;
+const S={screen:'login',st:'normal',theme:'dark',unit:'kg',role:'owner',device:'android',regMode:'invite',rtMode:'edit',
+ active:false,warm:false,kg:62.5,reps:7,step:1,sets:[],total:4,restEnd:0,restTot:150,restOn:false,restDone:false,
+ rt:[],pw:0};
+const ALIAS={setup:'register','routine-new':'routine-edit'};
+const STEPS={kg:[1.25,2.5,5],lb:[2.5,5,10]};
+const EX=[
+ {n:'Press de banca con barra',g:'Pectoral · Barra',kg:62.5,r:8,fav:1,my:1},
+ {n:'Press inclinado con mancuernas',g:'Pectoral · Mancuernas',kg:22,r:10,fav:1,my:1},
+ {n:'Aperturas en polea',g:'Pectoral · Polea',kg:12.5,r:15,my:0},
+ {n:'Fondos en paralelas',g:'Pectoral · Peso corporal',my:1},
+ {n:'Remo con anillas',g:'Espalda · Anillas · «remo TRX»',own:1,my:1},
+ {n:'Sentadilla con barra',g:'Piernas · Barra',kg:90,r:5,fav:1,my:1}];
+const RT=[{n:'Empuje A',m:'5 ejercicios · 16 series'},{n:'Tirón A',m:'5 ejercicios · 15 series'},{n:'Piernas A',m:'6 ejercicios · 17 series'}];
+const RTEX=[{n:'Press de banca con barra',s:4,r:'6 a 8',d:150},{n:'Press inclinado con mancuernas',s:3,r:'8 a 10',d:120},{n:'Press militar con mancuernas',s:3,r:'8 a 10',d:120}];
+const USERS=[{n:'Nico (tú)',u:'nico',role:'Dueño',st:'Activa',alta:'05-12-2026',dev:2},{n:'María',u:'maria',role:'Miembro',st:'Activa',alta:'06-12-2026',dev:1},{n:'Pedro',u:'pedro',role:'Miembro',st:'Desactivada',alta:'06-12-2026',dev:1}];
+const INV=[{c:'…X9mP',st:'Pendiente',x:'13-12-2026',cls:'wn'},{c:'…4Tq1',st:'Usada por María',x:'06-12-2026',cls:'ok'},{c:'…Lp0z',st:'Caducada',x:'28-11-2026',cls:''},{c:'…9aKc',st:'Retirada',x:'30-11-2026',cls:'dg'}];
+const CAP={n:10,act:7};
+
+/* ---------- utilidades ---------- */
+const toU=kg=>S.unit==='kg'?kg:kg/KG, fromU=v=>S.unit==='kg'?v:v*KG, dec=()=>S.unit==='kg'?2:1;
+function num(v,d){const m=Math.pow(10,d);const r=Math.floor(Math.abs(v)*m+0.5+1e-9)/m;let s=r.toFixed(d);if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');
+ let [i,f]=s.split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (v<0?'-':'')+(f?i+','+f:i);}
+const fw=(kg,x)=>num(toU(kg),dec())+' '+S.unit+(x!=null&&x!==''?' × '+x:'');
+function hydrate(root=document){
+ $$('i[data-i]',root).forEach(el=>{if(el.firstChild)return;el.classList.add('ic');el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><use href="#i-'+el.dataset.i+'"/></svg>';});
+}
+function units(root=document){
+ $$('.w',root).forEach(el=>{const kg=+el.dataset.kg;el.textContent=el.hasAttribute('data-bare')?num(toU(kg),dec()):fw(kg,el.dataset.x);});
+ $$('.u',root).forEach(el=>el.textContent=S.unit);
+ $$('.vu',root).forEach(el=>el.textContent=S.unit);
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
+function busy(btn,fn,ms=700){if(!btn){fn();return;}btn.setAttribute('aria-busy','true');setTimeout(()=>{btn.setAttribute('aria-busy','false');fn();},ms);}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const fmtT=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+/* ---------- estado y visibilidad ---------- */
+function applyState(){
+ document.body.dataset.st=S.st;
+ $$('[data-st],[data-role],[data-dev]').forEach(el=>{
+  if(el.dataset.st===undefined&&el.dataset.role===undefined&&el.dataset.dev===undefined)return;
+  let ok=true;
+  if(el.dataset.st!==undefined)ok=el.dataset.st.split(' ').includes(S.st);
+  if(ok&&el.dataset.role)ok=el.dataset.role===S.role;
+  if(ok&&el.dataset.dev)ok=el.dataset.dev===S.device;
+  el.hidden=!ok;
+ });
+ $$('[data-busy]').forEach(b=>{if(b.dataset.localbusy)return;b.setAttribute('aria-busy',S.st==='loading'?'true':'false');});
+ $$('[data-needs-net]').forEach(b=>b.setAttribute('aria-disabled',S.st==='offline'?'true':'false'));
+ $$('[data-vgsel]').forEach(sel=>vgApply(sel));
+ const auth=['login','register','setup'].includes(S.screen);
+ $('#offBar').hidden=!(S.st==='offline'&&!auth);
+ const c=$('#delBtn');if(c)delCheck();
+}
+function vgApply(sel){$$('[data-vg="'+sel.dataset.vgsel+'"]').forEach(el=>el.hidden=el.dataset.v!==sel.value);}
+
+/* ---------- navegación ---------- */
+function show(key,focus){
+ let id=ALIAS[key]||key;
+ if(!$('#s-'+id)){key=id='login';}
+ if(key==='setup')S.regMode='owner';
+ if(key==='register')S.regMode='invite';
+ if(key==='routine-new')S.rtMode='new';
+ if(key==='routine-edit')S.rtMode='edit';
+ S.screen=key;
+ $$('.screen').forEach(s=>s.hidden=s.id!=='s-'+id);
+ const sec=$('#s-'+id);
+ $('#s-register').dataset.mode=S.regMode;
+ const nav=sec.hasAttribute('data-nav');
+ $('#tabs').hidden=!nav;
+ $$('[data-tabfor]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tabfor===id)||0);
+ $$('[data-tabfor]').forEach(b=>{if(b.dataset.tabfor===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+ $('#pSel').value=key;
+ prepare(id);
+ refresh();
+ $('#viewport').scrollTop=0;
+ if(focus){const h=sec.querySelector('h1');if(h)h.focus({preventScroll:true});}
+}
+function go(key){
+ const target='#'+key;
+ if(location.hash===target){show(key,true);}else{location.hash=target;}
+}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'login',true));
+
+function refresh(){renderDyn();applyState();units();}
+function prepare(id){
+ if(id==='routine-edit'){
+  S.showErr=false;
+  S.rt=S.rtMode==='new'?[]:RTEX.map(e=>({...e}));
+  $('#reN').value=S.rtMode==='new'?'':'Empuje A';
+  $('#h-reedit').textContent=S.rtMode==='new'?'Nueva rutina':'Editar rutina';
+  $('#h-reedit').setAttribute('data-key',S.rtMode==='new'?'routines.new.title':'routines.edit.title');
+ }
+ if(id==='session')sessionInit();
+ if(id==='summary')sumRender();
+ if(id==='account')acctRender();
+ if(id==='register'){['rgNe','rgCe'].forEach(i=>$('#'+i).hidden=true);}
+}
+
+/* ---------- render dinámico ---------- */
+function renderDyn(){
+ renderEx();renderRt();renderRe();renderAdmin();renderHide();
+ $('#resumeCard').hidden=!(S.active&&S.st==='normal'&&S.screen==='home');
+ if(!$('#s-session').hidden)renderSession();
+}
+function renderEx(){
+ const q=norm($('#q').value||'');const my=$('#chipMy').getAttribute('aria-pressed')==='true';
+ let list=EX.filter(e=>norm(e.n+' '+e.g).includes(q)&&(!my||e.my));
+ if(S.st==='empty')list=[];
+ const showList=(S.st==='normal'||S.st==='offline'||S.st==='error');
+ $('#exList').hidden=!showList||!list.length;
+ $('#exEmpty').hidden=!((S.st==='empty'||(showList&&!list.length)));
+ $('#exCount').hidden=!showList||!list.length;
+ $('#exCount').textContent=list.length+' ejercicios · tus ejercicios primero';
+ $('#exList').innerHTML=list.map(e=>`<li class="li thumbed"><span class="thumb" role="img" aria-label="Ilustración genérica de ${e.g.split(' · ')[0].toLowerCase()}"><i data-i="bar" class="l"></i></span><span><b>${e.n}${e.own?' <span class="tag">Propio</span>':''}</b><small>${e.g}</small>${e.kg?`<small style="color:var(--accent-text)">Última: <span class="w" data-kg="${e.kg}" data-x="${e.r}"></span></small>`:''}</span><button class="ib" style="background:transparent;color:${e.fav?'var(--primary)':'var(--muted)'}" aria-pressed="${e.fav?'true':'false'}" aria-label="Favorito: ${e.n}" data-act="fav"><i data-i="${e.fav?'star':'staro'}"></i></button></li>`).join('');
+ hydrate($('#exList'));
+}
+function renderRt(){
+ $('#rtList').hidden=!['normal','offline','error'].includes(S.st);
+ $('#rtList').innerHTML=RT.map((r,i)=>`<li class="li" style="grid-template-columns:1fr 44px;min-height:72px"><button style="text-align:left;min-height:56px" data-act="rtOpen" data-i="${i}"><b class="h-s" style="display:block">${r.n}</b><small class="muted">${r.m}</small></button><button class="ib" style="background:transparent" aria-label="Más acciones: ${r.n}" data-act="rtMenu" data-i="${i}"><i data-i="dots"></i></button></li>`).join('');
+ hydrate($('#rtList'));
+}
+function renderRe(){
+ if($('#s-routine-edit').hidden)return;
+ const l=S.rt;$('#reEmpty').hidden=l.length>0;
+ $('#reList').innerHTML=l.map((e,i)=>`<li class="card"><div class="between"><b>${e.n}</b><span class="row" style="gap:4px"><button class="ib" style="background:var(--raised)" data-act="reUp" data-i="${i}" aria-label="Subir ${e.n}" ${i===0?'aria-disabled="true"':''}><i data-i="up"></i></button><button class="ib" style="background:var(--raised)" data-act="reDown" data-i="${i}" aria-label="Bajar ${e.n}" ${i===l.length-1?'aria-disabled="true"':''}><i data-i="down"></i></button><button class="ib" style="background:var(--raised);color:var(--danger)" data-act="reRm" data-i="${i}" aria-label="Quitar ${e.n}"><i data-i="trash"></i></button></span></div>
+ <div class="row" style="margin-top:8px;gap:8px;align-items:flex-end"><div style="flex:1"><div class="cap muted">Series</div><div class="row" style="gap:4px"><button class="ib" style="background:var(--raised)" data-act="reS" data-d="-1" data-i="${i}" aria-label="Menos series: ${e.n}"><i data-i="minus" class="s"></i></button><span class="num h-s" style="min-width:28px;text-align:center">${e.s}</span><button class="ib" style="background:var(--raised)" data-act="reS" data-d="1" data-i="${i}" aria-label="Más series: ${e.n}"><i data-i="plus" class="s"></i></button></div></div>
+ <div style="flex:1"><label class="cap muted" for="rr${i}">Repeticiones</label><input class="in sm" id="rr${i}" value="${e.r}" data-rr="${i}"></div>
+ <div style="flex:1"><div class="cap muted">Descanso</div><div class="row" style="gap:4px"><button class="ib" style="background:var(--raised)" data-act="reD" data-d="-15" data-i="${i}" aria-label="Menos descanso: ${e.n}"><i data-i="minus" class="s"></i></button><span class="num h-s" style="min-width:36px;text-align:center">${fmtT(e.d)}</span><button class="ib" style="background:var(--raised)" data-act="reD" data-d="15" data-i="${i}" aria-label="Más descanso: ${e.n}"><i data-i="plus" class="s"></i></button></div></div></div></li>`).join('');
+ hydrate($('#reList'));
+ const err=S.st==='error'||S.showErr;
+ $('#reNe').hidden=!(err&&!$('#reN').value.trim());
+ $('#reEe').hidden=!(err&&!l.length);
+ $('#reN').setAttribute('aria-invalid',String(!$('#reNe').hidden));
+}
+function renderAdmin(){
+ $('#invList').innerHTML=INV.map(i=>`<li class="li" style="grid-template-columns:1fr auto"><span><b class="num" style="font-size:20px">bg-${i.c}</b><small>Vence ${i.x}</small></span><span class="row" style="gap:6px"><span class="tag ${i.cls}">${i.st}</span>${i.st==='Pendiente'?'<button class="btn s sec" data-act="toast" data-msg="Invitación retirada (simulado)" data-needs-net>Retirar</button>':''}</span></li>`).join('');
+ $('#usrList').innerHTML=USERS.map(u=>`<li class="card" style="margin-top:8px"><div class="between"><b>${u.n}</b><span class="row" style="gap:6px"><span class="tag ${u.role==='Dueño'?'pr':''}">${u.role}</span><span class="tag ${u.st==='Activa'?'ok':'dg'}">${u.st}</span></span></div><div class="sm muted" style="margin-top:4px">@${u.u} · alta ${u.alta} · ${u.dev} dispositivo${u.dev>1?'s':''}</div>${u.role==='Dueño'?'':`<div class="row" style="margin-top:8px"><button class="btn s sec" data-sheet="reset-pwd" data-needs-net>Restablecer contraseña</button><button class="btn s dangero" data-sheet="deactivate" data-needs-net>${u.st==='Activa'?'Desactivar':'Reactivar'}</button></div>`}</li>`).join('');
+ hydrate($('#invList'));hydrate($('#usrList'));
+ $('#capTxt').textContent=CAP.act+' de '+CAP.n;
+}
+function renderHide(){
+ const L=['Press de banca con barra','Sentadilla con barra','Remo con anillas (propio)'];
+ if(!$('#hideList').dataset.done){$('#hideList').dataset.done='1';
+  $('#hideList').innerHTML=L.map((n,i)=>`<li class="li"><span>${n}</span><button class="sw" role="switch" aria-checked="${i===2?'false':'true'}" data-hide="${i}" data-needs-net aria-label="Visible para María: ${n}"><span class="trk"><i data-i="check"></i></span><span class="swl">${i===2?'Oculto':'Visible'}</span></button></li>`).join('');hydrate($('#hideList'));}
+}
+
+/* ---------- sesión ---------- */
+function sessionInit(){
+ if(!S.sets.length)resetSession();
+ setupInputs();
+}
+function resetSession(){
+ S.sets=[{k:'C',kg:40,r:10,warm:1},{k:'1',kg:62.5,r:8},{k:'2',kg:65,r:7,rec:1}];S.kg=62.5;S.reps=7;S.restOn=false;S.warm=false;
+ const el=$('#rest');if(el)el.hidden=true;
+}
+function setupInputs(){
+ $('#stepChips').innerHTML=STEPS[S.unit].map((v,i)=>`<button class="chip" aria-pressed="${i===S.step}" data-act="step" data-i="${i}">${num(v,2)} ${S.unit}</button>`).join('');
+ $('#inW').value=num(toU(S.kg),dec());$('#inR').value=String(S.reps);
+}
+function renderSession(){
+ const n=S.sets.filter(s=>!s.warm).length+1;
+ const doneAll=n>S.total;
+ $('#now').hidden=doneAll;$('#exDone').hidden=!doneAll;
+ $('#nowT').textContent='Serie '+Math.min(n,S.total)+' de '+S.total;
+ $('#nowLast').textContent='La última vez: '+fw(62.5,7);
+ const cnt=S.sets.filter(s=>!s.warm).length;
+ $('#sessMeta').textContent='18:42 · '+cnt+' de 16 series';
+ $('#resumeMeta').textContent=cnt+' de 16 series';
+ $('#prog').innerHTML=Array.from({length:16},(_, i)=>`<i class="${i<cnt?'d':''}"></i>`).join('');
+ $('#sets').innerHTML=S.sets.map(s=>`<li><span class="k">${s.k}</span><span class="num">${fw(s.kg,s.r).replace(' ',' ')}</span><span>${s.warm?'<span class="tag">Calentamiento</span>':s.rec?'<span class="tag pr">Récord de peso</span>':''}</span><i data-i="check" style="color:var(--ok)"></i></li>`).join('');
+ hydrate($('#sets'));
+ const bad=S.st==='error';
+ $('#wErr').hidden=!bad&&!S.badW;$('#inW').setAttribute('aria-invalid',String(bad||!!S.badW));$('#stW').classList.toggle('bad',bad||!!S.badW);
+ if(bad){$('#inW').value='-5';}else if($('#inW').value==='-5'&&!S.badW){$('#inW').value=num(toU(S.kg),dec());}
+ $('#rest').hidden=!S.restOn;
+ $$('.u',$('#s-session')).forEach(e=>e.textContent=S.unit);
+}
+function sumRender(){
+ const done=S.sets.filter(s=>!s.warm);
+ $('#sumSets').textContent=done.length;
+ const vol=done.reduce((a,s)=>a+s.kg*s.r,0);$('#sumVol').dataset.kg=vol;
+ $('#sumList').innerHTML=`<li class="li"><span><b>Press de banca con barra</b><small>${done.length} series${S.sets.some(s=>s.warm)?' + calentamiento':''}</small></span><span class="num" style="font-size:20px">${fw(Math.max(0,...done.map(s=>s.kg)))}</span></li>`;
+ if(S.st==='empty'){}
+}
+function tick(){
+ if(!S.restOn)return;
+ const left=Math.max(0,Math.ceil((S.restEnd-Date.now())/1000));
+ $('#restT').textContent=fmtT(left);$('#restOf').textContent='de '+fmtT(S.restTot);
+ $('#ringArc').setAttribute('stroke-dashoffset',String(358*(1-left/S.restTot)));
+ if(left===0&&!S.restDone){S.restDone=true;$('#restLive').textContent='Descanso terminado';$('#restT').textContent='0:00';}
+}
+setInterval(tick,500);
+function startRest(){S.restTot=150;S.restEnd=Date.now()+150000;S.restOn=true;S.restDone=false;$('#rest').hidden=false;tick();}
+function parseNum(s){return parseFloat(String(s).replace(',','.'));}
+function weightFromInput(){
+ const v=parseNum($('#inW').value);
+ const max=S.unit==='kg'?1000:2204.6;
+ if(!isFinite(v)||v<=0||v>max){S.badW=true;return null;}
+ S.badW=false;return v;
+}
+function acctRender(){
+ $$('#unitSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===S.unit)));
+ $$('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===S.theme)));
+ $('#unitHint').textContent=S.unit==='kg'?'100 kg = 220,5 lb. Tu historial no cambia: solo cómo se muestra.':'220,5 lb = 100 kg. Tu historial no cambia: solo cómo se muestra.';
+ $('#unitStep').textContent='Pasos del peso: '+STEPS[S.unit].map(v=>num(v,2)).join(', ').replace(/, ([^,]+)$/,' y $1')+' '+S.unit+'.';
+}
+function delCheck(){const b=$('#delBtn'),i=$('#delU');if(!b||!i)return;const ok=i.value.trim()==='nico'&&S.st!=='offline';b.setAttribute('aria-disabled',String(!ok));}
+
+/* ---------- hojas ---------- */
+let lastFocus=null;
+function openSheet(name){
+ const tpl=$('#t-'+name);if(!tpl)return;
+ if($('#sheet').hidden)lastFocus=document.activeElement;
+ const body=$('#sheetBody');body.innerHTML='';body.append(tpl.content.cloneNode(true));
+ hydrate(body);
+ if(name==='pick-routine'||name==='pick-session'){const ul=$(name==='pick-routine'?'#pickList':'#pickListS');ul.innerHTML=EX.map((e,i)=>`<li><button class="li" data-act="${name==='pick-routine'?'pickRt':'pickSess'}" data-i="${i}"><b>${e.n}${e.fav?' ★':''}</b><span class="tag">${e.g.split(' · ')[0]}</span></button></li>`).join('');}
+ $('#sheet').hidden=false;
+ $('#viewport').inert=true;$('#tabs').inert=true;
+ applyState();units(body);
+ const h=$('#sheetTitle');h.setAttribute('tabindex','-1');h.focus();
+}
+function closeSheet(){
+ $('#sheet').hidden=true;$('#viewport').inert=false;$('#tabs').inert=false;$('#sheetBody').innerHTML='';
+ if(lastFocus&&document.contains(lastFocus))lastFocus.focus();
+}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
+document.addEventListener('keydown',e=>{
+ if($('#sheet').hidden)return;
+ if(e.key==='Escape'){closeSheet();return;}
+ if(e.key==='Tab'){
+  const f=$$('button:not([aria-disabled="true"]),input,select,a[href],[tabindex="-1"]',$('#sheetPanel')).filter(x=>!x.hidden&&x.offsetParent!==null);
+  if(!f.length)return;const a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}
+  else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}
+ }
+});
+
+/* ---------- acciones ---------- */
+const ACT={
+ back(){if(history.length>1)history.back();else go('home');},
+ close(){closeSheet();},
+ toast(t){toast(t.dataset.msg);if(!t.hasAttribute('data-keep'))closeSheetIf(t);},
+ retry(){toast('Reintentando…');setTimeout(()=>{S.st='normal';$('input[name=st][value=normal]').checked=true;refresh();toast('Listo');},800);},
+ showpw(t){const i=$('#'+t.dataset.target);const sh=i.type==='password';i.type=sh?'text':'password';t.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');},
+ start(){S.active=true;resetSession();go('session');},
+ startFree(){S.active=true;resetSession();S.st='empty';$('input[name=st][value=empty]').checked=true;go('session');},
+ minimize(){S.active=true;go('home');},
+ finish(){S.active=true;go('summary');},
+ discard(t){closeSheet();S.active=false;S.sets=[];go('home');toast('Sesión descartada');},
+ saveSession(t){busy(t,()=>{S.active=false;S.sets=[];go('progress');toast(S.st==='offline'?'Guardada aquí; se enviará al volver la señal':'Sesión guardada');});},
+ warm(t){S.warm=!S.warm;t.textContent=S.warm?'Calentamiento: sí':'Marcar calentamiento';t.setAttribute('aria-pressed',String(S.warm));},
+ step(t){S.step=+t.dataset.i;setupInputs();},
+ wp(){stepW(1);},wm(){stepW(-1);},
+ rp(){S.reps=Math.min(99,S.reps+1);$('#inR').value=S.reps;},
+ rm(){S.reps=Math.max(1,S.reps-1);$('#inR').value=S.reps;},
+ setdone(){
+  const w=weightFromInput();if(w===null){renderSession();$('#inW').focus();return;}
+  S.kg=fromU(w);S.reps=parseInt($('#inR').value,10)||S.reps;
+  const best=Math.max(0,...S.sets.filter(s=>!s.warm).map(s=>s.kg));
+  const idx=S.warm?'C':String(S.sets.filter(s=>!s.warm).length+1);
+  S.sets.push({k:idx,kg:S.kg,r:S.reps,warm:S.warm?1:0,rec:(!S.warm&&S.kg>best)?1:0});
+  S.warm=false;const wb=$('[data-act=warm]');if(wb){wb.textContent='Marcar calentamiento';wb.removeAttribute('aria-pressed');}
+  startRest();
+  renderSession();
+ },
+ rest(t){if(!S.restOn)return;S.restEnd+=+t.dataset.d*1000;S.restTot=Math.max(15,S.restTot+ +t.dataset.d);tick();},
+ restSkip(){S.restOn=false;$('#rest').hidden=true;},
+ storage(){toast('Almacenamiento persistente solicitado (simulado)');},
+ dismissInstall(){toast('No volverá a salir por 30 días');go('home');},
+ unit(t){S.unit=t.dataset.unit;$('input[name=unit][value='+S.unit+']').checked=true;S.step=1;acctRender();setupInputs();refresh();toast('Unidad: '+S.unit);},
+ theme(t){setTheme(t.dataset.theme);acctRender();},
+ export(){const sub=$('#expSub');sub.textContent='Preparando…';setTimeout(()=>{sub.textContent='Listo: buffalo-gym-datos.json y .csv (simulado)';toast('Archivo descargado (simulado)');},900);},
+ logout(){openSheet(S.st==='offline'||S.st==='error'?'logout-pending':'logout');},
+ doLogout(){closeSheet();S.active=false;S.sets=[];go('login');toast('Sesión cerrada');},
+ doDelete(t){closeSheet();toast('Cuenta borrada (simulado)');go('login');},
+ fav(t){const on=t.getAttribute('aria-pressed')==='true';t.setAttribute('aria-pressed',String(!on));t.style.color=on?'var(--muted)':'var(--primary)';t.innerHTML='<i data-i="'+(on?'staro':'star')+'"></i>';hydrate(t);},
+ clearFilters(){$('#q').value='';$('#chipMy').setAttribute('aria-pressed','false');if(S.st==='empty'){S.st='normal';$('input[name=st][value=normal]').checked=true;}refresh();},
+ rtOpen(){S.rtMode='edit';go('routine-edit');},
+ rtMenu(t){S.rtIdx=+t.dataset.i;openSheet('routine-menu');},
+ rtEdit(){closeSheet();S.rtMode='edit';go('routine-edit');},
+ rtDup(){closeSheet();RT.push({n:RT[S.rtIdx].n+' (copia)',m:RT[S.rtIdx].m});refresh();toast('Rutina duplicada');},
+ rtDel(){closeSheet();RT.splice(S.rtIdx,1);refresh();toast('Rutina eliminada. Toca para deshacer (ejemplo)');},
+ reUp(t){const i=+t.dataset.i;if(i>0){[S.rt[i-1],S.rt[i]]=[S.rt[i],S.rt[i-1]];renderRe();$('[data-act=reUp][data-i="'+(i-1)+'"]')?.focus();}},
+ reDown(t){const i=+t.dataset.i;if(i<S.rt.length-1){[S.rt[i+1],S.rt[i]]=[S.rt[i],S.rt[i+1]];renderRe();$('[data-act=reDown][data-i="'+(i+1)+'"]')?.focus();}},
+ reRm(t){S.rt.splice(+t.dataset.i,1);renderRe();},
+ reS(t){const e=S.rt[+t.dataset.i];e.s=Math.max(1,Math.min(10,e.s+ +t.dataset.d));renderRe();$('[data-act=reS][data-d="'+t.dataset.d+'"][data-i="'+t.dataset.i+'"]')?.focus();},
+ reD(t){const e=S.rt[+t.dataset.i];e.d=Math.max(0,Math.min(600,e.d+ +t.dataset.d));renderRe();$('[data-act=reD][data-d="'+t.dataset.d+'"][data-i="'+t.dataset.i+'"]')?.focus();},
+ pickRt(t){const e=EX[+t.dataset.i];S.rt.push({n:e.n,s:3,r:'8 a 10',d:120});closeSheet();renderRe();toast('Agregado: '+e.n);},
+ pickSess(t){closeSheet();S.st='normal';$('input[name=st][value=normal]').checked=true;refresh();toast('Ejercicio agregado');},
+ saveRoutine(t){S.showErr=true;renderRe();if(S.st==='error'||!$('#reN').value.trim()||!S.rt.length){const f=!$('#reN').value.trim()?$('#reN'):$('#reEe');f.focus&&f.focus();return;}
+  busy(t,()=>{go('routines');toast(S.st==='offline'?'Guardada aquí; queda pendiente de enviar':'Rutina guardada');});},
+ invCreate(){$('#invForm').hidden=true;$('#invDone').hidden=false;INV.unshift({c:'…n3Qe',st:'Pendiente',x:'13-12-2026',cls:'wn'});renderAdmin();},
+ rpDo(){$('#rpForm').hidden=true;$('#rpDone').hidden=false;},
+ cap(t){CAP.n=Math.max(CAP.act,CAP.n+ +t.dataset.d);renderAdmin();toast('Tope: '+CAP.n+' cuentas');},
+ shareAll(){S.st='normal';$('input[name=st][value=normal]').checked=true;refresh();},
+};
+function closeSheetIf(t){if(t.closest('#sheetPanel'))closeSheet();}
+function stepW(dir){
+ const st=STEPS[S.unit][S.step];let v=parseNum($('#inW').value);if(!isFinite(v))v=toU(S.kg);
+ v=Math.round((v+dir*st)*100)/100;
+ if(v<=0){S.badW=true;renderSession();return;}
+ S.badW=false;S.kg=fromU(v);$('#inW').value=num(toU(S.kg),dec());renderSession();
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-go],[data-sheet],[data-act],[data-share],[data-hide],[role=tab],.chip[aria-pressed],.seg[role=group] button[aria-pressed],#s-exercise-new .seg button');
+ if(!t)return;
+ if(t.getAttribute('aria-disabled')==='true'){if(t.hasAttribute('data-needs-net')&&S.st==='offline')toast('Necesita conexión');return;}
+ if(t.getAttribute('aria-busy')==='true')return;
+ if(t.dataset.share!==undefined||t.dataset.hide!==undefined){
+  if(S.st==='offline')return;
+  const on=t.getAttribute('aria-checked')!=='true';t.setAttribute('aria-checked',String(on));
+  const l=t.querySelector('.swl');if(l)l.textContent=t.dataset.hide!==undefined?(on?'Visible':'Oculto'):(on?'Compartido':'No compartido');
+  toast('María verá el cambio en su próxima consulta (hasta 60 s)');return;
+ }
+ if(t.getAttribute('role')==='tab'){
+  const g=t.dataset.tab;$$('[data-tab="'+g+'"]').forEach(b=>{const on=b===t;b.setAttribute('aria-selected',String(on));});
+  $$('[data-tabgroup="'+g+'"]').forEach(p=>p.hidden=p.id!==t.getAttribute('aria-controls'));return;
+ }
+ if(t.dataset.go){closeSheetIf(t);if($('#sheet').hidden===false)closeSheet();go(t.dataset.go);return;}
+ if(t.dataset.sheet){openSheet(t.dataset.sheet);return;}
+ if(t.dataset.act){const f=ACT[t.dataset.act];if(f)f(t);return;}
+ if(t.classList.contains('chip')&&t.hasAttribute('aria-pressed')){t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));if(t.id==='chipMy')renderEx();return;}
+ if(t.closest('#exType')){$$('#exType button').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));return;}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='q')renderEx();
+ if(e.target.id==='delU')delCheck();
+ if(e.target.id==='reN'){if(S.showErr)renderRe();}
+ if(e.target.dataset&&e.target.dataset.rr!==undefined)S.rt[+e.target.dataset.rr].r=e.target.value;
+ if(e.target.id==='inW'){S.badW=false;}
+});
+document.addEventListener('change',e=>{
+ if(e.target.dataset&&e.target.dataset.vgsel)vgApply(e.target);
+ if(e.target.id==='inW'){const v=weightFromInput();if(v!==null)S.kg=fromU(v);renderSession();}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;const btn=f.querySelector('[type=submit]');
+ if(btn.getAttribute('aria-disabled')==='true'||btn.getAttribute('aria-busy')==='true')return;
+ const k=f.dataset.submit;
+ if(k==='login'){busy(btn,()=>go('home'));}
+ if(k==='register'){
+  const nameOk=$('#rgN').value.trim().length>0;const cOk=$('#rgT').checked&&$('#rgV').checked&&$('#rgA').checked;
+  $('#rgNe').hidden=nameOk;$('#rgN').setAttribute('aria-invalid',String(!nameOk));$('#rgCe').hidden=cOk;
+  if(!nameOk){$('#rgN').focus();return;}if(!cOk){$('#rgT').focus();return;}
+  busy(btn,()=>{go('install');toast('Cuenta creada');},900);
+ }
+ if(k==='exnew'){
+  const n=$('#exN').value.trim(),m=$('#exM').value,eq=$$('#exEq .chip[aria-pressed=true]').length>0;
+  $('#exNe').hidden=!!n;$('#exMe').hidden=!!m;$('#exEe').hidden=eq;$('#exN').setAttribute('aria-invalid',String(!n));$('#exM').setAttribute('aria-invalid',String(!m));
+  if(!n){$('#exN').focus();return;}if(!m){$('#exM').focus();return;}if(!eq){return;}
+  busy(btn,()=>{go('exercises');toast(S.st==='offline'?'Guardado aquí; se enviará después':'Ejercicio creado');});
+ }
+});
+
+/* ---------- panel ---------- */
+function setTheme(t){S.theme=t;document.documentElement.dataset.theme=t;$('input[name=theme][value='+t+']').checked=true;}
+$('#pSel').addEventListener('change',e=>go(e.target.value));
+$$('input[name=st]').forEach(r=>r.addEventListener('change',e=>{S.st=e.target.value;refresh();}));
+$$('input[name=theme]').forEach(r=>r.addEventListener('change',e=>{setTheme(e.target.value);if(S.screen==='account')acctRender();}));
+$$('input[name=unit]').forEach(r=>r.addEventListener('change',e=>{S.unit=e.target.value;S.step=1;if(!$('#s-session').hidden)setupInputs();acctRender();refresh();}));
+$$('input[name=role]').forEach(r=>r.addEventListener('change',e=>{S.role=e.target.value;refresh();}));
+$$('input[name=dev]').forEach(r=>r.addEventListener('change',e=>{S.device=e.target.value;refresh();}));
+$('#pKeys').addEventListener('change',e=>document.body.classList.toggle('keys',e.target.checked));
+if(matchMedia('(prefers-color-scheme: light)').matches&&false)setTheme('light');
+
+/* ---------- arranque ---------- */
+hydrate();
+show(location.hash.slice(1)||'login',false);
+})();
+</script>
+</body>
+</html>
