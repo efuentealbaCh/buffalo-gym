@@ -27,6 +27,9 @@ cleanup() {
 trap cleanup EXIT
 
 export NODE_ENV=production PORT="$port" LOG_LEVEL=info
+# La API exige estos secretos en produccion (ADR 0004). Valores efimeros, solo para esta prueba.
+export PROXY_SECRET="${PROXY_SECRET:-$(openssl rand -hex 32)}"
+export SETUP_CODE="${SETUP_CODE:-$(openssl rand -hex 16)}"
 
 echo "smoke-prod: migrate && start (puerto $port)"
 bash "$root/infra/scripts/start-api.sh" >"$log" 2>&1 &
