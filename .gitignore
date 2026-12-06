@@ -9,3 +9,18 @@ backups/
 
 # Renders regenerables (bash ~/.claude/skills/ui-mockups/scripts/render.sh <carpeta>)
 docs/**/png/
+
+# ADR 0012: secretos, respaldos y artefactos que nunca se versionan
+.dev.vars
+.wrangler/
+*.dump
+*.backup
+*.sql.gz
+coverage/
+playwright-report/
+test-results/
+apps/desktop/release/
+*.pem
+*.key
+*.p12
+*.pfx
