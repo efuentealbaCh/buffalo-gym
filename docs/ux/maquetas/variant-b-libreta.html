@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Buffalo Gym · Dirección B · Libreta (provisional)</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F1E8;--sheet:#FFFFFF;--ink:#1A1412;--muted:#5E524B;--accent:#A63D0F;
+  --mark:#FBE7D3;--rule:#DDD3C4;--control:#857568;--ok:#1E6B3A;--warn:#7A5200;
+  --serif:"Newsreader",Georgia,serif;--ui:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;margin:0 auto;padding:40px 0 56px;background:#D9D1C3;color:var(--ink);font:400 14px/1.4 var(--ui)}
+svg{display:block;flex:none}
+.head{width:1290px;margin:0 auto 32px;display:flex;align-items:center;gap:16px}
+.head h1{font:600 36px/1 var(--serif)}
+.head p{color:#3d342f;font-size:14px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(3,390px);justify-content:center;gap:48px 60px}
+figcaption{font:600 14px var(--ui);color:#3d342f;margin:0 0 14px}
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;box-shadow:0 0 0 7px #2b2420,0 0 0 8px #6b5f56;position:relative}
+.sb{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:600 13px var(--mono);position:relative}
+.sb:after{content:"";position:absolute;left:50%;top:10px;width:104px;height:26px;margin-left:-52px;border-radius:20px;background:#000}
+.body{flex:1;min-height:0;overflow:hidden;padding:6px 18px 0}
+.tabs{height:74px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);padding:0 10px 14px}
+.tab{display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:var(--muted);border-top:4px solid transparent;margin-top:-2px}
+.tab.on{color:var(--ink);border-top-color:var(--accent);font-weight:600}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row{display:flex;align-items:center;gap:10px}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.title{font:600 34px/1.05 var(--serif);letter-spacing:-.01em}
+.sub{font:600 20px/1.2 var(--serif)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.sec span{font-size:13px;color:var(--muted)}
+.btn{height:52px;border-radius:6px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:16px}
+.btn.line{background:var(--sheet);color:var(--ink);border:1px solid var(--control)}
+.sbtn{height:44px;min-width:56px;padding:0 10px;border-radius:6px;border:1px solid var(--control);background:var(--sheet);display:flex;align-items:center;justify-content:center;font:600 13px var(--mono)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:7px 0 5px;border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--rule);height:48px;vertical-align:middle;font-size:14px}
+.r{text-align:right}.c{text-align:center}
+td small{display:block;font-size:12px;color:var(--muted)}
+
+/* home */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--control);margin-top:12px;background:var(--sheet)}
+.cal div{height:56px;border-left:1px solid var(--rule);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+.cal div:first-child{border-left:0}
+.cal b{font:600 15px var(--mono);color:var(--ink)}
+.cal em{font:600 11px var(--mono);font-style:normal;color:var(--accent);height:13px}
+.cal .today{background:var(--mark);box-shadow:inset 0 0 0 2px var(--accent)}
+
+/* session */
+.restbar{background:var(--ink);color:var(--paper);padding:10px 18px 12px}
+.restbar .t{font:600 40px/1 var(--mono)}
+.restbar .sbtn{background:transparent;color:var(--paper);border-color:#BFB2A6}
+.bar{height:4px;background:#4a3d35;margin-top:10px}
+.bar i{display:block;width:72%;height:4px;background:#F26A21}
+.offline{display:flex;align-items:center;gap:8px;padding:7px 18px;background:#F4E4BC;color:#4d3400;font-size:13px;font-weight:500}
+.log td{height:50px}
+.cell{height:44px;margin:0 3px;border:1px solid var(--control);border-radius:4px;background:var(--sheet);display:flex;align-items:center;justify-content:center;font:600 16px var(--mono)}
+.cell.flat{border-color:transparent;background:transparent}
+.tick{width:44px;height:44px;margin-left:auto;border-radius:4px;border:1px solid var(--control);background:var(--sheet);display:flex;align-items:center;justify-content:center;color:var(--control)}
+.tick.done{background:var(--ok);border-color:var(--ok);color:#fff}
+tr.cur td{background:var(--mark)}
+tr.cur .tick{border:2px solid var(--accent);color:var(--accent)}
+.badge{display:inline-block;font:600 11px var(--mono);color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 5px}
+.margin{margin-top:10px;border-left:3px solid var(--accent);padding:2px 0 2px 12px;font:500 15px/1.35 var(--serif);font-style:italic}
+
+/* catalog */
+.search{height:48px;border:0;border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:10px;color:var(--muted);font-size:16px;margin-top:6px}
+.filters{display:grid;grid-template-columns:1fr 1fr 1.25fr;border:1px solid var(--control);border-radius:6px;overflow:hidden;margin-top:12px;background:var(--sheet)}
+.filters div{height:52px;padding:6px 10px;border-left:1px solid var(--control)}
+.filters div:first-child{border-left:0}
+.filters small{display:block;font-size:12px;color:var(--muted)}
+.filters b{font-size:14px;font-weight:600}
+.entry{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;height:66px;border-bottom:1px solid var(--rule)}
+.entry b{display:block;font:600 16px/1.2 var(--serif)}
+.entry small{display:block;font-size:12.500px;color:var(--muted)}
+.entry .mono{font-size:13px;text-align:right}
+.plate{width:52px;height:44px;border:1px solid var(--rule);background:var(--sheet);display:flex;align-items:center;justify-content:center}
+
+/* detail */
+.fig{margin-top:12px;border:1px solid var(--control);background:var(--sheet);height:180px;display:flex;align-items:center;justify-content:center;position:relative}
+.fig span{position:absolute;left:8px;bottom:5px;font:500 italic 13px var(--serif);color:var(--muted)}
+.def{display:grid;grid-template-columns:104px 1fr;margin-top:10px}
+.def dt,.def dd{border-bottom:1px solid var(--rule);padding:5px 0;font-size:13.500px}
+.def dt{color:var(--muted)}
+.def dd{font-weight:500}
+.steps{padding-left:20px;margin-top:8px;font:500 15px/1.35 var(--serif)}
+.steps li{margin-top:5px;padding-left:4px}
+.steps li::marker{font:600 13px var(--mono);color:var(--accent)}
+
+/* progress */
+.muscle{display:grid;grid-template-columns:82px 1fr 28px;align-items:center;gap:10px;height:25px;font-size:13.500px}
+.muscle i{height:10px;background:repeating-linear-gradient(90deg,var(--ink) 0 8px,transparent 8px 10px)}
+.muscle b{font:600 13px var(--mono);text-align:right}
+.tag{font:500 11px var(--mono);border:1px dashed var(--control);border-radius:3px;padding:1px 6px;color:var(--muted)}
+
+/* spec */
+.spec{height:844px;background:var(--paper);border:1px solid var(--control);padding:28px;font-size:14px}
+.spec h2{font:600 32px/1 var(--serif);padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:12px}
+.spec h3{font:600 19px var(--serif);margin:22px 0 8px}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sw div{height:66px;padding:8px;font:600 11px var(--mono);border:1px solid var(--control);display:flex;align-items:flex-end}
+.spec ul{padding-left:18px;color:var(--muted)}
+.spec li{margin-top:5px}
+
+/* desktop */
+.desk{width:1290px;height:820px;margin:0 auto;border:1px solid var(--control);border-radius:10px;overflow:hidden;background:var(--paper)}
+.chrome{height:34px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:7px;padding:0 14px;background:var(--sheet)}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#cdc2b2}
+.bar-top{height:68px;display:flex;align-items:center;gap:28px;padding:0 28px;border-bottom:2px solid var(--ink)}
+.bar-top a{height:66px;display:flex;align-items:center;font-weight:500;color:var(--muted);border-bottom:4px solid transparent}
+.bar-top a.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.cols{display:grid;grid-template-columns:350px 1fr 420px;height:716px}
+.col{padding:18px 24px;overflow:hidden;border-left:1px solid var(--control)}
+.col:first-child{border-left:0}
+.col .entry.sel{background:var(--mark);margin:0 -24px;padding:0 24px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <mask id="k1n" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0"><path d="M256 150 L300 140 L350 188 L356 260 L322 296 L310 374 L288 416 L256 430 L224 416 L202 374 L190 296 L156 260 L162 188 L212 140 Z" fill="none" stroke-width="14"/><path d="M256 150 L300 140 L350 188 L356 260 L322 296 L310 374 L288 416 L256 430 L224 416 L202 374 L190 296 L156 260 L162 188 L212 140 Z"/><path d="M256 76 L280 106 L312 92 L320 126 L356 134 L342 162 L368 190 L324 192 L306 224 L280 206 L256 242 L232 206 L206 224 L188 192 L144 190 L170 162 L156 134 L192 126 L200 92 L232 106 Z" fill="none" stroke-width="14"/></g></mask>
+    <mask id="k1h" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0"><path d="M184 236 L236 256 L228 280 L194 270 Z"/><path d="M184 236 L236 256 L228 280 L194 270 Z" transform="matrix(-1 0 0 1 512 0)"/><path d="M256 76 L280 106 L312 92 L320 126 L356 134 L342 162 L368 190 L324 192 L306 224 L280 206 L256 242 L232 206 L206 224 L188 192 L144 190 L170 162 L156 134 L192 126 L200 92 L232 106 Z" fill="none" stroke-width="14"/><path d="M224 336 H288 L308 364 L292 398 L256 410 L220 398 L204 364 Z" fill="none" stroke-width="14"/></g></mask>
+    <mask id="k1z" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0"><path d="M224 362 L246 372 L242 388 L224 380 Z"/><path d="M224 362 L246 372 L242 388 L224 380 Z" transform="matrix(-1 0 0 1 512 0)"/></g></mask>
+  </defs>
+  <symbol id="logo" viewBox="0 0 512 512"><g mask="url(#k1n)"><path fill="#A63D0F" d="M256 250 L346 234 L398 292 L362 300 L390 348 L346 348 L356 394 L312 386 L308 434 L278 422 L256 458 L234 422 L204 434 L200 386 L156 394 L166 348 L122 348 L150 300 L114 292 L166 234 Z"/></g><g fill="#1A1412"><path d="M180 210 C144 216 118 196 120 162 C121 138 132 120 152 104 C106 108 72 148 76 196 C82 246 124 270 178 258 Z"/><path d="M180 210 C144 216 118 196 120 162 C121 138 132 120 152 104 C106 108 72 148 76 196 C82 246 124 270 178 258 Z" transform="matrix(-1 0 0 1 512 0)"/></g><g mask="url(#k1h)"><path fill="#F26A21" d="M256 150 L300 140 L350 188 L356 260 L322 296 L310 374 L288 416 L256 430 L224 416 L202 374 L190 296 L156 260 L162 188 L212 140 Z"/></g><path fill="#A63D0F" d="M256 76 L280 106 L312 92 L320 126 L356 134 L342 162 L368 190 L324 192 L306 224 L280 206 L256 242 L232 206 L206 224 L188 192 L144 190 L170 162 L156 134 L192 126 L200 92 L232 106 Z"/><g mask="url(#k1z)"><path fill="#1A1412" d="M224 336 H288 L308 364 L292 398 L256 410 L220 398 L204 364 Z"/></g></symbol>
+
+  <!-- original line drawings -->
+  <symbol id="x-bench" viewBox="0 0 120 90"><g fill="none" stroke="#1A1412" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M8 83H112M20 60H84V65H20zM28 65V83M76 65V83"/><circle cx="25" cy="52" r="7"/><path d="M33 49L68 49L90 44L102 80H95L86 54L68 60H35Z"/><path d="M40 49L32 37L43 22M47 49L39 37L50 25"/><circle cx="47" cy="22" r="14"/><circle cx="47" cy="22" r="9" stroke="#A63D0F"/><circle cx="47" cy="22" r="2.500" fill="#1A1412"/><path d="M40 55L58 55" stroke="#A63D0F" stroke-width="3.500"/></g></symbol>
+  <symbol id="x-incline" viewBox="0 0 120 90"><g fill="none" stroke="#1A1412" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M10 83H112M28 46L62 70H82M58 68V83M66 61L86 56L94 80M40 43L64 60M44 44L54 30L48 16"/><circle cx="31" cy="34" r="7"/><path d="M38 16H60M38 9V23M60 9V23" stroke="#A63D0F" stroke-width="3.500"/></g></symbol>
+  <symbol id="x-fly" viewBox="0 0 120 90"><g fill="none" stroke="#1A1412" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6V84M106 6V84M60 30V56L50 82M60 56L70 82M60 36L44 44L36 52M60 36L76 44L84 52"/><circle cx="60" cy="21" r="8"/><path d="M14 12L36 52M106 12L84 52" stroke="#A63D0F"/></g></symbol>
+  <symbol id="x-dips" viewBox="0 0 120 90"><g fill="none" stroke="#1A1412" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M28 50H48M72 50H92M34 50V84M86 50V84M60 22V50L68 66L54 76M60 29L45 36L45 49M60 29L75 36L75 49"/><circle cx="60" cy="13" r="8"/><path d="M52 33H68" stroke="#A63D0F" stroke-width="4"/></g></symbol>
+  <symbol id="x-push" viewBox="0 0 120 90"><g fill="none" stroke="#1A1412" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M10 83H112M31 52L76 67L104 79M40 57L46 69L38 80"/><circle cx="23" cy="48" r="8"/><path d="M40 57L56 62" stroke="#A63D0F" stroke-width="4.500"/></g></symbol>
+  <symbol id="x-machine" viewBox="0 0 120 90"><g fill="none" stroke="#1A1412" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M10 83H112M96 14V83M34 26V64H58M44 64V83M45 29V58L68 60L72 80M45 38L60 48L74 40M90 56H104M90 64H104M90 72H104"/><circle cx="45" cy="21" r="8"/><path d="M74 32V50M74 40H96" stroke="#A63D0F"/></g></symbol>
+
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.500l5 5L20 6.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8zM3 3l18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="head">
+  <svg width="56" height="56"><use href="#logo"/></svg>
+  <div><h1>B · Libreta</h1><p>La libreta de entrenamiento de siempre, ordenada. Claro, tipográfico y denso: todo el entreno a la vista en tablas. Maqueta provisional.</p></div>
+</header>
+
+<main class="grid">
+
+<!-- 1 HOME -->
+<figure><figcaption>1 · Inicio / Hoy</figcaption><div class="phone">
+  <div class="sb"><span>18:05</span><span>82%</span></div>
+  <div class="body">
+    <div class="top"><div><div class="muted" style="font-size:13px">Sábado 05-12-2026</div><div class="title">Hoy</div></div><div class="row"><div style="text-align:right;font-size:12px;color:var(--ok);font-weight:600">Sincronizado<br><span class="mono muted">18:02</span></div><svg width="48" height="48" role="img" aria-label="Buffalo Gym"><use href="#logo"/></svg></div></div>
+    <div class="cal">
+      <div>lun<b>30</b><em>TIR</em></div><div>mar<b>01</b><em>EMP</em></div><div>mié<b>02</b><em></em></div><div>jue<b>03</b><em>PIE</em></div><div>vie<b>04</b><em></em></div><div class="today">sáb<b>05</b><em>HOY</em></div><div>dom<b>06</b><em></em></div>
+    </div>
+    <div class="sec"><div class="sub">Empuje A</div><span>16 series · unos 55 min</span></div>
+    <table>
+      <colgroup><col><col style="width:68px"><col style="width:96px"></colgroup>
+      <tr><th>Ejercicio</th><th>Obj.</th><th class="r">La última vez</th></tr>
+      <tr><td>Press de banca con barra</td><td class="mono">4×6-8</td><td class="r mono">62,5 × 8</td></tr>
+      <tr><td>Press inclinado, mancuernas</td><td class="mono">3×8-10</td><td class="r mono">22 × 10</td></tr>
+      <tr><td>Press militar, mancuernas</td><td class="mono">3×8-10</td><td class="r mono">16 × 10</td></tr>
+      <tr><td>Aperturas en polea</td><td class="mono">3×12-15</td><td class="r mono">12,5 × 15</td></tr>
+      <tr><td>Extensión de tríceps en polea</td><td class="mono">3×10-12</td><td class="r mono">25 × 12</td></tr>
+    </table>
+    <div class="btn" style="margin-top:14px">Abrir sesión de hoy</div>
+    <div class="sec"><div class="sub">Otras rutinas</div><span>Entreno libre</span></div>
+    <table><colgroup><col><col style="width:150px"></colgroup>
+      <tr><td>Tirón A</td><td class="r muted">hecha el 30-11</td></tr>
+      <tr><td>Piernas A</td><td class="r muted">hecha el 03-12</td></tr>
+    </table>
+  </div>
+  <nav class="tabs"><div class="tab on">Hoy</div><div class="tab">Ejercicios</div><div class="tab">Rutinas</div><div class="tab">Progreso</div></nav>
+</div></figure>
+
+<!-- 2 SESSION -->
+<figure><figcaption>2 · Entrenamiento activo (sin conexión, descansando)</figcaption><div class="phone">
+  <div class="sb"><span>18:27</span><span>76%</span></div>
+  <div class="restbar">
+    <div class="between"><div><div style="font-size:13px;color:#BFB2A6">Descanso de 2:30</div><div class="t">1:48</div></div><div class="row" style="gap:8px"><div class="sbtn">-15 s</div><div class="sbtn">+15 s</div><div class="sbtn" style="background:var(--paper);color:var(--ink)">Saltar</div></div></div>
+    <div class="bar"><i></i></div>
+  </div>
+  <div class="offline"><svg width="17" height="17"><use href="#i-off"/></svg>Sin señal. 3 cambios guardados en el teléfono.</div>
+  <div class="body" style="padding-top:10px">
+    <div class="top"><div><div class="muted mono" style="font-size:12px">18:42 · 2 de 16 series</div><div class="title" style="font-size:28px">Empuje A</div></div><div class="sbtn">Terminar</div></div>
+    <div class="between" style="margin-top:12px"><div class="sub">1. Press de banca con barra</div></div>
+    <div class="margin">Banco 2, agarre a un dedo de la marca.</div>
+    <table class="log" style="margin-top:6px">
+      <colgroup><col style="width:34px"><col style="width:88px"><col><col style="width:62px"><col style="width:52px"></colgroup>
+      <tr><th>Serie</th><th>La última vez</th><th class="c">Kg</th><th class="c">Reps</th><th class="r">Hecha</th></tr>
+      <tr><td class="mono muted">C</td><td class="mono muted">40 × 10</td><td><div class="cell flat">40</div></td><td><div class="cell flat">10</div></td><td><div class="tick done"><svg width="22" height="22"><use href="#i-check"/></svg></div></td></tr>
+      <tr><td class="mono">1</td><td class="mono muted">62,5 × 8</td><td><div class="cell flat">62,5</div></td><td><div class="cell flat">8</div></td><td><div class="tick done"><svg width="22" height="22"><use href="#i-check"/></svg></div></td></tr>
+      <tr><td class="mono">2</td><td class="mono muted">62,5 × 8<br><span class="badge">RÉCORD</span></td><td><div class="cell flat">65</div></td><td><div class="cell flat">7</div></td><td><div class="tick done"><svg width="22" height="22"><use href="#i-check"/></svg></div></td></tr>
+      <tr class="cur"><td class="mono"><b>3</b></td><td class="mono muted">62,5 × 7</td><td><div class="cell">62,5</div></td><td><div class="cell">7</div></td><td><div class="tick"><svg width="22" height="22"><use href="#i-check"/></svg></div></td></tr>
+      <tr><td class="mono">4</td><td class="mono muted">62,5 × 6</td><td><div class="cell">62,5</div></td><td><div class="cell">6</div></td><td><div class="tick"><svg width="22" height="22"><use href="#i-check"/></svg></div></td></tr>
+    </table>
+    <div class="between" style="margin-top:8px"><div class="sbtn">Agregar serie</div><div class="sbtn">Cambiar ejercicio</div></div>
+    <div class="sec"><div class="sub muted">2. Press inclinado, mancuernas</div><span class="mono">0/3</span></div>
+    <table><colgroup><col><col style="width:110px"></colgroup><tr><td class="muted">La última vez</td><td class="r mono">22 × 10, 9, 8</td></tr></table>
+    <div class="sec"><div class="sub muted">3. Press militar, mancuernas</div><span class="mono">0/3</span></div>
+  </div>
+  <div style="height:18px;flex:none"></div>
+</div></figure>
+
+<!-- 3 CATALOG -->
+<figure><figcaption>3 · Catálogo con filtros</figcaption><div class="phone">
+  <div class="sb"><span>12:40</span><span>91%</span></div>
+  <div class="body">
+    <div class="between"><div class="title">Índice de ejercicios</div></div>
+    <div class="search"><svg width="20" height="20"><use href="#i-search"/></svg>Buscar por nombre o alias</div>
+    <div class="filters"><div><small>Grupo</small><b>Pecho</b></div><div><small>Equipo</small><b>Todos</b></div><div style="background:var(--mark)"><small>Mi gimnasio</small><b>Activado</b></div></div>
+    <div class="sec"><div class="sub">Tus ejercicios</div><span>24 en total · Limpiar</span></div>
+    <div class="entry"><div class="plate"><svg width="48" height="36"><use href="#x-bench"/></svg></div><div><b>Press de banca con barra</b><small>Pectoral · Barra · favorito</small></div><div class="mono">62,5 × 8<br><span class="muted">01-12</span></div></div>
+    <div class="entry"><div class="plate"><svg width="48" height="36"><use href="#x-incline"/></svg></div><div><b>Press inclinado, mancuernas</b><small>Pectoral · Mancuernas · favorito</small></div><div class="mono">22 × 10<br><span class="muted">01-12</span></div></div>
+    <div class="entry"><div class="plate"><svg width="48" height="36"><use href="#x-fly"/></svg></div><div><b>Aperturas en polea</b><small>Pectoral · Polea</small></div><div class="mono">12,5 × 15<br><span class="muted">01-12</span></div></div>
+    <div class="sec"><div class="sub">Resto del catálogo</div><span>A-Z</span></div>
+    <div class="entry"><div class="plate"><svg width="48" height="36"><use href="#x-push"/></svg></div><div><b>Flexiones de brazos</b><small>Pectoral · Peso corporal</small></div><svg width="20" height="20" class="muted"><use href="#i-plus"/></svg></div>
+    <div class="entry"><div class="plate"><svg width="48" height="36"><use href="#x-dips"/></svg></div><div><b>Fondos en paralelas</b><small>Pectoral · Peso corporal</small></div><svg width="20" height="20" class="muted"><use href="#i-plus"/></svg></div>
+    <div class="entry"><div class="plate"><svg width="48" height="36"><use href="#x-machine"/></svg></div><div><b>Press de pecho en máquina</b><small>Pectoral · Máquina · «chest press»</small></div><svg width="20" height="20" class="muted"><use href="#i-plus"/></svg></div>
+    <div class="btn line" style="margin-top:12px;height:48px">Crear ejercicio propio</div>
+  </div>
+  <nav class="tabs"><div class="tab">Hoy</div><div class="tab on">Ejercicios</div><div class="tab">Rutinas</div><div class="tab">Progreso</div></nav>
+</div></figure>
+
+<!-- 4 DETAIL -->
+<figure><figcaption>4 · Detalle de ejercicio</figcaption><div class="phone">
+  <div class="sb"><span>12:41</span><span>91%</span></div>
+  <div class="body">
+    <div class="between" style="height:44px"><div class="row" style="gap:4px;font-weight:500"><svg width="22" height="22"><use href="#i-back"/></svg>Índice</div><div class="row" style="color:var(--accent);font-weight:600;gap:6px"><svg width="20" height="20"><use href="#i-star"/></svg>Favorito</div></div>
+    <div class="title" style="font-size:29px;padding-bottom:6px;border-bottom:2px solid var(--ink)">Press de banca con barra</div>
+    <div class="fig"><svg width="224" height="168" role="img" aria-label="Persona haciendo press de banca"><use href="#x-bench"/></svg><span>Fig. 1, posición inicial</span></div>
+    <dl class="def"><dt>Principal</dt><dd>Pectoral</dd><dt>Secundarios</dt><dd>Tríceps, deltoides anterior</dd><dt>Equipo</dt><dd>Barra y banco</dd><dt>Alias</dt><dd>banca, press plano, bench press</dd></dl>
+    <ol class="steps">
+      <li>Acuéstate con los ojos bajo la barra y los pies firmes en el piso.</li>
+      <li>Toma la barra algo más abierto que los hombros y junta las escápulas.</li>
+      <li>Baja con control hasta tocar la mitad del pecho.</li>
+      <li>Empuja hasta estirar los brazos sin despegar la cadera.</li>
+    </ol>
+    <div class="margin">Tu nota: banco 2, agarre a un dedo de la marca.</div>
+    <div class="between" style="margin-top:10px;border-top:1px solid var(--ink);padding-top:6px"><span class="muted" style="font-size:13px">Mayor peso</span><span class="mono" style="font-weight:600">65 kg × 7 · 05-12-2026</span></div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Texto e ilustración de ejemplo. Aquí va la atribución de la fuente.</div>
+  </div>
+  <div style="padding:8px 18px 22px;flex:none;display:grid;grid-template-columns:1fr 1.3fr;gap:8px"><div class="btn line">Ver historial</div><div class="btn">Agregar a rutina</div></div>
+</div></figure>
+
+<!-- 5 PROGRESS -->
+<figure><figcaption>5 · Progreso e historial</figcaption><div class="phone">
+  <div class="sb"><span>12:43</span><span>90%</span></div>
+  <div class="body">
+    <div class="top"><div class="title">Progreso</div><div class="muted" style="font-size:13px;text-align:right">Semana del 30-11<br>al 06-12</div></div>
+    <div class="between" style="margin-top:10px"><div><div class="mono" style="font-size:26px;font-weight:600">3</div><div class="muted" style="font-size:13px">sesiones</div></div><div><div class="mono" style="font-size:26px;font-weight:600">48</div><div class="muted" style="font-size:13px">series</div></div><div><div class="mono" style="font-size:26px;font-weight:600">17.235</div><div class="muted" style="font-size:13px">kg movidos</div></div></div>
+    <div class="sec"><div class="sub">Series por músculo</div><span class="tag">Posterior al MVP</span></div>
+    <div style="margin-top:6px">
+      <div class="muscle"><span>Piernas</span><i style="width:100%"></i><b>13</b></div>
+      <div class="muscle"><span>Espalda</span><i style="width:77%"></i><b>10</b></div>
+      <div class="muscle"><span>Brazos</span><i style="width:62%"></i><b>8</b></div>
+      <div class="muscle"><span>Pecho</span><i style="width:54%"></i><b>7</b></div>
+      <div class="muscle"><span>Hombros</span><i style="width:46%"></i><b>6</b></div>
+      <div class="muscle"><span>Core</span><i style="width:31%"></i><b>4</b></div>
+    </div>
+    <div class="sec"><div class="sub">Historial</div><span>Corregir o borrar en el detalle</span></div>
+    <table><colgroup><col style="width:56px"><col><col style="width:80px"></colgroup>
+      <tr><td class="mono">03-12</td><td>Piernas A<small>58 min · 17 series</small></td><td class="r mono">6.840 kg</td></tr>
+      <tr><td class="mono">01-12</td><td>Empuje A<small>52 min · 16 series</small></td><td class="r mono">5.415 kg</td></tr>
+      <tr><td class="mono">30-11</td><td>Tirón A<small>49 min · 15 series</small></td><td class="r mono">4.980 kg</td></tr>
+      <tr><td class="mono">28-11</td><td>Piernas B<small>55 min · 16 series</small></td><td class="r mono">6.210 kg</td></tr>
+    </table>
+    <div class="sec"><div class="sub">Récords recientes</div></div>
+    <table><colgroup><col><col style="width:130px"></colgroup>
+      <tr><td style="height:40px">Press de banca</td><td class="r mono">65 kg × 7</td></tr>
+      <tr><td style="height:40px">Sentadilla con barra</td><td class="r mono">90 kg × 5</td></tr>
+    </table>
+  </div>
+  <nav class="tabs"><div class="tab">Hoy</div><div class="tab">Ejercicios</div><div class="tab">Rutinas</div><div class="tab on">Progreso</div></nav>
+</div></figure>
+
+<!-- SPEC -->
+<figure><figcaption>Ficha de la dirección</figcaption><aside class="spec">
+  <h2>Libreta</h2>
+  <p>El dato manda. Reglas finas, columnas alineadas y cifras monoespaciadas; casi sin tarjetas.</p>
+  <h3>Color</h3>
+  <div class="sw"><div style="background:#F6F1E8">#F6F1E8</div><div style="background:#fff">#FFFFFF</div><div style="background:#1A1412;color:#F6F1E8">#1A1412</div><div style="background:#A63D0F;color:#fff">#A63D0F</div><div style="background:#FBE7D3">#FBE7D3</div><div style="background:#1E6B3A;color:#fff">#1E6B3A</div></div>
+  <h3>Tipografía</h3>
+  <div style="font:600 34px var(--serif)">Empuje A</div>
+  <div class="mono" style="font-size:22px">62,5 × 8 · 65 × 7</div>
+  <p class="muted" style="margin-top:6px">Newsreader en títulos, IBM Plex Sans en texto, IBM Plex Mono en cifras.</p>
+  <h3>Rasgos</h3>
+  <ul><li>Sesión completa en una tabla: se corrige cualquier serie sin navegar.</li><li>Descanso como franja fija arriba.</li><li>Pestañas de solo texto.</li><li>Se lee bien con luz fuerte.</li></ul>
+  <h3>Costo</h3>
+  <ul><li>Celdas más pequeñas: exige más puntería con las manos sudadas.</li><li>Menos atractivo visual; las ilustraciones quedan en segundo plano.</li></ul>
+</aside></figure>
+</main>
+
+<!-- DESKTOP -->
+<figure style="margin-top:56px"><figcaption style="width:1290px;margin:0 auto 14px">6 · Escritorio · Índice, ficha e historial</figcaption>
+<div class="desk">
+  <div class="chrome"><i></i><i></i><i></i></div>
+  <div class="bar-top"><div class="row" style="margin-right:12px"><svg width="40" height="40"><use href="#logo"/></svg><div class="sub">Buffalo Gym</div></div><a>Hoy</a><a class="on">Ejercicios</a><a>Rutinas</a><a>Progreso</a><div style="margin-left:auto;font-size:13px;font-weight:600;color:var(--ok)">Sincronizado · 18:02</div></div>
+  <div class="cols">
+    <div class="col">
+      <div class="search" style="margin:0"><svg width="20" height="20"><use href="#i-search"/></svg>Buscar por nombre o alias</div>
+      <div class="filters"><div><small>Grupo</small><b>Pecho</b></div><div><small>Equipo</small><b>Todos</b></div><div style="background:var(--mark)"><small>Mi gimnasio</small><b>Activado</b></div></div>
+      <div class="sec"><div class="sub">24 ejercicios</div><span>Limpiar</span></div>
+      <div class="entry sel" style="grid-template-columns:52px 1fr"><div class="plate"><svg width="48" height="36"><use href="#x-bench"/></svg></div><div><b>Press de banca con barra</b><small>Pectoral · Barra · favorito</small></div></div>
+      <div class="entry" style="grid-template-columns:52px 1fr"><div class="plate"><svg width="48" height="36"><use href="#x-incline"/></svg></div><div><b>Press inclinado, mancuernas</b><small>Pectoral · Mancuernas · favorito</small></div></div>
+      <div class="entry" style="grid-template-columns:52px 1fr"><div class="plate"><svg width="48" height="36"><use href="#x-fly"/></svg></div><div><b>Aperturas en polea</b><small>Pectoral · Polea</small></div></div>
+      <div class="entry" style="grid-template-columns:52px 1fr"><div class="plate"><svg width="48" height="36"><use href="#x-push"/></svg></div><div><b>Flexiones de brazos</b><small>Pectoral · Peso corporal</small></div></div>
+      <div class="entry" style="grid-template-columns:52px 1fr"><div class="plate"><svg width="48" height="36"><use href="#x-dips"/></svg></div><div><b>Fondos en paralelas</b><small>Pectoral · Peso corporal</small></div></div>
+      <div class="entry" style="grid-template-columns:52px 1fr"><div class="plate"><svg width="48" height="36"><use href="#x-machine"/></svg></div><div><b>Press de pecho en máquina</b><small>Pectoral · Máquina</small></div></div>
+    </div>
+    <div class="col">
+      <div class="title" style="padding-bottom:8px;border-bottom:2px solid var(--ink)">Press de banca con barra</div>
+      <div class="fig" style="height:260px"><svg width="320" height="240"><use href="#x-bench"/></svg><span>Fig. 1, posición inicial</span></div>
+      <dl class="def"><dt>Principal</dt><dd>Pectoral</dd><dt>Secundarios</dt><dd>Tríceps, deltoides anterior</dd><dt>Equipo</dt><dd>Barra y banco</dd><dt>Alias</dt><dd>banca, press plano, bench press</dd></dl>
+      <ol class="steps"><li>Acuéstate con los ojos bajo la barra y los pies firmes en el piso.</li><li>Toma la barra algo más abierto que los hombros y junta las escápulas.</li><li>Baja con control hasta tocar la mitad del pecho.</li><li>Empuja hasta estirar los brazos sin despegar la cadera.</li></ol>
+      <div class="margin">Tu nota: banco 2, agarre a un dedo de la marca.</div>
+    </div>
+    <div class="col">
+      <div class="sub">Tu historial en este ejercicio</div>
+      <table style="margin-top:6px"><colgroup><col style="width:100px"><col><col style="width:70px"></colgroup><tr><th>Fecha</th><th>Series (kg × reps)</th><th class="r">Máx.</th></tr>
+        <tr><td class="mono">05-12-2026</td><td class="mono">62,5×8 · 65×7<small>en curso</small></td><td class="r mono">65</td></tr>
+        <tr><td class="mono">01-12-2026</td><td class="mono">62,5×8·8·7·6</td><td class="r mono">62,5</td></tr>
+        <tr><td class="mono">24-11-2026</td><td class="mono">62,5×7·7·6·6</td><td class="r mono">62,5</td></tr>
+        <tr><td class="mono">17-11-2026</td><td class="mono">60×10·9·8·8</td><td class="r mono">60</td></tr>
+      </table>
+      <div class="sec"><div class="sub">Mayor peso por sesión</div><span class="tag">Gráfico: posterior al MVP</span></div>
+      <svg width="370" height="150" viewBox="0 0 370 150" style="margin-top:10px" role="img" aria-label="Mayor peso por sesión: de 55 a 65 kilos"><path d="M0 130H370M0 80H370M0 30H370" stroke="#DDD3C4"/><polyline points="14,126 62,102 110,102 158,78 206,78 254,54 302,54 350,30" fill="none" stroke="#A63D0F" stroke-width="2.500"/><g fill="#A63D0F"><circle cx="14" cy="126" r="3.500"/><circle cx="62" cy="102" r="3.500"/><circle cx="110" cy="102" r="3.500"/><circle cx="158" cy="78" r="3.500"/><circle cx="206" cy="78" r="3.500"/><circle cx="254" cy="54" r="3.500"/><circle cx="302" cy="54" r="3.500"/><circle cx="350" cy="30" r="5"/></g><g font-family="IBM Plex Mono,monospace" font-size="12" fill="#5E524B"><text x="2" y="145">55 kg</text><text x="326" y="18">65 kg</text></g></svg>
+      <div class="sec"><div class="sub">Semana</div><span>30-11 al 06-12</span></div>
+      <table><tr><td>3 sesiones · 48 series</td><td class="r mono">17.235 kg</td></tr></table>
+    </div>
+  </div>
+</div></figure>
+</body>
+</html>

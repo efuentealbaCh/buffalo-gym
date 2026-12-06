@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Buffalo Gym · Dirección A · Brasa (provisional)</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1A1412;--surface:#2A211D;--raised:#362B25;--text:#F6F1E8;--muted:#BFB2A6;
+  --primary:#F26A21;--on-primary:#1A1412;--line:#45372F;--control:#8A7A6E;
+  --ok:#7DD69A;--warn:#F2C14E;--sand:#E9C9A0;--oxide:#A63D0F;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --ui:"Barlow",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;margin:0 auto;padding:40px 0 56px;background:#0E0B0A;color:var(--text);font:500 15px/1.4 var(--ui)}
+svg{display:block;flex:none}
+.head{width:1290px;margin:0 auto 32px;display:flex;align-items:center;gap:16px}
+.head h1{font:800 34px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.head p{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,390px);justify-content:center;gap:48px 60px}
+figcaption{font:700 14px var(--ui);color:var(--muted);margin:0 0 14px}
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 0 1px #4a3d35,0 0 0 7px #050404,0 0 0 8px #3a302a;position:relative}
+.sb{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:700 14px var(--ui);position:relative}
+.sb:after{content:"";position:absolute;left:50%;top:10px;width:104px;height:26px;margin-left:-52px;border-radius:20px;background:#000}
+.body{flex:1;min-height:0;overflow:hidden;padding:8px 20px 0}
+.tabs{height:78px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding:8px 8px 14px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:13px;font-weight:600}
+.tab.on{color:var(--primary)}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.muted{color:var(--muted)}
+.kicker{color:var(--muted);font-size:14px;font-weight:600}
+.h-xl{font:800 64px/.9 var(--display);text-transform:uppercase}
+.h-l{font:800 34px/1 var(--display);text-transform:uppercase}
+.h-s{font:700 20px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.num{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.btn{height:60px;border-radius:14px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;gap:10px;font:800 24px var(--display);text-transform:uppercase;letter-spacing:.03em}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--control);height:48px;font-size:19px}
+.ib{width:44px;height:44px;border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:center}
+.chip{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--control);display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.tag{font-size:13px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--raised);color:var(--sand);white-space:nowrap}
+.card{background:var(--surface);border-radius:16px;padding:14px 16px}
+.thumb{width:72px;height:58px;border-radius:10px;background:var(--raised);display:flex;align-items:center;justify-content:center}
+
+/* home */
+.hero{margin-top:14px;border-radius:20px;background:var(--surface);padding:18px 18px 16px;position:relative;overflow:hidden}
+.hero .art{position:absolute;right:-14px;top:12px;opacity:.95}
+.exl li{list-style:none;display:grid;grid-template-columns:30px 1fr auto;align-items:center;height:56px;border-bottom:1px solid var(--line)}
+.exl .n{font:800 24px var(--display);color:var(--primary)}
+.exl b{display:block;font-size:15px;font-weight:600}
+.exl small{display:block;font-size:13px;color:var(--muted)}
+.exl .num{font-size:20px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.day{height:46px;border-radius:10px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);line-height:1.15}
+.day b{font:700 18px var(--display);color:var(--text)}
+.day.done{background:var(--oxide);border-color:var(--oxide);color:var(--text)}
+.day.today{border:2px solid var(--primary);color:var(--text)}
+
+/* session */
+.offline{display:flex;align-items:center;gap:8px;height:36px;padding:0 20px;background:#3B2E14;color:var(--warn);font-size:13px;font-weight:600}
+.prog{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin-top:10px}
+.prog i{height:5px;border-radius:3px;background:var(--raised)}
+.prog i.d{background:var(--primary)}
+.rest{display:flex;align-items:center;gap:18px;margin-top:12px}
+.ring{position:relative;width:128px;height:128px;flex:none}
+.ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 44px/1 var(--display)}
+.ring span small{font:600 13px var(--ui);color:var(--muted)}
+.rbtn{height:44px;border-radius:12px;border:1px solid var(--control);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;padding:0 14px}
+.sets{margin-top:12px}
+.set{display:grid;grid-template-columns:36px 1fr auto 28px;align-items:center;gap:8px;height:44px;border-bottom:1px solid var(--line)}
+.set .num{font-size:22px}
+.set .k{font:800 18px var(--display);color:var(--muted)}
+.now{margin-top:12px;border-radius:20px;background:var(--surface);border:2px solid var(--primary);padding:12px 14px 14px}
+.stepper{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;margin-top:8px;background:var(--bg);border-radius:14px;padding:4px}
+.stepper .pm{width:56px;height:56px;border-radius:12px;background:var(--raised);display:flex;align-items:center;justify-content:center}
+.stepper .v{text-align:center;font:800 46px/1 var(--display)}
+.stepper .v small{font:600 14px var(--ui);color:var(--muted);margin-left:6px}
+
+/* catalog */
+.search{height:52px;border-radius:14px;background:var(--surface);border:1px solid var(--control);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--muted);font-size:16px;margin-top:12px}
+.chips{display:flex;gap:8px;margin-top:10px}
+.item{display:grid;grid-template-columns:72px 1fr 28px;gap:12px;align-items:center;height:80px;border-bottom:1px solid var(--line)}
+.item b{display:block;font-size:15px;line-height:1.25}
+.item small{display:block;font-size:13px;color:var(--muted)}
+.item .last{color:var(--sand)}
+
+/* detail */
+.figure{height:190px;border-radius:20px;background:radial-gradient(circle at 50% 35%,#4a2a19,#2A211D 70%);display:flex;align-items:center;justify-content:center;position:relative}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border-radius:12px;padding:4px;margin-top:12px}
+.seg span{height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg span.on{background:var(--text);color:var(--bg)}
+.steps li{list-style:none;display:grid;grid-template-columns:28px 1fr;margin-top:9px;font-size:14px;line-height:1.35}
+.steps li b{font:800 22px/1 var(--display);color:var(--primary)}
+.note{margin-top:12px;border-left:4px solid var(--warn);background:var(--surface);border-radius:0 12px 12px 0;padding:10px 12px;font-size:14px}
+.note small{display:block;color:var(--warn);font-size:13px;font-weight:700}
+
+/* progress */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-block:1px solid var(--line)}
+.stats div{padding:8px 0}
+.stats b{display:block;font:800 34px/1 var(--display)}
+.stats span{font-size:13px;color:var(--muted)}
+.map{display:grid;grid-template-columns:78px 78px 1fr;gap:10px;align-items:center;margin-top:10px}
+.legend li{list-style:none;display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:13px;height:23px}
+.legend i{width:12px;height:12px;border-radius:3px}
+.lv3{--c:#F26A21}.lv2{--c:#B8531F}.lv1{--c:#74402A}
+.legend i{background:var(--c)}
+.muscles{--base:#4A3D35;--chest:#B8531F;--back:#F26A21;--legs:#F26A21;--shoulders:#74402A;--arms:#B8531F;--core:#74402A}
+.rec{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;height:46px;border-bottom:1px solid var(--line)}
+.rec b{font-size:14px}
+.rec small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.rec .num{font-size:21px}
+
+/* spec card */
+.spec{height:844px;border:1px dashed #4a3d35;border-radius:24px;padding:28px;font-size:14px}
+.spec h2{font:800 30px/1 var(--display);text-transform:uppercase;margin-bottom:12px}
+.spec h3{font:700 18px var(--display);text-transform:uppercase;margin:22px 0 8px;color:var(--sand)}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sw div{height:66px;border-radius:10px;padding:8px;font-size:12px;font-weight:700;border:1px solid var(--line);display:flex;align-items:flex-end}
+.spec ul{padding-left:18px;color:var(--muted)}
+.spec li{margin-top:5px}
+
+/* desktop */
+.desk{width:1290px;height:820px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid #3a302a;background:var(--bg)}
+.chrome{height:36px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 14px;background:#120e0c}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#4a3d35}
+.app{display:grid;grid-template-columns:220px 1fr 380px;height:784px}
+.rail{border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.nav{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;color:var(--muted);font-weight:600}
+.nav.on{background:var(--surface);color:var(--primary)}
+.main{padding:28px 32px;overflow:hidden}
+.side{border-left:1px solid var(--line);padding:24px;overflow:hidden}
+.dtable{width:100%;border-collapse:collapse;margin-top:8px}
+.dtable th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px 0;border-bottom:1px solid var(--line)}
+.dtable td{height:50px;border-bottom:1px solid var(--line);font-size:15px}
+.dtable .num{font-size:20px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <mask id="k2n" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0"><path d="M256 150 L300 140 L350 188 L356 260 L322 296 L310 374 L288 416 L256 430 L224 416 L202 374 L190 296 L156 260 L162 188 L212 140 Z" fill="none" stroke-width="14"/><path d="M256 150 L300 140 L350 188 L356 260 L322 296 L310 374 L288 416 L256 430 L224 416 L202 374 L190 296 L156 260 L162 188 L212 140 Z"/><path d="M256 76 L280 106 L312 92 L320 126 L356 134 L342 162 L368 190 L324 192 L306 224 L280 206 L256 242 L232 206 L206 224 L188 192 L144 190 L170 162 L156 134 L192 126 L200 92 L232 106 Z" fill="none" stroke-width="14"/></g></mask>
+    <mask id="k2h" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0"><path d="M184 236 L236 256 L228 280 L194 270 Z"/><path d="M184 236 L236 256 L228 280 L194 270 Z" transform="matrix(-1 0 0 1 512 0)"/><path d="M256 76 L280 106 L312 92 L320 126 L356 134 L342 162 L368 190 L324 192 L306 224 L280 206 L256 242 L232 206 L206 224 L188 192 L144 190 L170 162 L156 134 L192 126 L200 92 L232 106 Z" fill="none" stroke-width="14"/><path d="M224 336 H288 L308 364 L292 398 L256 410 L220 398 L204 364 Z" fill="none" stroke-width="14"/></g></mask>
+    <mask id="k2z" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="0"><path d="M224 362 L246 372 L242 388 L224 380 Z"/><path d="M224 362 L246 372 L242 388 L224 380 Z" transform="matrix(-1 0 0 1 512 0)"/></g></mask>
+  </defs>
+  <symbol id="logo" viewBox="0 0 512 512"><g mask="url(#k2n)"><path fill="#A63D0F" d="M256 250 L346 234 L398 292 L362 300 L390 348 L346 348 L356 394 L312 386 L308 434 L278 422 L256 458 L234 422 L204 434 L200 386 L156 394 L166 348 L122 348 L150 300 L114 292 L166 234 Z"/></g><g fill="#F6F1E8"><path d="M180 210 C144 216 118 196 120 162 C121 138 132 120 152 104 C106 108 72 148 76 196 C82 246 124 270 178 258 Z"/><path d="M180 210 C144 216 118 196 120 162 C121 138 132 120 152 104 C106 108 72 148 76 196 C82 246 124 270 178 258 Z" transform="matrix(-1 0 0 1 512 0)"/></g><g mask="url(#k2h)"><path fill="#F26A21" d="M256 150 L300 140 L350 188 L356 260 L322 296 L310 374 L288 416 L256 430 L224 416 L202 374 L190 296 L156 260 L162 188 L212 140 Z"/></g><path fill="#A63D0F" d="M256 76 L280 106 L312 92 L320 126 L356 134 L342 162 L368 190 L324 192 L306 224 L280 206 L256 242 L232 206 L206 224 L188 192 L144 190 L170 162 L156 134 L192 126 L200 92 L232 106 Z"/><g mask="url(#k2z)"><path fill="#E9C9A0" d="M224 336 H288 L308 364 L292 398 L256 410 L220 398 L204 364 Z"/></g></symbol>
+
+  <!-- original exercise illustrations -->
+  <symbol id="x-bench" viewBox="0 0 120 90"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 83H112" stroke="#8A7A6E" stroke-width="2"/><path d="M20 62H84M28 62V83M76 62V83" stroke="#8A7A6E" stroke-width="5"/><path d="M68 54L90 48L98 80" stroke="#BFB2A6" stroke-width="8"/><path d="M36 53H68" stroke="#F6F1E8" stroke-width="12"/><path d="M42 52L36 38L47 24" stroke="#BFB2A6" stroke-width="7"/><path d="M40 49H54" stroke="#F26A21" stroke-width="7"/><circle cx="47" cy="24" r="14" stroke="#F26A21" stroke-width="5"/><circle cx="47" cy="24" r="3" fill="#F6F1E8" stroke="none"/></g><circle cx="24" cy="50" r="7" fill="#F6F1E8"/></symbol>
+  <symbol id="x-incline" viewBox="0 0 120 90"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 83H112" stroke="#8A7A6E" stroke-width="2"/><path d="M28 46L62 70H82M58 68V83" stroke="#8A7A6E" stroke-width="5"/><path d="M66 61L86 56L94 80" stroke="#BFB2A6" stroke-width="8"/><path d="M40 43L64 60" stroke="#F6F1E8" stroke-width="12"/><path d="M44 44L54 30L48 16" stroke="#BFB2A6" stroke-width="7"/><path d="M38 16H60M38 10V22M60 10V22" stroke="#F26A21" stroke-width="5"/></g><circle cx="31" cy="34" r="7" fill="#F6F1E8"/></symbol>
+  <symbol id="x-fly" viewBox="0 0 120 90"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6V84M106 6V84" stroke="#8A7A6E" stroke-width="5"/><path d="M14 12L36 52M106 12L84 52" stroke="#F26A21" stroke-width="2"/><path d="M60 36V56" stroke="#F6F1E8" stroke-width="13"/><path d="M60 56L50 82M60 56L70 82M58 36L44 44L36 52M62 36L76 44L84 52" stroke="#BFB2A6" stroke-width="7"/></g><circle cx="60" cy="20" r="8" fill="#F6F1E8"/><circle cx="36" cy="52" r="4" fill="#F26A21"/><circle cx="84" cy="52" r="4" fill="#F26A21"/></symbol>
+  <symbol id="x-dips" viewBox="0 0 120 90"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M28 50H48M72 50H92M34 50V84M86 50V84" stroke="#8A7A6E" stroke-width="5"/><path d="M60 28V50" stroke="#F6F1E8" stroke-width="13"/><path d="M56 29L45 36L45 49M64 29L75 36L75 49M60 52L68 66L54 76" stroke="#BFB2A6" stroke-width="7"/><path d="M54 33H66" stroke="#F26A21" stroke-width="7"/></g><circle cx="60" cy="13" r="8" fill="#F6F1E8"/></symbol>
+  <symbol id="x-push" viewBox="0 0 120 90"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 83H112" stroke="#8A7A6E" stroke-width="2"/><path d="M76 67L104 79" stroke="#BFB2A6" stroke-width="8"/><path d="M38 55L74 66" stroke="#F6F1E8" stroke-width="12"/><path d="M40 57L46 69L38 80" stroke="#BFB2A6" stroke-width="7"/><path d="M39 57L52 61" stroke="#F26A21" stroke-width="7"/></g><circle cx="24" cy="48" r="8" fill="#F6F1E8"/></symbol>
+  <symbol id="x-machine" viewBox="0 0 120 90"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 83H112M96 14V83" stroke="#8A7A6E" stroke-width="4"/><path d="M34 26V64H58M44 64V83" stroke="#8A7A6E" stroke-width="5"/><path d="M45 36V57" stroke="#F6F1E8" stroke-width="12"/><path d="M47 59L68 60L72 80M47 38L60 48L74 40" stroke="#BFB2A6" stroke-width="7"/><path d="M74 32V50M74 40H96" stroke="#F26A21" stroke-width="4"/><path d="M90 56H104M90 64H104M90 72H104" stroke="#BFB2A6" stroke-width="5"/></g><circle cx="45" cy="21" r="8" fill="#F6F1E8"/></symbol>
+
+  <symbol id="body-front" viewBox="0 0 80 170"><g style="fill:var(--base)"><circle cx="40" cy="13" r="11"/><rect x="35" y="23" width="10" height="7"/><path d="M28 80H52L55 92H25Z"/><circle cx="9" cy="92" r="4"/><circle cx="71" cy="92" r="4"/><path d="M27 135H37L35 166H29Z"/><path d="M43 135H53L51 166H45Z"/></g><path style="fill:var(--shoulders)" d="M15 40Q16 30 28 30L24 44Q19 46 15 47ZM65 40Q64 30 52 30L56 44Q61 46 65 47Z"/><path style="fill:var(--chest)" d="M29 31H39V50Q29 54 24 45ZM51 31H41V50Q51 54 56 45Z"/><path style="fill:var(--core)" d="M27 53L39 55V78H29ZM53 53L41 55V78H51Z"/><path style="fill:var(--arms)" d="M14 49L23 47L19 68H11ZM66 49L57 47L61 68H69ZM11 70H18L13 87H7ZM69 70H62L67 87H73Z"/><path style="fill:var(--legs)" d="M25 94H39L37 132H27ZM55 94H41L43 132H53Z"/></symbol>
+  <symbol id="body-back" viewBox="0 0 80 170"><g style="fill:var(--base)"><circle cx="40" cy="13" r="11"/><rect x="35" y="23" width="10" height="7"/><circle cx="9" cy="92" r="4"/><circle cx="71" cy="92" r="4"/></g><path style="fill:var(--shoulders)" d="M15 40Q16 30 27 31L23 44L15 47ZM65 40Q64 30 53 31L57 44L65 47Z"/><path style="fill:var(--back)" d="M29 30H51L56 46L48 76H32L24 46Z"/><path style="fill:var(--arms)" d="M14 49L23 47L19 68H11ZM66 49L57 47L61 68H69ZM11 70H18L13 87H7ZM69 70H62L67 87H73Z"/><path style="fill:var(--legs)" d="M28 79H39V96H25ZM52 79H41V96H55ZM25 99H39L37 132H27ZM55 99H41L43 132H53ZM27 135H37L35 166H29ZM53 135H43L45 166H51Z"/></symbol>
+
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500L21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.500l5 5L20 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-staro" viewBox="0 0 24 24"><path d="M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8zM3 3l18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8zM9 13l2.500 2.500L16 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 5M17 6h3a3 3 0 0 1-3 5M12 14v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="head">
+  <svg width="56" height="56"><use href="#logo"/></svg>
+  <div><h1>A · Brasa</h1><p>Modo foco para usar con una mano en el gimnasio. Oscuro, una cosa a la vez, números gigantes. Maqueta provisional.</p></div>
+</header>
+
+<main class="grid">
+
+<!-- 1 HOME -->
+<figure><figcaption>1 · Inicio / Hoy</figcaption><div class="phone">
+  <div class="sb"><span>18:05</span><span>82%</span></div>
+  <div class="body">
+    <div class="between"><div class="row"><svg width="40" height="40"><use href="#logo"/></svg><div class="h-s">Buffalo Gym</div></div><div class="row" style="gap:6px;color:var(--ok);font-size:13px;font-weight:600"><svg width="18" height="18"><use href="#i-sync"/></svg>Sincronizado</div></div>
+    <div class="hero">
+      <svg class="art" width="170" height="128"><use href="#x-bench"/></svg>
+      <div class="kicker">Sábado 05-12-2026</div>
+      <div class="h-xl" style="margin-top:100px">Empuje A</div>
+      <div class="muted" style="margin-top:6px">5 ejercicios · 16 series · unos 55 min</div>
+      <div class="btn" style="margin-top:14px">Empezar sesión</div>
+    </div>
+    <ul class="exl" style="margin-top:6px">
+      <li><span class="n">1</span><span><b>Press de banca con barra</b><small>4 series · 6 a 8 reps</small></span><span class="num">62,5 kg</span></li>
+      <li><span class="n">2</span><span><b>Press inclinado con mancuernas</b><small>3 series · 8 a 10 reps</small></span><span class="num">22 kg</span></li>
+      <li><span class="n">3</span><span><b>Press militar con mancuernas</b><small>3 series · 8 a 10 reps</small></span><span class="num">16 kg</span></li>
+      <li style="border:0"><span class="n muted">+2</span><span><b>Aperturas y tríceps en polea</b><small>6 series en total</small></span><span></span></li>
+    </ul>
+    <div class="week">
+      <div class="day done">lun<b>30</b></div><div class="day done">mar<b>1</b></div><div class="day">mié<b>2</b></div><div class="day done">jue<b>3</b></div><div class="day">vie<b>4</b></div><div class="day today">hoy<b>5</b></div><div class="day">dom<b>6</b></div>
+    </div>
+  </div>
+  <nav class="tabs"><div class="tab on"><svg width="24" height="24"><use href="#i-home"/></svg>Hoy</div><div class="tab"><svg width="24" height="24"><use href="#i-bar"/></svg>Ejercicios</div><div class="tab"><svg width="24" height="24"><use href="#i-list"/></svg>Rutinas</div><div class="tab"><svg width="24" height="24"><use href="#i-chart"/></svg>Progreso</div></nav>
+</div></figure>
+
+<!-- 2 SESSION -->
+<figure><figcaption>2 · Entrenamiento activo (sin conexión, descansando)</figcaption><div class="phone">
+  <div class="sb"><span>18:27</span><span>76%</span></div>
+  <div class="offline"><svg width="18" height="18"><use href="#i-off"/></svg>Sin señal · 3 cambios por sincronizar</div>
+  <div class="body" style="padding-top:10px;display:flex;flex-direction:column">
+    <div class="between"><div class="ib"><svg width="22" height="22"><use href="#i-down"/></svg></div><div style="text-align:center"><div class="h-s">Empuje A</div><div class="muted" style="font-size:13px">18:42 · 2 de 16 series</div></div><div class="rbtn">Terminar</div></div>
+    <div class="prog"><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div style="margin-top:14px"><div class="kicker">Ejercicio 1 de 5</div><div class="h-l" style="font-size:31px">Press de banca con barra</div><div style="font-size:13px;color:var(--warn);margin-top:4px">Nota: banco 2, agarre a un dedo de la marca.</div></div>
+    <div class="rest">
+      <div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="57" fill="none" stroke="#362B25" stroke-width="10"/><circle cx="64" cy="64" r="57" fill="none" stroke="#F26A21" stroke-width="10" stroke-linecap="round" stroke-dasharray="258 358" transform="rotate(-90 64 64)"/></svg><span>1:48<small>de 2:30</small></span></div>
+      <div style="flex:1"><div class="h-s" style="margin-bottom:10px">Descanso</div><div class="row" style="gap:8px"><div class="rbtn" style="flex:1">-15 s</div><div class="rbtn" style="flex:1">+15 s</div></div><div class="rbtn" style="margin-top:8px;background:var(--text);color:var(--bg);border:0">Saltar descanso</div></div>
+    </div>
+    <div class="sets">
+      <div class="set"><span class="k">C</span><span class="num">40 kg × 10</span><span class="tag">Calentamiento</span><svg width="22" height="22" style="color:var(--ok)"><use href="#i-check"/></svg></div>
+      <div class="set"><span class="k">1</span><span class="num">62,5 kg × 8</span><span></span><svg width="22" height="22" style="color:var(--ok)"><use href="#i-check"/></svg></div>
+      <div class="set"><span class="k">2</span><span class="num">65 kg × 7</span><span class="tag" style="background:var(--primary);color:var(--on-primary)">Récord de peso</span><svg width="22" height="22" style="color:var(--ok)"><use href="#i-check"/></svg></div>
+    </div>
+    <div class="now">
+      <div class="between"><div class="h-s">Serie 3 de 4</div><div style="font-size:13px;color:var(--sand);font-weight:600">La última vez: 62,5 kg × 7</div></div>
+      <div class="stepper"><div class="pm"><svg width="24" height="24"><use href="#i-minus"/></svg></div><div class="v">62,5<small>kg</small></div><div class="pm"><svg width="24" height="24"><use href="#i-plus"/></svg></div></div>
+      <div class="stepper"><div class="pm"><svg width="24" height="24"><use href="#i-minus"/></svg></div><div class="v">7<small>reps</small></div><div class="pm"><svg width="24" height="24"><use href="#i-plus"/></svg></div></div>
+      <div class="btn" style="margin-top:10px"><svg width="26" height="26"><use href="#i-check"/></svg>Serie hecha</div>
+    </div>
+  </div>
+  <div style="height:16px;flex:none"></div>
+</div></figure>
+
+<!-- 3 CATALOG -->
+<figure><figcaption>3 · Catálogo con filtros</figcaption><div class="phone">
+  <div class="sb"><span>12:40</span><span>91%</span></div>
+  <div class="body">
+    <div class="between"><div class="h-l">Ejercicios</div><div class="ib" style="background:var(--primary);color:var(--on-primary)"><svg width="22" height="22"><use href="#i-plus"/></svg></div></div>
+    <div class="search"><svg width="20" height="20"><use href="#i-search"/></svg>Buscar por nombre o alias</div>
+    <div class="chips"><div class="chip on"><svg width="16" height="16"><use href="#i-check"/></svg>Mi gimnasio</div><div class="chip on">Pecho<svg width="16" height="16"><use href="#i-down"/></svg></div><div class="chip">Equipo<svg width="16" height="16"><use href="#i-down"/></svg></div></div>
+    <div class="between" style="margin:12px 0 2px"><span class="kicker">24 ejercicios · tus ejercicios primero</span><span style="color:var(--primary);font-size:14px;font-weight:700">Limpiar</span></div>
+    <div class="item"><div class="thumb"><svg width="66" height="50"><use href="#x-bench"/></svg></div><div><b>Press de banca con barra</b><small>Pectoral · Barra</small><small class="last">Última: 62,5 kg × 8</small></div><svg width="22" height="22" style="color:var(--primary)"><use href="#i-star"/></svg></div>
+    <div class="item"><div class="thumb"><svg width="66" height="50"><use href="#x-incline"/></svg></div><div><b>Press inclinado con mancuernas</b><small>Pectoral · Mancuernas</small><small class="last">Última: 22 kg × 10</small></div><svg width="22" height="22" style="color:var(--primary)"><use href="#i-star"/></svg></div>
+    <div class="item"><div class="thumb"><svg width="66" height="50"><use href="#x-fly"/></svg></div><div><b>Aperturas en polea</b><small>Pectoral · Polea</small><small class="last">Última: 12,5 kg × 15</small></div><svg width="22" height="22" style="color:var(--muted)"><use href="#i-staro"/></svg></div>
+    <div class="item"><div class="thumb"><svg width="66" height="50"><use href="#x-dips"/></svg></div><div><b>Fondos en paralelas</b><small>Pectoral · Peso corporal</small></div><svg width="22" height="22" style="color:var(--muted)"><use href="#i-staro"/></svg></div>
+    <div class="item"><div class="thumb"><svg width="66" height="50"><use href="#x-push"/></svg></div><div><b>Flexiones de brazos</b><small>Pectoral · Peso corporal</small></div><svg width="22" height="22" style="color:var(--muted)"><use href="#i-staro"/></svg></div>
+    <div class="item" style="border:0"><div class="thumb"><svg width="66" height="50"><use href="#x-machine"/></svg></div><div><b>Press de pecho en máquina</b><small>Pectoral · Máquina · «chest press»</small></div><svg width="22" height="22" style="color:var(--muted)"><use href="#i-staro"/></svg></div>
+  </div>
+  <nav class="tabs"><div class="tab"><svg width="24" height="24"><use href="#i-home"/></svg>Hoy</div><div class="tab on"><svg width="24" height="24"><use href="#i-bar"/></svg>Ejercicios</div><div class="tab"><svg width="24" height="24"><use href="#i-list"/></svg>Rutinas</div><div class="tab"><svg width="24" height="24"><use href="#i-chart"/></svg>Progreso</div></nav>
+</div></figure>
+
+<!-- 4 DETAIL -->
+<figure><figcaption>4 · Detalle de ejercicio</figcaption><div class="phone">
+  <div class="sb"><span>12:41</span><span>91%</span></div>
+  <div class="body">
+    <div class="figure"><div class="ib" style="position:absolute;left:10px;top:10px"><svg width="22" height="22"><use href="#i-back"/></svg></div><div class="ib" style="position:absolute;right:10px;top:10px;color:var(--primary)"><svg width="22" height="22"><use href="#i-star"/></svg></div><svg width="236" height="177" role="img" aria-label="Persona haciendo press de banca"><use href="#x-bench"/></svg></div>
+    <div class="h-l" style="margin-top:12px;font-size:30px">Press de banca con barra</div>
+    <div class="muted" style="font-size:13px">También: banca, press plano, bench press</div>
+    <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><span class="tag" style="background:var(--primary);color:var(--on-primary)">Pectoral</span><span class="tag">Tríceps</span><span class="tag">Deltoides anterior</span><span class="tag">Barra y banco</span></div>
+    <div class="seg"><span class="on">Cómo se hace</span><span>Tu historial</span></div>
+    <ol class="steps">
+      <li><b>1</b>Acuéstate con los ojos bajo la barra y los pies firmes en el piso.</li>
+      <li><b>2</b>Toma la barra algo más abierto que los hombros y junta las escápulas.</li>
+      <li><b>3</b>Baja con control hasta tocar la mitad del pecho.</li>
+      <li><b>4</b>Empuja hasta estirar los brazos sin despegar la cadera.</li>
+    </ol>
+    <div class="note"><small>Tu nota</small>Banco 2, agarre a un dedo de la marca.</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Texto e ilustración de ejemplo. Aquí va la atribución de la fuente.</div>
+  </div>
+  <div style="padding:10px 20px 22px;flex:none"><div class="btn">Agregar a una rutina</div></div>
+</div></figure>
+
+<!-- 5 PROGRESS -->
+<figure><figcaption>5 · Progreso (mapa muscular: posterior al MVP)</figcaption><div class="phone">
+  <div class="sb"><span>12:43</span><span>90%</span></div>
+  <div class="body">
+    <div class="between"><div class="h-l">Progreso</div><div class="chip" style="height:44px">Esta semana<svg width="16" height="16"><use href="#i-down"/></svg></div></div>
+    <div class="stats"><div><b>3</b><span>sesiones</span></div><div><b>48</b><span>series</span></div><div><b>17.235</b><span>kg movidos</span></div></div>
+    <div class="between" style="margin-top:12px"><div class="h-s">Series por músculo</div><span class="tag">Posterior al MVP</span></div>
+    <div class="map muscles">
+      <svg width="78" height="166" role="img" aria-label="Cuerpo de frente"><use href="#body-front"/></svg>
+      <svg width="78" height="166" role="img" aria-label="Cuerpo de espalda"><use href="#body-back"/></svg>
+      <ul class="legend"><li class="lv3"><i></i>Piernas<b class="num">13</b></li><li class="lv3"><i></i>Espalda<b class="num">10</b></li><li class="lv2"><i></i>Brazos<b class="num">8</b></li><li class="lv2"><i></i>Pecho<b class="num">7</b></li><li class="lv1"><i></i>Hombros<b class="num">6</b></li><li class="lv1"><i></i>Core<b class="num">4</b></li></ul>
+    </div>
+    <div class="h-s" style="margin-top:12px">Récords recientes</div>
+    <div class="rec"><svg width="22" height="22" style="color:var(--primary)"><use href="#i-trophy"/></svg><b>Press de banca<small>05-12-2026</small></b><span class="num">65 kg × 7</span></div>
+    <div class="rec"><svg width="22" height="22" style="color:var(--primary)"><use href="#i-trophy"/></svg><b>Sentadilla con barra<small>03-12-2026</small></b><span class="num">90 kg × 5</span></div>
+    <div class="h-s" style="margin-top:12px">Historial</div>
+    <div class="rec"><span class="num muted">J3</span><b>Piernas A<small>58 min · 17 series</small></b><span class="num">6.840 kg</span></div>
+    <div class="rec"><span class="num muted">M1</span><b>Empuje A<small>52 min · 16 series</small></b><span class="num">5.415 kg</span></div>
+    <div class="rec" style="border:0"><span class="num muted">L30</span><b style="padding-left:6px">Tirón A<small>49 min · 15 series</small></b><span class="num">4.980 kg</span></div>
+  </div>
+  <nav class="tabs"><div class="tab"><svg width="24" height="24"><use href="#i-home"/></svg>Hoy</div><div class="tab"><svg width="24" height="24"><use href="#i-bar"/></svg>Ejercicios</div><div class="tab"><svg width="24" height="24"><use href="#i-list"/></svg>Rutinas</div><div class="tab on"><svg width="24" height="24"><use href="#i-chart"/></svg>Progreso</div></nav>
+</div></figure>
+
+<!-- SPEC -->
+<figure><figcaption>Ficha de la dirección</figcaption><aside class="spec">
+  <h2>Brasa</h2>
+  <p>Cada pantalla tiene una sola acción grande, abajo, al alcance del pulgar.</p>
+  <h3>Color</h3>
+  <div class="sw"><div style="background:#1A1412">#1A1412</div><div style="background:#2A211D">#2A211D</div><div style="background:#F6F1E8;color:#1A1412">#F6F1E8</div><div style="background:#F26A21;color:#1A1412">#F26A21</div><div style="background:#E9C9A0;color:#1A1412">#E9C9A0</div><div style="background:#7DD69A;color:#1A1412">#7DD69A</div></div>
+  <h3>Tipografía</h3>
+  <div class="h-xl" style="font-size:48px">62,5 kg × 8</div>
+  <p class="muted">Barlow Condensed para títulos y cifras. Barlow para texto, 13 a 16 px.</p>
+  <h3>Rasgos</h3>
+  <ul><li>Entrenamiento en pantalla completa, sin barra de pestañas.</li><li>Serie actual gigante; las hechas quedan como lista.</li><li>Descanso como anillo, siempre visible.</li><li>Controles de 44 px o más; principales de 60 px.</li></ul>
+  <h3>Costo</h3>
+  <ul><li>Se ve un solo ejercicio a la vez.</li><li>Solo oscuro en esta maqueta.</li></ul>
+</aside></figure>
+</main>
+
+<!-- DESKTOP -->
+<figure style="margin-top:56px"><figcaption style="width:1290px;margin:0 auto 14px">6 · Escritorio · Hoy</figcaption>
+<div class="desk">
+  <div class="chrome"><i></i><i></i><i></i></div>
+  <div class="app">
+    <nav class="rail">
+      <div class="row" style="padding:0 8px 18px"><svg width="44" height="44"><use href="#logo"/></svg><div class="h-s">Buffalo Gym</div></div>
+      <div class="nav on"><svg width="22" height="22"><use href="#i-home"/></svg>Hoy</div><div class="nav"><svg width="22" height="22"><use href="#i-bar"/></svg>Ejercicios</div><div class="nav"><svg width="22" height="22"><use href="#i-list"/></svg>Rutinas</div><div class="nav"><svg width="22" height="22"><use href="#i-chart"/></svg>Progreso</div>
+      <div class="row" style="margin-top:auto;gap:8px;color:var(--ok);font-size:13px;font-weight:600;padding:0 12px"><svg width="18" height="18"><use href="#i-sync"/></svg>Sincronizado</div>
+    </nav>
+    <section class="main">
+      <div class="kicker">Sábado 05-12-2026 · Hola, Nico</div>
+      <div class="hero" style="margin-top:10px;padding:28px">
+        <svg class="art" width="220" height="165" style="right:6px;top:0"><use href="#x-bench"/></svg>
+        <div class="h-xl" style="font-size:88px">Empuje A</div>
+        <div class="muted" style="margin-top:8px">5 ejercicios · 16 series · unos 55 min</div>
+        <div class="row" style="margin-top:44px"><div class="btn" style="width:260px">Empezar sesión</div><div class="btn ghost" style="width:220px;height:60px">Entreno libre</div></div>
+      </div>
+      <table class="dtable" style="margin-top:20px">
+        <tr><th style="width:44px">N.º</th><th>Ejercicio</th><th>Objetivo</th><th>Descanso</th><th>La última vez</th></tr>
+        <tr><td class="num" style="color:var(--primary)">1</td><td>Press de banca con barra</td><td>4 × 6 a 8</td><td>2:30</td><td class="num">62,5 kg × 8</td></tr>
+        <tr><td class="num" style="color:var(--primary)">2</td><td>Press inclinado con mancuernas</td><td>3 × 8 a 10</td><td>2:00</td><td class="num">22 kg × 10</td></tr>
+        <tr><td class="num" style="color:var(--primary)">3</td><td>Press militar con mancuernas</td><td>3 × 8 a 10</td><td>2:00</td><td class="num">16 kg × 10</td></tr>
+        <tr><td class="num" style="color:var(--primary)">4</td><td>Aperturas en polea</td><td>3 × 12 a 15</td><td>1:30</td><td class="num">12,5 kg × 15</td></tr>
+        <tr><td class="num" style="color:var(--primary)">5</td><td>Extensión de tríceps en polea</td><td>3 × 10 a 12</td><td>1:30</td><td class="num">25 kg × 12</td></tr>
+      </table>
+    </section>
+    <aside class="side">
+      <div class="h-s">Esta semana</div>
+      <div class="stats"><div><b>3</b><span>sesiones</span></div><div><b>48</b><span>series</span></div><div><b>17.235</b><span>kg movidos</span></div></div>
+      <div class="map muscles" style="grid-template-columns:96px 96px 1fr;margin-top:18px"><svg width="96" height="204"><use href="#body-front"/></svg><svg width="96" height="204"><use href="#body-back"/></svg><ul class="legend"><li class="lv3"><i></i>Piernas<b class="num">13</b></li><li class="lv3"><i></i>Espalda<b class="num">10</b></li><li class="lv2"><i></i>Brazos<b class="num">8</b></li><li class="lv2"><i></i>Pecho<b class="num">7</b></li><li class="lv1"><i></i>Hombros<b class="num">6</b></li><li class="lv1"><i></i>Core<b class="num">4</b></li></ul></div>
+      <div style="margin-top:8px"><span class="tag">Mapa posterior al MVP</span></div>
+      <div class="h-s" style="margin-top:24px">Historial</div>
+      <div class="rec"><span class="num muted">J3</span><b>Piernas A<small>58 min · 17 series</small></b><span class="num">6.840 kg</span></div>
+      <div class="rec"><span class="num muted">M1</span><b>Empuje A<small>52 min · 16 series</small></b><span class="num">5.415 kg</span></div>
+      <div class="rec"><span class="num muted">L30</span><b style="padding-left:6px">Tirón A<small>49 min · 15 series</small></b><span class="num">4.980 kg</span></div>
+      <div class="rec"><span class="num muted">S28</span><b style="padding-left:6px">Piernas B<small>55 min · 16 series</small></b><span class="num">6.210 kg</span></div>
+    </aside>
+  </div>
+</div></figure>
+</body>
+</html>

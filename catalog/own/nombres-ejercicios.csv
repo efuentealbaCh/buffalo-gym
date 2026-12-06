@@ -1,0 +1,286 @@
+nombre;nombre_en;parte_cuerpo;musculo_principal;equipamiento;alias
+Press de banca con barra;Barbell bench press;pecho;pectoral;barra|banco;banca|press plano|bench
+Press de banca inclinado con barra;Incline barbell bench press;pecho;pectoral superior;barra|banco inclinado;banca inclinada
+Press de banca declinado con barra;Decline barbell bench press;pecho;pectoral inferior;barra|banco declinado;banca declinada
+Press de banca con mancuernas;Dumbbell bench press;pecho;pectoral;mancuernas|banco;banca con mancuernas
+Press inclinado con mancuernas;Incline dumbbell press;pecho;pectoral superior;mancuernas|banco inclinado;inclinado con mancuernas
+Press declinado con mancuernas;Decline dumbbell press;pecho;pectoral inferior;mancuernas|banco declinado;
+Press de pecho en máquina;Machine chest press;pecho;pectoral;máquina;chest press|press en máquina
+Press de pecho en máquina inclinada;Incline machine chest press;pecho;pectoral superior;máquina;
+Aperturas con mancuernas;Dumbbell fly;pecho;pectoral;mancuernas|banco;aperturas planas|flyes
+Aperturas inclinadas con mancuernas;Incline dumbbell fly;pecho;pectoral superior;mancuernas|banco inclinado;
+Aperturas en polea;Cable fly;pecho;pectoral;polea;cruces en polea|cruce de poleas
+Cruce de poleas alto a bajo;High-to-low cable crossover;pecho;pectoral inferior;polea;
+Cruce de poleas bajo a alto;Low-to-high cable crossover;pecho;pectoral superior;polea;
+Aperturas en máquina (peck deck);Pec deck fly;pecho;pectoral;máquina;peck deck|contractora
+Fondos en paralelas para pecho;Chest dip;pecho;pectoral inferior;paralelas|peso corporal;fondos
+Flexiones de brazos;Push-up;pecho;pectoral;peso corporal;lagartijas|planchas|push up
+Flexiones con pies elevados;Decline push-up;pecho;pectoral superior;peso corporal|banco;
+Flexiones con manos elevadas;Incline push-up;pecho;pectoral inferior;peso corporal|banco;
+Flexiones diamante;Diamond push-up;pecho;tríceps;peso corporal;
+Flexiones con aplauso;Clap push-up;pecho;pectoral;peso corporal;
+Pullover con mancuerna;Dumbbell pullover;pecho;pectoral;mancuerna|banco;
+Pullover en polea;Cable pullover;espalda;dorsal ancho;polea;
+Press con agarre cerrado en banco;Close-grip bench press;pecho;tríceps;barra|banco;banca agarre cerrado
+Press en suelo con mancuernas;Dumbbell floor press;pecho;pectoral;mancuernas;
+Press landmine;Landmine press;pecho;pectoral superior;barra|landmine;
+Dominadas;Pull-up;espalda;dorsal ancho;barra de dominadas|peso corporal;pull up|barras
+Dominadas supinas;Chin-up;espalda;dorsal ancho;barra de dominadas|peso corporal;chin up
+Dominadas agarre neutro;Neutral-grip pull-up;espalda;dorsal ancho;barra de dominadas|peso corporal;
+Dominadas asistidas en máquina;Assisted pull-up;espalda;dorsal ancho;máquina;dominadas con asistencia
+Dominadas con lastre;Weighted pull-up;espalda;dorsal ancho;barra de dominadas|lastre;
+Jalón al pecho;Lat pulldown;espalda;dorsal ancho;polea;jalón|jalón frontal|pulldown
+Jalón al pecho agarre cerrado;Close-grip lat pulldown;espalda;dorsal ancho;polea;
+Jalón al pecho agarre neutro;Neutral-grip lat pulldown;espalda;dorsal ancho;polea;
+Jalón tras nuca;Behind-the-neck lat pulldown;espalda;dorsal ancho;polea;
+Jalón con brazos rectos;Straight-arm pulldown;espalda;dorsal ancho;polea;pullover en polea alta
+Remo con barra;Barbell row;espalda;dorsal ancho;barra;remo inclinado
+Remo Pendlay;Pendlay row;espalda;dorsal ancho;barra;
+Remo con mancuerna a una mano;One-arm dumbbell row;espalda;dorsal ancho;mancuerna|banco;remo unilateral|serrucho
+Remo con mancuernas inclinado;Chest-supported dumbbell row;espalda;dorsal ancho;mancuernas|banco inclinado;remo apoyado en banco
+Remo en polea baja;Seated cable row;espalda;dorsal ancho;polea;remo sentado|remo en polea
+Remo en polea agarre abierto;Wide-grip seated cable row;espalda;trapecio medio;polea;
+Remo en máquina;Machine row;espalda;dorsal ancho;máquina;
+Remo en máquina con apoyo de pecho;Chest-supported machine row;espalda;dorsal ancho;máquina;
+Remo en barra T;T-bar row;espalda;dorsal ancho;barra|landmine;remo T
+Remo invertido;Inverted row;espalda;dorsal ancho;barra|peso corporal;remo australiano
+Remo Meadows;Meadows row;espalda;dorsal ancho;barra|landmine;
+Peso muerto convencional;Conventional deadlift;espalda;erectores;barra;peso muerto
+Peso muerto sumo;Sumo deadlift;piernas;glúteos;barra;
+Peso muerto rumano;Romanian deadlift;piernas;isquiotibiales;barra;rumano|RDL
+Peso muerto rumano con mancuernas;Dumbbell Romanian deadlift;piernas;isquiotibiales;mancuernas;
+Peso muerto a una pierna;Single-leg Romanian deadlift;piernas;isquiotibiales;mancuerna;
+Peso muerto con barra hexagonal;Trap bar deadlift;piernas;cuádriceps;barra hexagonal;
+Peso muerto con piernas rígidas;Stiff-leg deadlift;piernas;isquiotibiales;barra;
+Buenos días;Good morning;espalda;erectores;barra;
+Hiperextensiones;Back extension;espalda;erectores;banco de hiperextensiones;extensiones lumbares|banco romano
+Superman;Superman;espalda;erectores;peso corporal;
+Encogimientos de hombros con barra;Barbell shrug;espalda;trapecio;barra;trapecios
+Encogimientos de hombros con mancuernas;Dumbbell shrug;espalda;trapecio;mancuernas;
+Face pull;Face pull;hombros;deltoides posterior;polea;tirón a la cara
+Pájaros con mancuernas;Rear delt dumbbell raise;hombros;deltoides posterior;mancuernas;aperturas posteriores
+Pájaros en máquina;Reverse pec deck;hombros;deltoides posterior;máquina;peck deck inverso
+Pájaros en polea;Cable rear delt fly;hombros;deltoides posterior;polea;
+Press militar con barra;Barbell overhead press;hombros;deltoides anterior;barra;press militar|OHP
+Press militar sentado con barra;Seated barbell overhead press;hombros;deltoides anterior;barra|banco;
+Press militar con mancuernas;Dumbbell shoulder press;hombros;deltoides anterior;mancuernas;press de hombros
+Press militar sentado con mancuernas;Seated dumbbell shoulder press;hombros;deltoides anterior;mancuernas|banco;
+Press Arnold;Arnold press;hombros;deltoides;mancuernas;
+Press de hombros en máquina;Machine shoulder press;hombros;deltoides anterior;máquina;
+Press push;Push press;hombros;deltoides anterior;barra;
+Elevaciones laterales con mancuernas;Dumbbell lateral raise;hombros;deltoides lateral;mancuernas;vuelos laterales|laterales
+Elevaciones laterales en polea;Cable lateral raise;hombros;deltoides lateral;polea;
+Elevaciones laterales en máquina;Machine lateral raise;hombros;deltoides lateral;máquina;
+Elevaciones frontales con mancuernas;Dumbbell front raise;hombros;deltoides anterior;mancuernas;frontales
+Elevaciones frontales con disco;Plate front raise;hombros;deltoides anterior;disco;
+Remo al mentón;Upright row;hombros;deltoides lateral;barra;remo al cuello
+Remo al mentón con mancuernas;Dumbbell upright row;hombros;deltoides lateral;mancuernas;
+Rotación externa con mancuerna;Dumbbell external rotation;hombros;manguito rotador;mancuerna;
+Rotación externa en polea;Cable external rotation;hombros;manguito rotador;polea;
+Elevación en Y;Y raise;hombros;deltoides posterior;mancuernas|banco inclinado;
+Curl de bíceps con barra;Barbell curl;brazos;bíceps;barra;curl con barra|biceps con barra
+Curl de bíceps con barra Z;EZ-bar curl;brazos;bíceps;barra Z;curl barra Z
+Curl de bíceps con mancuernas;Dumbbell curl;brazos;bíceps;mancuernas;curl alterno|biceps con mancuernas
+Curl martillo;Hammer curl;brazos;braquial;mancuernas;martillo
+Curl martillo en polea con cuerda;Cable rope hammer curl;brazos;braquial;polea;
+Curl inclinado con mancuernas;Incline dumbbell curl;brazos;bíceps;mancuernas|banco inclinado;
+Curl concentrado;Concentration curl;brazos;bíceps;mancuerna;
+Curl predicador con barra Z;Preacher curl;brazos;bíceps;barra Z|banco predicador;curl Scott|predicador
+Curl predicador con mancuerna;Dumbbell preacher curl;brazos;bíceps;mancuerna|banco predicador;
+Curl predicador en máquina;Machine preacher curl;brazos;bíceps;máquina;
+Curl en polea baja;Cable curl;brazos;bíceps;polea;
+Curl en polea alta (doble bíceps);Cable double biceps curl;brazos;bíceps;polea;
+Curl araña;Spider curl;brazos;bíceps;mancuernas|banco inclinado;
+Curl inverso;Reverse curl;brazos;braquiorradial;barra Z;
+Curl de muñeca;Wrist curl;brazos;antebrazo;mancuernas|barra;curl de antebrazo
+Curl de muñeca inverso;Reverse wrist curl;brazos;antebrazo;mancuernas|barra;
+Paseo del granjero;Farmer's walk;brazos;antebrazo;mancuernas;caminata del granjero
+Press francés con barra Z;Skull crusher;brazos;tríceps;barra Z|banco;rompecráneos|press francés
+Press francés con mancuernas;Dumbbell skull crusher;brazos;tríceps;mancuernas|banco;
+Extensión de tríceps con cuerda en polea;Cable rope pushdown;brazos;tríceps;polea;cuerda|jalón de tríceps con cuerda
+Extensión de tríceps con barra en polea;Cable bar pushdown;brazos;tríceps;polea;jalón de tríceps|pushdown
+Extensión de tríceps a una mano en polea;Single-arm cable pushdown;brazos;tríceps;polea;
+Extensión de tríceps sobre la cabeza con mancuerna;Overhead dumbbell triceps extension;brazos;tríceps;mancuerna;tríceps tras nuca
+Extensión de tríceps sobre la cabeza en polea;Overhead cable triceps extension;brazos;tríceps;polea;
+Patada de tríceps;Triceps kickback;brazos;tríceps;mancuerna;
+Fondos en banco;Bench dip;brazos;tríceps;banco|peso corporal;fondos en silla
+Fondos en paralelas para tríceps;Triceps dip;brazos;tríceps;paralelas|peso corporal;
+Fondos en máquina;Machine dip;brazos;tríceps;máquina;
+Press de tríceps en máquina;Machine triceps extension;brazos;tríceps;máquina;
+Sentadilla con barra;Barbell back squat;piernas;cuádriceps;barra|rack;sentadilla libre|squat
+Sentadilla frontal;Front squat;piernas;cuádriceps;barra|rack;
+Sentadilla en máquina Smith;Smith machine squat;piernas;cuádriceps;máquina Smith;sentadilla en Smith
+Sentadilla goblet;Goblet squat;piernas;cuádriceps;mancuerna|kettlebell;
+Sentadilla hack;Hack squat;piernas;cuádriceps;máquina;hack
+Sentadilla búlgara;Bulgarian split squat;piernas;cuádriceps;mancuernas|banco;
+Sentadilla búlgara en Smith;Smith machine Bulgarian split squat;piernas;cuádriceps;máquina Smith|banco;
+Sentadilla con salto;Jump squat;piernas;cuádriceps;peso corporal;
+Sentadilla sumo con mancuerna;Dumbbell sumo squat;piernas;aductores;mancuerna;
+Sentadilla pistol;Pistol squat;piernas;cuádriceps;peso corporal;sentadilla a una pierna
+Sentadilla con pausa;Pause squat;piernas;cuádriceps;barra|rack;
+Sentadilla sissy;Sissy squat;piernas;cuádriceps;peso corporal;
+Sentadilla en cajón;Box squat;piernas;glúteos;barra|cajón;
+Sentadilla de peso corporal;Bodyweight squat;piernas;cuádriceps;peso corporal;sentadilla libre sin peso
+Prensa de piernas;Leg press;piernas;cuádriceps;máquina;prensa|leg press
+Prensa de piernas a 45 grados;45-degree leg press;piernas;cuádriceps;máquina;
+Prensa horizontal;Horizontal leg press;piernas;cuádriceps;máquina;
+Extensión de cuádriceps;Leg extension;piernas;cuádriceps;máquina;extensiones|silla de cuádriceps
+Curl femoral tumbado;Lying leg curl;piernas;isquiotibiales;máquina;curl femoral|camilla femoral
+Curl femoral sentado;Seated leg curl;piernas;isquiotibiales;máquina;
+Curl femoral de pie;Standing leg curl;piernas;isquiotibiales;máquina;
+Curl nórdico;Nordic hamstring curl;piernas;isquiotibiales;peso corporal;
+Zancadas con mancuernas;Dumbbell lunge;piernas;cuádriceps;mancuernas;estocadas
+Zancadas caminando;Walking lunge;piernas;cuádriceps;mancuernas;estocadas caminando
+Zancadas hacia atrás;Reverse lunge;piernas;glúteos;mancuernas;
+Zancadas laterales;Lateral lunge;piernas;aductores;mancuernas;
+Zancadas con barra;Barbell lunge;piernas;cuádriceps;barra;
+Subida al cajón;Step-up;piernas;cuádriceps;mancuernas|cajón;step up
+Puente de glúteos;Glute bridge;piernas;glúteos;peso corporal;
+Hip thrust con barra;Barbell hip thrust;piernas;glúteos;barra|banco;empuje de cadera|hip thrust
+Hip thrust en máquina;Machine hip thrust;piernas;glúteos;máquina;
+Hip thrust a una pierna;Single-leg hip thrust;piernas;glúteos;banco|peso corporal;
+Patada de glúteo en polea;Cable glute kickback;piernas;glúteos;polea;patada de burro en polea
+Patada de glúteo en máquina;Machine glute kickback;piernas;glúteos;máquina;
+Patada de burro;Donkey kick;piernas;glúteos;peso corporal;
+Abducción de cadera en máquina;Machine hip abduction;piernas;glúteo medio;máquina;abductores
+Aducción de cadera en máquina;Machine hip adduction;piernas;aductores;máquina;aductores
+Abducción de cadera en polea;Cable hip abduction;piernas;glúteo medio;polea;
+Abducción con banda;Banded hip abduction;piernas;glúteo medio;banda;
+Caminata lateral con banda;Banded lateral walk;piernas;glúteo medio;banda;
+Almeja;Clam shell;piernas;glúteo medio;peso corporal|banda;
+Buenos días con banda;Banded good morning;espalda;erectores;banda;
+Elevación de talones de pie;Standing calf raise;piernas;pantorrillas;máquina;gemelos de pie|pantorrillas de pie
+Elevación de talones sentado;Seated calf raise;piernas;sóleo;máquina;gemelos sentado|pantorrillas sentado
+Elevación de talones en prensa;Calf press;piernas;pantorrillas;máquina;
+Elevación de talones con mancuerna;Dumbbell calf raise;piernas;pantorrillas;mancuerna;
+Elevación de talones en escalón;Step calf raise;piernas;pantorrillas;peso corporal;
+Elevación de talones en Smith;Smith machine calf raise;piernas;pantorrillas;máquina Smith;
+Elevación de tibial;Tibialis raise;piernas;tibial anterior;peso corporal;
+Plancha;Plank;abdomen;recto abdominal;peso corporal;plancha frontal
+Plancha lateral;Side plank;abdomen;oblicuos;peso corporal;
+Plancha con elevación de pierna;Plank leg raise;abdomen;recto abdominal;peso corporal;
+Plancha con toque de hombro;Plank shoulder tap;abdomen;recto abdominal;peso corporal;
+Abdominales crunch;Crunch;abdomen;recto abdominal;peso corporal;crunch|encogimientos abdominales
+Crunch en polea;Cable crunch;abdomen;recto abdominal;polea;abdominales en polea
+Crunch en máquina;Machine crunch;abdomen;recto abdominal;máquina;
+Crunch inverso;Reverse crunch;abdomen;recto abdominal inferior;peso corporal;
+Crunch con bicicleta;Bicycle crunch;abdomen;oblicuos;peso corporal;bicicleta
+Elevación de piernas tumbado;Lying leg raise;abdomen;recto abdominal inferior;peso corporal;
+Elevación de piernas colgado;Hanging leg raise;abdomen;recto abdominal inferior;barra de dominadas;elevación de piernas en barra
+Elevación de rodillas colgado;Hanging knee raise;abdomen;recto abdominal inferior;barra de dominadas;
+Elevación de rodillas en silla romana;Captain's chair knee raise;abdomen;recto abdominal inferior;silla romana;
+Rueda abdominal;Ab wheel rollout;abdomen;recto abdominal;rueda abdominal;ab wheel
+Abdominales en V;V-up;abdomen;recto abdominal;peso corporal;
+Giros rusos;Russian twist;abdomen;oblicuos;peso corporal|disco;russian twist
+Leñador en polea;Cable wood chop;abdomen;oblicuos;polea;wood chop
+Press Pallof;Pallof press;abdomen;oblicuos;polea|banda;
+Escaladores;Mountain climber;abdomen;recto abdominal;peso corporal;
+Bicho muerto;Dead bug;abdomen;recto abdominal;peso corporal;
+Hollow hold;Hollow body hold;abdomen;recto abdominal;peso corporal;
+Flexión lateral con mancuerna;Dumbbell side bend;abdomen;oblicuos;mancuerna;
+Abdominales con balón;Stability ball crunch;abdomen;recto abdominal;balón suizo;
+Cargada de potencia;Power clean;cuerpo completo;trapecio;barra;cargada
+Arrancada;Snatch;cuerpo completo;deltoides;barra;
+Envión;Clean and jerk;cuerpo completo;cuádriceps;barra;
+Swing con kettlebell;Kettlebell swing;cuerpo completo;glúteos;kettlebell;
+Levantamiento turco;Turkish get-up;cuerpo completo;core;kettlebell;
+Thruster con mancuernas;Dumbbell thruster;cuerpo completo;cuádriceps;mancuernas;
+Burpees;Burpee;cuerpo completo;cuerpo completo;peso corporal;
+Salto al cajón;Box jump;piernas;cuádriceps;cajón;
+Lanzamiento de balón medicinal;Medicine ball slam;cuerpo completo;core;balón medicinal;
+Cuerdas de batalla;Battle ropes;cuerpo completo;hombros;cuerdas de batalla;
+Empuje de trineo;Sled push;piernas;cuádriceps;trineo;
+Arrastre de trineo;Sled pull;piernas;isquiotibiales;trineo;
+Cinta de correr;Treadmill run;cardio;sistema cardiovascular;cinta de correr;trote en cinta|correr
+Caminata en cinta inclinada;Incline treadmill walk;cardio;sistema cardiovascular;cinta de correr;caminata inclinada
+Bicicleta estática;Stationary bike;cardio;sistema cardiovascular;bicicleta estática;bici
+Bicicleta de spinning;Spin bike;cardio;sistema cardiovascular;bicicleta de spinning;spinning
+Elíptica;Elliptical;cardio;sistema cardiovascular;elíptica;
+Remo en ergómetro;Rowing machine;cardio;sistema cardiovascular;remo ergómetro;remo concept2|máquina de remo
+Escaladora;Stair climber;cardio;sistema cardiovascular;escaladora;stairmaster
+Saltar la cuerda;Jump rope;cardio;sistema cardiovascular;cuerda de saltar;cuerda
+Saltos de tijera;Jumping jacks;cardio;sistema cardiovascular;peso corporal;
+Rodillas altas;High knees;cardio;sistema cardiovascular;peso corporal;
+Trote en el lugar;Jog in place;cardio;sistema cardiovascular;peso corporal;
+Natación;Swimming;cardio;sistema cardiovascular;piscina;
+Caminata;Walking;cardio;sistema cardiovascular;ninguno;caminar
+Trote al aire libre;Outdoor run;cardio;sistema cardiovascular;ninguno;correr
+Ciclismo al aire libre;Outdoor cycling;cardio;sistema cardiovascular;bicicleta;
+Press de banca con agarre inverso;Reverse-grip bench press;pecho;pectoral superior;barra|banco;
+Press de banca en Smith;Smith machine bench press;pecho;pectoral;máquina Smith|banco;banca en Smith
+Press inclinado en Smith;Smith machine incline press;pecho;pectoral superior;máquina Smith|banco inclinado;
+Press de hombros en Smith;Smith machine shoulder press;hombros;deltoides anterior;máquina Smith|banco;
+Remo en Smith;Smith machine row;espalda;dorsal ancho;máquina Smith;
+Peso muerto rumano en Smith;Smith machine Romanian deadlift;piernas;isquiotibiales;máquina Smith;
+Remo con mancuernas a dos manos;Two-arm dumbbell row;espalda;dorsal ancho;mancuernas;
+Remo con banda;Banded row;espalda;dorsal ancho;banda;
+Jalón con banda;Banded pulldown;espalda;dorsal ancho;banda;
+Press de pecho con banda;Banded chest press;pecho;pectoral;banda;
+Curl de bíceps con banda;Banded biceps curl;brazos;bíceps;banda;
+Extensión de tríceps con banda;Banded triceps pushdown;brazos;tríceps;banda;
+Elevaciones laterales con banda;Banded lateral raise;hombros;deltoides lateral;banda;
+Face pull con banda;Banded face pull;hombros;deltoides posterior;banda;
+Sentadilla con banda;Banded squat;piernas;cuádriceps;banda;
+Peso muerto con banda;Banded deadlift;piernas;glúteos;banda;
+Tirón de banda separando brazos;Band pull-apart;hombros;deltoides posterior;banda;pull apart
+Dislocaciones de hombro con banda;Band shoulder dislocate;hombros;manguito rotador;banda;
+Press Tate;Tate press;brazos;tríceps;mancuernas|banco;
+Curl Zottman;Zottman curl;brazos;bíceps;mancuernas;
+Curl 21;21s curl;brazos;bíceps;barra;
+Curl de bíceps con cuerda;Cable rope curl;brazos;bíceps;polea;
+Curl cruzado;Cross-body hammer curl;brazos;braquial;mancuernas;
+Jalón de tríceps agarre invertido;Reverse-grip pushdown;brazos;tríceps;polea;
+Extensión de tríceps tumbado con mancuernas;Lying dumbbell triceps extension;brazos;tríceps;mancuernas|banco;
+Press con agarre cerrado en Smith;Smith machine close-grip press;brazos;tríceps;máquina Smith|banco;
+Encogimientos con barra por detrás;Behind-the-back barbell shrug;espalda;trapecio;barra;
+Remo alto con mancuernas;Dumbbell high row;espalda;trapecio medio;mancuernas|banco inclinado;
+Remo con mancuernas en banco inclinado;Incline bench dumbbell row;espalda;trapecio medio;mancuernas|banco inclinado;
+Elevación de pantorrilla a una pierna;Single-leg calf raise;piernas;pantorrillas;peso corporal;
+Sentadilla en máquina de palanca;Lever squat;piernas;cuádriceps;máquina;
+Prensa de piernas a una pierna;Single-leg leg press;piernas;cuádriceps;máquina;
+Extensión de cuádriceps a una pierna;Single-leg extension;piernas;cuádriceps;máquina;
+Curl femoral a una pierna;Single-leg curl;piernas;isquiotibiales;máquina;
+Zancada con salto;Jump lunge;piernas;cuádriceps;peso corporal;
+Zancada lateral con salto;Lateral bound;piernas;glúteo medio;peso corporal;
+Estocada en deslizadores;Slider lunge;piernas;cuádriceps;deslizadores;
+Curl femoral con deslizadores;Slider leg curl;piernas;isquiotibiales;deslizadores;
+Puente de glúteos con banda;Banded glute bridge;piernas;glúteos;banda;
+Puente de glúteos a una pierna;Single-leg glute bridge;piernas;glúteos;peso corporal;
+Hip thrust con mancuerna;Dumbbell hip thrust;piernas;glúteos;mancuerna|banco;
+Hiperextensión inversa;Reverse hyperextension;piernas;glúteos;máquina;
+Rotación de torso en polea;Cable torso rotation;abdomen;oblicuos;polea;
+Elevación de piernas en paralelas;Parallel bar leg raise;abdomen;recto abdominal inferior;paralelas;
+Plancha con arrastre;Plank drag;abdomen;recto abdominal;peso corporal;
+Abdominales con disco;Weighted crunch;abdomen;recto abdominal;disco;
+Candelabro (elevación al techo);Toe touch crunch;abdomen;recto abdominal;peso corporal;toque de pies
+Pájaro perro;Bird dog;abdomen;erectores;peso corporal;
+Caminata de oso;Bear crawl;cuerpo completo;core;peso corporal;
+Flexión con rotación;Rotational push-up;pecho;pectoral;peso corporal;
+Flexión en anillas;Ring push-up;pecho;pectoral;anillas;
+Fondos en anillas;Ring dip;pecho;pectoral inferior;anillas;
+Dominadas en anillas;Ring pull-up;espalda;dorsal ancho;anillas;
+Remo en anillas;Ring row;espalda;dorsal ancho;anillas;
+Muscle-up;Muscle-up;espalda;dorsal ancho;barra de dominadas;
+Elevación de piernas en anillas;Ring leg raise;abdomen;recto abdominal inferior;anillas;
+Sentadilla con kettlebell;Kettlebell squat;piernas;cuádriceps;kettlebell;
+Press de hombros con kettlebell;Kettlebell press;hombros;deltoides anterior;kettlebell;
+Remo con kettlebell;Kettlebell row;espalda;dorsal ancho;kettlebell;
+Peso muerto con kettlebell;Kettlebell deadlift;piernas;glúteos;kettlebell;
+Limpieza con kettlebell;Kettlebell clean;cuerpo completo;glúteos;kettlebell;
+Arrancada con kettlebell;Kettlebell snatch;cuerpo completo;glúteos;kettlebell;
+Giros alrededor del cuerpo con kettlebell;Kettlebell halo;hombros;deltoides;kettlebell;halo
+Sentadilla con balón medicinal;Medicine ball squat;piernas;cuádriceps;balón medicinal;
+Lanzamiento rotacional de balón;Rotational medicine ball throw;abdomen;oblicuos;balón medicinal;
+Press de pecho con balón suizo;Stability ball dumbbell press;pecho;pectoral;mancuernas|balón suizo;
+Curl femoral con balón suizo;Stability ball leg curl;piernas;isquiotibiales;balón suizo;
+Plancha en balón suizo;Stability ball plank;abdomen;recto abdominal;balón suizo;
+Estiramiento de isquiotibiales;Hamstring stretch;piernas;isquiotibiales;ninguno;
+Estiramiento de cuádriceps;Quad stretch;piernas;cuádriceps;ninguno;
+Estiramiento de pectoral en puerta;Doorway chest stretch;pecho;pectoral;ninguno;
+Postura del niño;Child's pose;espalda;erectores;ninguno;
+Gato-vaca;Cat-cow;espalda;erectores;ninguno;
+Estiramiento de cadera en zancada;Hip flexor stretch;piernas;psoas;ninguno;
+Rotación torácica;Thoracic rotation;espalda;columna torácica;ninguno;
+Movilidad de tobillo en pared;Ankle mobility drill;piernas;tobillo;ninguno;
+Sentadilla profunda con apoyo;Deep squat hold;piernas;cuádriceps;peso corporal;
+Colgarse de la barra;Dead hang;espalda;antebrazo;barra de dominadas;suspensión en barra
