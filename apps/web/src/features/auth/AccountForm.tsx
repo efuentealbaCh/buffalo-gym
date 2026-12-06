@@ -99,12 +99,16 @@ export function AccountForm({ mode, initialCode = '' }: { mode: Mode; initialCod
       if (error.code === 'SETUP_CODE_INVALID') return setErrors({ code: apiErrorMessage(error) });
       if (error.code === 'VALIDATION_FAILED') {
         const next: AccountErrors = {};
-        for (const key of Object.keys(fieldErrors(error))) {
+        const keys = Object.keys(fieldErrors(error));
+        // Las claves son la ruta con puntos (`legal.adult`): un fallo de `legal.*` es falta de consentimiento.
+        const consent = keys.some((key) => key === 'legal' || key.startsWith('legal.'));
+        for (const key of keys) {
           const field = SERVER_FIELD[key];
           if (field) next[field] = field === 'username' ? t('auth.error.username') : field === 'password' ? t('auth.error.password') : t('auth.error.required');
         }
         setErrors(next);
-        if (Object.keys(next).length === 0) setBanner(apiErrorMessage(error));
+        if (consent) setBanner(t('auth.error.consent'));
+        else if (Object.keys(next).length === 0) setBanner(apiErrorMessage(error));
         return;
       }
     }

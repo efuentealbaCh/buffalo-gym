@@ -80,6 +80,24 @@ describe('ingreso', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Demasiados intentos. Espera 15 minutos y vuelve a probar.');
   });
 
+  it('el freno de ingreso usa el tiempo real de Retry-After', async () => {
+    const { mock, api } = await ownerMock();
+    await api.auth.logout();
+    const slow: typeof fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith('/auth/login')) {
+        return new Response(JSON.stringify({ error: { code: 'RATE_LIMITED', message: 'x' } }), { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '95' } });
+      }
+      return mock.fetch(input, init);
+    };
+    await renderApp('/ingresar', slow);
+    await screen.findByRole('heading', { level: 1, name: 'Ingresar' });
+    type('Nombre de usuario', 'dueno');
+    type('Contraseña', 'clave-larga-1');
+    submit('Ingresar');
+    expect((await screen.findByRole('alert')).textContent).toBe('Demasiados intentos. Espera 2 minutos y vuelve a probar.');
+  });
+
   it('un ingreso correcto lleva a Hoy', async () => {
     const { mock, api } = await ownerMock();
     await api.auth.logout();
@@ -302,6 +320,25 @@ describe('primer acceso del dueño', () => {
     await fill();
     submit('Crear cuenta');
     expect(await screen.findByText('El código de instalación no es válido. Revísalo con quien administra el servidor.')).toBeTruthy();
+  });
+
+  it('con errores de campo con punto (legal.adult) y de usuario, marca el campo y avisa el consentimiento', async () => {
+    const mock = createMockApi();
+    const reject: typeof fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith('/auth/setup')) {
+        const body = { error: { code: 'VALIDATION_FAILED', message: 'x', details: { fieldErrors: { username: ['x'], 'legal.adult': ['x'] } } } };
+        return new Response(JSON.stringify(body), { status: 400, headers: { 'Content-Type': 'application/json' } });
+      }
+      return mock.fetch(input, init);
+    };
+    await renderApp('/primer-acceso', reject);
+    await screen.findByRole('heading', { level: 1, name: 'Cuenta de dueño' });
+    type('Código de instalación', MOCK_SETUP_CODE);
+    await fill();
+    submit('Crear cuenta');
+    expect(await screen.findByText('Marca las tres casillas para crear la cuenta.')).toBeTruthy();
+    expect(field('Nombre de usuario').getAttribute('aria-invalid')).toBe('true');
   });
 
   it('si la instalación ya tiene dueño, lo dice y ofrece ingresar', async () => {

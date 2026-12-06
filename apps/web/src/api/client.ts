@@ -1,7 +1,7 @@
 /**
  * Cliente tipado de la API (`/api`, mismo origen, cookie `bg_session`). Valida cada respuesta con los
- * esquemas de `@app/shared`. El cierre contra la API real (15a) no cambia este archivo: solo deja de
- * inyectarse el `fetch` del mock (ver `main.tsx`).
+ * esquemas de `@app/shared`. Habla con la API real; el `fetch` del mock solo se inyecta en pruebas y E2E
+ * (ver `main.tsx`).
  */
 import {
   type ErrorCode,
@@ -50,6 +50,8 @@ export interface ApiClientOptions {
   onUnauthenticated?: () => void;
 }
 
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
 type Body = z.input<typeof setupRequestSchema> | object;
 
 export function createApiClient(options: ApiClientOptions = {}) {
@@ -64,10 +66,10 @@ export function createApiClient(options: ApiClientOptions = {}) {
   ): Promise<z.output<S>> {
     const headers: Record<string, string> = {};
     const init: RequestInit = { method, credentials: 'same-origin', headers };
-    if (body !== undefined) {
-      headers['Content-Type'] = 'application/json';
-      init.body = JSON.stringify(body);
-    }
+    // Guardia CSRF de la API (ADR 0004): todo método no seguro lleva `Content-Type: application/json`,
+    // aunque no tenga cuerpo. El navegador pone `Origin` solo en las peticiones del mismo origen.
+    if (!SAFE_METHODS.has(method) || body !== undefined) headers['Content-Type'] = 'application/json';
+    if (body !== undefined) init.body = JSON.stringify(body);
 
     let response: Response;
     try {
@@ -127,6 +129,12 @@ export function createApiClient(options: ApiClientOptions = {}) {
       list: () => request('GET', '/invitations', invitationListResponseSchema),
       create: () => request('POST', '/invitations', createInvitationResponseSchema, {}),
       revoke: (id: string) => request('DELETE', `/invitations/${validId(id)}`, null),
+      /**
+       * Validar una invitación antes de registrar (paso 15b). Su contrato aún no está en `@app/shared`, así
+       * que no se inventa la ruta: hoy no hace nada y la pantalla de registro sigue validando al enviar.
+       * Al publicarse el contrato, solo cambia este cuerpo (y `available` pasa a depender del servidor).
+       */
+      validate: async (_code: string): Promise<{ available: false }> => ({ available: false }),
     },
   };
 }

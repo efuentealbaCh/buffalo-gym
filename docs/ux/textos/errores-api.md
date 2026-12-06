@@ -15,7 +15,7 @@ Reglas: el texto dice qué pasó y qué hacer; no culpa a la persona, no muestra
 | `error.PASSWORD_CHANGE_REQUIRED` | Antes de seguir, cambia tu contraseña. | 403. Lleva a «Cambiar contraseña»; el flujo de cambio no está en el prototipo (pendiente de `ux`) |
 | `error.NOT_FOUND` | No encontramos eso. Quizá ya no existe. | 404. Texto genérico; ver `friends.invite.notFound` para invitar |
 | `error.PAYLOAD_TOO_LARGE` | Son demasiados datos para enviar de una vez. Intenta de nuevo; no se perdió nada. | 413. Confirmar con `frontend` si el cliente divide los envíos (límite de sincronización: 500 mutaciones o 1 MB) |
-| `error.RATE_LIMITED` | Hiciste muchas solicitudes seguidas. Espera {n} segundos y vuelve a probar. | 429 con `Retry-After`; `{n}` = segundos. Plural: «1 segundo» / «{n} segundos». En el ingreso se usa `auth.error.throttle` |
+| `error.RATE_LIMITED` | Hiciste muchas solicitudes seguidas. Espera {n} segundos y vuelve a probar. | 429 con `Retry-After`; `{n}` = segundos. Plural: «1 segundo» / «{n} segundos». En el ingreso se usa `auth.error.throttle` (con la espera formateada: minutos u horas si corresponde) |
 | `error.INTERNAL` | Algo salió mal de nuestro lado. Tus datos siguen en este teléfono. Intenta de nuevo en un rato. | 500. No mostrar el código ni el mensaje técnico |
 
 ## Ingreso, registro y cuenta

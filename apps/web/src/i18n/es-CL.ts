@@ -9,7 +9,7 @@ export const docsMessages = {
   'auth.offline.first': "El primer ingreso en este dispositivo necesita conexión. Si ya ingresaste antes, abre la app: tus datos están guardados aquí.",
   'auth.server.waking': "El servidor está despertando; puede tardar hasta 1 minuto. No pierdes nada.",
   'auth.error.credentials': "Usuario o contraseña incorrectos.",
-  'auth.error.throttle': "Demasiados intentos. Espera 15 minutos y vuelve a probar.",
+  'auth.error.throttle': "Demasiados intentos. Espera {n} y vuelve a probar.",
   'auth.field.user': "Nombre de usuario",
   'auth.field.password': "Contraseña",
   'auth.password.forgot': "¿Olvidaste tu contraseña? Pídele al dueño que la restablezca.",

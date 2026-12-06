@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, createApiClient } from './client.ts';
-import { apiErrorMessage } from './errors.ts';
+import { apiErrorMessage, fieldErrors, formatWait } from './errors.ts';
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -41,6 +41,49 @@ describe('cliente de API', () => {
 
   it('usa singular con 1 segundo', () => {
     expect(apiErrorMessage(new ApiError('RATE_LIMITED', 429, undefined, 1))).toContain('Espera 1 segundo y');
+  });
+
+  it('todo método no seguro envía Content-Type JSON aunque no tenga cuerpo (guardia CSRF de la API)', async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    const api = createApiClient({ fetch: fetchMock });
+    await api.auth.logout();
+    await api.admin.deactivate('u1');
+    await api.invitations.revoke('i1');
+    await api.admin.resetPassword('u1').catch(() => undefined);
+    for (const [, init] of fetchMock.mock.calls as unknown as [string, RequestInit][]) {
+      expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json');
+    }
+    const [, logout] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(logout.body).toBeUndefined();
+  });
+
+  it('una petición GET no declara Content-Type', async () => {
+    const fetchMock = vi.fn(async () => json(200, { setupRequired: false, legal: { termsVersion: 'a', privacyVersion: 'b' } }));
+    await createApiClient({ fetch: fetchMock }).auth.status();
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>)['Content-Type']).toBeUndefined();
+  });
+
+  it('conserva las claves de fieldErrors con puntos (legal.adult)', () => {
+    const err = new ApiError('VALIDATION_FAILED', 400, { fieldErrors: { 'legal.adult': ['x'], username: ['y'] } });
+    expect(Object.keys(fieldErrors(err))).toEqual(['legal.adult', 'username']);
+  });
+
+  it('formatWait pasa segundos a una espera legible', () => {
+    expect(formatWait(1)).toBe('1 segundo');
+    expect(formatWait(45)).toBe('45 segundos');
+    expect(formatWait(60)).toBe('1 minuto');
+    expect(formatWait(61)).toBe('2 minutos');
+    expect(formatWait(900)).toBe('15 minutos');
+    expect(formatWait(3600)).toBe('1 hora');
+    expect(formatWait(5400)).toBe('2 horas');
+  });
+
+  it('validar la invitación antes de registrar aún no tiene ruta publicada: no llama a la red', async () => {
+    const fetchMock = vi.fn();
+    const api = createApiClient({ fetch: fetchMock });
+    await expect(api.invitations.validate('i_abc')).resolves.toEqual({ available: false });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('avisa onUnauthenticated en un 401 UNAUTHENTICATED', async () => {

@@ -8,6 +8,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vite';
 import { messages } from './src/i18n/es-CL.ts';
+import { previewSecurityHeaders } from './security-headers.ts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -24,13 +25,9 @@ export default defineConfig(() => {
   const webPort = Number(env.WEB_PORT ?? 5173);
   const apiPort = Number(env.PORT ?? 3000);
 
-  // CSP de producción (docs/architecture.md, «Cabeceras»): `devops` la publica en public/_headers (paso 19).
-  // Aquí se aplica también a `vite preview` para que las pruebas E2E detecten violaciones.
-  const securityHeaders = {
-    'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
-    'Referrer-Policy': 'no-referrer',
-    'X-Content-Type-Options': 'nosniff',
-  };
+  // CSP y demás cabeceras de producción: fuente única `public/_headers` (docs/architecture.md, «Cabeceras»).
+  // `vite preview` las aplica para que las pruebas E2E detecten violaciones.
+  const securityHeaders = previewSecurityHeaders();
 
   return {
     plugins: [
