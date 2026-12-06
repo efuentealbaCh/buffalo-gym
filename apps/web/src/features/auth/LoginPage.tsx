@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ApiError } from '../../api/client.ts';
-import { apiErrorMessage } from '../../api/errors.ts';
+import { apiErrorMessage, throttleMessage } from '../../api/errors.ts';
 import { PageTitle } from '../../app/PageTitle.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { PasswordField, TextField } from '../../components/ui/Field.tsx';
@@ -16,7 +16,7 @@ const WAKING_AFTER_MS = 4000;
 function loginErrorText(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.code === 'INVALID_CREDENTIALS') return t('auth.error.credentials');
-    if (error.code === 'RATE_LIMITED') return t('auth.error.throttle');
+    if (error.code === 'RATE_LIMITED') return throttleMessage(error);
   }
   return apiErrorMessage(error);
 }

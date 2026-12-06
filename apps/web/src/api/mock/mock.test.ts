@@ -50,6 +50,20 @@ describe('API simulada (contrato de docs/architecture.md)', () => {
     expect(Object.keys(err.details?.fieldErrors as object)).toEqual(expect.arrayContaining(['username', 'password']));
   });
 
+  it('las claves de fieldErrors usan la ruta completa con puntos, como la API real', async () => {
+    const badDevice = { ...DEVICE, os: 'no-existe' } as never;
+    const err = (await ctx.api.auth.setup({ setupCode: MOCK_SETUP_CODE, username: 'a', displayName: 'D', password: 'clave-larga-1', legal: LEGAL, device: badDevice }).catch((e: unknown) => e)) as ApiError;
+    expect(Object.keys(err.details?.fieldErrors as object)).toEqual(expect.arrayContaining(['username', 'device.os']));
+  });
+
+  it('rechaza un método no seguro sin Content-Type JSON, como la guardia CSRF de la API', async () => {
+    const res = await ctx.mock.fetch('/api/auth/logout', { method: 'POST' });
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('ORIGIN_NOT_ALLOWED');
+    const ok = await ctx.mock.fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    expect(ok.status).toBe(204);
+  });
+
   it('GET /me sin sesión es 401', async () => {
     expect(await codeError(ctx.api.me.get())).toBe('UNAUTHENTICATED');
   });

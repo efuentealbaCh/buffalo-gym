@@ -10,8 +10,8 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Falta el elemento #root');
 
 /**
- * `VITE_API_MOCK=1` usa la API simulada en el navegador (fase 1, sin la API de 15a). El cierre contra la
- * API real es no definir esa variable: el cliente usa `fetch` contra `/api` (proxy de Vite).
+ * Por defecto la app habla con la API real (`/api`, proxy de Vite en desarrollo). `VITE_API_MOCK=1` usa la
+ * API simulada del navegador y queda reservada a las pruebas E2E (ver playwright.config.ts).
  */
 async function start() {
   let fetchImpl: typeof fetch | undefined;

@@ -1,8 +1,8 @@
 /**
  * API simulada para desarrollo y pruebas de la fase 1 (sin 15a). Implementa en memoria las rutas de
  * cuentas, administración e invitaciones de docs/architecture.md («Contrato de API») y valida las
- * peticiones con los esquemas de `@app/shared`. Se activa con `VITE_API_MOCK=1`; el cierre contra la
- * API real es dejar de inyectar este `fetch`. No es una implementación de seguridad: las claves
+ * peticiones con los esquemas de `@app/shared`. Solo para pruebas y E2E (`VITE_API_MOCK=1`); la
+ * app en desarrollo usa la API real. No es una implementación de seguridad: las claves
  * están en claro y el código de instalación es público (solo desarrollo).
  */
 import {
@@ -105,7 +105,7 @@ export function createMockApi(options: MockOptions = {}) {
     if (result.success) return result.data;
     const fieldErrors: Record<string, string[]> = {};
     for (const issue of result.error.issues) {
-      const key = String(issue.path.find((p) => typeof p === 'string') ?? '_');
+      const key = issue.path.map(String).join('.') || '_';
       (fieldErrors[key] ??= []).push(issue.message);
     }
     throw new Reply('VALIDATION_FAILED', { fieldErrors });
@@ -330,6 +330,11 @@ export function createMockApi(options: MockOptions = {}) {
     const route = routes.find(([m, re]) => m === method && re.test(path));
     const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
       new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
+    // Guardia CSRF de la API real (ADR 0004): los métodos no seguros exigen `Content-Type: application/json`.
+    const contentType = new Headers(init?.headers).get('content-type')?.split(';')[0]?.trim().toLowerCase();
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && contentType !== 'application/json') {
+      return json(ERROR_HTTP_STATUS.ORIGIN_NOT_ALLOWED, { error: { code: 'ORIGIN_NOT_ALLOWED', message: 'Mock: ORIGIN_NOT_ALLOWED' } });
+    }
     if (!route) return json(404, { error: { code: 'NOT_FOUND', message: 'Unknown route' } });
     try {
       const raw: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;

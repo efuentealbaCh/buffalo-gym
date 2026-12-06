@@ -19,7 +19,7 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `auth.offline.first` | El primer ingreso en este dispositivo necesita conexión. Si ya ingresaste antes, abre la app: tus datos están guardados aquí. | Ingreso sin conexión y sin sesión previa | |
 | `auth.server.waking` | El servidor está despertando; puede tardar hasta 1 minuto. No pierdes nada. | Ingreso, aviso de carga | Se muestra mientras el servidor responde por primera vez |
 | `auth.error.credentials` | Usuario o contraseña incorrectos. | Ingreso, error bajo el formulario | Mismo texto para cuenta inexistente y clave mala (no se distingue) |
-| `auth.error.throttle` | Demasiados intentos. Espera 15 minutos y vuelve a probar. | Ingreso, tras 429 | Confirmado: el freno de ingreso es de 15 minutos (ADR 0005; `Retry-After` 900 s). Texto fijo y correcto hoy. Propuesta para la fase siguiente, si el tiempo puede variar: `Demasiados intentos. Espera {n} y vuelve a probar.`, donde `{n}` lo formatea el cliente desde `Retry-After` («15 minutos», «1 minuto», «45 segundos»). Requiere que `frontend` pase `n` y actualice `auth-pages.test.tsx` y el E2E |
+| `auth.error.throttle` | Demasiados intentos. Espera {n} y vuelve a probar. | Ingreso, tras 429 | `{n}` es la espera real de `Retry-After`, ya con unidad y plural: «45 segundos», «1 minuto», «15 minutos», «2 horas» (redondeo hacia arriba). Hoy el freno de ingreso es de 15 minutos (ADR 0005; 900 s). Sin `Retry-After`, el cliente usa «unos minutos» |
 | `auth.field.user` | Nombre de usuario | Ingreso y registro, etiqueta | |
 | `auth.field.password` | Contraseña | Ingreso y registro, etiqueta | |
 | `auth.password.forgot` | ¿Olvidaste tu contraseña? Pídele al dueño que la restablezca. | Ingreso, bajo el formulario | Sin recuperación por correo en el MVP |
@@ -520,7 +520,7 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 - Textos legales: `privacy.*` y `legal.*` llevan `Borrador 0-draft`; `legal` los redacta. Los consentimientos (`auth.consent.*`, `auth.error.consent`) también requieren revisión de `legal`.
 - Textos nuevos sin pantalla en el prototipo (decisión de `ux`): `home.greeting`, `session.record`, `routines.deleted`, `routines.undo`, `account.error.password`, texto de cambio de contraseña (`error.PASSWORD_CHANGE_REQUIRED`), límite de notas.
 - Claves del MVP §8 unidas a otra clave: `home.empty` → `home.empty.title`/`.body`; `install.guide.*` → `install.*`; `catalog.clear` → `catalog.empty.clear`; `account.delete.confirm` → `account.delete.confirmLabel`; `catalog.count` queda con plural.
-- `auth.error.throttle` dice 15 minutos: coincide con el freno de ingreso (ADR 0005, 900 s). Si se quiere `{n}` con la duración real, `frontend` debe pasar `n` y actualizar `auth-pages.test.tsx` y el E2E (propuesta en la tabla).
+- `auth.error.throttle` lleva `{n}` con la espera real de `Retry-After` (lo formatea el cliente, ver la tabla).
 - `admin.invite.revoke` = «Retirar», pero `error.INVITATION_LIMIT_REACHED` dice «cancela alguna». Unificar en «retira» requiere cambiar `AdminPage.test.tsx` (decisión de `ux`).
 - `pwa.update.*`, `admin.invite.*` y `account.password.*`: confirmar con `frontend` la conducta sin conexión de la actualización y el flujo de cambio de contraseña obligatorio (`error.PASSWORD_CHANGE_REQUIRED` lleva a esa pantalla).
 - `error.DEVICE_LIMIT_REACHED` depende de `DELETE /devices` (Should, RD-02). Si no entra en el MVP, cambiar el texto.
