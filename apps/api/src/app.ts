@@ -3,6 +3,7 @@ import express from 'express';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { mountAccountApi } from './auth/index.ts';
+import { createModulesRouter } from './modules/index.ts';
 import { ApiError, errorHandler } from './auth/errors.ts';
 import type { AppConfig } from './config/env.ts';
 import type { Sql } from './db/client.ts';
@@ -37,8 +38,10 @@ export function createApp(deps: AppDeps): express.Express {
   });
 
   if (deps.db && deps.config) {
-    mountAccountApi(app, { sql: deps.db, config: deps.config, now: deps.now ?? (() => new Date()), logger: deps.logger });
-    // Las rutas de otros modulos de /api (catalogo, sync...) se montan aqui, despues de las guardas.
+    const accountDeps = { sql: deps.db, config: deps.config, now: deps.now ?? (() => new Date()), logger: deps.logger };
+    mountAccountApi(app, accountDeps);
+    // Las rutas de otros modulos de /api (dispositivos, catalogo, sync...) van aqui, despues de las guardas.
+    app.use('/api', createModulesRouter(accountDeps));
   }
 
   // Cualquier otra ruta de /api responde con el sobre de error del contrato.
