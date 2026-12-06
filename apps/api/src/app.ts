@@ -2,8 +2,20 @@ import type { HealthzResponse } from '@app/shared';
 import express from 'express';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
+import { mountAccountApi } from './auth/index.ts';
+import { errorHandler } from './auth/errors.ts';
+import type { AppConfig } from './config/env.ts';
+import type { Sql } from './db/client.ts';
 
-export function createApp(deps: { logger: Logger }): express.Express {
+export interface AppDeps {
+  logger: Logger;
+  /** Sin base (solo `/api/healthz`) las rutas de cuentas no se montan. */
+  db?: Sql;
+  config?: AppConfig;
+  now?: () => Date;
+}
+
+export function createApp(deps: AppDeps): express.Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(
@@ -19,5 +31,11 @@ export function createApp(deps: { logger: Logger }): express.Express {
     res.status(200).json(body);
   });
 
+  if (deps.db && deps.config) {
+    mountAccountApi(app, { sql: deps.db, config: deps.config, now: deps.now ?? (() => new Date()), logger: deps.logger });
+    // Las rutas de otros modulos de /api (catalogo, sync...) se montan aqui, despues de las guardas.
+  }
+
+  app.use(errorHandler(deps.logger));
   return app;
 }
