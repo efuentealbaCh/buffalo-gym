@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-CL" data-theme="dark">
+<html lang="es-CL" data-theme="dark" data-theme-pref="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -124,7 +124,14 @@ select.in{appearance:auto}
 .li:last-child{border-bottom:0}
 .li b{display:block;font-weight:600;font-size:15px;line-height:1.25}.li small{display:block;color:var(--muted);font-size:13px}
 .li.thumbed{grid-template-columns:56px 1fr auto;min-height:72px}
-.thumb{width:56px;height:48px;border-radius:var(--r-s);background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--accent-text)}
+.thumb{width:56px;border-radius:var(--r-s);overflow:hidden;line-height:0;align-self:center}
+.thumb svg{display:block;width:56px;height:42px}
+.rowbtn{display:block;width:100%;min-height:44px;text-align:left}
+.art-l{margin:0;border-radius:var(--r-l);overflow:hidden;line-height:0}
+.art-l svg{display:block;width:100%;height:auto;aspect-ratio:236/177}
+.menu.pick .li{grid-template-columns:1fr auto}
+.chip .ck{display:none}.chip[aria-pressed=true] .ck{display:inline-flex}
+::placeholder{color:var(--muted);opacity:1}
 .sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600}
 .sw .trk{width:52px;height:32px;border-radius:var(--r-full);border:2px solid var(--border);background:var(--surface);position:relative;flex:none}
 .sw .trk::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform var(--dur) var(--ease)}
@@ -199,6 +206,10 @@ select.in{appearance:auto}
 #sheetPanel h2{font:800 28px/1 var(--display);text-transform:uppercase;margin-bottom:var(--s2)}
 #sheetPanel .btn{margin-top:var(--s3)}
 .keybox{font:800 34px var(--display);letter-spacing:.06em;text-align:center;background:var(--bg);border:2px dashed var(--border);border-radius:var(--r-m);padding:14px;margin-top:var(--s3);user-select:all}
+#undo{position:absolute;left:16px;right:16px;bottom:94px;z-index:31;display:flex;align-items:center;gap:var(--s3);background:var(--text);color:var(--bg);border-radius:var(--r-m);padding:6px 6px 6px 16px;font-weight:600;font-size:14px;box-shadow:var(--shadow-pop)}
+#undo span{flex:1}
+#undo button{min-height:44px;padding:0 14px;border:2px solid var(--bg);border-radius:var(--r-s);color:var(--bg);font-weight:800;text-transform:uppercase;letter-spacing:.03em;text-align:center}
+#undo:not([hidden])~#toast{bottom:150px}
 #toast{position:absolute;left:16px;right:16px;bottom:94px;z-index:30;background:var(--text);color:var(--bg);border-radius:var(--r-m);padding:12px 16px;font-weight:600;font-size:14px;box-shadow:var(--shadow-pop)}
 
 @media (max-width:900px){.proto{grid-template-columns:1fr;padding:0}.panel{position:static;border-radius:0}.phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}}
@@ -245,6 +256,15 @@ select.in{appearance:auto}
  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.500v.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <!-- Ilustraciones por grupo (CA-73). Copia de docs/ux/ilustraciones/*.svg: colores propios, fijos en ambos temas -->
+ <symbol id="bp-chest" viewBox="0 0 236 177"><rect width="236" height="177" rx="16" fill="#362B25"/><circle cx="118" cy="88" r="72" fill="#2A211D"/><g fill="none" stroke="#F6F1E8" stroke-linecap="round" stroke-linejoin="round"><circle cx="118" cy="32" r="12" stroke-width="5"/><path d="M86 58Q118 50 150 58L146 118Q145 134 140 150H96Q91 134 90 118Z" stroke-width="5"/><path d="M82 64Q64 70 60 94L56 128M154 64Q172 70 176 94L180 128" stroke-width="10"/></g><path d="M97 70Q116 66 117 76V100Q104 108 95 98Q91 82 97 70ZM139 70Q120 66 119 76V100Q132 108 141 98Q145 82 139 70Z" fill="#F26A21"/></symbol>
+ <symbol id="bp-shoulders" viewBox="0 0 236 177"><rect width="236" height="177" rx="16" fill="#362B25"/><circle cx="118" cy="88" r="72" fill="#2A211D"/><g fill="none" stroke="#F6F1E8" stroke-linecap="round" stroke-linejoin="round"><circle cx="118" cy="32" r="12" stroke-width="5"/><path d="M86 58Q118 50 150 58L146 118Q145 134 140 150H96Q91 134 90 118Z" stroke-width="5"/><path d="M82 64Q64 70 60 94L56 128M154 64Q172 70 176 94L180 128" stroke-width="10"/></g><ellipse cx="82" cy="68" rx="14" ry="15" fill="#F26A21"/><ellipse cx="154" cy="68" rx="14" ry="15" fill="#F26A21"/></symbol>
+ <symbol id="bp-arms" viewBox="0 0 236 177"><rect width="236" height="177" rx="16" fill="#362B25"/><circle cx="118" cy="88" r="72" fill="#2A211D"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="118" cy="32" r="12" stroke="#F6F1E8" stroke-width="5"/><path d="M86 58Q118 50 150 58L146 118Q145 134 140 150H96Q91 134 90 118Z" stroke="#F6F1E8" stroke-width="5"/><path d="M82 64Q64 70 60 94L56 128M154 64Q172 70 176 94L180 128" stroke="#F26A21" stroke-width="13"/></g></symbol>
+ <symbol id="bp-abs" viewBox="0 0 236 177"><rect width="236" height="177" rx="16" fill="#362B25"/><circle cx="118" cy="88" r="72" fill="#2A211D"/><g fill="none" stroke="#F6F1E8" stroke-linecap="round" stroke-linejoin="round"><circle cx="118" cy="32" r="12" stroke-width="5"/><path d="M86 58Q118 50 150 58L146 118Q145 134 140 150H96Q91 134 90 118Z" stroke-width="5"/><path d="M82 64Q64 70 60 94L56 128M154 64Q172 70 176 94L180 128" stroke-width="10"/></g><g fill="#F26A21"><rect x="103" y="86" width="14" height="15" rx="4"/><rect x="119" y="86" width="14" height="15" rx="4"/><rect x="103" y="104" width="14" height="15" rx="4"/><rect x="119" y="104" width="14" height="15" rx="4"/><rect x="104" y="122" width="13" height="15" rx="4"/><rect x="119" y="122" width="13" height="15" rx="4"/></g></symbol>
+ <symbol id="bp-back" viewBox="0 0 236 177"><rect width="236" height="177" rx="16" fill="#362B25"/><circle cx="118" cy="88" r="72" fill="#2A211D"/><g fill="none" stroke="#F6F1E8" stroke-linecap="round" stroke-linejoin="round"><circle cx="118" cy="32" r="12" stroke-width="5"/><path d="M86 58Q118 50 150 58L146 118Q145 134 140 150H96Q91 134 90 118Z" stroke-width="5"/><path d="M82 64Q64 70 60 94L56 128M154 64Q172 70 176 94L180 128" stroke-width="10"/></g><path d="M93 72Q106 70 115 84V122Q102 128 96 116Q90 94 93 72ZM143 72Q130 70 121 84V122Q134 128 140 116Q146 94 143 72Z" fill="#F26A21"/><path d="M104 66Q118 61 132 66" fill="none" stroke="#E9C9A0" stroke-width="4" stroke-linecap="round"/><path d="M118 48V144" fill="none" stroke="#E9C9A0" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/></symbol>
+ <symbol id="bp-legs" viewBox="0 0 236 177"><rect width="236" height="177" rx="16" fill="#362B25"/><circle cx="118" cy="88" r="72" fill="#2A211D"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M104 44L98 96L100 142M132 44L138 96L136 142" stroke="#F6F1E8" stroke-width="28"/><path d="M104 44L98 96L100 142M132 44L138 96L136 142" stroke="#F26A21" stroke-width="18"/><path d="M88 28H148" stroke="#F6F1E8" stroke-width="7"/><path d="M90 158H110M126 158H146" stroke="#F6F1E8" stroke-width="7"/></g></symbol>
+ <symbol id="bp-full_body" viewBox="0 0 236 177"><rect width="236" height="177" rx="16" fill="#362B25"/><circle cx="118" cy="88" r="72" fill="#2A211D"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="118" cy="30" r="11" stroke="#F6F1E8" stroke-width="5"/><path d="M118 50V102M112 58L76 34M124 58L160 34M114 102L92 152M122 102L144 152" stroke="#F6F1E8" stroke-width="18"/><path d="M118 50V102M112 58L76 34M124 58L160 34M114 102L92 152M122 102L144 152" stroke="#F26A21" stroke-width="9"/></g></symbol>
+ <symbol id="bp-cardio" viewBox="0 0 236 177"><rect width="236" height="177" rx="16" fill="#362B25"/><circle cx="118" cy="88" r="72" fill="#2A211D"/><path d="M118 148C62 112 54 72 82 58C98 50 112 58 118 70C124 58 138 50 154 58C182 72 174 112 118 148Z" fill="none" stroke="#F6F1E8" stroke-width="6" stroke-linejoin="round"/><path d="M42 92H86L98 64L116 118L130 82L138 92H194" fill="none" stroke="#F26A21" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <div class="proto">
@@ -255,10 +275,10 @@ select.in{appearance:auto}
   <label class="lbl" for="pSel" style="margin-top:8px;display:block">Pantalla</label>
   <select id="pSel">
    <optgroup label="Acceso">
-    <option value="login">Ingreso</option><option value="register">Registro con invitación</option><option value="setup">Crear cuenta de dueño (primera vez)</option><option value="install">Guía de instalación</option>
+    <option value="login">Ingreso</option><option value="register">Registro con invitación</option><option value="setup">Crear cuenta de dueño (primera vez)</option><option value="install">Guía de instalación</option><option value="gym">Mi gimnasio (tras instalar)</option>
    </optgroup>
    <optgroup label="Uso diario">
-    <option value="home">Hoy</option><option value="session">Sesión activa</option><option value="summary">Resumen de sesión</option><option value="exercises">Ejercicios (catálogo)</option><option value="exercise-new">Crear ejercicio propio</option><option value="routines">Rutinas</option><option value="routine-new">Crear rutina</option><option value="routine-edit">Editar rutina</option><option value="progress">Progreso</option>
+    <option value="home">Hoy</option><option value="session">Sesión activa</option><option value="summary">Resumen de sesión</option><option value="exercises">Ejercicios (catálogo)</option><option value="exercise">Ficha de ejercicio</option><option value="exercise-new">Crear ejercicio propio</option><option value="routines">Rutinas</option><option value="routine-new">Crear rutina</option><option value="routine-edit">Editar rutina</option><option value="progress">Progreso</option>
    </optgroup>
    <optgroup label="Cuenta">
     <option value="account">Cuenta y ajustes</option><option value="devices">Mis dispositivos</option><option value="privacy">Privacidad y términos</option><option value="admin">Administración (dueño)</option>
@@ -274,7 +294,7 @@ select.in{appearance:auto}
    <label><input type="radio" name="st" value="error"> Error</label>
    <label><input type="radio" name="st" value="offline"> Sin conexión</label>
   </div></fieldset>
-  <fieldset><legend>Tema</legend><div class="opts"><label><input type="radio" name="theme" value="dark" checked> Oscuro</label><label><input type="radio" name="theme" value="light"> Claro</label></div></fieldset>
+  <fieldset><legend>Tema</legend><div class="opts"><label><input type="radio" name="theme" value="dark" checked> Oscuro</label><label><input type="radio" name="theme" value="light"> Claro</label><label><input type="radio" name="theme" value="system"> Sistema</label></div></fieldset>
   <fieldset><legend>Unidad de peso</legend><div class="opts"><label><input type="radio" name="unit" value="kg" checked> kg</label><label><input type="radio" name="unit" value="lb"> lb</label></div></fieldset>
   <fieldset><legend>Rol</legend><div class="opts"><label><input type="radio" name="role" value="owner" checked> Dueño</label><label><input type="radio" name="role" value="member"> Miembro</label></div></fieldset>
   <fieldset><legend>Dispositivo (guía)</legend><div class="opts"><label><input type="radio" name="dev" value="android" checked> Android</label><label><input type="radio" name="dev" value="ios"> iPhone</label></div></fieldset>
@@ -379,10 +399,28 @@ select.in{appearance:auto}
     </div>
     <div class="stack">
      <button class="btn sec m" data-act="storage" data-key="storage.persist.cta">Pedir almacenamiento seguro</button>
-     <button class="btn m" data-go="home" data-key="install.next">Seguir: marcar «Mi gimnasio»</button>
+     <button class="btn m" data-act="gymFromInstall" data-key="install.next">Seguir: marcar «Mi gimnasio»</button>
      <button class="btn txt" data-act="dismissInstall" data-key="install.dismiss">Ahora no (no vuelve a salir por 30 días)</button>
     </div>
    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= MI GIMNASIO ================= -->
+<section class="screen" id="s-gym" hidden aria-labelledby="h-gym">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-gym" class="h-s" tabindex="-1" data-key="gym.title">Mi gimnasio</h1><span></span></div>
+  <p class="muted" data-key="gym.lead">Marca el equipamiento que tiene tu gimnasio. En Ejercicios, el filtro «Mi gimnasio» mostrará solo lo que puedes hacer ahí. Lo puedes cambiar cuando quieras.</p>
+  <div class="notice warn" data-st="offline"><i data-i="off"></i><div data-key="gym.offline">Sin conexión: la selección se guarda en este teléfono y se envía después.</div></div>
+  <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div><b data-key="gym.error.title">No se pudo guardar</b><span data-key="gym.error.body">Se mantiene tu selección anterior. Prueba de nuevo.</span></div></div>
+  <div data-st="loading" role="status"><p class="muted" style="margin-top:12px" data-key="gym.loading">Cargando el equipamiento…</p><div class="skel" style="height:44px;margin-top:12px"></div><div class="skel" style="height:44px;margin-top:8px"></div><div class="skel" style="height:44px;margin-top:8px"></div></div>
+  <div data-st="normal offline error empty">
+   <div class="between" style="margin-top:var(--s4)"><span class="kicker" id="gymCount" aria-live="polite"></span><span class="row" style="gap:0"><button class="btn txt" style="width:auto;padding:0 10px" data-act="gymAll" data-key="gym.all">Marcar todo</button><button class="btn txt" style="width:auto;padding:0 10px" data-act="gymNone" data-key="gym.none">Quitar todo</button></span></div>
+   <div class="chips" id="gymChips" role="group" aria-label="Equipamiento de tu gimnasio" style="margin-top:var(--s2)"></div>
+   <div class="notice" id="gymEmpty" hidden><i data-i="info"></i><div data-key="gym.emptyHint">No marcaste nada: el filtro «Mi gimnasio» mostrará todo el catálogo.</div></div>
+   <button class="btn" style="margin-top:var(--s5)" data-act="gymSave" data-busy data-key="gym.save"><span class="spin"></span>Guardar</button>
+   <button class="btn txt" id="gymSkip" hidden data-act="gymSkip" data-key="gym.skip">Saltar por ahora</button>
   </div>
  </div>
 </section>
@@ -494,6 +532,30 @@ select.in{appearance:auto}
  </div>
 </section>
 
+<!-- ================= FICHA DE EJERCICIO ================= -->
+<section class="screen" id="s-exercise" hidden aria-labelledby="h-exercise">
+ <div class="pad">
+  <div class="top"><button class="ib" data-act="back" aria-label="Volver"><i data-i="back"></i></button><h1 id="h-exercise" class="h-s" tabindex="-1">Ejercicio</h1><button class="ib" id="exFav" style="background:transparent" aria-pressed="false" data-act="favEx"><i data-i="staro"></i></button></div>
+  <div data-st="loading" role="status"><div class="skel" style="aspect-ratio:236/177;width:100%"></div><div class="skel" style="height:32px;margin-top:12px"></div><div class="skel" style="height:56px;margin-top:8px"></div></div>
+  <div data-st="error" role="alert"><div class="notice danger"><i data-i="warn"></i><div><b data-key="exercise.notfound.title">No encontramos este ejercicio</b><span data-key="exercise.notfound.body">Puede que lo hayas borrado o que no sea tuyo.</span></div></div><button class="btn m" style="margin-top:12px" data-go="exercises" data-key="exercise.notfound.cta">Volver a Ejercicios</button></div>
+  <div data-st="normal offline empty">
+   <div class="notice" data-st="offline"><i data-i="off"></i><div data-key="exercise.offline.sheet">Sin conexión: ves el ejercicio y puedes guardar tu nota; se envía después.</div></div>
+   <figure class="art-l" id="exArt" role="img" aria-label=""></figure>
+   <p class="hint" data-key="exercise.art.caption">Ilustración genérica del grupo muscular; no muestra la técnica.</p>
+   <div class="chips" id="exTags" style="margin-top:var(--s3)"></div>
+   <div class="sect" data-key="exercise.history">Tu historial</div>
+   <ul id="exHist"></ul>
+   <p class="muted" id="exHistEmpty" hidden data-key="exercise.history.empty">Aún no registras este ejercicio. Cuando lo hagas, verás aquí tus series.</p>
+   <div class="sect" data-key="exercise.personal">Solo para ti</div>
+   <div class="field" style="margin-top:0"><label for="exNote" data-key="exercise.field.note">Nota (opcional)</label><textarea class="in" id="exNote" maxlength="1000"></textarea></div>
+   <div class="field"><label for="exAlias" data-key="exercise.field.alias">Alias (opcional)</label><input class="in" id="exAlias" placeholder="Como lo dicen en tu gimnasio"></div>
+   <button class="btn sec m" style="margin-top:var(--s3)" data-act="exSave" data-key="exercise.save.personal">Guardar nota y alias</button>
+   <button class="btn" style="margin-top:var(--s5)" data-sheet="add-rt" data-key="exercise.addToRoutine">Agregar a una rutina</button>
+   <p class="hint center" data-key="exercise.attribution">Ilustración propia de Buffalo Gym.</p>
+  </div>
+ </div>
+</section>
+
 <!-- ================= CREAR EJERCICIO ================= -->
 <section class="screen" id="s-exercise-new" hidden aria-labelledby="h-exnew">
  <div class="pad">
@@ -520,6 +582,7 @@ select.in{appearance:auto}
   <div data-st="loading" role="status"><div class="skel" style="height:74px;margin-top:12px"></div><div class="skel" style="height:74px;margin-top:8px"></div></div>
   <div data-st="empty" class="empty"><div class="art"><i data-i="list"></i></div><h2 class="h-m" data-key="routines.empty.title">Aún no tienes rutinas</h2><p data-key="routines.empty.body">Una rutina es tu plan: ejercicios, series y descansos.</p><button class="btn" data-go="routine-new" data-key="routines.empty.cta">Crear mi primera rutina</button></div>
   <ul id="rtList" data-st="normal offline error" style="margin-top:var(--s3)"></ul>
+  <div id="rtNone" class="empty" hidden><div class="art"><i data-i="list"></i></div><h2 class="h-m" data-key="routines.empty.title">Aún no tienes rutinas</h2><p data-key="routines.empty.body">Una rutina es tu plan: ejercicios, series y descansos.</p><button class="btn" data-go="routine-new" data-key="routines.empty.cta">Crear mi primera rutina</button></div>
  </div>
 </section>
 
@@ -577,7 +640,13 @@ select.in{appearance:auto}
    <p class="hint" id="unitStep" data-key="account.units.steps">Pasos del peso: 1,25, 2,5 y 5 kg.</p>
 
    <div class="sect" data-key="account.theme">Apariencia</div>
-   <div class="seg" role="group" aria-label="Tema" id="themeSeg"><button data-act="theme" data-theme="dark" aria-pressed="true">Oscuro</button><button data-act="theme" data-theme="light" aria-pressed="false">Claro</button></div>
+   <div class="seg" role="group" aria-label="Tema" id="themeSeg"><button data-act="theme" data-th="dark" aria-pressed="true" data-key="account.theme.dark">Oscuro</button><button data-act="theme" data-th="light" aria-pressed="false" data-key="account.theme.light">Claro</button><button data-act="theme" data-th="system" aria-pressed="false" data-key="account.theme.system">Seguir al sistema</button></div>
+   <p class="hint" id="themeHint" data-key="account.theme.hint">Oscuro es el tema por defecto.</p>
+
+   <div class="sect" data-key="account.gym">Mi gimnasio</div>
+   <div class="menu">
+    <button class="li" data-act="gymFromAccount"><i data-i="bar"></i><span><b data-key="gym.title">Mi gimnasio</b><small id="acctGymSub" data-key="account.gym.sub">5 de 10 equipos marcados</small></span><i data-i="right"></i></button>
+   </div>
 
    <div class="sect" data-key="account.social">Amigos</div>
    <div class="menu">
@@ -614,10 +683,7 @@ select.in{appearance:auto}
   <div class="notice danger" data-st="error" role="alert"><i data-i="warn"></i><div data-key="devices.error">No se pudo traer la lista. Ves este teléfono.</div></div>
   <div class="notice" data-st="offline"><i data-i="off"></i><div data-key="devices.offline">Sin conexión: ves solo lo que sabe este teléfono.</div></div>
   <div data-st="normal offline error empty">
-   <ul class="stack" style="margin-top:var(--s3)">
-    <li class="card"><div class="between"><b class="h-s">Mi Pixel</b><span class="tag pr" data-key="devices.current">Este dispositivo</span></div><dl class="sm muted" style="margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px"><dt>Tipo</dt><dd>Teléfono</dd><dt>Sistema</dt><dd>Android 15</dd><dt>Instalada</dt><dd>Sí</dd><dt>Última sincronización</dt><dd>hoy 18:05</dd><dt>Pendientes</dt><dd>0</dd></dl><div class="row" style="margin-top:8px"><button class="btn s sec" data-act="toast" data-msg="Cambiar nombre (ejemplo)" data-key="devices.rename">Cambiar nombre</button><button class="btn s sec" data-act="toast" data-msg="Corregir tipo o sistema (ejemplo)" data-key="devices.fix">Corregir tipo</button></div></li>
-    <li class="card"><div class="between"><b class="h-s">iPad del living</b></div><dl class="sm muted" style="margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px"><dt>Tipo</dt><dd>Computador (mal reconocido)</dd><dt>Sistema</dt><dd>macOS</dd><dt>Instalada</dt><dd>No</dd><dt>Última sincronización</dt><dd>hace 14 días</dd><dt>Pendientes</dt><dd>5</dd></dl><div class="notice warn"><i data-i="warn"></i><div data-key="devices.stale">Hace más de 7 días que no sincroniza. Ábrela con señal para enviar sus 5 cambios.</div></div><div class="row" style="margin-top:8px"><button class="btn s sec" data-act="toast" data-msg="Corregir tipo o sistema (ejemplo)" data-key="devices.fix">Corregir tipo</button></div></li>
-   </ul>
+   <ul class="stack" id="devList" style="margin-top:var(--s3)"></ul>
    <p class="hint" data-key="devices.note">Cerrar sesión a distancia llegará más adelante.</p>
   </div>
  </div>
@@ -770,6 +836,7 @@ select.in{appearance:auto}
   <button class="tab" data-go="progress" data-tabfor="progress"><i data-i="chart"></i><span data-key="nav.progress">Progreso</span></button>
  </nav>
  <div id="sheet" hidden><div id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="grab" aria-hidden="true"></div><div id="sheetBody"></div></div></div>
+ <div id="undo" role="status" hidden><span id="undoMsg"></span><button type="button" data-act="rtUndo" data-key="common.undo">Deshacer</button></div>
  <div id="toast" role="status" hidden></div>
 </div>
 </div>
@@ -782,15 +849,24 @@ select.in{appearance:auto}
 <template id="t-delete"><h2 id="sheetTitle" data-key="account.delete.title">Borrar mi cuenta</h2>
  <div data-role="owner"><div class="notice danger"><i data-i="warn"></i><div data-key="account.delete.owner">Eres el dueño y hay otras personas con cuenta. Antes de borrar la tuya, traspasa el rol de dueño.</div></div><button class="btn m" data-sheet="transfer" data-needs-net data-key="account.delete.transfer">Traspasar el rol de dueño</button></div>
  <div data-role="member"><p class="muted" data-key="account.delete.body">Se borrarán tus datos del servidor y de este teléfono, y tus conexiones. No se puede deshacer. Exporta tus datos antes si los quieres.</p>
-  <div class="field"><label for="delU" data-key="account.delete.confirmLabel">Escribe tu usuario para confirmar</label><input class="in" id="delU" autocapitalize="none" placeholder="nico" data-delconfirm></div>
-  <button class="btn danger" id="delBtn" aria-disabled="true" data-act="doDelete" data-needs-net style="margin-top:12px" data-key="account.delete.cta">Borrar para siempre</button></div>
+  <div class="field"><label for="delP" data-key="account.delete.passwordLabel">Escribe tu contraseña para confirmar</label><div class="pw"><input class="in" id="delP" type="password" autocomplete="current-password" aria-describedby="delPe"><button class="ib" type="button" data-act="showpw" data-target="delP" aria-label="Mostrar contraseña"><i data-i="eye"></i></button></div><div class="err" id="delPe" role="alert" hidden><i data-i="warn" class="s"></i><span id="delPm"></span></div></div>
+  <p class="hint" data-key="account.delete.demo">Solo prototipo: la contraseña correcta es demo-demo-demo.</p>
+  <button class="btn danger" id="delBtn" data-act="doDelete" data-needs-net data-busy style="margin-top:12px"><span class="spin"></span><span data-key="account.delete.cta">Borrar para siempre</span></button></div>
  <p class="hint" data-st="offline" data-key="account.delete.offline">Borrar la cuenta requiere conexión.</p>
  <button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
 <template id="t-transfer"><h2 id="sheetTitle" data-key="admin.transfer.title">Traspasar el rol de dueño</h2><p class="muted" data-key="admin.transfer.body">La otra persona será la dueña y tú pasarás a ser miembro.</p><div class="field"><label for="trU" data-key="admin.transfer.pick">Elige a quién</label><select class="in" id="trU"><option>María (@maria)</option><option>Camila (@camila)</option></select></div><button class="btn danger" style="margin-top:12px" data-act="toast" data-msg="Rol traspasado (simulado)" data-key="admin.transfer.cta">Traspasar</button><button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
-<template id="t-pick-routine"><h2 id="sheetTitle" data-key="picker.title">Agregar ejercicio</h2><p class="hint" data-key="picker.hint">Tus favoritos y los que más usas, primero.</p><ul class="menu" id="pickList"></ul><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
-<template id="t-pick-session"><h2 id="sheetTitle" data-key="picker.title">Agregar ejercicio</h2><p class="hint" data-key="picker.hint">Tus favoritos y los que más usas, primero.</p><ul class="menu" id="pickListS"></ul><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
+<template id="t-device-edit"><h2 id="sheetTitle" data-key="devices.edit.title">Editar dispositivo</h2>
+ <div class="notice danger" id="devErr" role="alert" hidden><i data-i="warn"></i><div data-key="devices.edit.error">No se pudo guardar. Se mantiene el nombre y el tipo anteriores.</div></div>
+ <div class="field"><label for="devN" data-key="devices.edit.name">Nombre del dispositivo</label><input class="in" id="devN" maxlength="40" aria-describedby="devNh devNe"><div class="hint" id="devNh" data-key="devices.edit.name.hint">Hasta 40 caracteres. Ej.: Mi Pixel.</div><div class="err" id="devNe" hidden><i data-i="warn" class="s"></i><span data-key="devices.edit.name.error">Escribe un nombre.</span></div></div>
+ <fieldset class="field" style="border:0"><legend class="lbl" data-key="devices.edit.type">Tipo de dispositivo</legend><div class="seg" role="group" aria-label="Tipo de dispositivo" id="devType"><button type="button" data-devtype="phone" aria-pressed="false">Teléfono</button><button type="button" data-devtype="tablet" aria-pressed="false">Tablet</button><button type="button" data-devtype="desktop" aria-pressed="false">Computador</button></div><div class="hint" data-key="devices.edit.type.hint">Se reconoce solo. Corrígelo si no es el correcto.</div></fieldset>
+ <button class="btn" style="margin-top:12px" data-act="devSave" data-needs-net data-key="devices.edit.save">Guardar</button>
+ <p class="hint" data-st="offline" data-key="devices.edit.offline">Desactivado: sin conexión.</p>
+ <button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
+<template id="t-add-rt"><h2 id="sheetTitle" data-key="exercise.addToRoutine.title">Agregar a una rutina</h2><ul class="menu pick" id="addRtList"></ul><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
+<template id="t-pick-routine"><h2 id="sheetTitle" data-key="picker.title">Agregar ejercicio</h2><p class="hint" data-key="picker.hint">Tus favoritos y los que más usas, primero.</p><ul class="menu pick" id="pickList"></ul><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
+<template id="t-pick-session"><h2 id="sheetTitle" data-key="picker.title">Agregar ejercicio</h2><p class="hint" data-key="picker.hint">Tus favoritos y los que más usas, primero.</p><ul class="menu pick" id="pickListS"></ul><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
 <template id="t-routine-menu"><h2 id="sheetTitle" data-key="routines.menu.title">Rutina</h2><ul class="menu"><li><button class="li" data-act="rtEdit"><i data-i="list"></i><b data-key="routines.edit">Editar</b><span></span></button></li><li><button class="li" data-act="rtDup"><i data-i="copy"></i><b data-key="routines.duplicate">Duplicar</b><span></span></button></li><li><button class="li" data-sheet="routine-delete" style="color:var(--danger)"><i data-i="trash" style="color:var(--danger)"></i><b data-key="routines.delete">Eliminar</b><span></span></button></li></ul><button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
-<template id="t-routine-delete"><h2 id="sheetTitle" data-key="routines.delete.title">¿Eliminar la rutina?</h2><p class="muted" data-key="routines.delete.body">Tu historial no cambia. Podrás deshacerlo unos segundos.</p><button class="btn danger" data-act="rtDel" data-key="routines.delete.cta">Eliminar</button><button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
+<template id="t-routine-delete"><h2 id="sheetTitle" data-key="routines.delete.title">¿Eliminar la rutina?</h2><p class="muted" data-key="routines.delete.body">Tu historial no cambia. Podrás deshacerlo durante 10 segundos.</p><button class="btn danger" data-act="rtDel" data-key="routines.delete.cta">Eliminar</button><button class="btn sec m" data-act="close" data-key="common.cancel">Cancelar</button></template>
 <template id="t-invite-new"><h2 id="sheetTitle" data-key="admin.invite.new.title">Nueva invitación</h2><div id="invForm"><div class="field"><label for="invExp" data-key="admin.invite.expiry">Dura</label><select class="in" id="invExp"><option>7 días (recomendado)</option><option>3 días</option><option>14 días</option></select></div><p class="hint" data-key="admin.invite.once">Sirve una sola vez. La persona deberá aceptar los términos.</p><button class="btn" data-act="invCreate" style="margin-top:12px" data-key="admin.invite.create">Crear invitación</button></div>
  <div id="invDone" hidden><p class="muted" data-key="admin.invite.shown">Cópiala ahora y envíala por tu mensajería. No se vuelve a mostrar completa.</p><div class="keybox" id="invCode">bg-7Kq2-X9mP</div><button class="btn m" style="margin-top:12px" data-act="toast" data-keep data-msg="Copiado (simulado)" data-key="common.copy"><i data-i="copy" class="s"></i>Copiar</button></div>
  <button class="btn sec m" data-act="close" data-key="common.close">Cerrar</button></template>
@@ -806,16 +882,39 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const KG=0.45359237;
 const S={screen:'login',st:'normal',theme:'dark',unit:'kg',role:'owner',device:'android',regMode:'invite',rtMode:'edit',
  active:false,warm:false,kg:62.5,reps:7,step:1,sets:[],total:4,restEnd:0,restTot:150,restOn:false,restDone:false,
- rt:[],pw:0};
+ rt:[],pw:0,exIdx:0,gym:['Barra','Mancuernas','Peso corporal','Anillas','Banco'],gymDraft:[],gymFrom:null,devIdx:0,rtIdx:0,undo:null};
 const ALIAS={setup:'register','routine-new':'routine-edit'};
 const STEPS={kg:[1.25,2.5,5],lb:[2.5,5,10]};
+/* Grupos (body_part) y texto alternativo de cada ilustración (CA-73). Mantener igual que docs/ux/ilustraciones/README.md */
+const BP={
+ chest:{n:'Pectoral',alt:'Ilustración genérica de pecho: figura de frente con el pectoral resaltado.'},
+ back:{n:'Espalda',alt:'Ilustración genérica de espalda: figura de espaldas con los dorsales resaltados y la columna marcada.'},
+ shoulders:{n:'Hombros',alt:'Ilustración genérica de hombros: figura de frente con los deltoides resaltados.'},
+ arms:{n:'Brazos',alt:'Ilustración genérica de brazos: figura de frente con los brazos resaltados.'},
+ legs:{n:'Piernas',alt:'Ilustración genérica de piernas: dos piernas con muslos y rodillas resaltados.'},
+ abs:{n:'Abdomen',alt:'Ilustración genérica de abdomen: figura de frente con los abdominales resaltados.'},
+ full_body:{n:'Cuerpo completo',alt:'Ilustración genérica de cuerpo completo: figura en salto de tijera con todo el cuerpo resaltado.'},
+ cardio:{n:'Cardio',alt:'Ilustración genérica de cardio: corazón con una línea de pulso.'}};
+const GYM_ALL=['Barra','Mancuernas','Máquina','Polea','Peso corporal','Banco','Kettlebell','Anillas','Bandas','Cardio'];
 const EX=[
- {n:'Press de banca con barra',g:'Pectoral · Barra',kg:62.5,r:8,fav:1,my:1},
- {n:'Press inclinado con mancuernas',g:'Pectoral · Mancuernas',kg:22,r:10,fav:1,my:1},
- {n:'Aperturas en polea',g:'Pectoral · Polea',kg:12.5,r:15,my:0},
- {n:'Fondos en paralelas',g:'Pectoral · Peso corporal',my:1},
- {n:'Remo con anillas',g:'Espalda · Anillas · «remo TRX»',own:1,my:1},
- {n:'Sentadilla con barra',g:'Piernas · Barra',kg:90,r:5,fav:1,my:1}];
+ {n:'Press de banca con barra',bp:'chest',eq:'Barra',kg:62.5,r:8,fav:1},
+ {n:'Press inclinado con mancuernas',bp:'chest',eq:'Mancuernas',kg:22,r:10,fav:1},
+ {n:'Aperturas en polea',bp:'chest',eq:'Polea',kg:12.5,r:15},
+ {n:'Fondos en paralelas',bp:'chest',eq:'Peso corporal'},
+ {n:'Remo con anillas',bp:'back',eq:'Anillas',alias:'remo TRX',own:1},
+ {n:'Press militar con mancuernas',bp:'shoulders',eq:'Mancuernas',kg:16,r:10},
+ {n:'Curl con barra',bp:'arms',eq:'Barra'},
+ {n:'Sentadilla con barra',bp:'legs',eq:'Barra',kg:90,r:5,fav:1},
+ {n:'Plancha',bp:'abs',eq:'Peso corporal'},
+ {n:'Burpees',bp:'full_body',eq:'Peso corporal'},
+ {n:'Carrera en cinta',bp:'cardio',eq:'Cardio'}];
+const DEV=[
+ {n:'Mi Pixel',t:'phone',os:'Android 15',inst:1,last:'hoy 18:05',pend:0,cur:1},
+ {n:'iPad del living',t:'desktop',os:'macOS',inst:0,last:'hace 14 días',pend:5,stale:1,misread:1}];
+const DT={phone:'Teléfono',tablet:'Tablet',desktop:'Computador'};
+const grp=e=>BP[e.bp].n+' · '+e.eq+(e.alias?' · «'+e.alias+'»':'');
+const bpSvg=k=>'<svg viewBox="0 0 236 177" aria-hidden="true" focusable="false"><use href="#bp-'+k+'"/></svg>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const RT=[{n:'Empuje A',m:'5 ejercicios · 16 series'},{n:'Tirón A',m:'5 ejercicios · 15 series'},{n:'Piernas A',m:'6 ejercicios · 17 series'}];
 const RTEX=[{n:'Press de banca con barra',s:4,r:'6 a 8',d:150},{n:'Press inclinado con mancuernas',s:3,r:'8 a 10',d:120},{n:'Press militar con mancuernas',s:3,r:'8 a 10',d:120}];
 const USERS=[{n:'Nico (tú)',u:'nico',role:'Dueño',st:'Activa',alta:'05-12-2026',dev:2},{n:'María',u:'maria',role:'Miembro',st:'Activa',alta:'06-12-2026',dev:1},{n:'Pedro',u:'pedro',role:'Miembro',st:'Desactivada',alta:'06-12-2026',dev:1}];
@@ -856,7 +955,6 @@ function applyState(){
  $$('[data-vgsel]').forEach(sel=>vgApply(sel));
  const auth=['login','register','setup'].includes(S.screen);
  $('#offBar').hidden=!(S.st==='offline'&&!auth);
- const c=$('#delBtn');if(c)delCheck();
 }
 function vgApply(sel){$$('[data-vg="'+sel.dataset.vgsel+'"]').forEach(el=>el.hidden=el.dataset.v!==sel.value);}
 
@@ -900,29 +998,33 @@ function prepare(id){
  if(id==='session')sessionInit();
  if(id==='summary')sumRender();
  if(id==='account')acctRender();
+ if(id==='gym')S.gymDraft=[...S.gym];
+ if(id==='exercise'){const e=EX[S.exIdx]||EX[0];$('#exNote').value=e.note||'';$('#exAlias').value=e.alias||'';}
  if(id==='register'){['rgNe','rgCe'].forEach(i=>$('#'+i).hidden=true);}
 }
 
 /* ---------- render dinámico ---------- */
 function renderDyn(){
- renderEx();renderRt();renderRe();renderAdmin();renderHide();
+ renderEx();renderRt();renderRe();renderAdmin();renderHide();renderDev();renderGym();renderFicha();
  $('#resumeCard').hidden=!(S.active&&S.st==='normal'&&S.screen==='home');
  if(!$('#s-session').hidden)renderSession();
 }
 function renderEx(){
  const q=norm($('#q').value||'');const my=$('#chipMy').getAttribute('aria-pressed')==='true';
- let list=EX.filter(e=>norm(e.n+' '+e.g).includes(q)&&(!my||e.my));
+ let list=EX.map((e,i)=>({e,i})).filter(o=>norm(o.e.n+' '+grp(o.e)).includes(q)&&(!my||!S.gym.length||S.gym.includes(o.e.eq)));
  if(S.st==='empty')list=[];
  const showList=(S.st==='normal'||S.st==='offline'||S.st==='error');
  $('#exList').hidden=!showList||!list.length;
  $('#exEmpty').hidden=!((S.st==='empty'||(showList&&!list.length)));
  $('#exCount').hidden=!showList||!list.length;
  $('#exCount').textContent=list.length+' ejercicios · tus ejercicios primero';
- $('#exList').innerHTML=list.map(e=>`<li class="li thumbed"><span class="thumb" role="img" aria-label="Ilustración genérica de ${e.g.split(' · ')[0].toLowerCase()}"><i data-i="bar" class="l"></i></span><span><b>${e.n}${e.own?' <span class="tag">Propio</span>':''}</b><small>${e.g}</small>${e.kg?`<small style="color:var(--accent-text)">Última: <span class="w" data-kg="${e.kg}" data-x="${e.r}"></span></small>`:''}</span><button class="ib" style="background:transparent;color:${e.fav?'var(--primary)':'var(--muted)'}" aria-pressed="${e.fav?'true':'false'}" aria-label="Favorito: ${e.n}" data-act="fav"><i data-i="${e.fav?'star':'staro'}"></i></button></li>`).join('');
+ $('#exList').innerHTML=list.map(({e,i})=>`<li class="li thumbed"><span class="thumb" role="img" aria-label="${BP[e.bp].alt}">${bpSvg(e.bp)}</span><button class="rowbtn" data-act="exOpen" data-i="${i}"><b>${e.n}${e.own?' <span class="tag">Propio</span>':''}</b><small>${grp(e)}</small>${e.kg?`<small style="color:var(--accent-text)">Última: <span class="w" data-kg="${e.kg}" data-x="${e.r}"></span></small>`:''}</button><button class="ib" style="background:transparent;color:${e.fav?'var(--primary)':'var(--muted)'}" aria-pressed="${e.fav?'true':'false'}" aria-label="Favorito: ${e.n}" data-act="fav" data-i="${i}"><i data-i="${e.fav?'star':'staro'}"></i></button></li>`).join('');
  hydrate($('#exList'));
 }
 function renderRt(){
- $('#rtList').hidden=!['normal','offline','error'].includes(S.st);
+ const live=['normal','offline','error'].includes(S.st);
+ $('#rtList').hidden=!live||!RT.length;
+ $('#rtNone').hidden=!(live&&!RT.length);
  $('#rtList').innerHTML=RT.map((r,i)=>`<li class="li" style="grid-template-columns:1fr 44px;min-height:72px"><button style="text-align:left;min-height:56px" data-act="rtOpen" data-i="${i}"><b class="h-s" style="display:block">${r.n}</b><small class="muted">${r.m}</small></button><button class="ib" style="background:transparent" aria-label="Más acciones: ${r.n}" data-act="rtMenu" data-i="${i}"><i data-i="dots"></i></button></li>`).join('');
  hydrate($('#rtList'));
 }
@@ -950,6 +1052,41 @@ function renderHide(){
  if(!$('#hideList').dataset.done){$('#hideList').dataset.done='1';
   $('#hideList').innerHTML=L.map((n,i)=>`<li class="li"><span>${n}</span><button class="sw" role="switch" aria-checked="${i===2?'false':'true'}" data-hide="${i}" data-needs-net aria-label="Visible para María: ${n}"><span class="trk"><i data-i="check"></i></span><span class="swl">${i===2?'Oculto':'Visible'}</span></button></li>`).join('');hydrate($('#hideList'));}
 }
+
+/* ---------- dispositivos, Mi gimnasio, ficha ---------- */
+function renderDev(){
+ $('#devList').innerHTML=DEV.map((d,i)=>`<li class="card"><div class="between"><b class="h-s" style="min-width:0;overflow-wrap:anywhere">${esc(d.n)}</b>${d.cur?'<span class="tag pr">Este dispositivo</span>':''}</div><dl class="sm muted" style="margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px"><dt>Tipo</dt><dd>${DT[d.t]}${d.misread?' (mal reconocido)':''}</dd><dt>Sistema</dt><dd>${d.os}</dd><dt>Instalada</dt><dd>${d.inst?'Sí':'No'}</dd><dt>Última sincronización</dt><dd>${d.last}</dd><dt>Pendientes</dt><dd>${d.pend}</dd></dl>${d.stale?`<div class="notice warn"><i data-i="warn"></i><div data-key="devices.stale">Hace más de 7 días que no sincroniza. Ábrela con señal para enviar sus ${d.pend} cambios.</div></div>`:''}<div class="row" style="margin-top:8px"><button class="btn s sec" data-act="devEdit" data-i="${i}" aria-label="Editar nombre y tipo: ${esc(d.n)}"><span data-key="devices.edit">Editar nombre y tipo</span></button></div></li>`).join('');
+ hydrate($('#devList'));
+}
+function gymCount(){
+ const n=S.gymDraft.length;
+ $('#gymCount').textContent=n+' de '+GYM_ALL.length+(n===1?' marcado':' marcados');
+ $('#gymEmpty').hidden=n>0;
+}
+function renderGym(){
+ if($('#s-gym').hidden)return;
+ $('#gymChips').innerHTML=GYM_ALL.map(q=>`<button class="chip" data-eq="${q}" aria-pressed="${S.gymDraft.includes(q)}"><i data-i="check" class="s ck"></i>${q}</button>`).join('');
+ hydrate($('#gymChips'));gymCount();
+ $('#gymSkip').hidden=S.gymFrom!=='install';
+}
+function renderFicha(){
+ if($('#s-exercise').hidden)return;
+ const e=EX[S.exIdx]||EX[0],b=BP[e.bp];
+ $('#h-exercise').textContent=e.n;
+ const art=$('#exArt');art.setAttribute('aria-label',b.alt);art.innerHTML=bpSvg(e.bp);
+ $('#exTags').innerHTML='<span class="tag">'+b.n+'</span><span class="tag">'+e.eq+'</span>'+(e.own?'<span class="tag pr">Propio</span>':'');
+ const f=$('#exFav');f.setAttribute('aria-pressed',String(!!e.fav));f.setAttribute('aria-label','Favorito: '+e.n);f.style.color=e.fav?'var(--primary)':'var(--muted)';f.innerHTML='<i data-i="'+(e.fav?'star':'staro')+'"></i>';hydrate(f);
+ const has=!!e.kg&&S.st!=='empty';
+ $('#exHist').hidden=!has;$('#exHistEmpty').hidden=has;
+ if(has)$('#exHist').innerHTML=[['06-12-2026',e.kg,e.r],['01-12-2026',Math.max(1,e.kg-2.5),e.r+1],['26-11-2026',Math.max(1,e.kg-5),e.r+2]].map(r=>`<li class="li"><span><b>${r[0]}</b><small>3 series</small></span><span class="num w" data-kg="${r[1]}" data-x="${r[2]}" style="font-size:20px"></span></li>`).join('');
+}
+function showUndo(msg){
+ $('#undoMsg').textContent=msg;$('#undo').hidden=false;
+ clearTimeout(showUndo.t);showUndo.t=setTimeout(hideUndo,10000);
+}
+function hideUndo(){clearTimeout(showUndo.t);$('#undo').hidden=true;S.undo=null;}
+$('#undo').addEventListener('focusin',()=>clearTimeout(showUndo.t));
+$('#undo').addEventListener('focusout',()=>{clearTimeout(showUndo.t);showUndo.t=setTimeout(hideUndo,4000);});
 
 /* ---------- sesión ---------- */
 function sessionInit(){
@@ -1007,11 +1144,13 @@ function weightFromInput(){
 }
 function acctRender(){
  $$('#unitSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===S.unit)));
- $$('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===S.theme)));
+ $$('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===S.theme)));
  $('#unitHint').textContent=S.unit==='kg'?'100 kg = 220,5 lb. Tu historial no cambia: solo cómo se muestra.':'220,5 lb = 100 kg. Tu historial no cambia: solo cómo se muestra.';
+ const res=document.documentElement.dataset.theme==='light'?'claro':'oscuro';
+ $('#themeHint').textContent=S.theme==='system'?'Sigues al sistema: ahora tu teléfono está en modo '+res+'. Cambia solo cuando él cambie.':'Oscuro es el tema por defecto. «Seguir al sistema» usa el modo claro u oscuro de tu teléfono.';
+ $('#acctGymSub').textContent=S.gym.length+' de '+GYM_ALL.length+(S.gym.length===1?' equipo marcado':' equipos marcados');
  $('#unitStep').textContent='Pasos del peso: '+STEPS[S.unit].map(v=>num(v,2)).join(', ').replace(/, ([^,]+)$/,' y $1')+' '+S.unit+'.';
 }
-function delCheck(){const b=$('#delBtn'),i=$('#delU');if(!b||!i)return;const ok=i.value.trim()==='nico'&&S.st!=='offline';b.setAttribute('aria-disabled',String(!ok));}
 
 /* ---------- hojas ---------- */
 let lastFocus=null;
@@ -1020,7 +1159,8 @@ function openSheet(name){
  if($('#sheet').hidden)lastFocus=document.activeElement;
  const body=$('#sheetBody');body.innerHTML='';body.append(tpl.content.cloneNode(true));
  hydrate(body);
- if(name==='pick-routine'||name==='pick-session'){const ul=$(name==='pick-routine'?'#pickList':'#pickListS');ul.innerHTML=EX.map((e,i)=>`<li><button class="li" data-act="${name==='pick-routine'?'pickRt':'pickSess'}" data-i="${i}"><b>${e.n}${e.fav?' ★':''}</b><span class="tag">${e.g.split(' · ')[0]}</span></button></li>`).join('');}
+ if(name==='pick-routine'||name==='pick-session'){const ul=$(name==='pick-routine'?'#pickList':'#pickListS');ul.innerHTML=EX.map((e,i)=>`<li><button class="li" data-act="${name==='pick-routine'?'pickRt':'pickSess'}" data-i="${i}"><b>${e.n}${e.fav?' ★':''}</b><span class="tag">${BP[e.bp].n}</span></button></li>`).join('');}
+ if(name==='add-rt'){$('#addRtList').innerHTML=RT.map((r,i)=>`<li><button class="li" data-act="addRtDo" data-i="${i}"><b>${esc(r.n)}</b><span class="muted sm">${r.m}</span></button></li>`).join('');}
  $('#sheet').hidden=false;
  $('#viewport').inert=true;$('#tabs').inert=true;
  applyState();units(body);
@@ -1075,18 +1215,60 @@ const ACT={
  storage(){toast('Almacenamiento persistente solicitado (simulado)');},
  dismissInstall(){toast('No volverá a salir por 30 días');go('home');},
  unit(t){S.unit=t.dataset.unit;$('input[name=unit][value='+S.unit+']').checked=true;S.step=1;acctRender();setupInputs();refresh();toast('Unidad: '+S.unit);},
- theme(t){setTheme(t.dataset.theme);acctRender();},
+ theme(t){setTheme(t.dataset.th);},
  export(){const sub=$('#expSub');sub.textContent='Preparando…';setTimeout(()=>{sub.textContent='Listo: buffalo-gym-datos.json y .csv (simulado)';toast('Archivo descargado (simulado)');},900);},
  logout(){openSheet(S.st==='offline'||S.st==='error'?'logout-pending':'logout');},
  doLogout(){closeSheet();S.active=false;S.sets=[];go('login');toast('Sesión cerrada');},
- doDelete(t){closeSheet();toast('Cuenta borrada (simulado)');go('login');},
- fav(t){const on=t.getAttribute('aria-pressed')==='true';t.setAttribute('aria-pressed',String(!on));t.style.color=on?'var(--muted)':'var(--primary)';t.innerHTML='<i data-i="'+(on?'staro':'star')+'"></i>';hydrate(t);},
+ doDelete(t){
+  /* AQ-25: la API exige la contraseña antes de borrar la cuenta */
+  const p=$('#delP'),v=p.value;let msg='',bad=false;
+  if(!v){msg='Escribe tu contraseña para borrar la cuenta.';bad=true;}
+  else if(v!=='demo-demo-demo'){msg='La contraseña no es correcta. No se borró nada.';bad=true;}
+  else if(S.st==='error'){msg='No pudimos borrar la cuenta. No se borró nada. Prueba de nuevo.';}
+  if(msg){$('#delPm').textContent=msg;$('#delPe').hidden=false;p.setAttribute('aria-invalid',String(bad));p.focus();return;}
+  $('#delPe').hidden=true;p.setAttribute('aria-invalid','false');
+  busy(t,()=>{closeSheet();toast('Cuenta borrada (simulado)');go('login');});
+ },
+ fav(t){const e=EX[+t.dataset.i];e.fav=e.fav?0:1;renderEx();units();$('[data-act=fav][data-i="'+t.dataset.i+'"]')?.focus();},
+ favEx(){const e=EX[S.exIdx];e.fav=e.fav?0:1;renderFicha();toast(e.fav?'Agregado a favoritos':'Quitado de favoritos');},
+ exOpen(t){S.exIdx=+t.dataset.i;go('exercise');},
+ exSave(){const e=EX[S.exIdx];e.note=$('#exNote').value;e.alias=$('#exAlias').value.trim();toast(S.st==='offline'?'Guardado aquí; se enviará después':'Nota y alias guardados');},
+ addRtDo(t){closeSheet();toast('Agregado a '+RT[+t.dataset.i].n+' (ejemplo)');},
+ gymFromInstall(){S.gymFrom='install';go('gym');},
+ gymFromAccount(){S.gymFrom=null;go('gym');},
+ gymAll(){S.gymDraft=[...GYM_ALL];renderGym();},
+ gymNone(){S.gymDraft=[];renderGym();},
+ gymSkip(){S.gymFrom=null;go('home');toast('Puedes elegirlo después en Cuenta y ajustes');},
+ gymSave(t){
+  if(S.st==='error'){toast('No se pudo guardar. Se mantiene tu selección anterior.');return;}
+  busy(t,()=>{S.gym=[...S.gymDraft];toast(S.st==='offline'?'Guardado aquí; se enviará después':'Mi gimnasio guardado');if(S.gymFrom==='install'){S.gymFrom=null;go('home');}else ACT.back();},600);
+ },
+ devEdit(t){
+  S.devIdx=+t.dataset.i;const d=DEV[S.devIdx];openSheet('device-edit');
+  $('#devN').value=d.n;$$('#devType button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.devtype===d.t)));
+ },
+ devSave(){
+  const n=$('#devN').value.trim();const sel=$('#devType [aria-pressed=true]');
+  $('#devNe').hidden=!!n;$('#devN').setAttribute('aria-invalid',String(!n));
+  if(!n){$('#devN').focus();return;}
+  if(S.st==='error'){$('#devErr').hidden=false;return;}
+  const d=DEV[S.devIdx];d.n=n;if(sel&&sel.dataset.devtype!==d.t){d.t=sel.dataset.devtype;d.misread=0;}
+  closeSheet();renderDev();$('[data-act=devEdit][data-i="'+S.devIdx+'"]')?.focus();toast('Dispositivo actualizado');
+ },
+ rtUndo(){
+  if(!S.undo)return;const u=S.undo;RT.splice(u.i,0,u.item);hideUndo();refresh();
+  $('[data-act=rtOpen][data-i="'+u.i+'"]')?.focus();toast('Rutina restaurada: '+u.item.n);
+ },
  clearFilters(){$('#q').value='';$('#chipMy').setAttribute('aria-pressed','false');if(S.st==='empty'){S.st='normal';$('input[name=st][value=normal]').checked=true;}refresh();},
  rtOpen(){S.rtMode='edit';go('routine-edit');},
  rtMenu(t){S.rtIdx=+t.dataset.i;openSheet('routine-menu');},
  rtEdit(){closeSheet();S.rtMode='edit';go('routine-edit');},
  rtDup(){closeSheet();RT.push({n:RT[S.rtIdx].n+' (copia)',m:RT[S.rtIdx].m});refresh();toast('Rutina duplicada');},
- rtDel(){closeSheet();RT.splice(S.rtIdx,1);refresh();toast('Rutina eliminada. Toca para deshacer (ejemplo)');},
+ rtDel(){
+  closeSheet();const item=RT.splice(S.rtIdx,1)[0];S.undo={i:S.rtIdx,item};
+  refresh();showUndo('Rutina eliminada: '+item.n);
+  const h=$('#h-routines');if(h)h.focus({preventScroll:true});
+ },
  reUp(t){const i=+t.dataset.i;if(i>0){[S.rt[i-1],S.rt[i]]=[S.rt[i],S.rt[i-1]];renderRe();$('[data-act=reUp][data-i="'+(i-1)+'"]')?.focus();}},
  reDown(t){const i=+t.dataset.i;if(i<S.rt.length-1){[S.rt[i+1],S.rt[i]]=[S.rt[i],S.rt[i+1]];renderRe();$('[data-act=reDown][data-i="'+(i+1)+'"]')?.focus();}},
  reRm(t){S.rt.splice(+t.dataset.i,1);renderRe();},
@@ -1125,15 +1307,15 @@ document.addEventListener('click',e=>{
   const g=t.dataset.tab;$$('[data-tab="'+g+'"]').forEach(b=>{const on=b===t;b.setAttribute('aria-selected',String(on));});
   $$('[data-tabgroup="'+g+'"]').forEach(p=>p.hidden=p.id!==t.getAttribute('aria-controls'));return;
  }
+ if(t.dataset.devtype){$$('#devType button').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));return;}
  if(t.dataset.go){closeSheetIf(t);if($('#sheet').hidden===false)closeSheet();go(t.dataset.go);return;}
  if(t.dataset.sheet){openSheet(t.dataset.sheet);return;}
  if(t.dataset.act){const f=ACT[t.dataset.act];if(f)f(t);return;}
- if(t.classList.contains('chip')&&t.hasAttribute('aria-pressed')){t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));if(t.id==='chipMy')renderEx();return;}
+ if(t.classList.contains('chip')&&t.hasAttribute('aria-pressed')){t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));if(t.id==='chipMy')renderEx();if(t.dataset.eq!==undefined){S.gymDraft=$$('#gymChips .chip[aria-pressed=true]').map(b=>b.dataset.eq);gymCount();}return;}
  if(t.closest('#exType')){$$('#exType button').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));return;}
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='q')renderEx();
- if(e.target.id==='delU')delCheck();
  if(e.target.id==='reN'){if(S.showErr)renderRe();}
  if(e.target.dataset&&e.target.dataset.rr!==undefined)S.rt[+e.target.dataset.rr].r=e.target.value;
  if(e.target.id==='inW'){S.badW=false;}
@@ -1162,7 +1344,16 @@ document.addEventListener('submit',e=>{
 });
 
 /* ---------- panel ---------- */
-function setTheme(t){S.theme=t;document.documentElement.dataset.theme=t;$('input[name=theme][value='+t+']').checked=true;}
+/* Tema: user_settings.theme = dark | light | system. «system» sigue prefers-color-scheme; por defecto dark. */
+const mqLight=matchMedia('(prefers-color-scheme: light)');
+function setTheme(pref){
+ S.theme=pref;
+ document.documentElement.dataset.theme=pref==='system'?(mqLight.matches?'light':'dark'):pref;
+ document.documentElement.dataset.themePref=pref;
+ const r=$('input[name=theme][value='+pref+']');if(r)r.checked=true;
+ if(S.screen==='account')acctRender();
+}
+mqLight.addEventListener('change',()=>{if(S.theme==='system')setTheme('system');});
 $('#pSel').addEventListener('change',e=>go(e.target.value));
 $$('input[name=st]').forEach(r=>r.addEventListener('change',e=>{S.st=e.target.value;refresh();}));
 $$('input[name=theme]').forEach(r=>r.addEventListener('change',e=>{setTheme(e.target.value);if(S.screen==='account')acctRender();}));
@@ -1170,7 +1361,6 @@ $$('input[name=unit]').forEach(r=>r.addEventListener('change',e=>{S.unit=e.targe
 $$('input[name=role]').forEach(r=>r.addEventListener('change',e=>{S.role=e.target.value;refresh();}));
 $$('input[name=dev]').forEach(r=>r.addEventListener('change',e=>{S.device=e.target.value;refresh();}));
 $('#pKeys').addEventListener('change',e=>document.body.classList.toggle('keys',e.target.checked));
-if(matchMedia('(prefers-color-scheme: light)').matches&&false)setTheme('light');
 
 /* ---------- arranque ---------- */
 hydrate();

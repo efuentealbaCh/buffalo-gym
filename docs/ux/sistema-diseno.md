@@ -219,7 +219,7 @@ Logo C «Cuernos-barra». Punto débil conocido: a 16 px se empasta.
 |---|---|---|
 | Cabecera de la app (40 px), ingreso (88 px) | `logo-c-barra-favicon.svg` (simplificado, con cuadrado carbón de esquinas redondeadas) | Ya incluido como símbolo en el prototipo; sobre fondo claro se ve como un icono con cuadrado oscuro |
 | Favicon 32 y 48 px | el mismo | Aceptable según logo.md |
-| Favicon 16 px | **Propuesta «C-16»**: dos cuernos en U (hueso) sobre una barra con discos (brasa), sin cabeza | Dibujo en [icono-prueba.html](prototipos/icono-prueba.html); hueso / carbón 16,19 y brasa / carbón 5,95. Requiere que `marketing` lo adopte como archivo de marca |
+| Favicon 16 px | **Propuesta «C-16»**: dos cuernos en U (hueso) sobre una barra con discos (brasa), sin cabeza | Archivo [ilustraciones/favicon-c16.svg](ilustraciones/favicon-c16.svg) y prueba en [icono-prueba.html](prototipos/icono-prueba.html); hueso / carbón 16,19 y brasa / carbón 5,95. Requiere que `marketing` lo adopte como archivo de marca |
 | Icono PWA 192 y 512 | `logo-c-barra-maskable.svg` exportado a PNG | `purpose: "maskable"` y otra copia `any` con esquinas |
 | `apple-touch-icon` 180 | Maskable exportado a 180 × 180, sin esquinas transparentes | iOS rellena de negro lo transparente |
 | `theme_color` y `background_color` del manifiesto | `#1A1412` | Coincide con `--bg` oscuro |
@@ -228,7 +228,8 @@ Logo C «Cuernos-barra». Punto débil conocido: a 16 px se empasta.
 
 ## 10. Ilustraciones y mapa muscular
 
-- Ilustración genérica por grupo muscular (CA-73): estilo de trazo de las maquetas (hueso, brasa y arena sobre `raised`), 56 × 48 en listas y 236 × 177 en la ficha. Estado: **pendiente de dibujo**; el prototipo usa un icono de barra como sustituto.
+- Ilustración genérica por grupo muscular (CA-73): **dibujadas** (2026-12-06), ocho SVG propios en [ilustraciones/](ilustraciones/README.md), uno por `body_part` (`chest`, `back`, `shoulders`, `arms`, `legs`, `abs`, `full_body`, `cardio`). Trazo de hueso con el grupo en brasa y detalle en arena, sobre un fondo propio `#362B25` con disco `#2A211D`, por eso se leen igual en tema claro y oscuro (como el logo con su cuadrado carbón). 56 × 42 en listas y 236 × 177 en la ficha. Texto alternativo en el README de esa carpeta. Galería de prueba: [galeria.html](ilustraciones/galeria.html). Revisión visual y peso (<10 KB) pendientes de ejecutar.
+- Favicon C-16 (CA-75): [ilustraciones/favicon-c16.svg](ilustraciones/favicon-c16.svg).
 - Mapa muscular y gráficos: posteriores al MVP. Tonos por auditar ([UX §6](buffalo-gym-mvp.md)).
 
 ## 11. Pantallas y estados
@@ -243,6 +244,8 @@ Cada texto relevante del prototipo lleva `data-key`. Con la casilla «Mostrar cl
 grep -o 'data-key="[^"]*"' docs/ux/prototipos/buffalo-gym-prototipo.html | sort -u
 ```
 
+Claves nuevas de la segunda entrega: `gym.*` (título, introducción, marcar/quitar todo, aviso de selección vacía, guardar, saltar, sin conexión, error), `exercise.art.caption`, `exercise.art.alt.<body_part>` (8, ver [ilustraciones/README.md](ilustraciones/README.md)), `exercise.history.empty`, `exercise.personal`, `exercise.save.personal`, `exercise.addToRoutine.title`, `exercise.notfound.*`, `exercise.offline.sheet`, `devices.edit*` (reemplaza `devices.rename` y `devices.fix`), `account.theme.{dark,light,system,hint}`, `account.gym*`, `account.delete.passwordLabel` y sus mensajes de error (vacía, incorrecta, fallo del servidor; reemplaza `account.delete.confirmLabel`) y `common.undo`; el mensaje «Rutina eliminada: {nombre}» y «Rutina restaurada: {nombre}» van sin clave en el prototipo y deben tenerla (`routines.delete.done`, `routines.delete.undone`).
+
 Grupos nuevos respecto de [UX §8](buffalo-gym-mvp.md): `auth.*` (ingreso, registro, consentimientos, invitaciones inválida, usada, caducada, retirada y sin cupo; freno de intentos; cuenta de dueño), `install.*` (Android, iPhone, límites de iOS, navegador no compatible, ya instalada), `summary.*`, `exercise.new.*` y `exercise.error.*`, `routines.*` (nueva, editar, duplicar, eliminar con deshacer, límites), `account.*` (unidades con `{unit}`, tema, exportar, borrar con rol de dueño), `devices.*`, `privacy.*` y `legal.*` (los redacta `legal`), `admin.*` (invitaciones, clave temporal, tope, límites, traspaso, desactivar), `friends.*`, `friend.*`, `share.*`, `compare.*`, `picker.*`, `common.*`, `logout.*` y `sync.*`.
 
 Marcadores con variables: `{unit}` (kg o lb), `{n}` (cantidad, con plural), `{v}` (versión legal), `{legal.*}` (texto legal de `legal`). Todo texto de relleno está en español de Chile con «tú».
@@ -250,6 +253,8 @@ Marcadores con variables: `{unit}` (kg o lb), `{n}` (cantidad, con plural), `{v}
 ## 12. Verificación y qué falta
 
 **Hecho:** ratios calculados a mano con la fórmula, 12 de ellos coinciden con los de logo.md y la maqueta A (±0,01); lectura de las SVG del logo.
+
+**Segunda entrega (2026-12-06, `ux` otra vez, también sin Bash):** tokens del tema claro revisados a mano contra el tema oscuro: están los mismos 24 tokens de color, `scrim`, `stage` y sombras (`bg`, `surface`, `raised`, `text`, `muted`, `primary`, `on-primary`, `border`, `line`, `focus`, `ok`, `warn`, `warn-bg`, `danger`, `danger-bg`, `accent-*`, `disabled-*`), sin huecos. Hallazgos corregidos: (1) los botones del selector de tema llevaban `data-theme="light"` y el selector CSS `[data-theme=light]` les aplicaba los tokens claros solo a ellos; ahora usan `data-th`. (2) El texto de los `placeholder` usaba el gris del navegador; ahora `::placeholder{color:var(--muted)}`. (3) Se añadió a `contraste.mjs` el par `warn` / `raised` (etiqueta de aviso: 8,19 oscuro calculado a mano, 5,54 claro de la tabla) y los colores fijos de las ilustraciones y del favicon. (4) La lista de selección de ejercicio (hoja) tenía una columna de 28 px para el nombre; corregida con `.menu.pick`. **Nada de esto se ejecutó**: sigue pendiente lo de abajo.
 
 **No hecho (no hay Bash en este paso):**
 
@@ -267,14 +272,17 @@ Marcadores con variables: `{unit}` (kg o lb), `{n}` (cantidad, con plural), `{v}
 | S-03 | ¿Quién cambia el tope de cuentas? | El dueño, desde la app (sin conexión no). Si el `arquitecto` lo deja solo en configuración del servidor, el control pasa a solo lectura |
 | S-04 | Límites por persona (200, 100, 1.000, 5) | Solo lectura en la app; se cambian en la configuración |
 | S-05 | Exportar sin conexión | Permitido con los datos locales; si algo exige red, se avisa. Pendiente de `arquitecto` («exportar local por definir») |
-| S-06 | Tema por defecto y «automático» | Oscuro por defecto; en Ajustes se elige oscuro, claro o «seguir al sistema» (decisión del usuario, 2026-12-06: entra desde el inicio) |
+| S-06 | Tema por defecto y «automático» | Oscuro por defecto; en Ajustes se elige oscuro, claro o «seguir al sistema» (decisión del usuario, 2026-12-06: entra desde el inicio; CA-84). Valor guardado: `user_settings.theme = dark \| light \| system`. El prototipo ya lo implementa: «sistema» resuelve con `prefers-color-scheme` y reacciona si el teléfono cambia de modo; `data-theme` en `<html>` siempre vale `dark` o `light` (resuelto) y `data-theme-pref` guarda la elección |
 | S-07 | Tipografías | Barlow y Barlow Condensed servidas desde la app: dependencia por aprobar |
-| S-08 | Borrar la cuenta | Para miembro: escribir su usuario; para dueño con otros miembros: primero traspasar el rol (CA-45) |
+| S-08 | Borrar la cuenta | **Actualizado por AQ-25:** el miembro confirma con su **contraseña** (campo con mostrar/ocultar), no con el usuario. El botón siempre está activo (salvo sin conexión) y los errores se dicen al enviar: contraseña vacía, incorrecta o fallo del servidor, sin borrar nada. Dueño con otros miembros: primero traspasar el rol (CA-45). Dueño sin otros miembros: mismo flujo de contraseña (no dibujado aparte) |
 | S-09 | Aceptar una conexión | No comparte nada hasta que cada persona lo active; la hoja lo dice con tres puntos (qué podrá ver, qué nunca, estado por defecto) |
-| S-10 | Selección de «Mi gimnasio» tras instalar | Paso saltable; **no está dibujado** en el prototipo (el botón lleva a Hoy) |
+| S-10 | Selección de «Mi gimnasio» tras instalar | Paso saltable, **dibujado** en el prototipo (pantalla `gym`): 10 chips de equipamiento con check además del color, «Marcar todo» / «Quitar todo», contador, «Saltar por ahora» y «Guardar». También se abre desde Cuenta y ajustes. Selección vacía = el filtro «Mi gimnasio» no filtra y se avisa. Por defecto marcados: barra, mancuernas, peso corporal, anillas y banco (datos de ejemplo). La lista de equipamiento real la define el catálogo (`pm`/`arquitecto`) |
 | S-11 | Quitar o cerrar sesión de otro dispositivo | No en el MVP (RD-02 es Should); «Mis dispositivos» solo informa y corrige tipo y nombre |
 | S-12 | Maquetas `variant-*.html` adicionales | No se crean: el prototipo navegable cubre las pantallas con más fidelidad y no duplica trabajo |
 | S-13 | Tema claro del logo | El logo mantiene su cuadrado carbón; no se usa `logo-c-barra-color.svg` en la app |
+| S-14 | Editar nombre y tipo de dispositivo | Un solo botón «Editar nombre y tipo» abre una hoja (nombre hasta 40 caracteres, obligatorio; tipo Teléfono, Tablet o Computador). Guardar necesita conexión (se escribe en el servidor); sin conexión queda desactivado con motivo. Corregir el tipo quita la marca «mal reconocido» |
+| S-15 | Deshacer al eliminar una rutina | Tras confirmar, barra inferior «Rutina eliminada: X» con botón «Deshacer» durante **10 s** (se detiene el plazo mientras el foco está en la barra y se da 4 s extra al salir). Es una eliminación diferida: la rutina vuelve a su lugar. El foco pasa al título de Rutinas. Una segunda eliminación confirma la primera. El texto de la hoja ya avisa del plazo |
+| S-16 | Ficha de ejercicio | Pantalla nueva (`exercise`) que se abre al tocar el nombre en la lista: ilustración genérica grande con pie de foto, etiquetas de grupo y equipo, historial (3 filas de ejemplo), nota y alias, favorito y «Agregar a una rutina» como acción principal. Sin historial: texto de vacío. Ejercicio inexistente: aviso y volver |
 
 ## 14. Handoff
 
@@ -288,5 +296,7 @@ Para `frontend` (y `mobile` si hubiera app nativa; no aplica al MVP):
 - Conexión: los botones que necesitan red se marcan `aria-disabled` con la razón en texto visible; nunca se ocultan.
 - Datos de otras personas: no se guardan en el dispositivo (CA-57); la pantalla de comparación no se cachea.
 - Casos borde: nombres largos (2 líneas), pesos de 4 dígitos en lb, ejercicios solo de reps, tiempo o distancia (la fila de serie cambia), texto del sistema ampliado, 360 px, muchas series, 10 usuarios y 4 tipos de estado de invitación.
-- Pendientes de diseño para el frontend: ilustraciones genéricas, selección de «Mi gimnasio», edición de nombre de dispositivo, deshacer al eliminar una rutina.
+- Cerrado en esta entrega: ilustraciones genéricas (8 SVG), «Mi gimnasio», ficha con ilustración, edición de nombre y tipo de dispositivo, deshacer al eliminar una rutina, borrar cuenta con contraseña (AQ-25), selector de tema de tres opciones y favicon C-16. Ver S-06, S-08, S-10 y S-14 a S-16.
+- Tema `system`: aplicar `data-theme` antes del primer pintado (script en línea en `<head>` que lea la preferencia guardada y `prefers-color-scheme`) para evitar un parpadeo oscuro-claro; escuchar el cambio de `prefers-color-scheme` mientras la preferencia sea `system`. Actualizar también `<meta name="theme-color">`.
+- Hojas con errores propios (dispositivo, borrar cuenta): el error se muestra dentro de la hoja con `role="alert"` y la hoja no se cierra.
 - `accesibilidad` puede auditar el prototipo y, después, la implementación. Puntos a mirar: interruptores con etiqueta, pestañas con teclado de flechas (el prototipo solo responde a Tab y Enter), orden de foco al cambiar de pantalla (se mueve al `h1`), gráficos de comparación con alternativa de texto.

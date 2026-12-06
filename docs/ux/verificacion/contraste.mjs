@@ -28,7 +28,7 @@ const PARES = [
   ['border', 'bg', 3, 'borde de control'], ['border', 'surface', 3, 'borde de control'], ['border', 'raised', 3, 'borde de control'],
   ['focus', 'bg', 3, 'anillo de foco'], ['focus', 'surface', 3, 'anillo de foco'], ['focus', 'raised', 3, 'anillo de foco'],
   ['ok', 'bg', 4.5], ['ok', 'surface', 4.5], ['ok', 'raised', 4.5],
-  ['warn', 'bg', 4.5], ['warn', 'surface', 4.5], ['warn', 'warnBg', 4.5],
+  ['warn', 'bg', 4.5], ['warn', 'surface', 4.5], ['warn', 'raised', 4.5, 'etiqueta de aviso'], ['warn', 'warnBg', 4.5],
   ['danger', 'bg', 4.5], ['danger', 'surface', 4.5], ['danger', 'raised', 4.5], ['danger', 'dangerBg', 4.5],
   ['text', 'dangerBg', 4.5],
   ['accentText', 'bg', 4.5], ['accentText', 'surface', 4.5], ['accentText', 'raised', 4.5],
@@ -54,6 +54,21 @@ for (const tema of Object.keys(T)) {
     if (!ok) fallos++;
     console.log(`${ok ? 'OK   ' : 'FALLA'} ${r.toFixed(2).padStart(6)}  (mín ${min})  ${fg} ${T[tema][fg]} sobre ${bg} ${T[tema][bg]}${nota ? '  // ' + nota : ''}`);
   }
+}
+// Colores fijos (no cambian con el tema): ilustraciones por grupo (docs/ux/ilustraciones) y favicon C-16.
+// Son gráficos, no texto: mínimo 3 (WCAG 1.4.11).
+const FIJOS = [
+  ['ilustración: hueso / fondo', '#F6F1E8', '#362B25'], ['ilustración: hueso / disco', '#F6F1E8', '#2A211D'],
+  ['ilustración: brasa / disco', '#F26A21', '#2A211D'], ['ilustración: brasa / fondo', '#F26A21', '#362B25'],
+  ['ilustración: arena / disco', '#E9C9A0', '#2A211D'],
+  ['favicon C-16: hueso / carbón', '#F6F1E8', '#1A1412'], ['favicon C-16: brasa / carbón', '#F26A21', '#1A1412'],
+];
+console.log('\n== Colores fijos (gráficos, mínimo 3) ==');
+for (const [nombre, fg, bg] of FIJOS) {
+  const r = ratio(fg, bg);
+  const ok = r >= 3;
+  if (!ok) fallos++;
+  console.log(`${ok ? 'OK   ' : 'FALLA'} ${r.toFixed(2).padStart(6)}  (mín 3)  ${nombre} ${fg} sobre ${bg}`);
 }
 const extra = ratio(T.dark.primary, T.dark.raised);
 console.log(`\nInformativo: primary sobre raised (oscuro) = ${extra.toFixed(2)}; solo texto grande en negrita (>= 18,66 px) o iconos.`);

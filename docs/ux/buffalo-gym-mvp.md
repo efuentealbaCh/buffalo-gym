@@ -296,7 +296,23 @@ Cuenta (dueño) -> Administración: Invitaciones | Usuarios | Límites -> hojas:
 
 ### Pendiente de diseño
 
-Selección de «Mi gimnasio» tras instalar (paso saltable, sin dibujar); ficha de ejercicio con ilustración genérica; edición real del nombre y tipo de dispositivo; deshacer al eliminar una rutina; ilustraciones genéricas por grupo; mapa muscular (posterior al MVP).
+Resuelto el 2026-12-06 (segunda entrega, sin ejecutar: ver [sistema-diseno.md §12](sistema-diseno.md)): selección de «Mi gimnasio» tras instalar (pantalla `gym`, saltable; S-10); ficha de ejercicio con ilustración genérica (pantalla `exercise`; S-16); edición del nombre y tipo de dispositivo (hoja; S-14); deshacer al eliminar una rutina (barra de 10 s; S-15); [8 ilustraciones](ilustraciones/README.md) por grupo; borrar la cuenta con contraseña (AQ-25; S-08); selector de tema oscuro / claro / «seguir al sistema» (CA-84; S-06); favicon C-16 ([archivo](ilustraciones/favicon-c16.svg)).
+
+Pendiente: mapa muscular (posterior al MVP).
+
+Flujos añadidos:
+
+```
+Guía de instalación -> [Seguir: marcar «Mi gimnasio»] -> Mi gimnasio -> [Guardar] o [Saltar por ahora] -> Hoy
+Cuenta y ajustes -> Mi gimnasio -> Guardar -> (volver)
+Ejercicios -> tocar el nombre -> Ficha (ilustración, historial, nota y alias, favorito, agregar a rutina)
+Mis dispositivos -> [Editar nombre y tipo] -> hoja -> Guardar
+Rutinas -> menú de la rutina -> Eliminar -> hoja de confirmación -> barra «Rutina eliminada · Deshacer» (10 s)
+Cuenta -> Borrar mi cuenta -> hoja con contraseña -> (error en la hoja | cuenta borrada -> Ingreso)
+Cuenta -> Apariencia: Oscuro | Claro | Seguir al sistema
+```
+
+Estados de las pantallas nuevas: **Mi gimnasio** carga (esqueleto), vacío (n/a: una selección vacía muestra un aviso), error (no se guardó, queda la anterior), sin conexión (se guarda aquí y se envía después). **Ficha** carga (esqueleto), vacío (sin historial), error (ejercicio no encontrado), sin conexión (nota se envía después). **Hoja de dispositivo**: error de nombre vacío bajo el campo; error de guardado dentro de la hoja; sin conexión, «Guardar» desactivado con motivo. **Borrar cuenta**: contraseña vacía, incorrecta o fallo del servidor, siempre dentro de la hoja y sin borrar nada.
 
 ### Textos pendientes de `redactor-ux`
 

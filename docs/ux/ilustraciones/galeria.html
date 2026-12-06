@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galería de ilustraciones por grupo · Buffalo Gym · PROVISIONAL</title>
+<style>
+body{margin:0;padding:20px;font:500 15px/1.4 system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:24px 0 8px}
+.pane{padding:16px;border-radius:12px;margin-bottom:16px}
+.dark{background:#1A1412;color:#F6F1E8}.light{background:#F6F1E8;color:#1A1412}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+figure{margin:0}img{display:block;width:100%;height:auto;border-radius:12px}
+figcaption{font-size:13px;margin-top:4px}
+.t{display:flex;gap:12px;align-items:flex-end;margin-top:8px}
+.t img{width:56px}
+</style>
+</head>
+<body>
+<h1>Ilustraciones por grupo muscular (CA-73)</h1>
+<p>Las ocho se cargan como imagen, con el texto alternativo de <code>README.md</code>. Cada archivo lleva su propio fondo, por eso se leen igual sobre fondo oscuro y claro. Abajo, en tamaño de lista (56 px de ancho).</p>
+<script>
+const L=[['chest','Ilustración genérica de pecho: figura de frente con el pectoral resaltado.'],['back','Ilustración genérica de espalda: figura de espaldas con los dorsales resaltados y la columna marcada.'],['shoulders','Ilustración genérica de hombros: figura de frente con los deltoides resaltados.'],['arms','Ilustración genérica de brazos: figura de frente con los brazos resaltados.'],['legs','Ilustración genérica de piernas: dos piernas con muslos y rodillas resaltados.'],['abs','Ilustración genérica de abdomen: figura de frente con los abdominales resaltados.'],['full_body','Ilustración genérica de cuerpo completo: figura en salto de tijera con todo el cuerpo resaltado.'],['cardio','Ilustración genérica de cardio: corazón con una línea de pulso.']];
+for(const tema of ['dark','light']){
+ const d=document.createElement('section');d.className='pane '+tema;
+ d.innerHTML='<h2>Fondo '+(tema==='dark'?'oscuro':'claro')+'</h2><div class="grid">'+L.map(([k,a])=>'<figure><img src="'+k+'.svg" alt="'+a+'"><figcaption>'+k+'</figcaption></figure>').join('')+'</div><div class="t">'+L.map(([k,a])=>'<img src="'+k+'.svg" alt="'+a+'">').join('')+'</div>';
+ document.body.append(d);
+}
+</script>
+</body>
+</html>
