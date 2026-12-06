@@ -6,10 +6,12 @@ Estados: `pendiente`, `listo para iniciar`, `en curso`, `bloqueada`, `hecha`. Ta
 
 ## Estado al 2026-12-06
 
-- Hecho: pasos 0 a 11, PARADA 1 (✅requisitos) y PARADA 2 (✅arquitectura, esquema inicial solo en local), paso 12 (este archivo).
-- Listo para iniciar (Ola 1, en paralelo): 13, 11b, 11d, 11c.
+- Hecho: pasos 0 a 12, PARADA 1 y PARADA 2, y las Olas 1 a 3 (13, 11b, 11c, 11d, 14, 14a, 14b, 15a, 19) fusionadas en `develop` (PR #2 a #11). 16a fase 1 hecha y fusionada.
+- Listo para iniciar (Ola 4): 15b y cierre de 16a contra 15a; luego 16b.
 - En curso: nada. Bloqueado: nada.
-- Siguiente: lanzar la Ola 1; merges a `develop` con OK del usuario por ola.
+- Siguiente: lanzar la Ola 4; merges a `develop` con OK del usuario por ola.
+- Pendiente de personas: revisión humana de textos legales (CA-85) antes de invitar a alguien real; lista núcleo y tipos de registro dudosos del catálogo (`catalog/own/overrides.csv`); textos provisorios de 16a (paso 11b-bis, `redactor-ux`).
+- Hallazgos de la revisión de 15a que van a otros pasos: freno de ingreso en cambio/borrado de clave y carrera del freno (auditoría 21); estructura de carpetas y idioma de `message` en `docs/architecture.md` (22).
 - Camino crítico: 13 -> 14a -> 15a -> 15b -> 16c -> 17 -> auditorías (18, 20, 21) -> 22.
 - Absorbidos: 15c (unidades) y 15d (dispositivos y sync) quedan dentro de 14, 14a, 15a y 15b; ya no son pasos propios.
 - Hitos: M0 al terminar 16b; M1 al terminar 16c; M2 al cerrar 23.
@@ -43,17 +45,17 @@ Aprobación: «✅arq» = ✅arquitectura (dada 2026-12-06). «Rev.» = además 
 | 11 | ux | Sistema de diseño Brasa y prototipo navegable | feature/requirements-and-architecture | - | - | 9 | ✅req | hecha | L |
 | - | PARADA 2 | ✅arquitectura (architecture.md y ADR; esquema solo en local) | - | - | - | 10, 11 | usuario | hecha | - |
 | 12 | scrum | Plan de construcción en olas (este archivo) | - | - | - | PARADA 2 | ✅arq | hecha | S |
-| 13 | devops | Monorepo con TODAS las deps del MVP, scripts raíz, compose con puertos configurables, CI, higiene, esqueletos con `/api/healthz` | feature/monorepo-local | .worktrees/devops-13 | 1 | 12 | ✅arq | listo para iniciar | M |
-| 11b | redactor-ux | Textos es-CL de claves `data-key` y códigos de error | feature/ux-texts | .worktrees/redactor-ux-11b | 1 | 11 | - | listo para iniciar | S |
-| 11d | ux | 8 ilustraciones por `body_part`, Mi gimnasio, editar dispositivo, borrar cuenta con contraseña, deshacer eliminar rutina, favicon C-16, tema sistema | feature/ux-mvp-gaps | .worktrees/ux-11d | 1 | 11 | - | listo para iniciar | M |
-| 11c | legal | Términos, privacidad, consentimiento de comparar, mayoría de edad (Ley 19.628 y 21.719); revisión humana obligatoria | feature/legal-texts | .worktrees/legal-11c | 1 | 12 | D-2 | listo para iniciar | M |
-| 14 | dba | `0001_init.sql` con 22 tablas y migraciones; Rev. | feature/db-schema | .worktrees/dba-14 | 2 | 13 | ✅arq; punto de control de esquema | pendiente | M |
-| 14a | backend | `packages/shared` (contratos, esquemas compartidos) | feature/shared-contracts | .worktrees/backend-14a | 2 | 13 | - | pendiente | M |
-| 14b | backend | Importador del catálogo propio (285 nombres; CAT-01 a CAT-09, CA-74) | feature/catalog-importer | .worktrees/backend-14b | 3 | 14, 14a | - | pendiente | S |
-| 15a | backend | Cuentas, invitaciones, roles, administración, CLI reset-password del dueño, límites de abuso, aceptación de términos; Rev. | feature/auth-invitations-admin | .worktrees/backend-15a | 3 | 14, 14a, 11c | - | pendiente | L |
-| 16a | frontend | PWA base: shell, instalación, cuentas, tema dark/light/system, administración, términos (fase 1 sin API; cierre en Ola 4 contra 15a) | feature/pwa-shell-auth | .worktrees/frontend-16a | 3-4 | 11b, 11d, 14a, (cierre: 15a) | - | pendiente | L |
-| 19 | devops (high) | Preparar hosting, sin desplegar (adelantado, D-5) | feature/hosting-prep | .worktrees/devops-19 | 3 | 13 | D-5 | pendiente | M |
-| 15b | backend | Catálogo y personalización, rutinas, sesión, historial, unidades kg/lb, dispositivos y sync, exportar y borrar; Rev. | feature/sync-api | .worktrees/backend-15b | 4 | 14b, 15a | - | pendiente | L |
+| 13 | devops | Monorepo con TODAS las deps del MVP, scripts raíz, compose con puertos configurables, CI, higiene, esqueletos con `/api/healthz` | feature/monorepo-local | .worktrees/devops-13 | 1 | 12 | ✅arq | hecha | M |
+| 11b | redactor-ux | Textos es-CL de claves `data-key` y códigos de error | feature/ux-texts | .worktrees/redactor-ux-11b | 1 | 11 | - | hecha | S |
+| 11d | ux | 8 ilustraciones por `body_part`, Mi gimnasio, editar dispositivo, borrar cuenta con contraseña, deshacer eliminar rutina, favicon C-16, tema sistema | feature/ux-mvp-gaps | .worktrees/ux-11d | 1 | 11 | - | hecha | M |
+| 11c | legal | Términos, privacidad, consentimiento de comparar, mayoría de edad (Ley 19.628 y 21.719); revisión humana obligatoria | feature/legal-texts | .worktrees/legal-11c | 1 | 12 | D-2 | hecha | M |
+| 14 | dba | `0001_init.sql` con 22 tablas y migraciones; Rev. | feature/db-schema | .worktrees/dba-14 | 2 | 13 | ✅arq; punto de control de esquema | hecha | M |
+| 14a | backend | `packages/shared` (contratos, esquemas compartidos) | feature/shared-contracts | .worktrees/backend-14a | 2 | 13 | - | hecha | M |
+| 14b | backend | Importador del catálogo propio (285 nombres; CAT-01 a CAT-09, CA-74) | feature/catalog-importer | .worktrees/backend-14b | 3 | 14, 14a | - | hecha | S |
+| 15a | backend | Cuentas, invitaciones, roles, administración, CLI reset-password del dueño, límites de abuso, aceptación de términos; Rev. | feature/auth-invitations-admin | .worktrees/backend-15a | 3 | 14, 14a, 11c | - | hecha | L |
+| 16a | frontend | PWA base: shell, instalación, cuentas, tema dark/light/system, administración, términos (fase 1 sin API; cierre en Ola 4 contra 15a) | feature/pwa-shell-auth | .worktrees/frontend-16a | 3-4 | 11b, 11d, 14a, (cierre: 15a) | - | en curso: fase 1 hecha, falta cierre contra 15a | L |
+| 19 | devops (high) | Preparar hosting, sin desplegar (adelantado, D-5) | feature/hosting-prep | .worktrees/devops-19 | 3 | 13 | D-5 | hecha | M |
+| 15b | backend | Catálogo y personalización, rutinas, sesión, historial, unidades kg/lb, dispositivos y sync, exportar y borrar, `GET /catalog`, `/devices` (GET, PATCH, DELETE), validar invitación antes de registrar y código recortado en `GET /invitations`; Rev. | feature/sync-api | .worktrees/backend-15b | 4 | 14b, 15a | - | pendiente | L |
 | 16b | frontend | Catálogo, personalización, rutinas y sesión con almacenamiento local (M0 al terminar) | feature/pwa-catalog-session | .worktrees/frontend-16b | 4-5 | 16a (cerrada), 15b (contratos) | - | pendiente | L |
 | 15e | backend | Conexiones y comparación con consentimiento revocable (récords y constancia); Rev. | feature/comparison | .worktrees/backend-15e | 5 | 15b, 11c | - | pendiente | M |
 | 16c | frontend | Unidades, dispositivos, Mi gimnasio, guía de instalación, historial, exportar, borrar cuenta (M1) | feature/pwa-sync-devices-account | .worktrees/frontend-16c | 6 | 16b, 15b | - | pendiente | M |
@@ -174,3 +176,4 @@ Si 18, 20 o 21 piden cambios, vuelven al agente de desarrollo (F) y se repite la
 
 - 2026-12-05: pasos 0 a 8.
 - 2026-12-06: PARADA 1; paso 9; pasos 10 y 11 hechos; PARADA 2 (✅arquitectura); paso 12: plan reescrito en 9 olas, 15c/15d absorbidos, 11d y 17a/17b añadidos, 19 adelantado, Electron a Must post-M2.
+- 2026-12-06 (tarde): Olas 1 a 3 fusionadas (PR #2 a #11). Decisión del usuario: la CLI del dueño pide la clave por stdin (el ADR 0005 manda sobre CA-83); `/devices` pasa de 15a a 15b.
