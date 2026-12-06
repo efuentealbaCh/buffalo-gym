@@ -9,50 +9,354 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as CambiarClaveRouteImport } from './routes/cambiar-clave'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAdminRouteImport } from './routes/_app/admin'
+import { Route as AppCuentaRouteImport } from './routes/_app/cuenta'
+import { Route as AppEjerciciosRouteImport } from './routes/_app/ejercicios'
+import { Route as AppProgresoRouteImport } from './routes/_app/progreso'
+import { Route as AppRutinasRouteImport } from './routes/_app/rutinas'
+import { Route as AuthIngresarRouteImport } from './routes/_auth/ingresar'
+import { Route as AuthPrimerAccesoRouteImport } from './routes/_auth/primer-acceso'
+import { Route as AuthRegistroRouteImport } from './routes/_auth/registro'
+import { Route as LegalAceptarRouteImport } from './routes/legal.aceptar'
+import { Route as LegalPrivacidadRouteImport } from './routes/legal.privacidad'
+import { Route as LegalTerminosRouteImport } from './routes/legal.terminos'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CambiarClaveRoute = CambiarClaveRouteImport.update({
+  id: '/cambiar-clave',
+  path: '/cambiar-clave',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCuentaRoute = AppCuentaRouteImport.update({
+  id: '/cuenta',
+  path: '/cuenta',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEjerciciosRoute = AppEjerciciosRouteImport.update({
+  id: '/ejercicios',
+  path: '/ejercicios',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgresoRoute = AppProgresoRouteImport.update({
+  id: '/progreso',
+  path: '/progreso',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRutinasRoute = AppRutinasRouteImport.update({
+  id: '/rutinas',
+  path: '/rutinas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AuthIngresarRoute = AuthIngresarRouteImport.update({
+  id: '/ingresar',
+  path: '/ingresar',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthPrimerAccesoRoute = AuthPrimerAccesoRouteImport.update({
+  id: '/primer-acceso',
+  path: '/primer-acceso',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthRegistroRoute = AuthRegistroRouteImport.update({
+  id: '/registro',
+  path: '/registro',
+  getParentRoute: () => AuthRoute,
+} as any)
+const LegalAceptarRoute = LegalAceptarRouteImport.update({
+  id: '/legal/aceptar',
+  path: '/legal/aceptar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacidadRoute = LegalPrivacidadRouteImport.update({
+  id: '/legal/privacidad',
+  path: '/legal/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTerminosRoute = LegalTerminosRouteImport.update({
+  id: '/legal/terminos',
+  path: '/legal/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/cambiar-clave': typeof CambiarClaveRoute
+  '/admin': typeof AppAdminRoute
+  '/cuenta': typeof AppCuentaRoute
+  '/ejercicios': typeof AppEjerciciosRoute
+  '/progreso': typeof AppProgresoRoute
+  '/rutinas': typeof AppRutinasRoute
+  '/ingresar': typeof AuthIngresarRoute
+  '/primer-acceso': typeof AuthPrimerAccesoRoute
+  '/registro': typeof AuthRegistroRoute
+  '/legal/aceptar': typeof LegalAceptarRoute
+  '/legal/privacidad': typeof LegalPrivacidadRoute
+  '/legal/terminos': typeof LegalTerminosRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/cambiar-clave': typeof CambiarClaveRoute
+  '/admin': typeof AppAdminRoute
+  '/cuenta': typeof AppCuentaRoute
+  '/ejercicios': typeof AppEjerciciosRoute
+  '/progreso': typeof AppProgresoRoute
+  '/rutinas': typeof AppRutinasRoute
+  '/ingresar': typeof AuthIngresarRoute
+  '/primer-acceso': typeof AuthPrimerAccesoRoute
+  '/registro': typeof AuthRegistroRoute
+  '/legal/aceptar': typeof LegalAceptarRoute
+  '/legal/privacidad': typeof LegalPrivacidadRoute
+  '/legal/terminos': typeof LegalTerminosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_auth': typeof AuthRouteWithChildren
+  '/cambiar-clave': typeof CambiarClaveRoute
+  '/_app/admin': typeof AppAdminRoute
+  '/_app/cuenta': typeof AppCuentaRoute
+  '/_app/ejercicios': typeof AppEjerciciosRoute
+  '/_app/progreso': typeof AppProgresoRoute
+  '/_app/rutinas': typeof AppRutinasRoute
+  '/_auth/ingresar': typeof AuthIngresarRoute
+  '/_auth/primer-acceso': typeof AuthPrimerAccesoRoute
+  '/_auth/registro': typeof AuthRegistroRoute
+  '/legal/aceptar': typeof LegalAceptarRoute
+  '/legal/privacidad': typeof LegalPrivacidadRoute
+  '/legal/terminos': typeof LegalTerminosRoute
+  '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/cambiar-clave'
+    | '/admin'
+    | '/cuenta'
+    | '/ejercicios'
+    | '/progreso'
+    | '/rutinas'
+    | '/ingresar'
+    | '/primer-acceso'
+    | '/registro'
+    | '/legal/aceptar'
+    | '/legal/privacidad'
+    | '/legal/terminos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/cambiar-clave'
+    | '/admin'
+    | '/cuenta'
+    | '/ejercicios'
+    | '/progreso'
+    | '/rutinas'
+    | '/ingresar'
+    | '/primer-acceso'
+    | '/registro'
+    | '/legal/aceptar'
+    | '/legal/privacidad'
+    | '/legal/terminos'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_auth'
+    | '/cambiar-clave'
+    | '/_app/admin'
+    | '/_app/cuenta'
+    | '/_app/ejercicios'
+    | '/_app/progreso'
+    | '/_app/rutinas'
+    | '/_auth/ingresar'
+    | '/_auth/primer-acceso'
+    | '/_auth/registro'
+    | '/legal/aceptar'
+    | '/legal/privacidad'
+    | '/legal/terminos'
+    | '/_app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  AuthRoute: typeof AuthRouteWithChildren
+  CambiarClaveRoute: typeof CambiarClaveRoute
+  LegalAceptarRoute: typeof LegalAceptarRoute
+  LegalPrivacidadRoute: typeof LegalPrivacidadRoute
+  LegalTerminosRoute: typeof LegalTerminosRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cambiar-clave': {
+      id: '/cambiar-clave'
+      path: '/cambiar-clave'
+      fullPath: '/cambiar-clave'
+      preLoaderRoute: typeof CambiarClaveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/cuenta': {
+      id: '/_app/cuenta'
+      path: '/cuenta'
+      fullPath: '/cuenta'
+      preLoaderRoute: typeof AppCuentaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ejercicios': {
+      id: '/_app/ejercicios'
+      path: '/ejercicios'
+      fullPath: '/ejercicios'
+      preLoaderRoute: typeof AppEjerciciosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/progreso': {
+      id: '/_app/progreso'
+      path: '/progreso'
+      fullPath: '/progreso'
+      preLoaderRoute: typeof AppProgresoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rutinas': {
+      id: '/_app/rutinas'
+      path: '/rutinas'
+      fullPath: '/rutinas'
+      preLoaderRoute: typeof AppRutinasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_auth/ingresar': {
+      id: '/_auth/ingresar'
+      path: '/ingresar'
+      fullPath: '/ingresar'
+      preLoaderRoute: typeof AuthIngresarRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/primer-acceso': {
+      id: '/_auth/primer-acceso'
+      path: '/primer-acceso'
+      fullPath: '/primer-acceso'
+      preLoaderRoute: typeof AuthPrimerAccesoRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/registro': {
+      id: '/_auth/registro'
+      path: '/registro'
+      fullPath: '/registro'
+      preLoaderRoute: typeof AuthRegistroRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/legal/aceptar': {
+      id: '/legal/aceptar'
+      path: '/legal/aceptar'
+      fullPath: '/legal/aceptar'
+      preLoaderRoute: typeof LegalAceptarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacidad': {
+      id: '/legal/privacidad'
+      path: '/legal/privacidad'
+      fullPath: '/legal/privacidad'
+      preLoaderRoute: typeof LegalPrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/terminos': {
+      id: '/legal/terminos'
+      path: '/legal/terminos'
+      fullPath: '/legal/terminos'
+      preLoaderRoute: typeof LegalTerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
+interface AppRouteChildren {
+  AppAdminRoute: typeof AppAdminRoute
+  AppCuentaRoute: typeof AppCuentaRoute
+  AppEjerciciosRoute: typeof AppEjerciciosRoute
+  AppProgresoRoute: typeof AppProgresoRoute
+  AppRutinasRoute: typeof AppRutinasRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAdminRoute: AppAdminRoute,
+  AppCuentaRoute: AppCuentaRoute,
+  AppEjerciciosRoute: AppEjerciciosRoute,
+  AppProgresoRoute: AppProgresoRoute,
+  AppRutinasRoute: AppRutinasRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface AuthRouteChildren {
+  AuthIngresarRoute: typeof AuthIngresarRoute
+  AuthPrimerAccesoRoute: typeof AuthPrimerAccesoRoute
+  AuthRegistroRoute: typeof AuthRegistroRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthIngresarRoute: AuthIngresarRoute,
+  AuthPrimerAccesoRoute: AuthPrimerAccesoRoute,
+  AuthRegistroRoute: AuthRegistroRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  AuthRoute: AuthRouteWithChildren,
+  CambiarClaveRoute: CambiarClaveRoute,
+  LegalAceptarRoute: LegalAceptarRoute,
+  LegalPrivacidadRoute: LegalPrivacidadRoute,
+  LegalTerminosRoute: LegalTerminosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

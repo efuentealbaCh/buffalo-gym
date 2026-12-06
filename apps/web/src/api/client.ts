@@ -1,0 +1,134 @@
+/**
+ * Cliente tipado de la API (`/api`, mismo origen, cookie `bg_session`). Valida cada respuesta con los
+ * esquemas de `@app/shared`. El cierre contra la API real (15a) no cambia este archivo: solo deja de
+ * inyectarse el `fetch` del mock (ver `main.tsx`).
+ */
+import {
+  type ErrorCode,
+  adminSettingsResponseSchema,
+  adminUserListResponseSchema,
+  authSessionResponseSchema,
+  authStatusResponseSchema,
+  changePasswordRequestSchema,
+  confirmPasswordRequestSchema,
+  createInvitationResponseSchema,
+  errorResponseSchema,
+  invitationListResponseSchema,
+  legalAcceptRequestSchema,
+  loginRequestSchema,
+  meResponseSchema,
+  patchAdminSettingsResponseSchema,
+  registerRequestSchema,
+  resetPasswordResponseSchema,
+  setupRequestSchema,
+} from '@app/shared';
+import { z } from 'zod';
+
+export type ApiErrorCode = ErrorCode | 'NETWORK' | 'INVALID_RESPONSE';
+
+export class ApiError extends Error {
+  readonly code: ApiErrorCode;
+  readonly status: number;
+  readonly details: Record<string, unknown> | undefined;
+  /** Segundos de espera de un 429. */
+  readonly retryAfter: number | undefined;
+
+  constructor(code: ApiErrorCode, status: number, details?: Record<string, unknown>, retryAfter?: number) {
+    super(code);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+    this.details = details;
+    this.retryAfter = retryAfter;
+  }
+}
+
+export interface ApiClientOptions {
+  fetch?: typeof fetch;
+  baseUrl?: string;
+  /** Se llama con un 401 UNAUTHENTICATED (sesión caída), no con INVALID_CREDENTIALS. */
+  onUnauthenticated?: () => void;
+}
+
+type Body = z.input<typeof setupRequestSchema> | object;
+
+export function createApiClient(options: ApiClientOptions = {}) {
+  const baseUrl = options.baseUrl ?? '/api';
+  const doFetch = options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+
+  async function request<S extends z.ZodType>(
+    method: string,
+    path: string,
+    schema: S | null,
+    body?: Body,
+  ): Promise<z.output<S>> {
+    const headers: Record<string, string> = {};
+    const init: RequestInit = { method, credentials: 'same-origin', headers };
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+
+    let response: Response;
+    try {
+      response = await doFetch(`${baseUrl}${path}`, init);
+    } catch {
+      throw new ApiError('NETWORK', 0);
+    }
+
+    if (!response.ok) {
+      const parsed = errorResponseSchema.safeParse(await response.json().catch(() => null));
+      if (!parsed.success) throw new ApiError('INTERNAL', response.status);
+      const retry = Number(response.headers.get('Retry-After'));
+      const err = new ApiError(
+        parsed.data.error.code,
+        response.status,
+        parsed.data.error.details,
+        Number.isFinite(retry) && retry > 0 ? retry : undefined,
+      );
+      if (err.code === 'UNAUTHENTICATED') options.onUnauthenticated?.();
+      throw err;
+    }
+
+    if (schema === null || response.status === 204) return undefined as z.output<S>;
+    const parsed = schema.safeParse(await response.json().catch(() => null));
+    if (!parsed.success) throw new ApiError('INVALID_RESPONSE', response.status);
+    return parsed.data;
+  }
+
+  const validId = (id: string) => encodeURIComponent(id);
+
+  return {
+    auth: {
+      status: () => request('GET', '/auth/status', authStatusResponseSchema),
+      setup: (req: z.input<typeof setupRequestSchema>) => request('POST', '/auth/setup', authSessionResponseSchema, req),
+      register: (req: z.input<typeof registerRequestSchema>) => request('POST', '/auth/register', authSessionResponseSchema, req),
+      login: (req: z.input<typeof loginRequestSchema>) => request('POST', '/auth/login', authSessionResponseSchema, req),
+      logout: () => request('POST', '/auth/logout', null),
+    },
+    me: {
+      get: () => request('GET', '/me', meResponseSchema),
+      changePassword: (req: z.input<typeof changePasswordRequestSchema>) => request('POST', '/me/password', null, req),
+      acceptLegal: (req: z.input<typeof legalAcceptRequestSchema>) => request('POST', '/me/legal/accept', null, req),
+    },
+    admin: {
+      users: () => request('GET', '/admin/users', adminUserListResponseSchema),
+      settings: () => request('GET', '/admin/settings', adminSettingsResponseSchema),
+      setMaxAccounts: (maxAccounts: number) =>
+        request('PATCH', '/admin/settings', patchAdminSettingsResponseSchema, { maxAccounts }),
+      resetPassword: (id: string) =>
+        request('POST', `/admin/users/${validId(id)}/reset-password`, resetPasswordResponseSchema),
+      deactivate: (id: string) => request('POST', `/admin/users/${validId(id)}/deactivate`, null),
+      reactivate: (id: string) => request('POST', `/admin/users/${validId(id)}/reactivate`, null),
+      transferOwnership: (id: string, req: z.input<typeof confirmPasswordRequestSchema>) =>
+        request('POST', `/admin/users/${validId(id)}/transfer-ownership`, null, req),
+    },
+    invitations: {
+      list: () => request('GET', '/invitations', invitationListResponseSchema),
+      create: () => request('POST', '/invitations', createInvitationResponseSchema, {}),
+      revoke: (id: string) => request('DELETE', `/invitations/${validId(id)}`, null),
+    },
+  };
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;

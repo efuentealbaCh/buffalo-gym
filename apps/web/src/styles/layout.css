@@ -1,0 +1,18 @@
+/* Shell: móvil primero, con barra inferior; desde 860 px, riel lateral. */
+.app { min-height: 100dvh; display: flex; flex-direction: column; }
+.app-main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: var(--s4) 20px calc(88px + env(safe-area-inset-bottom)); }
+.screen-pad { width: 100%; max-width: 480px; margin: 0 auto; padding: var(--s4) 20px var(--s6); }
+.top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: var(--s2); margin-bottom: var(--s4); }
+.top h1 { text-align: center; }
+.tabbar { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabbar a { min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.tabbar a[aria-current='page'] { color: var(--primary); }
+.shell-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s4); }
+.update-banner { position: sticky; top: 0; z-index: 35; display: flex; gap: var(--s3); align-items: center; justify-content: space-between; padding: 8px 20px; background: var(--warn-bg); color: var(--warn); font-weight: 600; font-size: 14px; }
+.update-banner .btn { margin: 0; }
+@media (min-width: 860px) {
+  .app { flex-direction: row; }
+  .tabbar { position: sticky; top: 0; height: 100dvh; width: 96px; grid-template-columns: 1fr; align-content: start; border-top: 0; border-right: 1px solid var(--line); padding: var(--s5) 0 0; }
+  .app-main { max-width: 760px; padding-bottom: var(--s6); }
+  .app-content { flex: 1; min-width: 0; }
+}
