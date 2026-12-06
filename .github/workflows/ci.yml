@@ -106,6 +106,48 @@ jobs:
             echo "::warning::catalog:check omitido: pendiente del paso 14b"
           fi
       - run: pnpm build
+      # Valida wrangler.jsonc y empaqueta el Worker sin desplegar (no usa credenciales).
+      - name: Worker dry-run
+        run: pnpm hosting:check
+
+  # Produccion simulada (ADR 0003, AQ-07): sobre una base vacia corre `migrate && start`, consulta
+  # /api/healthz y cierra con SIGTERM. Atrapa, por ejemplo, un build que no copie las migraciones.
+  smoke:
+    name: smoke
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: buffalo
+          POSTGRES_DB: buffalo
+          # Contenedor efimero del job, sin red externa: no necesita clave.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U buffalo -d buffalo"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://buffalo@127.0.0.1:5432/buffalo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @app/shared build
+      - run: pnpm --filter @app/api build
+      - run: pnpm smoke:prod
 
   integration:
     name: integration
