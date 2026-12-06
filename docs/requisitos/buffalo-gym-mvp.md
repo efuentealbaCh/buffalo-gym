@@ -1,7 +1,7 @@
 # Buffalo Gym: MVP
 
 - Estado: Aprobado (2026-12-06) · ✅requisitos dada por el usuario con cambios (ver [Decisiones del usuario](#decisiones-del-usuario))
-- Fecha: 2026-12-06 (creado 2026-12-05)
+- Fecha: 2026-12-06 (creado 2026-12-05; cambios D-06 a D-09 el 2026-12-06)
 - Fuentes: [funciones de openGym](../investigacion/opengym-funcionalidades.md), [contenido de ejercicios](../investigacion/contenido-ejercicios.md), [catálogo RepDB](../investigacion/catalogo-repdb.md), [stack y hosting](../investigacion/stack-y-hosting.md), [UX](../ux/buffalo-gym-mvp.md), [logo](../marketing/marca/logo.md)
 - Marca de cambios: las líneas modificadas el 2026-12-06 llevan «[Cambio: id]» con el id de la decisión que las originó.
 
@@ -9,13 +9,13 @@
 
 Una PWA de gimnasio con un catálogo de ejercicios en español, donde cada persona arma sus rutinas, registra lo que entrena desde el teléfono (con o sin señal), elige kg o lb y, si lo consiente, se compara con otras personas del grupo.
 
-- Usuario afectado: el dueño (desarrollador, usa y administra) y hasta unas 10 personas invitadas por él (amigos), con una mezcla de Android e iPhone; de forma opcional, quien use la app de escritorio. [Cambio: P-05, P-16]
+- Usuario afectado: el dueño (desarrollador, usa y administra) y hasta unas 10 personas invitadas por él (amigos), con una mezcla de Android e iPhone; de forma opcional, quien use la app de escritorio (después del MVP). [Cambio: P-05, P-16, D-07]
 - Versión propia inspirada en las funciones de openGym: no se copia su código (AGPL-3.0), sus textos de ejercicios o traducciones, ni los medios de Gym visual.
 - Entrega: funciona en local; hosting gratuito (frontend, backend y base de datos separados) preparado y **sin desplegar**. Repositorio público. [Cambio: P-02]
 
 ## Decisiones del usuario
 
-✅requisitos del 2026-12-06. Las preguntas no listadas aquí (P-04, P-06 a P-15, P-17 a P-21, P-23) siguen con su opción por defecto, salvo el ajuste indicado en la columna de efecto.
+✅requisitos del 2026-12-06 (vigente). D-06 a D-09 son cambios posteriores del mismo día, pedidos por el usuario sobre el documento ya aprobado. Las preguntas no listadas aquí (P-04, P-06 a P-15, P-17 a P-21, P-23) siguen con su opción por defecto, salvo el ajuste indicado en la columna de efecto.
 
 | ID | Decisión del usuario | Efecto en este documento |
 |---|---|---|
@@ -30,6 +30,10 @@ Una PWA de gimnasio con un catálogo de ejercicios en español, donde cada perso
 | D-03 | Logo C «Cuernos-barra» ([logo](../marketing/marca/logo.md)); su punto débil es la legibilidad a 16 px | CA-75 (favicon simplificado); nota para `ux` |
 | D-04 | Git: gitflow (`main`/`develop`/`feature/*`) y conventional commits, ya en vigor | Supuesto de proceso; sin requisito de producto |
 | D-05 | Lista de ideas de funciones de app fitness en general, no solo gym, a cargo de `investigador` | Enlazada en [Ideas futuras](#ideas-futuras); no se copia |
+| D-06 | Tema claro, oscuro y «seguir al sistema» desde el inicio; oscuro por defecto; se guarda en `user_settings.theme` (`dark`/`light`/`system`); en `system` se usa `prefers-color-scheme` (2026-12-06) | HU-21, CA-76 ajustado, CA-84 nuevo, CA-36 y NF-07 ajustados, RP-06; `ux` debe definir los tokens del tema claro (Brasa hoy es solo oscuro) |
+| D-07 | Electron (RE-01) sigue fuera del MVP, pero es la mejora inmediatamente posterior: **Must de la fase 2**, primer paquete tras M2 (2026-12-06). Sus criterios (CA-77 a CA-82) no cambian | RE-01, P-26, HU-20, NF-16, alcance, orden. No bloquea M2 ni ningún CA del MVP |
+| D-08 | La CLI para restablecer la contraseña del dueño entra en el MVP (2026-12-06) | RA-01, HU-18, CA-83 nuevo (CA-47 solo cubre a los miembros) |
+| D-09 | `legal` participa desde ahora; sus textos están listos antes de invitar a una persona real (2026-12-06). El usuario escribió «D-2»; como D-02 ya es la dirección Brasa, se registra como D-09 | RL-01, CA-49, CA-50, NF-12, riesgos, dependencias y orden (paso 2 sube a bloqueo de la primera invitación) |
 
 ## Preguntas abiertas
 
@@ -51,9 +55,12 @@ Todas se siguen con la opción por defecto; no detienen el trabajo.
 |---|---|---|
 | P-24 | ¿Las fichas del MVP llevan instrucciones? La lista propia solo trae nombre, nombre en inglés, parte del cuerpo, músculo principal, equipamiento y alias | No en el MVP; las instrucciones propias van en la fase 2, primero la lista núcleo |
 | P-25 | ¿Cómo se resuelven las imágenes (fase 2)? | Decidir antes de empezar la fase 2: RepDB, si el usuario consulta a support@repdb.co y la licencia permite servirlo en una PWA y guardarlo offline sin publicar el dataset; si no, SVG propios. Mientras tanto, ilustración genérica por grupo muscular |
-| P-26 | ¿Prioridad de la app de escritorio con Electron? | **Should** (primera iteración tras el MVP), no Must: la PWA ya se instala en escritorio. Si el usuario la quiere dentro del MVP, sube a Must |
+| P-26 | ¿Prioridad de la app de escritorio con Electron? | [Cambio: D-07] Resuelta: **Must de la fase 2**, primer paquete tras M2; fuera del MVP y sin bloquear M2 (antes: Should) |
 | P-27 | ¿Qué se compara entre personas? | Dos categorías: «récords» (mayor peso y más repeticiones por peso, por ejercicio) y «constancia» (sesiones por semana en las últimas 4 semanas). Sin peso corporal ni notas |
 | P-28 | ¿Hay menores entre los invitados? | No: la invitación declara que la persona es mayor de 18 años. Revisar con legal (Ley 21.719) |
+| P-29 | [Cambio: D-06] ¿Qué pasa con el tema antes de la primera sincronización o en un dispositivo nuevo? | Se usa `dark` (valor por defecto) hasta que llegue la preferencia de la cuenta; el tema elegido se aplica también sin conexión |
+| P-30 | [Cambio: D-08] ¿Quién puede usar la CLI de restablecer la contraseña del dueño? | Solo quien tiene acceso a la máquina o al entorno donde corre el servidor (acceso de operador); no existe como función web y no requiere correo |
+| P-31 | [Cambio: D-07] ¿Qué significa «primer paquete tras M2» para Electron? | Es lo primero que se planifica y construye al cerrar M2, antes que el resto de los Should (RC-02, RD-02, etc.); M2 no depende de Electron |
 
 ### No bloqueantes (originales)
 
@@ -91,7 +98,8 @@ Se parte del 3 con la comparación mínima de P-27; el resto de funciones entre 
 ## Priorización (MoSCoW)
 
 - **Must:** es el MVP.
-- **Should:** primera iteración después del MVP.
+- **Must de la fase 2:** obligatorio, pero después del MVP y sin bloquear M2 (RE-01, y las imágenes del catálogo). [Cambio: D-07]
+- **Should:** primera iteración después del MVP, tras lo anterior.
 - **Could:** ideas futuras sin compromiso.
 - **Won't:** fuera de alcance.
 
@@ -142,7 +150,8 @@ Se parte del 3 con la comparación mínima de P-27; el resto de funciones entre 
 | RP-03 | «Mis ejercicios»: favoritos y usados aparecen primero | Must |
 | RP-04 | Nombres como se dicen en el gimnasio: alias propios por ejercicio, buscables | Must |
 | RP-05 | «La última vez» a la vista en cada serie | Must |
-| RP-06 | Identidad Buffalo Gym: nombre, logo C «Cuernos-barra», dirección visual A «Brasa» y textos en español de Chile [Cambio: D-02, D-03] | Must |
+| RP-06 | Identidad Buffalo Gym: nombre, logo C «Cuernos-barra», dirección visual A «Brasa» en tema oscuro (por defecto) y claro, y textos en español de Chile [Cambio: D-02, D-03, D-06] | Must |
+| RP-09 | Tema de la interfaz: oscuro, claro o «seguir al sistema», a elección de cada usuario [Cambio: D-06] | Must |
 | RP-07 | Foto propia de la máquina de mi gimnasio | Could |
 | RP-08 | Resumen semanal de constancia sin rachas que castiguen | Could |
 
@@ -151,11 +160,11 @@ Se parte del 3 con la comparación mínima de P-27; el resto de funciones entre 
 | ID | Función | Prioridad | Origen |
 |---|---|---|---|
 | RU-01 | Unidades kg/lb por usuario, con conversión sin alterar el historial | Must | P-22 |
-| RA-01 | Administración mínima del dueño: tope, invitaciones, roles, restablecer contraseña, desactivar cuenta, límites de abuso | Must | P-05 |
-| RL-01 | Términos de uso y aviso de privacidad mínimos, aceptados al registrarse (revisar con legal) | Must | P-05 |
+| RA-01 | Administración mínima del dueño: tope, invitaciones, roles, restablecer contraseña de miembros, desactivar cuenta, límites de abuso; y CLI para restablecer la contraseña del propio dueño [Cambio: D-08] | Must | P-05, D-08 |
+| RL-01 | Términos de uso y aviso de privacidad mínimos, aceptados al registrarse (revisar con legal); redactados por `legal` antes de invitar a una persona real [Cambio: D-09] | Must | P-05, D-09 |
 | RD-01 | Reconocer el dispositivo, guiar la instalación, avisar límites de iOS y listar «Mis dispositivos» | Must | P-16 |
 | RD-02 | Quitar un dispositivo de la lista y cerrar su sesión a distancia | Should | P-16 |
-| RE-01 | App de escritorio opcional con Electron (Windows, Linux, macOS) que envuelve la PWA | Should (ver P-26) | D-01 |
+| RE-01 | App de escritorio opcional con Electron (Windows, Linux, macOS) que envuelve la PWA | **Must de la fase 2** (primer paquete tras M2; fuera del MVP, no bloquea M2) [Cambio: D-07] | D-01, D-07 |
 | RI-01 | Calculadora de discos por unidad | Could | P-22 |
 
 ## Historias
@@ -179,7 +188,8 @@ Se parte del 3 con la comparación mínima de P-27; el resto de funciones entre 
 - HU-17 Como usuario quiero que la app reconozca mi dispositivo para guiarme en la instalación, avisarme de los límites de mi sistema y mantener cada dispositivo sincronizado. [Cambio: P-16]
 - HU-18 Como dueño quiero administrar quién entra (invitaciones, tope, roles, restablecer contraseña, desactivar cuentas) y limitar el abuso para que el servicio gratuito aguante a unas 10 personas. [Cambio: P-05]
 - HU-19 Como usuario quiero conocer y aceptar los términos y el aviso de privacidad para saber qué se hace con mis datos. [Cambio: P-05]
-- HU-20 Como usuario de escritorio quiero una app opcional que abra Buffalo Gym en su propia ventana para usarla desde Windows, Linux o macOS sin perder nada de la versión web. [Cambio: D-01] (Should)
+- HU-20 Como usuario de escritorio quiero una app opcional que abra Buffalo Gym en su propia ventana para usarla desde Windows, Linux o macOS sin perder nada de la versión web. [Cambio: D-01, D-07] (Must de la fase 2, fuera del MVP)
+- HU-21 Como usuario quiero elegir tema claro, oscuro o el del sistema para leer cómodo según mi entorno y mi dispositivo. [Cambio: D-06]
 
 ## Criterios de aceptación
 
@@ -188,7 +198,8 @@ Se parte del 3 con la comparación mínima de P-27; el resto de funciones entre 
 - CA-01 (HU-01) Given la app servida en un contexto seguro, When se abre en Chrome de Android, Then se puede instalar y abre en ventana propia con nombre e ícono Buffalo Gym.
 - CA-02 (HU-01) Given Safari en iPhone, When se usa «Agregar a inicio», Then abre sin barra del navegador y con su ícono. [Comprobación en equipo real; requiere HTTPS o un medio de prueba que defina `arquitecto`.]
 - CA-75 (HU-01) [Cambio: D-03] Given el logo C «Cuernos-barra», When se ve el favicon de la pestaña a 16 px y a 32 px, sobre fondo claro y oscuro, Then se reconocen los dos cuernos y la barra (versión simplificada del logo, no su reducción literal); el ícono de la PWA existe en 192 y 512 px, con variante enmascarable. [Comprobación manual con captura al 100 %; para `ux`]
-- CA-76 (HU-01) [Cambio: D-02] Given las pantallas del MVP, When se revisan contra la dirección A «Brasa» (tema oscuro, modo foco con una acción grande abajo, tokens del documento UX), Then coinciden en colores, tipografías y componentes; las desviaciones están anotadas y aprobadas por el usuario.
+- CA-76 (HU-01) [Cambio: D-02, D-06] Given las pantallas del MVP, When se revisan contra la dirección A «Brasa» en el tema oscuro (por defecto) y en el claro (modo foco con una acción grande abajo, tokens del documento UX para ambos temas), Then coinciden en colores, tipografías y componentes en los dos temas; las desviaciones están anotadas y aprobadas por el usuario. El tema claro deriva de los mismos tokens de Brasa, definido por `ux`.
+- CA-84 (HU-21) [Cambio: D-06] Given una cuenta nueva, When abro la app por primera vez, Then el tema es oscuro. Given Ajustes > Tema con tres opciones (oscuro, claro, seguir al sistema), When elijo «claro» u «oscuro», Then toda la interfaz cambia de inmediato, sin recargar, y se guarda en mi cuenta (`user_settings.theme` = `light` o `dark`). Given elijo «seguir al sistema» (`system`), When el sistema operativo o el navegador pasa de claro a oscuro (`prefers-color-scheme`), Then la app cambia con él sin recargar y sin que yo toque nada. Given elegí un tema en un dispositivo, When ingreso y sincronizo en otro dispositivo mío, Then ahí se aplica el mismo tema (en `system`, según el sistema de ese dispositivo). Given que no hay conexión, When abro la app, Then se aplica el último tema conocido en ese dispositivo (CA-26). Given cualquier tema, When reviso los textos, controles, estados y la ilustración genérica de las pantallas del MVP, Then cumplen contraste AA (NF-07) en los dos temas. [Comprobación: prueba automática de la preferencia y de `prefers-color-scheme`; revisión de contraste en ambos temas; sin parpadeo del tema equivocado al abrir con tema guardado, comprobación manual]
 
 ### Cuentas y aislamiento
 
@@ -203,9 +214,11 @@ Se parte del 3 con la comparación mínima de P-27; el resto de funciones entre 
 - CA-43 (HU-18) [Cambio: P-05] Given un tope de cuentas de 10 (valor por defecto, configurable sin cambiar el código) y 10 cuentas activas, When una persona con invitación válida intenta registrarse, Then no se crea y ve el motivo; Given el dueño sube el tope a 12, When esa persona lo intenta de nuevo, Then se crea.
 - CA-44 (HU-18) Given una invitación creada por el dueño, When se usa una vez, pasan 7 días (valor por defecto, configurable) o el dueño la revoca, Then deja de servir y el dueño ve su estado (pendiente, usada, caducada, revocada).
 - CA-45 (HU-18) Given una cuenta con rol miembro, When intenta una acción de dueño (invitar, cambiar el tope, restablecer contraseñas, desactivar cuentas, ver la lista de usuarios), Then se rechaza y nada cambia. Given el dueño con miembros activos, When intenta borrar su cuenta, Then se le pide antes traspasar el rol a otro usuario.
+- CA-83 (HU-18) [Cambio: D-08] Given que el dueño olvidó su contraseña y no hay otra vía de recuperación (sin correo), When un operador con acceso al entorno del servidor ejecuta el comando documentado de restablecer la contraseña del dueño (en local y, cuando se despliegue, en el hosting), Then se muestra una clave temporal una sola vez en la terminal, se cierran las sesiones del dueño en todos sus dispositivos y debe cambiarla al ingresar; la clave no queda en registros ni en el repositorio. Given el mismo comando con un usuario que no es dueño, o sin acceso al entorno, When se intenta, Then se rechaza y nada cambia; el comando no está disponible desde la web ni desde la API. Given la guía de operación, When se revisa, Then describe el comando y cómo se prueba en local (comprobación manual descrita y, si es posible, prueba automática).
 - CA-46 (HU-18) Given el dueño y un miembro sin conexión de visibilidad, When el dueño abre la lista de usuarios, Then ve nombre visible, rol, estado, fecha de alta y cantidad de dispositivos, y ningún dato de entrenamiento.
 - CA-47 (HU-18) Given un miembro que olvidó su contraseña, When el dueño la restablece, Then se muestra una clave temporal una sola vez, se cierran las sesiones del miembro y debe cambiarla al ingresar. Given el dueño desactiva una cuenta, When esa persona intenta ingresar, Then no puede y sus datos se conservan hasta que se borren a pedido.
 - CA-48 (HU-18) Given límites por usuario con valores por defecto configurables (200 ejercicios propios, 100 rutinas, notas de hasta 1.000 caracteres, 5 invitaciones pendientes del dueño), When se excede uno, Then se rechaza con un mensaje en español que dice cuál es el límite, y lo ya guardado no se pierde ni se bloquea la sincronización de lo demás.
+- CA-85 (HU-19) [Cambio: D-09] Given que el dueño va a invitar a la primera persona real, When revisa la lista de verificación previa a la invitación, Then los términos de uso, el aviso de privacidad y el texto de consentimiento de comparación (CA-49, CA-50, CA-51) están redactados por `legal` y revisados por una persona; sin eso, la función de invitar a personas reales queda deshabilitada en el entorno donde se vayan a usar (las cuentas de prueba con datos ficticios no cuentan). [Revisar con legal]
 - CA-49 (HU-19) Given una invitación válida, When la persona crea su cuenta, Then debe marcar, sin casilla premarcada, la aceptación de los términos de uso y del aviso de privacidad, y declarar que es mayor de 18 años; se guardan versión y fecha; sin esa aceptación no se crea la cuenta. [Textos: `legal`, con revisión humana]
 - CA-50 (HU-19) Given un usuario con sesión, When abre Ajustes > Privacidad, Then lee el aviso: qué datos se guardan, para qué, quién puede verlos (solo las conexiones que él autorizó) y que el dueño, como administrador técnico, puede tener acceso técnico a la base de datos. [Revisar con legal]
 
@@ -290,7 +303,7 @@ Se parte del 3 con la comparación mínima de P-27; el resto de funciones entre 
 
 ### Mis datos
 
-- CA-36 (HU-12) [Cambio: P-22, P-03] Given datos propios, When exporto, Then obtengo un archivo legible por máquina (JSON; el historial de series además en CSV) con rutinas, sesiones, ejercicios propios, notas, preferencias (incluida la unidad) y el registro de lo que compartí (CA-59); los pesos van en kg canónico y la unidad elegida va indicada; no incluye datos de otras personas.
+- CA-36 (HU-12) [Cambio: P-22, P-03] Given datos propios, When exporto, Then obtengo un archivo legible por máquina (JSON; el historial de series además en CSV) con rutinas, sesiones, ejercicios propios, notas, preferencias (incluidas la unidad y el tema, [Cambio: D-06]) y el registro de lo que compartí (CA-59); los pesos van en kg canónico y la unidad elegida va indicada; no incluye datos de otras personas.
 - CA-37 (HU-12) [Cambio: P-03] Given mi cuenta, When pido borrarla y confirmo, Then se eliminan mis datos del servidor y del dispositivo, y mis conexiones (CA-58), sin afectar los de nadie más. [Revisar con legal]
 
 ### Local y hosting
@@ -306,9 +319,9 @@ Las reglas CAT-* (abajo) son parte de la aceptación de HU-04 y HU-05.
 - CA-41 (HU-05) [Cambio: P-01] Given la lista núcleo, When el usuario la revisa a mano, Then confirma CAT-02, la calidad del español y los nombres tal como se dicen en el gimnasio; las imágenes por ejercicio se revisan en la fase 2.
 - CA-42 (HU-06) Given datos personales sobre el catálogo, When se vuelve a cargar, Then se conservan (CAT-07) y no hay duplicados.
 
-### App de escritorio con Electron (Should)
+### App de escritorio con Electron (Must de la fase 2, fuera del MVP)
 
-Aplican solo cuando se aborde RE-01; la decisión técnica está pendiente del `arquitecto`.
+[Cambio: D-07] Criterios sin cambios. Aplican a partir de M2, como primer paquete de la fase 2; ninguno es condición para cerrar M2 ni para el MVP. La decisión técnica está pendiente del `arquitecto`.
 
 - CA-77 (HU-20) [Cambio: D-01] Given el repositorio, When se ejecuta el empaquetado documentado, Then se generan instaladores o paquetes para Windows, Linux y macOS (o, si macOS exige un equipo Apple que no hay, el motivo y el procedimiento quedan documentados).
 - CA-78 (HU-20) Given la app de escritorio instalada, When inicio sesión, Then veo las mismas pantallas, datos y cuentas que en la PWA; el código de escritorio no contiene lógica de negocio ni pantallas propias (se comprueba en revisión de código).
@@ -369,26 +382,27 @@ El contenido es la prioridad del producto. [Cambio: P-01] Fase 1 (MVP): nombres 
 | NF-04 | Almacenamiento | Fase 1: catálogo e ilustraciones genéricas en menos de 10 MB; con imágenes por ejercicio (fase 2): menos de 200 MB en total y menos de 100 MB guardados en el teléfono [Cambio: P-01] |
 | NF-05 | Idioma y formato | 100 % de la interfaz en español de Chile; fechas dd-mm-aaaa, coma decimal (se acepta punto al escribir), kg o lb a elección del usuario (kg por defecto), semana desde lunes, hora de America/Santiago [Cambio: P-22] |
 | NF-06 | Usabilidad | Teléfono primero: sin desplazamiento horizontal a 360 px; objetivos táctiles de al menos 44 px en la sesión; usable en escritorio a 1280 px |
-| NF-07 | Accesibilidad | WCAG 2.2 AA en los flujos del MVP, sin hallazgos críticos o serios abiertos; el favicon y las ilustraciones genéricas tienen alternativa textual |
+| NF-07 | Accesibilidad | WCAG 2.2 AA en los flujos del MVP, **en el tema claro y en el oscuro** (contraste de texto al menos 4,5:1, de componentes y estados al menos 3:1, medido en ambos), sin hallazgos críticos o serios abiertos; el favicon y las ilustraciones genéricas tienen alternativa textual y se ven bien en ambos temas [Cambio: D-06] |
 | NF-08 | Aislamiento | 100 % de los tipos de recurso privados tienen prueba de acceso cruzado entre dos usuarios (CA-06); los recursos compartidos tienen prueba de que solo se ve lo otorgado (CA-54, CA-56) [Cambio: P-03] |
 | NF-09 | Seguridad | Contraseñas nunca almacenadas ni registradas en claro; tras 10 intentos fallidos en 15 min se frena el ingreso; límite de solicitudes por usuario y por dirección en la API (valor propuesto: 60 por minuto, a ajustar por `arquitecto`); invitaciones de un solo uso y caducidad; HTTPS obligatorio fuera de local; sin secretos en el repo [Cambio: P-05] |
 | NF-10 | Hosting | Costo 0 USD al mes con hasta 10 usuarios; sin tarjeta (P-13); base de datos sin caducidad por calendario; con 10 usuarios activos durante 12 meses (3 sesiones por semana, 20 series cada una), la base ocupa menos del 50 % del límite del plan gratuito elegido (a verificar por `arquitecto`); con el servidor dormido (hasta 60 s) el registro sigue funcionando [Cambio: P-05] |
 | NF-11 | Respaldo | Existe un procedimiento de respaldo y restauración de la base, probado una vez en local |
-| NF-12 | Privacidad (**revisar con legal**) | [Cambio: P-05] Los usuarios son terceros, no solo el dueño. Solo se pide lo necesario (identificador, contraseña, nombre visible, declaración de mayoría de edad); sin analítica ni rastreadores de terceros. Cuentas, historial de entrenamiento, vínculos entre personas y datos del dispositivo son datos personales; peso corporal, medidas, fotos o molestias (futuros) pueden ser datos de salud. Antes de que se registre cualquier persona distinta del dueño: términos de uso y aviso de privacidad mínimos (HU-19), Leyes 19.628 y 21.719 (confirmar su vigencia y obligaciones), alojamiento fuera de Chile, consentimiento, derechos de acceso, borrado y exportación, y el acceso técnico del dueño a la base |
+| NF-12 | Privacidad (**revisar con legal**) | [Cambio: P-05] Los usuarios son terceros, no solo el dueño. Solo se pide lo necesario (identificador, contraseña, nombre visible, declaración de mayoría de edad); sin analítica ni rastreadores de terceros. Cuentas, historial de entrenamiento, vínculos entre personas y datos del dispositivo son datos personales; peso corporal, medidas, fotos o molestias (futuros) pueden ser datos de salud. `legal` participa desde ahora, no al final [Cambio: D-09]. Antes de que se registre cualquier persona distinta del dueño: términos de uso y aviso de privacidad mínimos (HU-19), Leyes 19.628 y 21.719 (confirmar su vigencia y obligaciones), alojamiento fuera de Chile, consentimiento, derechos de acceso, borrado y exportación, y el acceso técnico del dueño a la base |
 | NF-13 | Compartir datos (**revisar con legal**) | [Cambio: P-03] El consentimiento es explícito, específico por categoría, revocable en cualquier momento y sin casillas premarcadas; no se comparte nada por defecto; se registra qué se otorgó, a quién y cuándo, y se puede exportar (CA-59). Se trata como dato sensible: no se comparte peso corporal ni nada de salud |
 | NF-14 | Repositorio público | [Cambio: P-02] Sin secretos, datos personales reales ni datasets de terceros en el repo ni en su historial; los datos de ejemplo y las pruebas usan datos ficticios; la lista propia de ejercicios sí puede publicarse |
 | NF-15 | Dispositivos (**revisar con legal**) | [Cambio: P-16] Del dispositivo solo se guardan tipo, sistema operativo (versión mayor), si está instalada la PWA, nombre y última sincronización; sin identificadores de hardware ni huellas. El reconocimiento es de mejor esfuerzo y el usuario puede corregirlo (CA-70) |
-| NF-16 | App de escritorio (Should) | [Cambio: D-01] Sin lógica duplicada respecto a la PWA (CA-78); el contenido web no accede al sistema de archivos ni a comandos sin acción del usuario (CA-81); el empaquetado es reproducible desde un clon limpio y documentado |
+| NF-16 | App de escritorio (Must de la fase 2, fuera del MVP) | [Cambio: D-01, D-07] Sin lógica duplicada respecto a la PWA (CA-78); el contenido web no accede al sistema de archivos ni a comandos sin acción del usuario (CA-81); el empaquetado es reproducible desde un clon limpio y documentado |
 
 ## Alcance
 
 ### MVP
 
-Todo lo marcado Must: instalación PWA, cuentas por invitación con roles y administración mínima, términos y aviso de privacidad, catálogo propio de 285 nombres en español con búsqueda y filtros y con ilustración genérica por grupo, personalización (RP-01 a RP-06), rutinas, sesión con temporizador, unidades kg/lb, registro offline con sincronización por dispositivo, reconocimiento de dispositivo con guía de instalación y avisos de iOS, historial y récords, resguardo (RC-12), comparación entre personas con consentimiento y control revocable (RC-01, RC-05), exportar y borrar, funcionamiento local y hosting preparado.
+Todo lo marcado Must (la app de escritorio con Electron no entra: es el Must de la fase 2): instalación PWA, tema claro, oscuro o del sistema [Cambio: D-06], cuentas por invitación con roles y administración mínima (con CLI para restablecer la contraseña del dueño [Cambio: D-08]), términos y aviso de privacidad, catálogo propio de 285 nombres en español con búsqueda y filtros y con ilustración genérica por grupo, personalización (RP-01 a RP-06), rutinas, sesión con temporizador, unidades kg/lb, registro offline con sincronización por dispositivo, reconocimiento de dispositivo con guía de instalación y avisos de iOS, historial y récords, resguardo (RC-12), comparación entre personas con consentimiento y control revocable (RC-01, RC-05), exportar y borrar, funcionamiento local y hosting preparado.
 
 ### Ideas futuras
 
-- Siguiente iteración (Should): app de escritorio con Electron (RE-01, P-26), comparación relativa (RC-02), cerrar sesión a distancia de un dispositivo (RD-02), rutinas de inicio, calendario o rotación, progresión simple, gráficos, peso corporal.
+- Fase 2, primer paquete tras M2 (**Must**): app de escritorio con Electron (RE-01, P-26, CA-77 a CA-82). No bloquea M2. [Cambio: D-07]
+- Siguiente iteración (Should): comparación relativa (RC-02), cerrar sesión a distancia de un dispositivo (RD-02), rutinas de inicio, calendario o rotación, progresión simple, gráficos, peso corporal.
 - Fase 2 del catálogo: imágenes por ejercicio (CAT-03, decisión P-25) e instrucciones (P-24).
 - Sin compromiso (Could): RC-03, RC-04, RC-08 a RC-11, RC-13, RP-07, RP-08, RI-01 (calculadora de discos), mapa muscular, medidas y fotos, sesiones pasadas, superseries, importación CSV.
 - Ideas de funciones de apps fitness en general (no solo gym): [funciones-app-fitness](../investigacion/funciones-app-fitness.md), elaborada por `investigador`. No se copia aquí; las que se elijan entran como requisitos nuevos con su propia aprobación.
@@ -400,7 +414,7 @@ Todo lo marcado Must: instalación PWA, cuentas por invitación con roles y admi
 - Medios de Gym visual, aunque sea con atribución; compra de medios o datos (P-09).
 - Registro abierto, cuentas por encima del tope configurado, entrenadores, gimnasios, biblioteca comunitaria, panel de administración más allá de la administración mínima de HU-18.
 - Coach IA, MCP, API para terceros.
-- Apps nativas móviles o en tiendas (la app de escritorio con Electron es la única excepción, como Should y fuera del MVP), relojes, widgets, Apple Health, Health Connect, Strava.
+- Apps nativas móviles o en tiendas (la app de escritorio con Electron es la única excepción, como Must de la fase 2 y fuera del MVP [Cambio: D-07]), relojes, widgets, Apple Health, Health Connect, Strava.
 - Notificaciones push, correo, check-in QR o NFC, ubicación.
 - Pagos o suscripciones.
 - Nutrición, cardio con GPS.
@@ -429,7 +443,10 @@ Todo lo marcado Must: instalación PWA, cuentas por invitación con roles y admi
 | Catálogo solo con nombres e ilustración genérica resulta poco atractivo | Fase 2 de imágenes; lista núcleo con alias bien elegidos; ilustraciones por grupo cuidadas |
 | Terceros usan la app y el dueño, como administrador, puede ver la base | Aviso explícito (CA-50), revisión con `legal`, el dueño no ve entrenamientos desde la app (CA-46) |
 | Comparar puede generar presión o exponer datos | Nada compartido por defecto, consentimiento explícito y revocable, solo récords y constancia (P-27) |
-| Ley 21.719: obligaciones y vigencia aún por confirmar | `legal` antes de invitar a la primera persona |
+| Ley 21.719: obligaciones y vigencia aún por confirmar | `legal` participa desde ahora y sus textos están listos antes de invitar a la primera persona real (CA-85) [Cambio: D-09] |
+| Tema claro: Brasa se diseñó solo oscuro; el claro puede incumplir contraste o desviarse de la marca; doble trabajo de QA y accesibilidad | `ux` define los tokens claros antes de `frontend`; CA-84 y NF-07 miden ambos temas |
+| Electron como primer paquete tras M2 compite con otros Should y hereda el riesgo de iOS | No bloquea M2; la PWA sigue siendo la referencia de pruebas |
+| La CLI del dueño depende de acceso al servidor; en hosting gratuito puede no haber terminal | `arquitecto`/`devops` verifican antes de desplegar cómo se ejecuta ahí (CA-83); en local siempre está disponible |
 | Hosting gratuito con 10 usuarios: límites de almacenamiento, conexiones, horas de servicio o suspensión | NF-10, límites de abuso (CA-48, NF-09), respaldo exportable; verificar límites antes de desplegar |
 | iOS puede desalojar datos locales | RC-12, CA-69, sincronización frecuente y exportación |
 | Sincronización offline con errores o duplicados, ahora entre varios dispositivos | CA-27 a CA-30, CA-72 y NF-02 con pruebas |
@@ -437,7 +454,7 @@ Todo lo marcado Must: instalación PWA, cuentas por invitación con roles y admi
 | Reconocimiento de dispositivo erróneo (por ejemplo, iPad como Mac) | Corrección manual (CA-70) |
 | Frontend y API en dominios gratuitos distintos pueden romper la sesión en Safari (SU-08) | `arquitecto` lo resuelve antes de diseñar el ingreso (ADR 0004) |
 | RepDB en repo público: publicar el dataset violaría su licencia | Datos fuera del repo; guía para obtenerlos (revisar con legal) |
-| Electron: mantenimiento, firma de instaladores y compilar para macOS; no reproduce Safari iOS, el mayor riesgo | Es Should; la PWA sigue siendo la referencia de pruebas; decisión técnica del `arquitecto` |
+| Electron: mantenimiento, firma de instaladores y compilar para macOS; no reproduce Safari iOS, el mayor riesgo | Es Must de la fase 2, fuera del MVP; la PWA sigue siendo la referencia de pruebas; decisión técnica del `arquitecto` |
 | Repo público con datos personales o secretos en el historial | NF-14; revisión de `seguridad` |
 | Logo C ilegible a 16 px | Favicon simplificado (CA-75) |
 
@@ -445,8 +462,8 @@ Todo lo marcado Must: instalación PWA, cuentas por invitación con roles y admi
 
 - Aprobación ya dada (✅requisitos, 2026-12-06).
 - `arquitecto`: revisar [ADR 0002](../adr/0002-pwa-sin-electron.md) (Electron), [ADR 0003](../adr/0003-hosting-gratuito.md) (capacidad para ~10 usuarios), [ADR 0005](../adr/0005-autenticacion-dos-cuentas.md) (de dos cuentas a ~10 con roles), [ADR 0006](../adr/0006-offline-first-y-sincronizacion.md) (sincronización por dispositivo) y [ADR 0007](../adr/0007-catalogo-e-importador.md) (lista propia); decidir cómo se comparten datos, cómo se almacenan los pesos y cómo se envuelve la PWA en Electron.
-- `legal`: términos, aviso de privacidad, consentimiento de comparación, datos de dispositivo, menores, Leyes 19.628 y 21.719; licencia de RepDB para la fase 2.
-- `ux` y `redactor-ux`: flujos de conexión, comparación, unidades, dispositivos y administración; favicon simplificado del logo C; textos es-CL.
+- `legal` (desde ahora, D-09; bloquea la primera invitación a una persona real): términos, aviso de privacidad, consentimiento de comparación, datos de dispositivo, menores, Leyes 19.628 y 21.719; licencia de RepDB para la fase 2.
+- `ux` y `redactor-ux`: tokens y pantallas del tema claro (Brasa solo trae el oscuro), selector de tema en Ajustes, flujos de conexión, comparación, unidades, dispositivos y administración; favicon simplificado del logo C; textos es-CL.
 - `investigador`: [funciones-app-fitness](../investigacion/funciones-app-fitness.md) (en preparación).
 - Usuario: consultar a support@repdb.co (para la fase 2), aprobar la lista núcleo (CAT-02), revisar los ejercicios de tiempo o distancia, probar en teléfonos Android e iPhone reales.
 - `documentador`: actualizar los documentos del proyecto que hoy suponen 2 cuentas, solo kg o la ausencia de Electron.
@@ -456,11 +473,12 @@ Todo lo marcado Must: instalación PWA, cuentas por invitación con roles y admi
 | # | Parte | Agente |
 |---|---|---|
 | 1 | Revisar ADR 0002, 0003, 0005, 0006 y 0007 con las decisiones nuevas | `arquitecto` |
-| 2 | Términos, aviso de privacidad, consentimiento de comparación, menores (en paralelo con 3 a 5) | `legal` |
-| 3 | Flujos, estados, favicon simplificado y dirección Brasa; textos es-CL | `ux`, `redactor-ux` |
+| 2 | Términos, aviso de privacidad, consentimiento de comparación, menores (en paralelo con 3 a 5; deben estar listos antes de invitar a una persona real, CA-85) [Cambio: D-09] | `legal` |
+| 3 | Flujos, estados, favicon simplificado y dirección Brasa en tema oscuro y claro; textos es-CL [Cambio: D-06] | `ux`, `redactor-ux` |
 | 4 | Base local del proyecto con gitflow | `devops` |
 | 5 | Esquema y carga de la lista propia (CAT-01 a CAT-09, CA-74) | `dba`, `backend` |
-| 6 | Cuentas, invitaciones, roles, administración, límites y aceptación de términos | `backend`, `frontend` |
+| 6 | Cuentas, invitaciones, roles, administración, límites, aceptación de términos y CLI para restablecer la contraseña del dueño (CA-83) [Cambio: D-08] | `backend`, `frontend` (la CLI: `backend`; guía de operación: `devops`) |
+| 6b | Tema oscuro, claro y del sistema: preferencia en la cuenta, aplicación sin conexión y contraste AA (CA-84) [Cambio: D-06] | `frontend`, `backend` (preferencia) |
 | 7 | Catálogo con ilustración genérica y personalización | `backend`, `frontend` |
 | 8 | Unidades kg/lb (almacenamiento canónico, conversión, incrementos) | `backend`, `frontend` |
 | 9 | Rutinas y sesión con almacenamiento local | `backend`, `frontend` |
@@ -468,7 +486,8 @@ Todo lo marcado Must: instalación PWA, cuentas por invitación con roles y admi
 | 11 | Conexiones y comparación con consentimiento revocable | `backend`, `frontend` |
 | 12 | Pruebas, accesibilidad, revisión y seguridad | `qa`, `accesibilidad`, `reviewer`, `seguridad` |
 | 13 | Hosting preparado sin desplegar; documentación | `devops`, `documentador` |
-| Después del MVP | Fase 2 del catálogo (imágenes e instrucciones) y app de escritorio (Should) | `investigador`/`ux`, `arquitecto`, `frontend`, `devops` |
+| Fase 2, primer paquete tras M2 | App de escritorio con Electron (Must, no bloquea M2) [Cambio: D-07] | `arquitecto`, `frontend`, `devops` |
+| Fase 2 | Fase 2 del catálogo (imágenes e instrucciones) | `investigador`/`ux`, `frontend` |
 
 ## Glosario
 
@@ -488,5 +507,7 @@ Todo lo marcado Must: instalación PWA, cuentas por invitación con roles y admi
 - **Unidad canónica:** unidad (kg) en que se guarda el peso, sin redondear; la unidad elegida solo cambia cómo se muestra.
 - **Dispositivo:** teléfono, tablet o computador donde un usuario usa la app, con su propio estado de sincronización.
 - **Ilustración genérica:** imagen de reemplazo por parte del cuerpo, usada mientras un ejercicio no tiene imagen propia.
-- **App de escritorio:** envoltorio opcional de la PWA para Windows, Linux y macOS (Should).
+- **App de escritorio:** envoltorio opcional de la PWA para Windows, Linux y macOS (Must de la fase 2, fuera del MVP).
+- **Tema:** apariencia de la interfaz: oscuro (por defecto), claro o «seguir al sistema» (según `prefers-color-scheme`); se guarda por cuenta.
+- **M2:** hito del plan de ejecución que cierra el MVP (ver `docs/pending.md`).
 - **Lista núcleo:** ejercicios habituales con revisión humana.
