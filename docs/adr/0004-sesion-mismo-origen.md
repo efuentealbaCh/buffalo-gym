@@ -1,7 +1,7 @@
 # 0004. Sesión con cookie en el mismo origen mediante proxy `/api/*`
 
-- Estado: **Propuesto (PROVISIONAL)**. Pendiente de ✅requisitos y ✅arquitectura.
-- Fecha: 2026-12-05
+- Estado: **Aprobado** (✅arquitectura, 2026-12-06).
+- Fecha: 2026-12-05. Revisado el 2026-12-06: se ajusta a unos 10 usuarios y a la app de escritorio (ADR 0008); la decisión no cambia.
 - Entradas: SU-08 de [stack y hosting](../investigacion/stack-y-hosting.md); riesgo del mismo nombre en los [requisitos](../requisitos/buffalo-gym-mvp.md#riesgos)
 
 ## Contexto
@@ -27,7 +27,9 @@ Sin dominio propio, la web quedaría en `*.workers.dev` y la API en `*.onrender.
 
 - El navegador ve un solo origen, así que funciona en Safari iOS sin Storage Access API ni CHIPS.
 - El Worker del plan gratuito tiene 10 ms de CPU por petición y no limita el tiempo de espera de red mientras el cliente siga conectado. Reenviar el stream sin leerlo cabe en ese margen, pero hay que medirlo en la prueba desechable.
-- Cada llamada a la API consume una invocación de Worker (100.000 al día en el plan gratuito), lo que sobra para 2 usuarios.
+- Cada llamada a la API consume una invocación de Worker (100.000 al día en el plan gratuito). Con 10 usuarios se estiman unas 600 al día ([ADR 0003](0003-hosting-gratuito.md#capacidad-con-10-usuarios)).
+- La IP de `X-Client-IP` alimenta el freno de ingreso y el límite de peticiones por IP (ADR 0005). En un gimnasio, varias personas pueden compartir la IP de la misma red Wi-Fi, así que el límite por IP es más alto que el límite por usuario.
+- La app de escritorio carga la misma URL publicada (ADR 0008). Para el navegador de Electron es el mismo origen, así que la cookie y el proxy funcionan sin cambios.
 
 ## Revisar si
 

@@ -1,6 +1,6 @@
 # 0002. Solo PWA, sin Electron en el repositorio
 
-- Estado: **Propuesto (PROVISIONAL)**. Pendiente de ✅requisitos y ✅arquitectura.
+- Estado: **Reemplazado por el [ADR 0008](0008-escritorio-electron-envoltorio-url.md)** (2026-12-06). El usuario decidió incluir Electron (D-01 en los [requisitos](../requisitos/buffalo-gym-mvp.md#decisiones-del-usuario)). Este documento se conserva como historial y no se modifica. Lo que sigue vigente de su análisis: Electron no reproduce Safari iOS, las pruebas de referencia siguen siendo la PWA en Android e iPhone reales, y herramientas como Responsively App o React DevTools standalone siguen siendo útiles fuera del repositorio.
 - Fecha: 2026-12-05
 - Entradas: [stack y hosting, sección Electron](../investigacion/stack-y-hosting.md#electron-en-munch-mate)
 

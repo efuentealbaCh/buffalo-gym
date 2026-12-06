@@ -1,246 +1,670 @@
 # Arquitectura
 
-> **PROVISIONAL.** Pendiente de ✅requisitos y ✅arquitectura. Se basa en el borrador de [requisitos del MVP](requisitos/buffalo-gym-mvp.md) (2026-12-05) y en la investigación de [stack y hosting](investigacion/stack-y-hosting.md), [contenido de ejercicios](investigacion/contenido-ejercicios.md) y [funciones de openGym](investigacion/opengym-funcionalidades.md). Nada de esto está implementado. Cuando una pregunta no tenía respuesta, se eligió la opción por defecto y quedó anotada en [Preguntas abiertas](#preguntas-abiertas).
+- **Estado: Aprobado (✅arquitectura dada por el usuario el 2026-12-06, incluido el esquema inicial solo en la base local).** Es la versión final, que reemplaza el borrador PROVISIONAL del 2026-12-05. Nada está implementado.
+- Fecha: 2026-12-06.
+- Base:
+  - los [requisitos aprobados del MVP](requisitos/buffalo-gym-mvp.md) (✅requisitos del 2026-12-06, con sus [decisiones](requisitos/buffalo-gym-mvp.md#decisiones-del-usuario));
+  - la investigación de [stack y hosting](investigacion/stack-y-hosting.md) y de [contenido](investigacion/contenido-ejercicios.md);
+  - la [UX](ux/buffalo-gym-mvp.md), el [sistema de diseño Brasa](ux/sistema-diseno.md) y el [logo](marketing/marca/logo.md).
+- **La aprobación de este documento incluye el OK al [esquema inicial](#esquema-inicial).** Ese OK sirve solo para aplicarlo en la base **local**. Cualquier cambio posterior del esquema vuelve a pedirse.
+- Lo que no tenía respuesta se resolvió con un valor por defecto, anotado en [Preguntas abiertas](#preguntas-abiertas).
 
-Decisiones registradas (todas **Propuestas**):
+## Decisiones
 
-| ADR | Decisión |
-|---|---|
-| [0001](adr/0001-stack-recortado.md) | Stack de Munch Mate recortado |
-| [0002](adr/0002-pwa-sin-electron.md) | Solo PWA, sin Electron en el repositorio |
-| [0003](adr/0003-hosting-gratuito.md) | Cloudflare (web) + Render Free (API) + Neon Free (base) |
-| [0004](adr/0004-sesion-mismo-origen.md) | Sesión con cookie en el mismo origen gracias a un proxy `/api/*` |
-| [0005](adr/0005-autenticacion-dos-cuentas.md) | Cuentas con contraseña, invitación, tope de 2 y aislamiento |
-| [0006](adr/0006-offline-first-y-sincronizacion.md) | Offline-first con IndexedDB, outbox y sincronización por cursor |
-| [0007](adr/0007-catalogo-e-importador.md) | Catálogo: importador independiente de la fuente y datos de terceros fuera del repo |
+| ADR | Decisión | Estado |
+|---|---|---|
+| [0001](adr/0001-stack-recortado.md) | Stack de Munch Mate recortado (+ Dexie, PWA y fuentes Barlow) | Propuesto |
+| [0002](adr/0002-pwa-sin-electron.md) | Solo PWA, sin Electron | **Reemplazado por 0008** |
+| [0003](adr/0003-hosting-gratuito.md) | Cloudflare + Render Free + Neon Free, con capacidad calculada para 10 usuarios | Propuesto |
+| [0004](adr/0004-sesion-mismo-origen.md) | Cookie de sesión en el mismo origen mediante el proxy `/api/*` | Propuesto |
+| [0005](adr/0005-autenticacion-dos-cuentas.md) | Contraseña, invitaciones, roles dueño/miembro, tope configurable y límites de abuso | Propuesto |
+| [0006](adr/0006-offline-first-y-sincronizacion.md) | Offline-first: IndexedDB, outbox y sincronización por cursor y por dispositivo | Propuesto |
+| [0007](adr/0007-catalogo-e-importador.md) | Importador independiente de la fuente; fase 1 con el CSV propio y su taxonomía | Propuesto |
+| [0008](adr/0008-escritorio-electron-envoltorio-url.md) | App de escritorio Electron: envoltorio fino que carga la PWA publicada (Should) | Propuesto |
+| [0009](adr/0009-comparacion-consentimiento-y-aislamiento.md) | Comparación entre personas: conexiones, permisos revocables y consultas en línea | Propuesto |
+| [0010](adr/0010-unidades-kg-lb.md) | kg/lb: se guarda lo ingresado y el kg canónico exacto | Propuesto |
+| [0011](adr/0011-dispositivos.md) | Dispositivos por usuario ligados a la sesión, sin huellas | Propuesto |
+| [0012](adr/0012-repo-publico-gitflow-y-ci.md) | Repositorio público, gitflow, conventional commits y CI | Propuesto |
 
 ## Resumen
 
-- Una PWA en React que siempre lee y escribe en **IndexedDB**, en el teléfono. El servidor sirve para respaldar, sincronizar entre dispositivos y entregar el catálogo. Así, abrir la app, registrar una serie o terminar una sesión nunca espera a la red ni a una API dormida (NF-02, NF-03, NF-10).
-- La API es una sola en Express, con PostgreSQL. No hay colas, tiempo real, almacenamiento S3 ni workers.
-- La web y la API se publican en dominios gratuitos distintos, pero el navegador solo ve **un origen**: un Worker de Cloudflare sirve los estáticos y reenvía `/api/*` a Render. Por eso la cookie de sesión es de primera parte y funciona en Safari (ADR 0004).
-- El catálogo se carga con un **importador de línea de comandos** que admite varias fuentes mediante adaptadores. Los datos de terceros con licencia restrictiva no entran al repositorio. El servidor los sirve solo a usuarios con sesión (ADR 0007).
+- **La app nunca espera a la red para lo diario.** La PWA en React siempre lee y escribe en **IndexedDB**, en el dispositivo. El servidor respalda, sincroniza entre los dispositivos de una misma persona, entrega el catálogo y resuelve lo que solo tiene sentido en línea: cuentas, administración y comparación (NF-02, NF-03, NF-10).
+- **Una API y una base.** Hay una sola API Express con PostgreSQL: sin colas, sin tiempo real, sin S3 y sin workers. Hasta unas 10 cuentas por invitación, con un dueño que administra.
+- **Un solo origen para el navegador.** Un Worker de Cloudflare sirve los estáticos y reenvía `/api/*` a Render, así que la cookie de sesión es de primera parte también en Safari (ADR 0004).
+- **El catálogo de la fase 1** son los 285 nombres propios de `catalog/own/nombres-ejercicios.csv`. Lo carga un importador de línea de comandos y lleva una ilustración genérica por parte del cuerpo (ADR 0007).
+- **Comparar entre personas es en línea.** Se pide en el momento, con permisos por categoría revocables, y **nunca deja datos ajenos en el dispositivo** (ADR 0009).
+- **Pesos sin deriva.** Se guarda el valor tal como se ingresó (kg o lb), y el kg canónico se calcula de forma exacta (ADR 0010).
+- **La app de escritorio es opcional (Should).** Envuelve la web publicada y no duplica lógica. No existe en el repositorio hasta que se aborde (ADR 0008).
 
 ## Componentes y límites
 
 ```text
-Teléfono o navegador (mismo origen: https://<app>.workers.dev)
+Teléfono, navegador o app de escritorio (mismo origen: https://<app>.workers.dev)
 ├─ PWA React (apps/web)
-│   ├─ UI: lee y escribe solo en IndexedDB (Dexie, useLiveQuery)
+│   ├─ UI: lee y escribe solo datos propios en IndexedDB (Dexie, useLiveQuery)
+│   ├─ Vistas en línea: administración, conexiones y comparación (fetch, sin caché ni IndexedDB)
 │   ├─ Motor de sincronización: outbox -> POST /api/sync/push ; GET /api/sync/pull?cursor
-│   └─ Service worker (Workbox): shell precacheado, imágenes del catálogo en caché
+│   └─ Service worker (Workbox): shell, fuentes e ilustraciones precacheadas; /api/* nunca se cachea
+├─ (Should) apps/desktop: ventana Electron que carga la misma URL; sin lógica propia
 │
 Cloudflare Worker con static assets (apps/web/worker)
-├─ Rutas que no son /api/* -> estáticos (fallback SPA)
-└─ /api/* -> fetch a la API, con cabecera secreta de proxy e IP del cliente
+├─ Rutas que no son /api/* -> estáticos (fallback SPA, gratis e ilimitados)
+└─ /api/* -> fetch a la API, con X-Proxy-Secret y X-Client-IP
 │
 API Express (apps/api) en Render Free, Ohio
-├─ auth, invitations, account   (cuentas y sesión)
-├─ catalog                      (catálogo e imágenes, solo con sesión)
-├─ sync                         (push/pull de datos del usuario)
-└─ health                       (sin tocar la base)
+├─ auth, invitations, account, admin, devices  (cuentas, roles, sesión, dispositivos)
+├─ catalog                                     (catálogo, solo con sesión)
+├─ sync                                        (push/pull de datos propios)
+├─ sharing                                     (conexiones, permisos y comparación; único lector de datos ajenos)
+└─ health                                      (sin tocar la base)
 │
 PostgreSQL (Neon Free, aws-us-east-2; local: Docker postgres:18-alpine)
 
-Importador de catálogo (CLI en apps/api, se ejecuta en la máquina del dueño)
-└─ data/<fuente>/ (fuera del repo) o catalog/own/ (en el repo) -> PostgreSQL
+Importador del catálogo (CLI en apps/api, en la máquina del dueño)
+└─ catalog/own/*.csv (en el repo) [fase 2: data/<fuente>/, fuera del repo] -> PostgreSQL
 ```
 
 | Componente | Responsabilidad | No hace |
 |---|---|---|
-| `apps/web` | UI, almacenamiento local, sincronización, cálculos derivados (récords, «la última vez», orden de «Mis ejercicios», filtro «Mi gimnasio»), exportación | Decidir propiedad o validez final de un dato |
-| `apps/web/worker` | Servir estáticos y reenviar `/api/*`. No tiene lógica de negocio | Guardar estado |
-| `apps/api` | Autenticación, autorización, validación autoritativa de escrituras, aislamiento por usuario, idempotencia, catálogo | Calcular vistas para la UI; tiempo real |
-| `packages/shared` | Esquemas zod de contratos y entidades, listas cerradas (músculos, equipamiento, tipos de registro), funciones puras del dominio | Acceso a red o base |
-| Importador | Leer una fuente, mapear, validar (CAT-01 a CAT-08), aplicar e informar | Tocar datos de usuarios |
-| PostgreSQL | Fuente de verdad del servidor | Lógica de negocio. Solo tiene constraints y un trigger de secuencia |
+| `apps/web` | UI, almacenamiento local, sincronización, cálculos derivados (récords, «la última vez», orden, «Mi gimnasio», unidades), detección de dispositivo, exportación | Decidir la propiedad o validez final de un dato; guardar datos ajenos |
+| `apps/web/worker` | Servir estáticos y reenviar `/api/*` | Lógica de negocio; guardar estado |
+| `apps/api` | Autenticación, roles, validación autoritativa de escrituras, aislamiento, idempotencia, límites, catálogo, permisos de compartir y cálculo de la comparación | Vistas de la UI; tiempo real |
+| `apps/desktop` (Should) | Ventana, políticas de navegación y permisos, empaquetado | Pantallas, lógica de negocio, IPC |
+| `packages/shared` | Esquemas zod de contratos, taxonomía, versiones legales, códigos de error y funciones puras del dominio (también `records.ts` y `units.ts`, que usa la API) | Red o base de datos |
+| Importador | Leer una fuente, mapear a la taxonomía, validar (CAT-01 a CAT-09), aplicar e informar | Tocar datos de usuarios |
+| PostgreSQL | Fuente de verdad del servidor | Lógica de negocio. Solo tiene restricciones, FK compuestas y un trigger de `seq` |
 
-### Límites y reglas transversales
+### Reglas transversales
 
-- **Aislamiento:** toda consulta de datos personales se filtra con el `user_id` de la sesión. Un identificador enviado por el cliente no da acceso. Las tablas hijas llevan `user_id` con una FK compuesta hacia el padre, así que la base impide mezclar datos de dos usuarios. Si un recurso es de otro usuario, la respuesta es la misma que si no existiera (CA-06).
-- **Dónde está la autoridad:** el servidor decide qué escritura se acepta (propiedad, rangos, referencias). Los cálculos que solo derivan lecturas (récords, «la última vez», orden y filtros) son funciones puras de `packages/shared` que corren en el cliente, porque deben funcionar sin conexión (CA-35). Es una excepción a [los estándares](../CODING_STANDARDS.md) y queda registrada en ADR 0006.
-- **Nombres en código** (el glosario usa «Sesión» para el entrenamiento):
+- **Aislamiento:**
+  - Toda consulta de datos personales se filtra con el `user_id` de la sesión. Un identificador que envía el cliente no da acceso.
+  - Las tablas hijas llevan FK compuestas `(parent_id, user_id)`, así que la base impide mezclar datos de dos personas.
+  - Un recurso ajeno responde igual que uno inexistente (CA-06).
+  - **Los datos de otra persona solo se leen desde `modules/sharing/access`**, con el permiso dentro del mismo SQL (ADR 0009).
+- **Autoridad:**
+  - El servidor decide qué escritura se acepta.
+  - Las lecturas derivadas son funciones puras de `packages/shared` que corren en el cliente sin conexión, y la API reutiliza `records.ts` y `units.ts` para comparar. Es una excepción registrada en el ADR 0006 a la regla de [los estándares](../CODING_STANDARDS.md).
+- **Pesos:** solo `units.ts` convierte, con aritmética entera exacta. No se usan flotantes ni `toFixed` para pesos (ADR 0010).
+- **Errores:**
+  - Formato: `{"error":{"code":"STABLE_CODE","message":"texto técnico en inglés","details"?:{...}}}`.
+  - La UI traduce el `code` a español de Chile, con textos de `redactor-ux`. Nunca se devuelven stack traces.
+- **Logs:** Pino en stdout. Nunca registran contraseñas, tokens, cookies, cuerpos de sincronización ni datos de comparación.
+- **Hora:** se guarda en UTC (`timestamptz`). Se muestra y se agrupa por semanas de lunes a domingo en `America/Santiago` (NF-05).
+- **Nombres en código:**
 
-  | Término del dominio | Identificador en código |
+  | Término del dominio | Identificador |
   |---|---|
-  | Sesión (entrenamiento) | `workout` |
+  | Sesión (entrenamiento) / serie / rutina | `workout` / `workout_set` / `routine` |
   | Sesión de autenticación | `auth_session` |
   | Ejercicio del catálogo / propio | `catalog_exercise` / `custom_exercise` |
-  | Serie | `workout_set` |
-  | Rutina | `routine` |
-  | Dueño / miembro | `owner` / `member` |
-  | Lista núcleo | `is_core` |
-
-- **Errores:** `{"error":{"code":"STABLE_CODE","message":"texto técnico en inglés","details"?:{...}}}`. La UI traduce el `code` a español de Chile (textos de `redactor-ux`). La API nunca devuelve stack traces.
-- **Logs:** Pino en stdout, sin contraseñas, tokens, cookies ni cuerpos de sincronización.
-- **Hora:** se guarda en UTC (`timestamptz`) y se muestra en `America/Santiago` (NF-05).
+  | Dueño / miembro / tope de cuentas | `owner` / `member` / `max_accounts` |
+  | Conexión / categoría compartida / permiso | `connection` / `records`, `consistency` / `share_grant` |
+  | Dispositivo / modo | `device` / `app_mode` (`browser`, `installed_pwa`, `desktop_app`) |
+  | Unidad canónica | `weight_kg` (base) y `nanoKg` (cliente) |
+  | Lista núcleo / ilustración genérica | `is_core` / ilustración por `body_part` |
+  | App de escritorio | `apps/desktop` (envoltorio) |
 
 ## Stack
 
-Detalle y justificación en [ADR 0001](adr/0001-stack-recortado.md). Versiones vigentes en npm el 2026-12-05; `devops` las fija en el lockfile.
+El detalle está en el [ADR 0001](adr/0001-stack-recortado.md). Las versiones son las vigentes en npm el 2026-12-06; `devops` las fija en el lockfile.
 
-| Capa | Pieza | Origen |
-|---|---|---|
-| Base | Node 24 LTS (`.nvmrc`), pnpm workspaces (`packageManager` fijado), TypeScript estricto con `noUncheckedIndexedAccess` | Munch Mate |
-| Web | React 19, Vite 8, TanStack Router (rutas por archivo, sin Start ni SSR), Tailwind 4, Base UI + shadcn, lucide-react, react-hook-form, sonner | Munch Mate |
-| Web, nuevo | `dexie` + `dexie-react-hooks` (IndexedDB), `vite-plugin-pwa` (Workbox; la versión 2.0.0 admite Vite 8) | Nuevo, justificado en ADR 0006 |
-| API | Express 5, zod 4, `postgres` 3.4.x (postgres.js, sin ORM), argon2, cookie-parser, pino + pino-http | Munch Mate |
-| Contratos | `packages/shared` en ESM (zod) | Munch Mate, que lo tiene en CommonJS |
-| Pruebas | Vitest en todo el monorepo, Testcontainers (Postgres real) e integración con `fetch` contra `app.listen(0)`, Playwright con viewport móvil | Munch Mate, unificado en Vitest |
-| Hosting | Cloudflare Workers static assets + Worker proxy (wrangler), Render Free (runtime Node nativo, `render.yaml`), Neon Free | ADR 0003 |
+| Capa | Pieza |
+|---|---|
+| Base | Node 24 LTS (`.nvmrc`), pnpm workspaces (`packageManager` fijado), TypeScript 6.0.x estricto con `noUncheckedIndexedAccess` |
+| Web | React 19, Vite 8, TanStack Router (rutas por archivo, SPA), Tailwind 4, Base UI + shadcn, lucide-react, react-hook-form y sonner |
+| Web, piezas nuevas | `dexie` + `dexie-react-hooks`, `vite-plugin-pwa` (ADR 0006) y `@fontsource/barlow` + `@fontsource/barlow-condensed` (AQ-15) |
+| API | Express 5, zod 4, `postgres` 3.4.10 (sin ORM), argon2, cookie-parser y pino + pino-http. Límite de peticiones propio, sin dependencia |
+| Contratos | `packages/shared`, en ESM |
+| Pruebas | Vitest en todo; Testcontainers con Postgres real e integración con `fetch` contra `app.listen(0)`; Playwright con viewport móvil, Chromium y WebKit |
+| Hosting (preparado, sin desplegar) | Cloudflare Workers static assets + Worker proxy (wrangler), Render Free (`render.yaml`) y Neon Free (ADR 0003) |
+| Escritorio (Should) | `electron` 45.x y `electron-builder` 26.x, solo en `apps/desktop` (ADR 0008) |
+| CI | GitHub Actions con scripts propios (ADR 0012) |
 
-Se quita: TanStack Start/Nitro, Socket.IO, BullMQ/ioredis/Valkey, workers, Garage/S3, multer/sharp, Caddy/Traefik, Mailpit/nodemailer, web-push, pdfkit, qrcode, mapas, three, Electron y print agent, class-validator/transformer, effect, Jest, supertest, dotenv (se usa `node --env-file-if-exists`) y jsonwebtoken (las sesiones son opacas).
+## Identidad visual (dirección A «Brasa», logo C)
+
+Afecta solo a `apps/web` y al ícono de `apps/desktop`. La fuente de verdad es el [sistema de diseño](ux/sistema-diseno.md) de `ux` (paso 11 de [tareas](tareas/buffalo-gym-mvp.md)) y su prototipo navegable. `frontend` lo implementa así:
+
+- **Tokens:** las variables CSS de `:root` (oscuro) y `[data-theme="light"]` (claro) del sistema de diseño se copian a `apps/web/src/styles/theme.css` y se exponen a Tailwind 4 con `@theme`. Los componentes solo usan `var(--token)`.
+- **Tema:** el oscuro va por defecto (CA-76). El claro y «seguir al sistema» se eligen en Ajustes (decisión del usuario del 2026-12-06: los tres modos desde el inicio; con «sistema» se usa `prefers-color-scheme`). La elección se guarda en `user_settings.theme`, que se sincroniza con el resto de los ajustes (ADR 0006), y se aplica con `data-theme` en `<html>`.
+- **Tipografías:** Barlow Condensed (títulos y cifras, `tabular-nums`) y Barlow (texto). Ambas tienen licencia OFL-1.1, se sirven desde la app con el subconjunto latino y nunca desde Google Fonts (NF-12, AQ-15).
+- **Íconos** a partir de `docs/marketing/marca/logo-c-barra-*.svg`:
+
+  | Uso | Archivo |
+  |---|---|
+  | Cabecera y favicon de 32 y 48 px | `favicon.svg` |
+  | Favicon de 16 px | La propuesta «C-16» de `ux`, si `marketing` la adopta (CA-75) |
+  | Íconos de la PWA | `icons/icon-192.png` e `icons/icon-512.png` (`any`, con esquinas) y `icons/icon-maskable-512.png` |
+  | iPhone | `icons/apple-touch-icon-180.png`, sin transparencias |
+
+  - Se exportan una vez y se versionan; no se agrega un generador como dependencia.
+  - `theme_color` y `background_color`: `#1A1412`.
+- **Ilustraciones genéricas:** 8 SVG propios, uno por parte del cuerpo, en `apps/web/src/assets/illustrations/` (ADR 0007). Están pendientes de dibujo (`ux`).
 
 ## Estructura de archivos prevista
 
 ```text
 buffalo-gym/
-├─ package.json                  # scripts raíz (ver Comandos)
-├─ pnpm-workspace.yaml           # apps/*, packages/*; allowBuilds: argon2
-├─ .nvmrc  .editorconfig  tsconfig.base.json
-├─ .env.example                  # sin secretos reales
-├─ compose.yaml                  # solo postgres:18-alpine para desarrollo
-├─ render.yaml                   # blueprint de la API (preparado, no desplegado)
+├─ package.json  pnpm-workspace.yaml  .nvmrc  .editorconfig  tsconfig.base.json
+├─ .env.example                       # solo marcadores, nunca valores reales
+├─ compose.yaml                       # solo postgres:18-alpine para desarrollo
+├─ render.yaml                        # blueprint de la API (preparado, no desplegado)
+├─ .github/workflows/ci.yml           # ADR 0012 (desktop.yml cuando exista apps/desktop)
 ├─ catalog/
-│  ├─ own/exercises/*.json       # contenido propio (plan B y ejercicios propios del proyecto)
-│  ├─ own/images/*.webp
-│  └─ overrides.json             # solo datos propios: is_core, alias, nombre chileno, revisado
-├─ data/                         # IGNORADO por git: fuentes de terceros, overrides derivados, informes
-├─ backups/                      # IGNORADO por git
-├─ infra/scripts/                # env-init.sh, backup.sh, restore.sh
+│  ├─ README.md                       # formato y reglas (sin nombre_en editable)
+│  └─ own/
+│     ├─ nombres-ejercicios.csv       # EXISTE: 285 filas, fuente de la fase 1
+│     ├─ overrides.csv                # nombre_en;tipo_registro;nucleo;musculos_secundarios;revisado
+│     └─ reemplazos.csv               # clave_vieja;clave_nueva (vacío al inicio)
+├─ data/  backups/                    # IGNORADOS por git
+├─ infra/scripts/                     # env-init.sh, backup.sh, restore.sh, check-repo-hygiene.sh, check-commits.sh
 ├─ packages/shared/src/
-│  ├─ taxonomy.ts                # músculos, partes del cuerpo, equipamiento, tipos de registro (código + etiqueta es-CL)
-│  ├─ errors.ts                  # códigos de error estables
-│  ├─ schemas/                   # auth.ts, catalog.ts, entities.ts, sync.ts
-│  └─ domain/                    # normalize.ts, records.ts, last-time.ts, gym-filter.ts, exercise-order.ts (+ *.test.ts)
+│  ├─ taxonomy.ts                     # partes del cuerpo, músculos, equipamiento, tipos de registro (código + etiqueta es-CL)
+│  ├─ legal.ts  desktop.ts  errors.ts # versiones legales, DESKTOP_MIN_VERSION y token UA, códigos de error
+│  ├─ schemas/                        # auth, admin, devices, catalog, entities, sync, sharing
+│  └─ domain/                         # normalize, records, last-time, gym-filter, exercise-order, units, consistency (+ *.test.ts)
 ├─ apps/api/
-│  ├─ src/main.ts  app.ts
-│  ├─ src/config/env.ts          # validación zod del entorno
-│  ├─ src/http/                  # errors.ts, routes.ts, middleware (auth, origin, proxy, rate limit)
-│  ├─ src/db/                    # client.ts, migrate.ts, migrations/0001_init.sql
-│  ├─ src/modules/               # auth/, invitations/, account/, catalog/, sync/, health/
-│  ├─ src/catalog-import/        # cli.ts, core/ (validate, plan, apply, report), sources/ (own.ts, repdb.ts, *.mapping.ts)
-│  ├─ src/admin/cli.ts           # reset-password, list-users
-│  └─ test/                      # *.int.test.ts con Testcontainers
-└─ apps/web/
-   ├─ index.html  vite.config.ts  wrangler.jsonc
-   ├─ worker/index.ts            # proxy /api/* (solo producción)
-   ├─ public/                    # íconos del logo elegido, _headers (CSP y seguridad)
-   ├─ src/main.tsx  router.tsx  routes/
-   ├─ src/components/ui/         # shadcn
-   ├─ src/features/              # auth, catalog, routines, workout, history, account, sync-status
-   ├─ src/local-db/              # meta-db.ts, catalog-db.ts, user-db.ts
-   ├─ src/sync/                  # engine.ts, outbox.ts, apply-pull.ts
-   ├─ src/pwa/                   # registro del SW, persist(), aviso de 7 días
-   └─ e2e/                       # Playwright
+│  ├─ src/main.ts  app.ts  config/env.ts
+│  ├─ src/http/                       # errors, routes, middleware/ (session, require-owner, password-change, origin, proxy, rate-limit)
+│  ├─ src/db/                         # client.ts, migrate.ts, migrations/0001_init.sql
+│  ├─ src/modules/                    # auth, invitations, account, admin, devices, catalog, sync, sharing (access.ts, connections.ts, compare.ts), health
+│  ├─ src/catalog-import/             # cli.ts, core/ (validate, plan, apply, report), sources/ (own.ts, own.mapping.ts)
+│  ├─ src/admin/cli.ts                # reset-password del dueño (recuperación de emergencia)
+│  └─ test/                           # *.int.test.ts con Testcontainers
+├─ apps/web/
+│  ├─ index.html  vite.config.ts  wrangler.jsonc
+│  ├─ worker/index.ts                 # proxy /api/* (solo producción)
+│  ├─ public/                         # favicon.svg, icons/, _headers (CSP y seguridad)
+│  ├─ src/main.tsx  router.tsx  routes/
+│  ├─ src/styles/theme.css  src/assets/{illustrations,fonts?}/
+│  ├─ src/components/ui/              # shadcn
+│  ├─ src/features/                   # auth, legal, install-guide, catalog, routines, workout, history, account, devices, admin, sharing, sync-status
+│  ├─ src/device/detect.ts            # ADR 0011
+│  ├─ src/api/client.ts               # fetch tipado para las vistas en línea
+│  ├─ src/local-db/  src/sync/  src/pwa/
+│  └─ e2e/                            # Playwright
+└─ apps/desktop/                      # NO se crea en el MVP; solo al abordar RE-01 (ADR 0008)
+   ├─ package.json  electron-builder.yml  build/icon.png
+   └─ src/main.ts  policy.ts (+ test)  offline.html
 ```
 
-## Modelo de datos (servidor)
+## Esquema inicial
 
-Es una propuesta para `dba`, que escribe `0001_init.sql`. Las migraciones solo agregan cambios.
+Esta es la referencia de `0001_init.sql`, que escribe `dba` para **PostgreSQL 18**. Lo vinculante son los nombres, tipos, claves, restricciones e índices; la sintaxis exacta la ajusta `dba`.
 
-### Cuentas
+- Las migraciones solo agregan cambios.
+- No hace falta ninguna extensión: `gen_random_uuid()` es nativa.
+- Se aplica **solo en local** con la ✅arquitectura. Neon requiere ✅producción.
 
-| Tabla | Columnas clave | Restricciones e índices |
-|---|---|---|
-| `users` | `id uuid` PK, `username text`, `display_name text`, `password_hash text`, `role text` (`owner`/`member`), `created_at`, `password_changed_at` | Índice único `lower(username)`. Índice único parcial `((true)) where role='owner'` (un solo dueño). El tope de 2 se aplica en la transacción de registro (ADR 0005) |
-| `auth_sessions` | `id uuid` PK, `user_id` FK cascade, `token_hash bytea`, `created_at`, `last_used_at`, `expires_at` | Único `token_hash`; índice `user_id` |
-| `invitations` | `id`, `code_hash bytea`, `created_by` FK cascade, `created_at`, `expires_at`, `used_at`, `used_by` FK set null | Único `code_hash` |
-| `login_attempts` | `id bigserial`, `username_key text`, `ip inet`, `attempted_at` | Índices `(username_key, attempted_at)` y `(ip, attempted_at)`. Se purga lo que tenga más de 1 día |
+### Cuentas, administración y dispositivos
+
+```sql
+CREATE TABLE users (
+  id                   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  username             text NOT NULL UNIQUE CHECK (username ~ '^[a-z0-9._-]{3,30}$'),  -- se guarda en minúsculas
+  display_name         text NOT NULL CHECK (char_length(display_name) BETWEEN 1 AND 40),
+  password_hash        text NOT NULL,                                                   -- argon2id
+  role                 text NOT NULL CHECK (role IN ('owner','member')),
+  status               text NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),
+  must_change_password boolean NOT NULL DEFAULT false,
+  adult_declared_at    timestamptz NOT NULL,                                            -- CA-49
+  created_at           timestamptz NOT NULL DEFAULT now(),
+  password_changed_at  timestamptz NOT NULL DEFAULT now(),
+  disabled_at          timestamptz,
+  CHECK ((status = 'disabled') = (disabled_at IS NOT NULL)),
+  CHECK (NOT (role = 'owner' AND status = 'disabled'))
+);
+CREATE UNIQUE INDEX users_one_owner ON users ((true)) WHERE role = 'owner';            -- un solo dueño
+
+CREATE TABLE app_settings (                                                           -- fila única
+  id           boolean PRIMARY KEY DEFAULT true CHECK (id),
+  max_accounts int NOT NULL DEFAULT 10 CHECK (max_accounts BETWEEN 1 AND 50),           -- tope configurable (CA-43)
+  updated_at   timestamptz NOT NULL DEFAULT now(),
+  updated_by   uuid REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE legal_acceptances (
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  document    text NOT NULL CHECK (document IN ('terms','privacy')),
+  version     text NOT NULL CHECK (char_length(version) BETWEEN 1 AND 20),
+  accepted_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, document, version)
+);
+
+CREATE TABLE invitations (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code_hash  bytea NOT NULL UNIQUE,                                                     -- SHA-256 de un código de 128 bits
+  created_by uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL,
+  used_at    timestamptz,
+  used_by    uuid REFERENCES users(id) ON DELETE SET NULL,
+  revoked_at timestamptz,
+  CHECK (expires_at > created_at),
+  CHECK (used_at IS NULL OR revoked_at IS NULL),
+  CHECK (used_by IS NULL OR used_at IS NOT NULL)
+);
+CREATE INDEX invitations_pending ON invitations (created_by) WHERE used_at IS NULL AND revoked_at IS NULL;
+
+CREATE TABLE devices (
+  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id        uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name           text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 40),
+  form_factor    text NOT NULL CHECK (form_factor IN ('phone','tablet','desktop','unknown')),
+  os             text NOT NULL CHECK (os IN ('android','ios','ipados','windows','macos','linux','chromeos','other')),
+  os_major       int CHECK (os_major BETWEEN 0 AND 999),
+  app_mode       text NOT NULL CHECK (app_mode IN ('browser','installed_pwa','desktop_app')),
+  user_corrected boolean NOT NULL DEFAULT false,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  last_seen_at   timestamptz NOT NULL DEFAULT now(),
+  last_push_at   timestamptz,
+  last_pull_at   timestamptz,
+  pending_count  int NOT NULL DEFAULT 0 CHECK (pending_count >= 0),
+  UNIQUE (id, user_id)
+);
+CREATE INDEX devices_user ON devices (user_id);
+
+CREATE TABLE auth_sessions (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id      uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  device_id    uuid NOT NULL UNIQUE,                                                    -- una sesión por dispositivo
+  token_hash   bytea NOT NULL UNIQUE,                                                   -- SHA-256 del token de la cookie
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  last_used_at timestamptz NOT NULL DEFAULT now(),
+  expires_at   timestamptz NOT NULL,
+  FOREIGN KEY (device_id, user_id) REFERENCES devices (id, user_id) ON DELETE CASCADE   -- el dispositivo es del mismo usuario
+);
+CREATE INDEX auth_sessions_user ON auth_sessions (user_id);
+
+CREATE TABLE login_attempts (                                                         -- se purga lo que tenga más de 1 día
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  username_key text NOT NULL,
+  ip           inet,
+  attempted_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX login_attempts_user ON login_attempts (username_key, attempted_at);
+CREATE INDEX login_attempts_ip   ON login_attempts (ip, attempted_at);
+```
 
 ### Catálogo (común a todos)
 
-| Tabla | Columnas clave | Restricciones e índices |
-|---|---|---|
-| `catalog_sources` | `id text` PK (`own`, `repdb`, ...), `name`, `license_name`, `license_url`, `attribution_text`, `attribution_url`, `redistributable bool`, `source_version`, `last_imported_at` | |
-| `catalog_versions` | `id serial` PK (versión del catálogo), `source_id`, `created_at`, `report jsonb` | La versión vigente es el mayor `id` |
-| `catalog_images` | `id uuid` PK, `sha256 bytea`, `content_type`, `bytes bytea`, `width`, `height`, `byte_size` | Único `sha256`; `content_type` en webp/png/jpeg; `byte_size <= 300 KB` |
-| `catalog_exercises` | `id uuid` PK estable, `source_id` FK, `source_key text`, `name`, `name_en`, `aliases text[]`, `primary_muscle`, `secondary_muscles text[]`, `body_part`, `equipment text[]`, `tracking_type`, `instructions text[]`, `image_id` FK null, `image_alt`, `is_core`, `text_reviewed`, `status` (`published`/`retired`), `replaced_by uuid` null, `version_id` FK, `updated_at` | Único `(source_id, source_key)`. CHECK `cardinality(instructions) >= 3` y `cardinality(equipment) >= 1` si está publicado. Los códigos de músculo y equipamiento se validan con zod contra `taxonomy.ts` |
+```sql
+CREATE TABLE catalog_sources (
+  id               text PRIMARY KEY CHECK (id ~ '^[a-z0-9-]{2,30}$'),                   -- 'own'; en la fase 2 quizá 'repdb'
+  name             text NOT NULL,
+  license_name     text NOT NULL,
+  license_url      text,
+  attribution_text text NOT NULL,
+  attribution_url  text,
+  redistributable  boolean NOT NULL,
+  source_version   text,
+  last_imported_at timestamptz
+);
 
-Un ejercicio del catálogo nunca se borra: se marca `retired`, con `replaced_by` opcional. Así las referencias de rutinas e historial siguen siendo válidas (CAT-07).
+CREATE TABLE catalog_versions (                                                       -- la versión vigente es el mayor id
+  id         int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  source_id  text NOT NULL REFERENCES catalog_sources(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  report     jsonb NOT NULL
+);
 
-### Datos del usuario (sincronizables)
+CREATE TABLE catalog_exercises (                                                      -- nunca se borra; se retira
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),                       -- estable (CAT-07)
+  source_id         text NOT NULL REFERENCES catalog_sources(id),
+  source_key        text NOT NULL CHECK (source_key ~ '^[a-z0-9-]{2,100}$'),          -- slug de nombre_en
+  name              text NOT NULL CHECK (char_length(name) BETWEEN 2 AND 80),
+  name_en           text CHECK (char_length(name_en) <= 80),
+  aliases           text[] NOT NULL DEFAULT '{}' CHECK (cardinality(aliases) <= 20),
+  body_part         text NOT NULL CHECK (body_part IN ('chest','back','shoulders','arms','legs','abs','full_body','cardio')),
+  primary_muscle    text NOT NULL,                                                    -- código de taxonomy.ts (validado con zod)
+  secondary_muscles text[] NOT NULL DEFAULT '{}',
+  equipment         text[] NOT NULL CHECK (cardinality(equipment) >= 1),
+  tracking_type     text NOT NULL CHECK (tracking_type IN ('weight_reps','reps','time','distance_time')),
+  instructions      text[] NOT NULL DEFAULT '{}' CHECK (cardinality(instructions) = 0 OR cardinality(instructions) >= 3),
+  is_core           boolean NOT NULL DEFAULT false,
+  text_reviewed     boolean NOT NULL DEFAULT false,
+  status            text NOT NULL DEFAULT 'published' CHECK (status IN ('published','retired')),
+  replaced_by       uuid REFERENCES catalog_exercises(id),
+  version_id        int NOT NULL REFERENCES catalog_versions(id),
+  updated_at        timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (source_id, source_key),
+  CHECK (replaced_by IS NULL OR status = 'retired')
+);
+```
 
-Columnas comunes a las 7 tablas: `id uuid` PK generado en el cliente, `user_id uuid not null` FK a `users` **ON DELETE CASCADE**, `client_updated_at timestamptz` (para decidir quién gana), `created_at`, `updated_at`, `deleted_at` (lápida), `seq bigint not null` (asignado por trigger desde la secuencia global `change_seq` en cada INSERT/UPDATE). Índice `(user_id, seq)` en todas. Cada padre tiene `unique (id, user_id)` y cada hijo una FK compuesta `(parent_id, user_id)`.
+En la fase 1 no hay tablas de imágenes. La fase 2 las agrega con una migración aditiva (ADR 0007).
 
-| Tabla | Columnas propias | Notas |
-|---|---|---|
-| `custom_exercises` | `name`, `primary_muscle`, `secondary_muscles text[]`, `body_part`, `equipment text[]`, `tracking_type`, `instructions text[]` (puede ir vacío) | Solo lo ve su dueño (CA-12) |
-| `exercise_prefs` | PK `(user_id, exercise_id)`; `exercise_source` (`catalog`/`custom`), `favorite bool`, `note text` (≤ 500), `aliases text[]` (≤ 10 de hasta 40 caracteres) | El id de sincronización es `exercise_id`. Cubre RP-02, RP-03 y RP-04 |
-| `user_settings` | PK `user_id`; `equipment text[]`, `my_gym_enabled bool` | Una fila por usuario (RP-01) |
-| `routines` | `name`, `notes`, `position int`, `items jsonb` | `items` es un arreglo validado con zod: `{id, exerciseId, exerciseSource, sets 1..20, reps?, durationS?, distanceM?, restS 0..900, note?}`. La rutina se sincroniza como un documento |
-| `workouts` | `routine_id uuid` null (sin FK; solo informativo), `routine_name` (copia), `started_at`, `ended_at`, `status` (`active`/`finished`), `notes` | Descartar una sesión equivale a borrarla con lápida |
-| `workout_exercises` | `workout_id` (FK compuesta, cascade), `position`, `exercise_id`, `exercise_source`, `exercise_name` (copia), `tracking_type` (copia), `rest_s`, `target jsonb` | Las copias hacen que editar la rutina o el catálogo no altere el pasado (CA-17) |
-| `workout_sets` | `workout_exercise_id` (FK compuesta, cascade), `position`, `is_warmup`, `weight_kg numeric(6,2)`, `reps int`, `duration_s int`, `distance_m numeric(9,2)`, `done_at` | CHECK `>= 0` y topes razonables (`reps <= 1000`, `weight_kg <= 1000`). Cada serie es una fila: dos dispositivos no se pisan (CA-30) |
+### Datos propios sincronizables
 
-Tabla técnica: `applied_mutations` con PK `(user_id, mutation_id)`, `applied_at` y `status`. Da la idempotencia del push (CA-27) y se purga a los 30 días.
+**Columnas comunes**, marcadas `/* sync */` en las 7 tablas:
 
-`exercise_id` no tiene FK porque puede apuntar al catálogo o a un ejercicio propio. La API valida en cada escritura que exista y que sea visible para ese usuario. Alternativa para `dba`: dos columnas nulas con FK y `CHECK num_nonnulls(...) = 1`.
+```sql
+client_updated_at timestamptz NOT NULL,     -- decide la última escritura (recortado a +5 min)
+created_at        timestamptz NOT NULL DEFAULT now(),
+updated_at        timestamptz NOT NULL DEFAULT now(),
+deleted_at        timestamptz,              -- lápida; no se purga en el MVP
+seq               bigint NOT NULL           -- lo asigna el trigger desde change_seq
+```
 
-Estimación de tamaño: catálogo de unos 700 ejercicios con unas 1.200 imágenes de 30 a 50 KB, entre 40 y 60 MB en `catalog_images`. Los datos de dos usuarios pesan menos de 10 MB al año. Todo cabe en el 1 GB de Neon Free.
+**Secuencia y trigger** de esas 7 tablas:
+
+```sql
+CREATE SEQUENCE change_seq;
+CREATE FUNCTION bg_touch_sync_row() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN NEW.seq := nextval('change_seq'); NEW.updated_at := now(); RETURN NEW; END $$;
+-- Para cada tabla T:
+--   CREATE TRIGGER T_touch BEFORE INSERT OR UPDATE ON T FOR EACH ROW EXECUTE FUNCTION bg_touch_sync_row();
+--   CREATE INDEX T_user_seq ON T (user_id, seq);
+```
+
+**Tablas:**
+
+```sql
+CREATE TABLE custom_exercises (
+  id                uuid PRIMARY KEY,                                                 -- generado en el cliente
+  user_id           uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name              text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),
+  body_part         text NOT NULL CHECK (body_part IN ('chest','back','shoulders','arms','legs','abs','full_body','cardio')),
+  primary_muscle    text NOT NULL,
+  secondary_muscles text[] NOT NULL DEFAULT '{}',
+  equipment         text[] NOT NULL CHECK (cardinality(equipment) >= 1),
+  tracking_type     text NOT NULL CHECK (tracking_type IN ('weight_reps','reps','time','distance_time')),
+  /* sync */
+  UNIQUE (id, user_id)
+);
+
+CREATE TABLE exercise_prefs (                                                         -- favorito, nota y alias (RP-02 a RP-04)
+  user_id         uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exercise_id     uuid NOT NULL,                                                      -- id de sincronización de esta entidad
+  exercise_source text NOT NULL CHECK (exercise_source IN ('catalog','custom')),
+  favorite        boolean NOT NULL DEFAULT false,
+  note            text CHECK (char_length(note) <= 4000),                             -- la API aplica LIMIT_NOTE_CHARS (1000)
+  aliases         text[] NOT NULL DEFAULT '{}' CHECK (cardinality(aliases) <= 10),
+  /* sync */
+  PRIMARY KEY (user_id, exercise_id)
+);
+
+CREATE TABLE user_settings (                                                          -- una fila por usuario; su id de sincronización es user_id
+  user_id        uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  weight_unit    text NOT NULL DEFAULT 'kg' CHECK (weight_unit IN ('kg','lb')),       -- CA-60
+  theme          text NOT NULL DEFAULT 'dark' CHECK (theme IN ('dark','light','system')),      -- sistema de diseño §8
+  equipment      text[] NOT NULL DEFAULT '{}',                                        -- «Mi gimnasio» (RP-01)
+  my_gym_enabled boolean NOT NULL DEFAULT false,
+  /* sync */
+);
+
+CREATE TABLE routines (                                                               -- se sincroniza como documento
+  id       uuid PRIMARY KEY,
+  user_id  uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name     text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 60),
+  notes    text CHECK (char_length(notes) <= 4000),
+  position int NOT NULL DEFAULT 0,
+  items    jsonb NOT NULL DEFAULT '[]'
+           CHECK (CASE WHEN jsonb_typeof(items) = 'array' THEN jsonb_array_length(items) <= 50 ELSE false END),
+  /* sync */
+  UNIQUE (id, user_id)
+);
+
+CREATE TABLE workouts (
+  id           uuid PRIMARY KEY,
+  user_id      uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  routine_id   uuid,                                                                  -- informativo, sin FK
+  routine_name text CHECK (char_length(routine_name) <= 60),                          -- copia
+  started_at   timestamptz NOT NULL,
+  ended_at     timestamptz,
+  status       text NOT NULL CHECK (status IN ('active','finished')),
+  notes        text CHECK (char_length(notes) <= 4000),
+  /* sync */
+  UNIQUE (id, user_id),
+  CHECK (ended_at IS NULL OR ended_at >= started_at),
+  CHECK (status = 'active' OR ended_at IS NOT NULL)
+);
+CREATE INDEX workouts_user_started ON workouts (user_id, started_at) WHERE deleted_at IS NULL;   -- constancia
+
+CREATE TABLE workout_exercises (
+  id              uuid PRIMARY KEY,
+  user_id         uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  workout_id      uuid NOT NULL,
+  position        int NOT NULL CHECK (position BETWEEN 0 AND 99),
+  exercise_id     uuid NOT NULL,                                                      -- catálogo o propio; sin FK (ver nota)
+  exercise_source text NOT NULL CHECK (exercise_source IN ('catalog','custom')),
+  exercise_name   text NOT NULL,                                                      -- copia: el pasado no cambia (CA-17)
+  tracking_type   text NOT NULL CHECK (tracking_type IN ('weight_reps','reps','time','distance_time')),
+  rest_s          int CHECK (rest_s BETWEEN 0 AND 900),
+  target          jsonb,
+  /* sync */
+  UNIQUE (id, user_id),
+  FOREIGN KEY (workout_id, user_id) REFERENCES workouts (id, user_id) ON DELETE CASCADE
+);
+CREATE INDEX workout_exercises_parent ON workout_exercises (workout_id, user_id);
+CREATE INDEX workout_exercises_user_exercise ON workout_exercises (user_id, exercise_id) WHERE deleted_at IS NULL;  -- récords y comparación
+
+CREATE TABLE workout_sets (                                                           -- una fila por serie (CA-30)
+  id                  uuid PRIMARY KEY,
+  user_id             uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  workout_exercise_id uuid NOT NULL,
+  position            int NOT NULL CHECK (position BETWEEN 0 AND 99),
+  is_warmup           boolean NOT NULL DEFAULT false,
+  weight_value        numeric(6,2) CHECK (weight_value > 0),                          -- tal como se ingresó (ADR 0010)
+  weight_unit         text CHECK (weight_unit IN ('kg','lb')),
+  weight_kg           numeric GENERATED ALWAYS AS (
+                        CASE weight_unit WHEN 'kg' THEN weight_value
+                                         WHEN 'lb' THEN weight_value * 0.45359237 END) STORED,  -- exacto; STORED explícito (PG 18 usa VIRTUAL por defecto)
+  reps                int CHECK (reps BETWEEN 0 AND 1000),
+  duration_s          int CHECK (duration_s BETWEEN 0 AND 86400),
+  distance_m          numeric(9,2) CHECK (distance_m BETWEEN 0 AND 1000000),
+  done_at             timestamptz,                                                    -- solo las hechas cuentan para récords
+  /* sync */
+  UNIQUE (id, user_id),
+  FOREIGN KEY (workout_exercise_id, user_id) REFERENCES workout_exercises (id, user_id) ON DELETE CASCADE,
+  CHECK ((weight_value IS NULL) = (weight_unit IS NULL)),
+  CHECK (weight_unit IS DISTINCT FROM 'kg' OR weight_value <= 1000),
+  CHECK (weight_unit IS DISTINCT FROM 'lb' OR (weight_value <= 2204.6 AND weight_value = trunc(weight_value, 1)))
+);
+CREATE INDEX workout_sets_parent ON workout_sets (workout_exercise_id, user_id);
+
+CREATE TABLE applied_mutations (                                                      -- idempotencia del push; se purga a los 30 días
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mutation_id uuid NOT NULL,
+  status      text NOT NULL CHECK (status IN ('applied','stale','rejected')),
+  code        text,                                                                   -- motivo si fue rechazada (se repite al reintentar)
+  applied_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, mutation_id)
+);
+CREATE INDEX applied_mutations_age ON applied_mutations (applied_at);
+```
+
+### Compartir entre personas (ADR 0009)
+
+```sql
+CREATE TABLE connections (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_a       uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_b       uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  requested_by uuid NOT NULL,
+  status       text NOT NULL CHECK (status IN ('pending','active')),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  accepted_at  timestamptz,
+  CHECK (user_a < user_b),                                                            -- par ordenado: una conexión por par
+  CHECK (requested_by = user_a OR requested_by = user_b),
+  CHECK ((status = 'active') = (accepted_at IS NOT NULL)),
+  UNIQUE (user_a, user_b),
+  UNIQUE (id, user_a, user_b, status)                                                 -- destino de las FK de permisos
+);
+CREATE INDEX connections_user_b ON connections (user_b);
+
+CREATE TABLE share_grants (                                                           -- qué concede owner_id en la conexión
+  connection_id     uuid NOT NULL,
+  user_a            uuid NOT NULL,
+  user_b            uuid NOT NULL,
+  connection_status text NOT NULL DEFAULT 'active' CHECK (connection_status = 'active'),
+  owner_id          uuid NOT NULL,
+  category          text NOT NULL CHECK (category IN ('records','consistency')),
+  granted_at        timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (connection_id, owner_id, category),
+  FOREIGN KEY (connection_id, user_a, user_b, connection_status)
+    REFERENCES connections (id, user_a, user_b, status) ON DELETE CASCADE,            -- solo en conexiones activas y del mismo par
+  CHECK (owner_id = user_a OR owner_id = user_b)
+);
+
+CREATE TABLE share_hidden_exercises (                                                 -- ejercicios del catálogo que owner_id oculta
+  connection_id     uuid NOT NULL,
+  user_a            uuid NOT NULL,
+  user_b            uuid NOT NULL,
+  connection_status text NOT NULL DEFAULT 'active' CHECK (connection_status = 'active'),
+  owner_id          uuid NOT NULL,
+  exercise_id       uuid NOT NULL REFERENCES catalog_exercises(id),
+  hidden_at         timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (connection_id, owner_id, exercise_id),
+  FOREIGN KEY (connection_id, user_a, user_b, connection_status)
+    REFERENCES connections (id, user_a, user_b, status) ON DELETE CASCADE,
+  CHECK (owner_id = user_a OR owner_id = user_b)
+);
+
+CREATE TABLE share_events (                                                           -- registro de consentimiento, solo inserción (más seen_at)
+  id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id        uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,                -- dueño del registro
+  counterpart_id uuid REFERENCES users(id) ON DELETE SET NULL,                        -- «una persona» si se borró
+  event          text NOT NULL CHECK (event IN ('connection_requested','connection_accepted','connection_declined',
+                   'connection_cancelled','connection_revoked','connection_ended','grant_added','grant_removed',
+                   'exercise_hidden','exercise_shown')),
+  category       text CHECK (category IN ('records','consistency')),
+  exercise_id    uuid,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  seen_at        timestamptz                                                          -- avisos de connection_ended
+);
+CREATE INDEX share_events_user ON share_events (user_id, created_at);
+```
+
+### Restricciones de aislamiento (resumen comprobable)
+
+| # | Garantía | Mecanismo | Prueba (paso 14 y siguientes) |
+|---|---|---|---|
+| I-1 | Todo dato personal tiene dueño y se borra con su cuenta | `user_id NOT NULL REFERENCES users ON DELETE CASCADE` | Borrar un usuario no deja filas suyas |
+| I-2 | Un hijo no puede colgar del padre de otra persona | FK compuestas `(parent_id, user_id)` en `workout_exercises`, `workout_sets` y `auth_sessions` | Insertar con otro `user_id` falla |
+| I-3 | Un upsert no puede pisar filas ajenas | `ON CONFLICT (id) DO UPDATE ... WHERE t.user_id = $sesión`; si no aplica, `NOT_FOUND` | Matriz de acceso cruzado de las 7 entidades (NF-08) |
+| I-4 | Un permiso de compartir solo existe dentro de una conexión activa y para alguien del par | FK a `(id, user_a, user_b, status)` con `connection_status = 'active'` y `CHECK owner_id IN (user_a, user_b)` | Un permiso con un tercero o en una conexión pendiente falla |
+| I-5 | Revocar borra todos los permisos | `ON DELETE CASCADE` desde `connections` | Revocar y consultar da `shared: false` |
+| I-6 | Un solo dueño | Índice único parcial `users_one_owner` | Un segundo `owner` falla |
+| I-7 | El tope de cuentas no se supera | Transacción con candado advisory al registrar o reactivar (no es un CHECK, porque compara filas) | Dos registros concurrentes con el tope a 1 de distancia: solo uno entra |
+| I-8 | Referencias a ejercicios válidas y visibles | La API valida `exercise_id`: un ejercicio del catálogo existente, o uno propio del mismo usuario. Sin FK, porque es polimórfico | Prueba con un ejercicio propio de otra persona: `EXERCISE_NOT_FOUND` |
 
 ## Modelo de datos (dispositivo)
 
-Detalle en [ADR 0006](adr/0006-offline-first-y-sincronizacion.md).
+Detalle en el [ADR 0006](adr/0006-offline-first-y-sincronizacion.md).
 
-| Base IndexedDB | Contenido | Ciclo de vida |
+| Almacén | Contenido | Ciclo de vida |
 |---|---|---|
-| `bg-meta` | `currentUser` (id, username, displayName, role), `deviceId` | Se limpia al cerrar sesión |
-| `bg-catalog` | `exercises` (índices `primaryMuscle`, `bodyPart`, `*equipment`), `sources`, `meta.version` | Compartida en el dispositivo: no contiene datos personales |
-| `bg-user-<userId>` | Espejo de las 7 tablas (índices `workoutExercises.exerciseId`, `workoutSets.workoutExerciseId`, `workouts.startedAt`), `outbox` (autoincremental), `rejected`, `syncState` (`cursor`, `lastSuccessAt`), `ui` (sesión activa, `restEndsAt`) | Se borra al cerrar sesión (después del aviso si hay pendientes) y al borrar la cuenta (CA-07, CA-29, CA-37) |
+| IndexedDB `bg-meta` | `currentUser` (id, username, displayName, role), `deviceId` y `limits` | Se borra al cerrar sesión. Si la sesión solo caduca, se conserva |
+| IndexedDB `bg-catalog` | `exercises` (índices `bodyPart`, `primaryMuscle`, `*equipment`), `sources` y `meta.version` | Compartida en el dispositivo; no contiene datos personales |
+| IndexedDB `bg-user-<userId>` | Espejo de las 7 tablas propias, `outbox`, `rejected`, `syncState` (`cursor`, `lastSuccessAt`) y `ui` (sesión activa, `restEndsAt`) | Se borra al cerrar sesión (tras avisar si hay pendientes) y al borrar la cuenta (CA-07, CA-29, CA-37) |
+| `localStorage` | `bg.installGuideDismissedUntil` | Por dispositivo; no es un dato personal |
+| Cache Storage | `app-shell` (precache de Workbox: shell, fuentes e ilustraciones) | `/api/*` nunca se cachea |
 
-Cache Storage del service worker: `app-shell` (precache de Workbox) y `catalog-images` (CacheFirst, máximo 1.500 entradas). Las imágenes de los ejercicios que aparecen en rutinas se precargan después de cada pull (CA-32). Las demás se guardan cuando se ven. El resto de `/api/*` nunca pasa por caché.
+**Nunca se guardan en el dispositivo:** datos de otras personas, la lista de conexiones ni las comparaciones (ADR 0009).
 
 ## Contrato de API
 
-Base `/api`, JSON en UTF-8. Las rutas marcadas «sesión» exigen la cookie `bg_session`. En producción también exigen la cabecera del proxy (ADR 0004). Los esquemas zod viven en `packages/shared/src/schemas` y son el contrato ejecutable.
+**Convenciones:**
 
-Errores comunes: `VALIDATION_FAILED` 400 (con `details.fieldErrors`), `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `ORIGIN_NOT_ALLOWED` 403, `NOT_FOUND` 404, `PAYLOAD_TOO_LARGE` 413, `RATE_LIMITED` 429 (`Retry-After`), `INTERNAL` 500.
+- Base `/api`, JSON en UTF-8. Los esquemas zod de `packages/shared/src/schemas` son el contrato ejecutable.
+- «Sesión» exige la cookie `bg_session` y, en producción, la cabecera del proxy (ADR 0004).
+- «Dueño» exige además `role = owner`. Un miembro recibe 403 `FORBIDDEN`.
+- Con `mustChangePassword`, toda ruta salvo `GET /me`, `POST /me/password` y `POST /auth/logout` responde 403 `PASSWORD_CHANGE_REQUIRED`.
 
-### Salud y cuentas
+**Errores comunes:**
+
+| Código | HTTP |
+|---|---|
+| `VALIDATION_FAILED` (con `details.fieldErrors`) | 400 |
+| `UNAUTHENTICATED` | 401 |
+| `FORBIDDEN` | 403 |
+| `ORIGIN_NOT_ALLOWED` | 403 |
+| `PASSWORD_CHANGE_REQUIRED` | 403 |
+| `NOT_FOUND` | 404 |
+| `PAYLOAD_TOO_LARGE` | 413 |
+| `RATE_LIMITED` (con `Retry-After`) | 429 |
+| `INTERNAL` | 500 |
+
+**Tipos que se repiten:**
+
+| Tipo | Forma |
+|---|---|
+| `user` | `{id, username, displayName, role, mustChangePassword}` |
+| `deviceInput` | `{id?, name?, formFactor, os, osMajor?, appMode}` |
+| `legalInput` | `{acceptTerms: true, acceptPrivacy: true, adult: true, termsVersion, privacyVersion}` |
+| `weight` | `{amount, unit: "kg" \| "lb"}` |
+
+**Reglas de entrada:**
+
+| Campo | Regla |
+|---|---|
+| `username` | 3 a 30 caracteres `[a-z0-9._-]`, sin distinguir mayúsculas |
+| `displayName` | 1 a 40 caracteres |
+| `password` | 10 a 128 caracteres |
+
+### Salud, ingreso y cuenta propia
 
 | Método y ruta | Acceso | Request | Response | Errores específicos |
 |---|---|---|---|---|
 | `GET /healthz` | público | | 200 `{status:"ok", version}`, sin consultar la base | |
-| `GET /auth/status` | público | | 200 `{setupRequired: boolean}` | |
-| `POST /auth/setup` | público, solo sin usuarios | `{setupCode, username, displayName, password}` | 201 `{user}` + cookie | `SETUP_ALREADY_DONE` 409, `SETUP_CODE_INVALID` 403 |
-| `POST /auth/register` | público | `{invitationCode, username, displayName, password}` | 201 `{user}` + cookie | `INVITATION_INVALID` 400, `INVITATION_USED` 409, `INVITATION_EXPIRED` 410, `ACCOUNT_LIMIT_REACHED` 409, `USERNAME_TAKEN` 409 |
-| `POST /auth/login` | público | `{username, password}` | 200 `{user}` + cookie | `INVALID_CREDENTIALS` 401 (no distingue si la cuenta existe), `RATE_LIMITED` 429 |
-| `POST /auth/logout` | sesión | | 204, borra la cookie | |
-| `GET /me` | sesión | | 200 `{id, username, displayName, role}` | |
+| `GET /auth/status` | público | | 200 `{setupRequired, legal:{termsVersion, privacyVersion}}` | |
+| `POST /auth/setup` | público, solo sin usuarios | `{setupCode, username, displayName, password, legal, device}` | 201 `{user, deviceId}` + cookie | `SETUP_ALREADY_DONE` 409, `SETUP_CODE_INVALID` 403, `LEGAL_ACCEPTANCE_REQUIRED` 400 |
+| `POST /auth/register` | público | `{invitationCode, username, displayName, password, legal, device}` | 201 `{user, deviceId}` + cookie | `INVITATION_INVALID` 400, `INVITATION_USED` 409, `INVITATION_EXPIRED` 410, `INVITATION_REVOKED` 410, `ACCOUNT_LIMIT_REACHED` 409, `USERNAME_TAKEN` 409, `LEGAL_ACCEPTANCE_REQUIRED` 400 |
+| `POST /auth/login` | público | `{username, password, device}` | 200 `{user, deviceId}` + cookie | `INVALID_CREDENTIALS` 401 (no distingue si la cuenta existe), `ACCOUNT_DISABLED` 403 (solo con la contraseña correcta), `DEVICE_LIMIT_REACHED` 409, `RATE_LIMITED` 429 |
+| `POST /auth/logout` | sesión | | 204. Borra la sesión, el dispositivo y la cookie | |
+| `GET /me` | sesión | | 200 `{user, deviceId, limits:{customExercises, routines, noteChars}, legal:{termsVersion, privacyVersion, pending}}` | |
 | `PATCH /me` | sesión | `{displayName}` | 200 `{user}` | |
-| `POST /me/password` | sesión | `{currentPassword, newPassword}` | 204; cierra las demás sesiones | `INVALID_CREDENTIALS` 401 |
-| `DELETE /me` | sesión | `{password}` | 204; borra en cascada todo lo del usuario | `INVALID_CREDENTIALS` 401 |
-| `POST /invitations` | sesión, `owner` | `{}` | 201 `{id, code, expiresAt}` (el código solo se muestra esta vez; vence en 7 días) | `ACCOUNT_LIMIT_REACHED` 409 |
-| `GET /invitations` | sesión, `owner` | | 200 `[{id, createdAt, expiresAt, usedAt}]` | |
-| `DELETE /invitations/:id` | sesión, `owner` | | 204 | `NOT_FOUND` 404 |
+| `POST /me/password` | sesión | `{currentPassword, newPassword}` | 204. Revoca las demás sesiones y quita `mustChangePassword` | `INVALID_CREDENTIALS` 401 |
+| `POST /me/legal/accept` | sesión | `{termsVersion, privacyVersion}` | 204 | `LEGAL_VERSION_MISMATCH` 409 |
+| `DELETE /me` | sesión | `{password}` | 204. Borra todo lo del usuario y termina sus conexiones con aviso (CA-37, CA-58) | `INVALID_CREDENTIALS` 401, `OWNER_TRANSFER_REQUIRED` 409 |
+| `GET /me/sharing-log` | sesión | | 200 `[{event, category?, exerciseId?, counterpart:{displayName} \| null, at}]` (CA-59) | |
 
-`user` = `{id, username, displayName, role}`. Reglas de entrada: `username` de 3 a 30 caracteres `[a-z0-9._-]`, sin distinguir mayúsculas; `displayName` de 1 a 40; `password` de 10 a 128 caracteres.
+### Dispositivos (ADR 0011)
+
+| Método y ruta | Acceso | Request | Response | Errores |
+|---|---|---|---|---|
+| `GET /devices` | sesión | | 200 `[{id, name, formFactor, os, osMajor, appMode, userCorrected, lastSeenAt, lastPushAt, lastPullAt, pendingCount, hasSession, current}]` | |
+| `PATCH /devices/:id` | sesión | `{name?, formFactor?, os?, osMajor?, appMode?}` | 200 `{device}`. Si cambia algo distinto de `appMode`, marca `userCorrected` (CA-70) | `NOT_FOUND` |
+| `DELETE /devices/:id` | sesión (Should, RD-02) | | 204. Borra el dispositivo y su sesión | `NOT_FOUND`, `CANNOT_REMOVE_CURRENT_DEVICE` 409 |
+
+### Administración (dueño)
+
+| Método y ruta | Request | Response | Errores |
+|---|---|---|---|
+| `GET /admin/users` | | 200 `[{id, username, displayName, role, status, createdAt, deviceCount}]`. Sin datos de entrenamiento (CA-46) | |
+| `GET /admin/settings` | | 200 `{maxAccounts, activeAccounts, pendingInvitations, limits}` | |
+| `PATCH /admin/settings` | `{maxAccounts}` (1..50) | 200 `{maxAccounts}` | `VALIDATION_FAILED` |
+| `POST /admin/users/:id/reset-password` | | 200 `{temporaryPassword}`, que se muestra una sola vez. Borra las sesiones de esa persona (CA-47) | `NOT_FOUND`, `FORBIDDEN` (sobre sí mismo) |
+| `POST /admin/users/:id/deactivate` | | 204. Borra sus sesiones y conexiones y conserva los datos | `NOT_FOUND`, `FORBIDDEN` (sobre sí mismo) |
+| `POST /admin/users/:id/reactivate` | | 204 | `NOT_FOUND`, `ACCOUNT_LIMIT_REACHED` 409 |
+| `DELETE /admin/users/:id` | `{password}` | 204. Solo sobre cuentas desactivadas | `ACCOUNT_NOT_DISABLED` 409, `INVALID_CREDENTIALS` 401 |
+| `POST /admin/users/:id/transfer-ownership` | `{password}` | 204 | `ACCOUNT_DISABLED` 409, `INVALID_CREDENTIALS` 401 |
+| `POST /invitations` | `{}` | 201 `{id, code, expiresAt}`. El código solo se muestra esta vez | `ACCOUNT_LIMIT_REACHED` 409, `INVITATION_LIMIT_REACHED` 409 |
+| `GET /invitations` | | 200 `[{id, createdAt, expiresAt, status, usedBy:{displayName} \| null}]` (`status`: `pending`, `used`, `expired` o `revoked`) | |
+| `DELETE /invitations/:id` | | 204, revoca (CA-44) | `NOT_FOUND`, `INVITATION_USED` 409 |
 
 ### Catálogo
 
 | Método y ruta | Acceso | Response |
 |---|---|---|
-| `GET /catalog` | sesión | 200 `{version, sources:[{id, name, licenseName, licenseUrl, attributionText, attributionUrl}], exercises:[CatalogExercise]}`. `ETag: "<version>"`; con `If-None-Match` igual, 304. `Cache-Control: private, no-cache` |
-| `GET /catalog/images/:id` | sesión | Bytes de la imagen. `Cache-Control: private, max-age=31536000, immutable`. 404 si no existe |
+| `GET /catalog` | sesión | 200 `{version, sources:[{id, name, licenseName, licenseUrl, attributionText, attributionUrl}], exercises:[CatalogExercise]}`. Lleva `ETag: "<version>"`; con un `If-None-Match` igual, responde 304. `Cache-Control: private, no-cache` |
 
-`CatalogExercise` = `{id, sourceId, name, nameEn?, aliases[], primaryMuscle, secondaryMuscles[], bodyPart, equipment[], trackingType, instructions[], imageId?, imageAlt?, isCore, status, replacedBy?}`.
+`CatalogExercise` = `{id, sourceId, name, nameEn?, aliases[], bodyPart, primaryMuscle, secondaryMuscles[], equipment[], trackingType, instructions[], isCore, status, replacedBy?}`. En la fase 1 no hay endpoint de imágenes.
 
-### Sincronización
+### Sincronización (ADR 0006)
 
-`POST /sync/push` (sesión). Admite hasta 500 mutaciones y 1 MB.
+`POST /sync/push` (sesión). Admite hasta 500 mutaciones y 1 MB. El dispositivo se toma de la sesión.
 
 ```json
 {
-  "deviceId": "uuid",
   "mutations": [
     {
       "mutationId": "uuid",
       "entity": "customExercise | exercisePref | userSettings | routine | workout | workoutExercise | workoutSet",
       "op": "upsert | delete",
-      "id": "uuid",
-      "clientUpdatedAt": "2026-12-05T21:14:03.120Z",
-      "data": { "...fila completa, sin userId ni seq; se omite en delete": true }
+      "id": "uuid (exercisePref: exerciseId; userSettings: userId)",
+      "clientUpdatedAt": "2026-12-06T21:14:03.120Z",
+      "data": { "...fila completa sin userId ni seq; workoutSet.weight = {amount, unit} | null; se omite en delete": true }
     }
   ]
 }
@@ -251,136 +675,263 @@ Response 200:
 ```json
 {
   "results": [
-    { "mutationId": "uuid", "status": "applied | duplicate | stale | rejected", "code": "solo si rejected: VALIDATION_FAILED | NOT_FOUND | PARENT_NOT_FOUND | EXERCISE_NOT_FOUND" }
+    {
+      "mutationId": "uuid",
+      "status": "applied | duplicate | stale | rejected",
+      "code": "solo si rejected: VALIDATION_FAILED | NOT_FOUND | PARENT_NOT_FOUND | EXERCISE_NOT_FOUND | LIMIT_EXCEEDED",
+      "details": { "limit": "customExercises", "max": 200 }
+    }
   ]
 }
 ```
 
-`GET /sync/pull?cursor=<int>&limit=<1..1000, por defecto 500>` (sesión). Response 200:
+`GET /sync/pull?cursor=<int>&limit=<1..1000, por defecto 500>&pending=<int>` (sesión). Response 200:
 
 ```json
 {
-  "changes": [
-    { "entity": "workoutSet", "id": "uuid", "seq": 1234, "deleted": false, "data": { } }
-  ],
+  "changes": [ { "entity": "workoutSet", "id": "uuid", "seq": 1234, "deleted": false, "data": { } } ],
   "cursor": 1234,
   "hasMore": false,
-  "catalogVersion": 3
+  "catalogVersion": 1
 }
 ```
 
-Semántica (detalle en ADR 0006):
+**Semántica:**
 
-- Las mutaciones se aplican en orden, cada una dentro de un savepoint, bajo `pg_advisory_xact_lock` por usuario. Una mutación rechazada no aborta el lote.
-- `duplicate`: ese `mutationId` ya se había aplicado. `stale`: el servidor tiene un `client_updated_at` más nuevo, así que la mutación se ignora y el cliente recibirá la versión ganadora en el pull. `rejected`: el cliente la mueve a `rejected`, la muestra y nunca la descarta en silencio (CA-28).
-- Si el `id` pertenece a otro usuario, la mutación se rechaza con `NOT_FOUND` y no cambia nada (CA-06).
-- Una lápida (`deleted_at`) gana a cualquier upsert posterior de la misma fila.
+- Candado advisory por usuario y un savepoint por mutación. Una mutación rechazada no aborta el lote.
+- Una lápida gana a cualquier upsert posterior de la misma fila. La lápida de un padre se aplica también a sus hijos.
+- Si el `id` es de otra persona, la mutación responde `NOT_FOUND` y nada cambia (CA-06).
+- Si se reintenta una mutación ya rechazada, se repite su `rejected` con el mismo código.
+- El pull actualiza `last_pull_at` y `pending_count` del dispositivo.
 
-Exportar (CA-36) no tiene endpoint: el cliente genera el JSON y el CSV desde IndexedDB y avisa si hay cambios sin sincronizar. Restablecer la contraseña olvidada (P-21) es un comando de administración, no un endpoint.
+### Conexiones y comparación (ADR 0009)
+
+Todas las rutas requieren sesión, responden con `Cache-Control: no-store` y el cliente no las guarda. No hay directorio de personas: se conecta por nombre de usuario exacto (S-01 de la UX).
+
+| Método y ruta | Request | Response | Errores |
+|---|---|---|---|
+| `GET /connections` | | 200 `{connections:[{id, peer:{id, displayName}, status, createdAt, acceptedAt?, mine?:{records, consistency, hiddenExerciseIds[]}, theirs?:{records, consistency}}], notices:[{id, kind:"connection_ended", peerDisplayName \| null, at}]}`. `status` puede ser `pending_incoming`, `pending_outgoing` o `active`. `mine` y `theirs` aparecen solo si la conexión está activa | |
+| `POST /connections` | `{username}` | 201 `{connection}` | `NOT_FOUND` (no existe o no está activo), `CONNECTION_EXISTS` 409, `VALIDATION_FAILED` (uno mismo) |
+| `POST /connections/:id/accept` | | 200 `{connection}`. Queda activa y sin nada compartido (CA-51, CA-54) | `NOT_FOUND` (no es para mí o no está pendiente) |
+| `DELETE /connections/:id` | | 204. Sirve para rechazar, cancelar o revocar; en el último caso, avisa a la otra persona (CA-55) | `NOT_FOUND` |
+| `PUT /connections/:id/sharing` | `{records: bool, consistency: bool, hiddenExerciseIds: uuid[] (≤ 300, del catálogo)}` | 200 `{mine}`. Reemplaza el estado completo y registra `share_events` | `NOT_FOUND`, `EXERCISE_NOT_FOUND` 400 |
+| `POST /connections/notices/ack` | `{ids: number[]}` | 204 | |
+| `GET /compare/:connectionId/exercises/:exerciseId` | | 200 `{exerciseId, trackingType, me: RecordSummary \| null, peer: {shared: bool, record: RecordSummary \| null}}`. El récord ajeno va sin fechas (AQ-03) | `NOT_FOUND` (conexión inexistente, ajena o pendiente; ejercicio que no es del catálogo) |
+| `GET /compare/:connectionId/consistency` | | 200 `{weeks:[{weekStart:"aaaa-mm-dd", me, peer: number \| null}], peerShared: bool}`: 4 semanas de lunes a domingo, en America/Santiago | `NOT_FOUND` |
+
+`RecordSummary` lo define `packages/shared/src/domain/records.ts`:
+
+- Contiene `{bestWeight?:{weight, reps}, repsByWeight?:[{weight, reps}] (hasta 10, de mayor a menor peso), bestReps?, bestDurationS?, bestDistanceM?}`, según el tipo de registro.
+- Excluye calentamientos (CA-34, CA-52).
 
 ## Seguridad
 
-- Contraseñas con argon2id (m = 19 MiB, t = 2, p = 1, parámetros mínimos de OWASP). Nunca aparecen en logs.
-- Sesión opaca: un token aleatorio de 32 bytes en la cookie `bg_session` (`HttpOnly; Secure; SameSite=Lax; Path=/api`, 180 días, renovación deslizante como máximo una vez al día). En la base se guarda solo su SHA-256.
-- CSRF: cookie SameSite=Lax, comprobación de `Origin` contra `PUBLIC_ORIGIN` en métodos que no son seguros (patrón `OriginGuard` de Munch Mate) y `Content-Type: application/json` obligatorio.
-- Freno de ingreso (NF-09): con 10 fallos por `username` en 15 minutos o 50 por IP, responde 429 sin verificar la contraseña. Los usuarios inexistentes también cuentan, y se calcula un hash ficticio para igualar tiempos.
-- Producción: la API rechaza las peticiones que no traen `X-Proxy-Secret` (salvo `/api/healthz`). La IP del cliente se toma solo de la cabecera que pone el Worker.
-- Cabeceras desde `public/_headers`: CSP `default-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`.
-- Sin analítica ni rastreadores (NF-12).
+- **Contraseñas:** argon2id (m = 19 MiB, t = 2, p = 1). Nunca aparecen en logs. La clave temporal del restablecimiento tiene 16 caracteres aleatorios, se muestra una sola vez y obliga a cambiarla.
+- **Sesión:**
+  - Token opaco de 32 bytes en la cookie `bg_session`: `HttpOnly; Secure; SameSite=Lax; Path=/api`, 180 días, renovación deslizante como máximo una vez al día.
+  - En la base se guarda su SHA-256, unido a un dispositivo.
+- **CSRF:** `SameSite=Lax`, `Origin` igual a `PUBLIC_ORIGIN` en los métodos que no son seguros, y `Content-Type: application/json` obligatorio.
+- **Freno y límites (NF-09):**
+  - Freno de ingreso en la base: 10 fallos por usuario en 15 min o 50 por IP. Los usuarios inexistentes cuentan, con un hash ficticio para igualar tiempos.
+  - Límite de peticiones en memoria (60/min por usuario, 300/min por IP y 20/min por IP en `/auth/*`), configurable (ADR 0005).
+- **Roles:** `requireOwner` en `/admin/*` e `/invitations*`. El dueño no ve datos de entrenamiento ajenos desde la app.
+- **Compartir:** solo lee `modules/sharing/access`, con el permiso en el mismo SQL. Las respuestas de ese módulo llevan `no-store`, y su matriz de pruebas es obligatoria (NF-08).
+- **Producción:**
+  - La API rechaza las peticiones sin `X-Proxy-Secret`, salvo `/api/healthz`.
+  - La IP del cliente se toma solo de `X-Client-IP`, que pone el Worker.
+  - La conexión a Neon es directa y con TLS.
+- **Cabeceras** (`public/_headers`):
+  - CSP: `default-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'`.
+  - `Referrer-Policy: no-referrer` y `X-Content-Type-Options: nosniff`.
+- **Escritorio (Should):** `contextIsolation`, `sandbox`, sin `nodeIntegration`, sin preload ni IPC, navegación limitada al origen, permisos denegados y fuses (ADR 0008).
+- **Repositorio público:** reglas de higiene, escaneo de secretos y datos ficticios en las pruebas (ADR 0012).
+- **Privacidad:** sin analítica ni rastreadores (NF-12). Las fuentes se sirven desde la app.
 
 ## Entornos y hosting
 
 | Entorno | Web | API | Base | Origen único |
 |---|---|---|---|---|
 | Local | `vite` en `:5173` | `node` en `:3000` | Docker `postgres:18-alpine` en `:5432` | Proxy de Vite `/api` → `:3000` |
-| Prueba en teléfono | Android: `chrome://inspect` con reenvío de puerto (localhost es contexto seguro). iPhone: HTTPS local con certificado de mkcert instalado en el equipo | igual | igual | igual |
-| Producción (preparada, **no desplegada**) | Cloudflare Workers static assets `<app>.workers.dev` | Render Free, Ohio, runtime Node | Neon Free, `aws-us-east-2` | Worker con `run_worker_first: ["/api/*"]` |
+| Prueba en teléfono | Android: `chrome://inspect` con reenvío de puerto (`localhost` es un contexto seguro). iPhone: HTTPS local con un certificado de mkcert instalado en el equipo (AQ-05) | igual | igual | igual |
+| Escritorio en desarrollo (Should) | `pnpm --filter @app/desktop dev` carga `http://localhost:5173` | igual | igual | igual |
+| Producción (preparada, **no desplegada**) | Cloudflare Workers static assets, `<app>.workers.dev` | Render Free, Ohio | Neon Free, `aws-us-east-2`, 0,25 CU | Worker con `run_worker_first: ["/api/*"]` |
 
-Variables de entorno (`.env.example`): `DATABASE_URL`, `PORT`, `PUBLIC_ORIGIN`, `SETUP_CODE`, `PROXY_SECRET` (solo producción), `MAX_ACCOUNTS=2`, `SESSION_TTL_DAYS=180`, `LOG_LEVEL`, `NODE_ENV`. En el Worker: `API_ORIGIN` y el secreto `PROXY_SECRET`.
+**Variables de entorno.** `.env.example` lleva solo marcadores:
 
-Migraciones: en producción se aplican al arrancar la API (`migrate && start`), con un candado advisory como en Munch Mate. Render Free no ofrece un comando previo al despliegue (supuesto; `devops` lo confirma).
+| Dónde | Variables |
+|---|---|
+| API | `DATABASE_URL`, `PORT`, `PUBLIC_ORIGIN`, `SETUP_CODE`, `PROXY_SECRET` (solo producción), `DEFAULT_MAX_ACCOUNTS=10`, `INVITATION_TTL_DAYS=7`, `SESSION_TTL_DAYS=180`, `LIMIT_CUSTOM_EXERCISES=200`, `LIMIT_ROUTINES=100`, `LIMIT_NOTE_CHARS=1000`, `LIMIT_PENDING_INVITATIONS=5`, `LIMIT_DEVICES=10`, `RATE_LIMIT_USER_PER_MIN=60`, `RATE_LIMIT_IP_PER_MIN=300`, `RATE_LIMIT_AUTH_IP_PER_MIN=20`, `LOG_LEVEL`, `NODE_ENV` |
+| Worker | `API_ORIGIN` y el secreto `PROXY_SECRET` (en local, en `.dev.vars`, ignorado) |
+| Escritorio (al construir) | `BG_DESKTOP_START_URL` |
 
-Respaldo (NF-11): `pnpm db:backup` corre `pg_dump -Fc` desde la imagen Docker de Postgres 18 y guarda el archivo en `backups/`. `pnpm db:restore <archivo>` hace `pg_restore --clean --no-owner`. Se prueba una vez en local. Los respaldos contienen datos de terceros y personales: nunca se versionan ni se suben a lugares públicos.
+**Migraciones:** en producción se aplican al arrancar la API (`migrate && start`), con un candado advisory (AQ-07).
+
+**Respaldo (NF-11):**
+
+- `pnpm db:backup` corre `pg_dump -Fc` desde la imagen de Postgres 18 y deja el archivo en `backups/`, que está ignorado.
+- `pnpm db:restore <archivo>` corre `pg_restore --clean --no-owner`.
+- Se prueba una vez en local. Los respaldos contienen datos personales de terceros: nunca se versionan ni se suben a lugares públicos.
+
+## Flujo git y CI
+
+El detalle está en el [ADR 0012](adr/0012-repo-publico-gitflow-y-ci.md).
+
+- **Ramas (gitflow):** `main` (versiones con tag `vX.Y.Z`), `develop` (integración), `feature/*`, `release/X.Y.Z` y `hotfix/X.Y.Z`. Siempre por PR con la CI en verde y merge commit.
+- **Commits:** Conventional Commits 1.0.0 (`feat(sync): ...`), con resumen en inglés de hasta 72 caracteres. `!` o `BREAKING CHANGE:` marcan un cambio incompatible.
+- **CI (GitHub Actions):**
+
+  | Job | Qué hace |
+  |---|---|
+  | `hygiene` | Archivos prohibidos y formato de commits. Corre siempre |
+  | `check` | `typecheck`, `test`, `catalog:check` y `build` |
+  | `integration` | Testcontainers |
+  | `e2e` | Playwright |
+  | `desktop` | Solo cuando exista `apps/desktop` |
+
+  Sin despliegue y sin publicar.
+- **Lo que hacen los agentes:** commit, push, merge, tag y release los confirma siempre el usuario. Los agentes solo proponen los comandos.
 
 ## Comandos previstos
 
-`devops` los crea. Hasta entonces, ninguno existe.
+Los crea `devops`; hasta entonces no existe ninguno.
 
 | Comando | Qué hace |
 |---|---|
-| `pnpm install` | Instala el monorepo (Node 24, pnpm fijado en `packageManager`) |
-| `pnpm env:init` | Crea `.env` desde `.env.example` con `SETUP_CODE` aleatorio |
-| `pnpm db:up` / `pnpm db:down` | Levanta o detiene Postgres local (Docker Compose) |
+| `pnpm install` | Instala el monorepo (Node 24 y pnpm fijados) |
+| `pnpm env:init` | Crea `.env` desde `.env.example`, con un `SETUP_CODE` aleatorio |
+| `pnpm db:up` / `pnpm db:down` | Levanta o detiene el Postgres local (Docker Compose) |
 | `pnpm db:migrate` | Aplica las migraciones pendientes |
-| `pnpm catalog:import -- --source own` | Importa el catálogo propio de `catalog/own/` |
-| `pnpm catalog:import -- --source repdb --path data/repdb [--dry-run]` | Importa una fuente de terceros desde fuera del repo |
-| `pnpm catalog:validate` | Comprueba CAT-01, CAT-03, CAT-05 y CAT-06 sobre la base. Termina con código ≠ 0 si alguna falla (CA-40) |
-| `pnpm dev` | Construye `shared` y arranca API y web en modo watch |
+| `pnpm catalog:check` | Valida el CSV propio, el mapeo y las reglas CAT sin base. Termina con código distinto de 0 si algo se rechaza (también en la CI) |
+| `pnpm catalog:import -- --source own [--dry-run]` | Importa `catalog/own/` a la base y deja el informe en `data/reports/` |
+| `pnpm catalog:validate` | Mide CAT-01, CAT-04, CAT-05 y CAT-06 sobre la base. CAT-03 aparece como «fase 2» (CA-40) |
+| `pnpm dev` | Construye `shared` y arranca la API y la web en modo watch |
 | `pnpm typecheck` | `tsc --noEmit` en todos los paquetes |
 | `pnpm test` | Pruebas unitarias con Vitest |
 | `pnpm test:int` | Integración de la API con Postgres real (Testcontainers; requiere Docker) |
-| `pnpm test:e2e` | Playwright: flujo principal en viewport móvil, incluido el modo sin conexión |
-| `pnpm build` | Construye `shared`, la API (`tsc`) y la web (Vite + SW) |
+| `pnpm test:e2e` | Playwright: flujos en viewport móvil, incluido el modo sin conexión |
+| `pnpm build` | Construye `shared`, la API (`tsc`) y la web (Vite y service worker) |
+| `pnpm check:repo` | `check-repo-hygiene.sh` y `check-commits.sh` (los mismos de la CI) |
 | `pnpm db:backup` / `pnpm db:restore <archivo>` | Respaldo y restauración (NF-11) |
-| `pnpm admin -- reset-password <usuario>` | Restablece una contraseña (P-21) y cierra sus sesiones |
-| `pnpm --filter @app/<paquete> exec vitest run <archivo>` | Ejecuta un archivo de prueba |
+| `pnpm admin -- reset-password <usuario>` | Recuperación de emergencia del dueño. Cierra sus sesiones |
+| `pnpm --filter @app/<paquete> exec vitest run <archivo>` | Ejecuta un solo archivo de prueba |
+| `pnpm --filter @app/desktop dev` / `dist` | (Should) Abre el envoltorio contra local o empaqueta para el sistema actual |
 
 ## Plan por pasos
 
-Encaja con los pasos 13 a 22 de [tareas](tareas/buffalo-gym-mvp.md). El plan vigente ejecuta del 13 al 16 en serie, sin worktrees. La columna «Paralelo» indica lo que *podría* ir en paralelo si se habilitaran worktrees.
+**Objetivo:** el MVP funcionando en local, con el hosting preparado y sin desplegar.
 
-| # | Agente | Paso | Archivos | Terminado cuando | Verificación | Paralelo |
-|---|---|---|---|---|---|---|
-| A1 | `devops` | Base del monorepo | raíz, `compose.yaml`, `infra/scripts/env-init.sh`, esqueletos de `apps/api` (solo `/api/healthz`), `apps/web`, `packages/shared`; agregar `data/` y `backups/` a `.gitignore` | Instala, compila y la web responde `/api/healthz` vía el proxy de Vite | `pnpm install && pnpm typecheck && pnpm test && pnpm db:up && pnpm dev`, luego `curl -s localhost:5173/api/healthz` | No |
-| A2 | `dba` | Runner de migraciones y `0001_init.sql` | `apps/api/src/db/**` | Aplica sobre una base vacía. Una prueba demuestra que la FK compuesta impide un hijo con otro `user_id` y que `seq` crece | `pnpm db:migrate && pnpm --filter @app/api test:int` | No (después de A1) |
-| A3 | `backend` | Contratos y dominio compartidos | `packages/shared/**` | Esquemas de todas las rutas y entidades; `normalize`, récords, «la última vez», orden y filtro «Mi gimnasio» con pruebas | `pnpm --filter @app/shared test` | Con A2 |
-| A4 | `backend` | Cuentas: setup, invitación, ingreso, freno, `me`, borrado, guardas de origen y proxy, CLI de admin | `apps/api/src/modules/{auth,invitations,account}`, `src/http/**`, `src/admin/**` | CA-03 a CA-06 y NF-09 con pruebas de integración | `pnpm --filter @app/api test:int` | No |
-| A5 | `backend` | Importador (núcleo + adaptador `own`) y endpoints de catálogo | `apps/api/src/catalog-import/**`, `src/modules/catalog/**`, `catalog/own/` (unos 5 ejercicios de ejemplo, propios) | Importar dos veces no duplica (CA-42); informe de rechazados (CAT-08); `GET /catalog` con ETag | `pnpm catalog:import -- --source own` dos veces, `pnpm catalog:validate`, `test:int` | Con A6 si hay worktrees |
-| A6 | `backend` | Sincronización push/pull | `apps/api/src/modules/sync/**` | Idempotencia (CA-27), LWW, lápidas y matriz de acceso cruzado para las 7 entidades (NF-08) | `pnpm --filter @app/api test:int` | Con A5 |
-| A7 | `frontend` | Shell, rutas, PWA, IndexedDB, pantallas de cuenta | `apps/web/src/{routes,local-db,pwa,features/auth}`, `vite.config.ts` | Instalable en Chrome (CA-01), funciona sin red después del primer ingreso | `pnpm --filter @app/web test && pnpm --filter @app/web build`; Lighthouse/Playwright | Tras A3 y el sistema de diseño (paso 11), en paralelo con A4 a A6 |
-| A8 | `frontend` | Catálogo, ficha, créditos y personalización | `src/features/catalog/**` | CA-08 a CA-15; búsqueda bajo 500 ms con 1.000 ejercicios (NF-03) | Vitest + Playwright | Tras A7 |
-| A9 | `frontend` | Rutinas, sesión, temporizador, récords e historial | `src/features/{routines,workout,history}/**` | CA-16 a CA-25 y CA-33 a CA-35, sin red | Vitest + Playwright | Tras A7 |
-| A10 | `frontend` | Motor de sincronización, indicador de pendientes, `persist()`, aviso de 7 días, cierre de sesión, exportar y borrar | `src/sync/**`, `src/features/{account,sync-status}/**` | CA-26 a CA-32, CA-36 y CA-37 | Playwright con `context.setOffline` | Tras A6 y A7 |
-| A11 | `backend` | Adaptador de la fuente elegida (RepDB u otra) y su mapeo | `apps/api/src/catalog-import/sources/<fuente>*.ts` | Carga local completa con un informe que cumple CAT-01, CAT-03, CAT-05 y CAT-06 | `pnpm catalog:import -- --source <fuente> --path data/<fuente> && pnpm catalog:validate` | Con A6 a A10, una vez que `investigador` y `legal` cierren P-01 |
-| A12 | `qa` | E2E y casos borde: NF-02 (sesión completa en modo avión, cierre forzado y reconexión), dos dispositivos (CA-30), dos usuarios en un mismo teléfono (CA-07) | `apps/web/e2e/**`, `apps/api/test/**` | Suite en verde | `pnpm test && pnpm test:int && pnpm test:e2e` | No |
-| A13 | `accesibilidad`, `reviewer`, `seguridad` | Auditorías | solo lectura | Sin hallazgos críticos ni altos abiertos | Informes | Entre sí, en paralelo |
-| A14 | `devops` (high) | Hosting preparado sin desplegar: `wrangler.jsonc`, `worker/index.ts`, `_headers`, `render.yaml`, `backup.sh` y `restore.sh` | archivos de infraestructura | Respaldo y restauración probados en local (NF-11); `wrangler deploy --dry-run` sin errores; nada desplegado | `pnpm db:backup && pnpm db:restore …`; `pnpm --filter @app/web exec wrangler deploy --dry-run` | Con A13 |
-| A15 | `documentador` | `operations.md`, README, línea de stack en `AGENTS.md`, comandos en la skill de verificación, `NOTICE.md` (atribuciones) | docs | Las docs coinciden con los comandos reales | Seguir `verify-buffalo-gym` | No |
+**Terminado (feature):** tests en verde, revisión aprobada y docs actualizadas.
+
+**Numeración:** los pasos usan los mismos números que el [tablero de tareas](tareas/buffalo-gym-mvp.md), para que haya una sola lista. Hay tres ajustes técnicos, que `scrum` refleja en el paso 12:
+
+- Se agrega **14a** (contratos y dominio compartidos).
+- **15c** (unidades) y **15d** (dispositivos y sincronización) se reparten en 14, 14a, 15a y 15b, porque no tienen módulo propio en la API.
+- Las unidades y el historial pasan a **16b**, porque la sesión los necesita (CA-20, CA-35). La detección de dispositivo y la guía de instalación pasan a **16a**, porque el ingreso envía el descriptor del dispositivo.
+
+**Ramas:** las del tablero (`feature/*` desde `develop`). Los commits y fusiones los confirma el usuario.
+
+**Paralelismo:** el plan vigente va en serie dentro del backend y dentro del frontend. La columna «Paralelo» dice qué **podría** ir en paralelo con worktrees en `.worktrees/` y zonas de escritura disjuntas.
+
+### Prerrequisitos (otros agentes; no los ejecuta este plan)
+
+| # (tablero) | Agente | Entrega | Bloquea |
+|---|---|---|---|
+| 11 | `ux` | [Sistema de diseño](ux/sistema-diseno.md) y prototipo (entregados el 2026-12-06). Pendiente: 8 ilustraciones genéricas, pantalla «Mi gimnasio», favicon «C-16» (que debe adoptar `marketing`) y confirmación del borrado de cuenta con contraseña (AQ-25) | 16a a 16d |
+| 11b | `redactor-ux` | Textos es-CL, incluidos los de todos los `code` de error de este documento | 16a a 16d |
+| 11c | `legal` (con revisión humana; falta el OK del usuario para incluirlo) | Términos, aviso de privacidad (datos del dispositivo, conexión por nombre de usuario, acceso técnico del dueño, datos fuera de Chile) y consentimiento para comparar, con su versión | Invitar a la primera persona. Para desarrollar en local basta un borrador versionado `0-draft` |
+| - | Usuario | Revisar los sospechosos de tipo de registro y la lista núcleo de `overrides.csv` (CAT-02) | Cerrar CA-41. No bloquea 14b |
+
+### Pasos del MVP
+
+| # | Agente | Paso | Archivos | Depende de | Terminado cuando | Verificación | Paralelo |
+|---|---|---|---|---|---|---|---|
+| 13 | `devops` | Base del monorepo, CI e higiene. `apps/desktop` queda **reservado en este documento, sin crear** (ADR 0008) | Raíz (`package.json`, `pnpm-workspace.yaml`, `.nvmrc`, `.editorconfig`, `tsconfig.base.json`, `.env.example`, `compose.yaml`), adiciones a `.gitignore` (ADR 0012), `infra/scripts/{env-init,check-repo-hygiene,check-commits}.sh`, `.github/workflows/ci.yml`, esqueletos de `apps/api` (solo `/api/healthz`), `apps/web` y `packages/shared` | ✅arquitectura | Se instala y compila; `/api/healthz` responde a través del proxy de Vite; `check:repo` pasa sobre el repositorio actual y falla en un clon desechable con un `.env` agregado al índice | `pnpm install && pnpm typecheck && pnpm test && pnpm check:repo && pnpm db:up && pnpm dev`, luego `curl -s localhost:5173/api/healthz` | No |
+| 14 | `dba` | Runner de migraciones y `0001_init.sql` según el [esquema inicial](#esquema-inicial) | `apps/api/src/db/**`, `apps/api/test/db.*.int.test.ts` | 13 | Se aplica sobre una base vacía. Pruebas de I-1 a I-6, del trigger `seq`, de `weight_kg` (135 lb = 61,23496995), del rechazo de lb con 2 decimales y de `user_a < user_b` | `pnpm db:migrate && pnpm --filter @app/api test:int -- db` | Con 14a |
+| 14a | `backend` | Contratos y dominio compartidos | `packages/shared/**` | 13 | Esquemas de todas las rutas de este documento; `taxonomy.ts` completa (ADR 0007); `units.ts` con los ejemplos de CA-61 a CA-66; `records.ts` (CA-34, CA-35, CA-63); `normalize`, `gym-filter`, `exercise-order`, `last-time` y `consistency` con pruebas | `pnpm --filter @app/shared test && pnpm typecheck` | Con 14 |
+| 14b | `backend` | Importador (núcleo, `own`, mapeo y overrides) y `GET /catalog` | `apps/api/src/catalog-import/**`, `src/modules/catalog/**`, `catalog/own/{overrides,reemplazos}.csv`, `catalog/README.md` | 14, 14a | `catalog:check` acepta las 285 filas o informa cada rechazo con su motivo (CA-74); importar dos veces no duplica (CA-42); el informe lista los sospechosos de tipo de registro; `GET /catalog` con ETag y 304 | `pnpm catalog:check && pnpm catalog:import -- --source own` (dos veces) `&& pnpm catalog:validate && pnpm --filter @app/api test:int -- catalog` | Con 15a (con worktrees) |
+| 15a | `backend` | Cuentas, roles, administración, invitaciones, aceptación legal y límites. **Alta y reutilización de dispositivos en el ingreso** (parte de 15d). Guardas de origen, proxy y cambio de contraseña. CLI de admin | `apps/api/src/modules/{auth,invitations,account,admin,devices}/**`, `src/http/**`, `src/admin/**` | 14, 14a | CA-03 a CA-07, CA-43 a CA-47, CA-49 (servidor), NF-09 y la parte de servidor del ADR 0011, con pruebas de integración. Incluye I-7 (concurrencia del tope) y la matriz de miembro contra rutas de dueño | `pnpm --filter @app/api test:int -- auth admin devices` | Con 14b |
+| 15b | `backend` | Sincronización push/pull de las 7 entidades (personalización, ajustes con unidad y tema, rutinas, sesiones e historial). Estado por dispositivo (resto de 15d). Validación de pesos por unidad (resto de 15c) | `apps/api/src/modules/sync/**` | 15a, 14b | CA-27 a CA-30, CA-48 (`LIMIT_EXCEEDED` sin bloquear el resto), CA-72 (cursor viejo), CA-66 en el servidor, lápidas en cascada, recorte de reloj, I-3 en las 7 entidades y la regla de candado por usuario | `pnpm --filter @app/api test:int -- sync` | No |
+| 15c, 15d | - | Absorbidos por 14, 14a, 15a y 15b (ver arriba) | - | - | - | - | - |
+| 15e | `backend` | Conexiones, permisos, comparación y registro de consentimiento | `apps/api/src/modules/sharing/**` | 15b | CA-51 a CA-59 en el servidor y la matriz NF-08 del ADR 0009 (11 casos) | `pnpm --filter @app/api test:int -- sharing` | No |
+| 16a | `frontend` | Shell, tokens y temas Brasa, PWA (manifest e íconos del logo C), IndexedDB, ingreso y registro con términos, administración del dueño, detección de dispositivo, guía de instalación y aviso de iOS | `apps/web/src/{routes,styles,local-db,pwa,device,api,features/{auth,legal,admin,install-guide}}`, `apps/web/public/**`, `vite.config.ts` | 14a, 15a, 11, 11b | CA-01, CA-43 a CA-47 (UI), CA-49, CA-67 a CA-69, CA-75 y CA-76; tabla de user agents para `detect.ts`; funciona sin red tras el primer ingreso | `pnpm --filter @app/web test && pnpm --filter @app/web build`; Playwright de instalabilidad | Con 15b y 15e |
+| 16b | `frontend` | Catálogo, ficha, créditos e ilustraciones; personalización; rutinas; sesión y temporizador; **unidades kg/lb**; récords e historial (todo local) | `src/features/{catalog,routines,workout,history}/**`, `src/assets/illustrations/**` | 16a, 14b | CA-08 a CA-25, CA-33 a CA-35, CA-60 a CA-66 y CA-73, sin red; búsqueda por debajo de 500 ms con 1.000 ejercicios (NF-03) | Vitest + Playwright | No |
+| 16c | `frontend` | Motor de sincronización, indicador, `persist()`, aviso de 7 días, cierre de sesión, «Mis dispositivos», exportar y borrar | `src/sync/**`, `src/features/{account,devices,sync-status}/**` | 16b, 15b | CA-26 a CA-32, CA-36, CA-37 y CA-70 a CA-72 | Playwright con `context.setOffline` y dos contextos | Con 16d |
+| 16d | `frontend` | Conexiones y comparación | `src/features/sharing/**` | 16a, 15e | CA-51 a CA-59 en la UI; sin datos ajenos en IndexedDB (lo verifica una prueba que inspecciona las bases) | Vitest + Playwright con dos usuarios | Con 16c |
+| 17 | `qa` | E2E y casos borde | `apps/web/e2e/**`, `apps/api/test/**` | 16c, 16d | Suite en verde, con estos casos: NF-02 (modo avión, cierre forzado y reconexión); dos usuarios en un teléfono (CA-07); dos dispositivos y uno 14 días sin conectar (CA-30, CA-72); revocación con dos contextos (CA-55); deriva kg/lb (CA-61 a CA-64); tope concurrente (CA-43) | `pnpm test && pnpm test:int && pnpm test:e2e` | No |
+| 18, 20, 21 | `accesibilidad`, `reviewer`, `seguridad` | Auditorías. `reviewer` comprueba las zonas de escritura; `seguridad` revisa auth, compartir, límites, CSP e higiene del repositorio | Solo lectura | 17 | Sin hallazgos críticos ni altos abiertos | Informes | Entre sí, si el usuario lo acepta; el tablero las tiene en serie |
+| 19 | `devops` (esfuerzo high) | Hosting preparado sin desplegar | `apps/web/wrangler.jsonc`, `apps/web/worker/index.ts`, `public/_headers`, `render.yaml`, `infra/scripts/{backup,restore}.sh` | 17 | Respaldo y restauración probados en local (NF-11); `wrangler deploy --dry-run` sin errores; nada desplegado | `pnpm db:backup && pnpm db:restore backups/<archivo>`; `pnpm --filter @app/web exec wrangler deploy --dry-run` | Con 18 |
+| 22 | `documentador` | `operations.md`, README, línea de stack en `AGENTS.md`, comandos en `verify-buffalo-gym`, `GLOSSARY.md`, `domain.md` y `NOTICE.md` (fuentes Barlow OFL y lista propia) | docs | 18 a 21 | Las docs coinciden con los comandos reales | Seguir `verify-buffalo-gym` | No |
+
+### Paso 24, después del MVP: app de escritorio (Should, RE-01, ADR 0008)
+
+| # | Agente | Paso | Archivos | Terminado cuando | Verificación |
+|---|---|---|---|---|---|
+| 24a | `frontend` | Envoltorio Electron | `apps/desktop/src/**`, `apps/desktop/package.json`; en la web, solo la lectura del token y el aviso `DESKTOP_MIN_VERSION` | `policy.ts` con pruebas; abre local, bloquea la navegación externa y deniega permisos (CA-78, CA-80, CA-81) | `pnpm --filter @app/desktop test && pnpm --filter @app/desktop dev` |
+| 24b | `devops` | Empaquetado, fuses y matriz de CI | `apps/desktop/electron-builder.yml`, `build/icon.png`, `.github/workflows/desktop.yml` | Hay artefactos de Windows, Linux y macOS en la CI; el procedimiento sin firma está documentado (CA-77) | Ejecución manual del workflow |
+| 24c | `qa` + `seguridad` | Humo en los 3 sistemas y revisión del checklist de Electron | Lista de humo y solo lectura | CA-79 y CA-82 verificados contra una URL publicada, o anotados como pendientes de ✅producción | Informe |
+
+### Puntos de control humano
+
+1. **✅arquitectura** (este documento y los ADR 0001 y 0003 a 0012), que incluye el OK al esquema inicial **solo en local**.
+2. Cualquier cambio de esquema posterior al paso 14 vuelve al usuario.
+3. Antes de invitar a una persona real: textos de `legal` aprobados por una persona (11c).
+4. **✅producción** antes de cualquier despliegue (fuera del alcance del MVP), de la carga en Neon o de publicar instaladores.
+5. Commit, push, merge, tag y release: siempre con la confirmación del usuario.
+
+Roles que el plan omite: `mobile` (no hay app nativa), `integraciones` (no hay terceros ni pagos), `datos-ia` (no hay analítica ni LLM), `performance` (NF-03 se mide en 16b y 17) y los de negocio.
 
 ## Riesgos
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| La licencia de RepDB no permite servir los datos en una PWA, guardarlos sin conexión o tenerlos en una base y sus respaldos | Sin catálogo principal | El importador no depende de la fuente; plan B `own` u otra fuente abierta (ADR 0007). No se escribe el adaptador hasta cerrar P-01 |
-| Bugs de sincronización: duplicados, pérdidas o conflictos | Se pierden series | Ids generados en el cliente, `mutationId` idempotente, una fila por serie, lápidas y pruebas de CA-27 a CA-30 y NF-02 |
-| iOS desaloja IndexedDB | Se pierden datos no sincronizados | `persist()`, sincronizar después de cada escritura, aviso a los 7 días, exportación (RC-12) |
-| Arranque en frío de Render (~1 min) y latencia Chile–EE. UU. | El ingreso o la primera sincronización son lentos | Offline-first; el ingreso muestra «Conectando con el servidor, puede tardar hasta un minuto»; timeout de 90 s |
-| Cambian los planes gratuitos (Render, Neon, Cloudflare) | Hay que migrar | Cada pieza se puede reemplazar (Express estándar, Postgres estándar, SPA estática); respaldo exportable |
-| El Worker tiene 10 ms de CPU por petición en el plan gratuito | El proxy falla | Solo reenvía el stream sin leer el cuerpo; esperar la red no cuenta como CPU según la documentación de Cloudflare. Hay que comprobarlo en la prueba desechable |
-| Cloudflare pide tarjeta (no verificado) | Incumple P-13 | Alternativa: Netlify u otro host estático con rewrite de proxy a una URL externa (no verificado) |
-| La validación de referencias `exercise_id` queda en la aplicación y no en la base | Pueden quedar referencias inválidas | Pruebas de integración; los ejercicios del catálogo nunca se borran; copias del nombre |
+| Un error en el módulo de compartir expone datos ajenos | Alto (terceros, NF-13) | Un único módulo lector con el permiso dentro del SQL, FK compuestas en los permisos, `no-store`, nada en IndexedDB, matriz de 11 casos y revisión de `seguridad` |
+| Errores de sincronización entre dispositivos: duplicados, pérdidas o conflictos | Se pierden series | Ids del cliente, `mutationId` idempotente, una fila por serie, lápidas en cascada sin purga, candado por usuario, recorte de reloj y E2E de CA-27 a CA-30, CA-72 y NF-02 |
+| Horas de cómputo de Neon con 10 personas (~51 % en el peor caso) | La API queda sin base hasta el mes siguiente; la app sigue sin conexión | 0,25 CU fijo, sincronización cada 5 min, vigilancia tras el primer mes y alargar el intervalo si pasa del 70 % (ADR 0003) |
+| iOS borra IndexedDB | Se pierden datos no sincronizados | `persist()`, sincronizar tras cada escritura, aviso a los 7 días, aviso de iOS (CA-69) y exportación |
+| Deriva al convertir kg/lb | Récords o historial alterados | Se guarda lo ingresado, el kg exacto lo calcula la base y la aritmética es entera en `units.ts`, con pruebas (ADR 0010) |
+| Se invita a terceros antes de tener los textos legales o con la Ley 21.719 sin revisar | Incumplimiento | Punto de control 3; aceptación versionada (`legal_acceptances`) que se puede volver a pedir |
+| Arranque en frío de Render (~1 min) y latencia Chile–EE. UU. | Ingreso, administración y comparación lentos | Offline-first, mensaje «Conectando con el servidor», timeout de 90 s |
+| El límite de peticiones en memoria se reinicia al dormir la API | Algo más de margen tras un reinicio | El freno de ingreso vive en la base. Se acepta con una sola instancia |
+| Filtración de secretos o datos en el repositorio público | Alto e irreversible en el historial | `.gitignore`, `check-repo-hygiene.sh`, escaneo de secretos de GitHub, datos ficticios, rotación inmediata (ADR 0012) |
+| `nombre_en` editado en el CSV | Cambia la clave y el ejercicio se retira | Regla «no se edita», `reemplazos.csv` y `replaced_by`; las rutinas guardan una copia del nombre |
+| Tipo de registro por defecto equivocado (peso en ejercicios de tiempo o de peso corporal) | Registro incómodo | Informe de sospechosos, revisión del usuario (prerrequisitos del plan) y `overrides.csv` |
+| Electron: mantenimiento cada 8 semanas, sin firma, inútil sin despliegue | Chromium sin parches, avisos de SmartScreen y Gatekeeper | Should fuera del MVP, `DESKTOP_MIN_VERSION`, Dependabot, artefactos de CI y documentación (ADR 0008) |
+| Cambian los planes gratuitos | Hay que migrar | Piezas estándar y reemplazables, respaldo exportable |
+| El Worker tiene 10 ms de CPU por petición | Falla el proxy | Reenvía el stream sin leer el cuerpo; se mide en la prueba desechable |
+| Cloudflare pide tarjeta (no verificado) | Incumple P-13 | Alternativa: un host estático con rewrite de proxy (no verificado) |
+| `exercise_id` sin FK | Referencias inválidas | Validación en la API (I-8), catálogo que nunca se borra y copia del nombre |
+| El MVP creció (comparación, administración, unidades, dispositivos) | Más plazo | `scrum` vuelve a estimar; el orden de 15a a 16d entrega primero el uso diario |
 
 ## Preguntas abiertas
 
-Ninguna detiene este borrador. Cada una tiene su valor por defecto.
+Ninguna detiene el trabajo. Cada una tiene su valor por defecto, que se aplica si no hay respuesta.
 
 | ID | Pregunta | Por defecto | Quién |
 |---|---|---|---|
-| AQ-01 | ¿La licencia de RepDB permite servir el catálogo en la PWA, guardarlo sin conexión y tenerlo en la base y en los respaldos? | Se supone que sí, servido solo a usuarios con sesión; si no, plan B | `investigador`, `legal` |
-| AQ-02 | ¿El repositorio será público? (P-02) | Sí. Los datos de terceros van en `data/`, ignorado por git | usuario |
-| AQ-03 | ¿Cloudflare deja crear la cuenta y usar Workers sin tarjeta? | Se supone que sí; `devops` lo verifica | `devops` |
-| AQ-04 | ¿Qué región usar? | Render Ohio + Neon `aws-us-east-2` (deben ser la misma) | usuario |
-| AQ-05 | ¿Puede el dueño borrar su cuenta si existe la del amigo? | Sí. La otra cuenta sigue, pero nadie puede invitar hasta un nuevo setup manual | usuario, `legal` |
-| AQ-06 | ¿Cómo se prueba la instalación en iPhone (CA-02)? | mkcert con la CA instalada en el iPhone. Un túnel temporal (`cloudflared`) exige aprobación porque expone el equipo | usuario |
-| AQ-07 | ¿Con qué licencia se publica el contenido propio del catálogo (plan B)? | La misma del repo (Apache-2.0) | `legal` |
-| AQ-08 | ¿Las imágenes van en Postgres (bytea) o en un almacenamiento de objetos? | En Postgres: un solo almacén y respaldo, servidas con sesión | `dba` |
-| AQ-09 | ¿Se aplican las migraciones al arrancar en producción? | Sí, con candado advisory | `devops` |
-| AQ-10 | ¿La sesión dura 180 días con renovación deslizante? | Sí, porque es una app offline de uso semanal | `seguridad` |
-| AQ-11 | ¿LWW por reloj del dispositivo? | Sí. Un desfase de reloj puede hacer perder una edición concurrente de la misma fila (no de series distintas) | usuario |
-| AQ-12 | ¿Exportar desde el cliente en vez de un endpoint? | Sí, desde el cliente | `legal` (derecho de acceso) |
-| AQ-13 | ¿El identificador de la cuenta es un nombre de usuario, sin correo? | Sí (NF-12, sin correo en el MVP) | usuario |
-| AQ-14 | ¿postgres.js 3.4.x (como en Munch Mate) o 4.x (salió en noviembre de 2026)? | 3.4.x | `devops` |
-| AQ-15 | ¿Se aprueban las dependencias nuevas `dexie`, `dexie-react-hooks` y `vite-plugin-pwa`? | Sí (ADR 0006) | usuario |
-| AQ-16 | ¿Las imágenes de terceros se redimensionan al importar? | No, se aceptan si pesan 300 KB o menos; si hace falta, `sharp` solo como dependencia de desarrollo del importador | `backend` |
+| AQ-01 | ¿Se conecta escribiendo el nombre de usuario exacto o eligiendo de un directorio del grupo? | Nombre de usuario exacto, sin directorio (coincide con S-01 de la UX). Revela si un nombre existe; se acepta en un grupo pequeño con límite de peticiones | usuario, `legal` |
+| AQ-02 | ¿Los ejercicios solo de peso corporal van por defecto como «reps»? | Sin override, `weight_reps` como dice el requisito. El informe y `overrides.csv` proponen «reps» para que el usuario lo revise | usuario |
+| AQ-03 | ¿La comparación muestra la fecha del récord de la otra persona? | No (minimización, CA-56) | usuario, `legal` |
+| AQ-04 | ¿Qué región? | Render Ohio + Neon `aws-us-east-2` | usuario |
+| AQ-05 | ¿Cómo se prueba la instalación en iPhone (CA-02)? | mkcert con la CA instalada en el iPhone. Un túnel (`cloudflared`) exige aprobación porque expone el equipo | usuario |
+| AQ-06 | ¿Con qué licencia se publica la lista propia? | Apache-2.0, la del repositorio | `legal` |
+| AQ-07 | ¿Las migraciones se aplican al arrancar en producción? | Sí, con candado advisory | `devops` |
+| AQ-08 | ¿Sincronizar cada 5 min con la app visible (antes, 60 s)? | Sí, por el cómputo de Neon. Tras cada escritura sigue siendo inmediato | usuario |
+| AQ-09 | ¿Sesión de 180 días con renovación deslizante para terceros? | Sí: es una app offline de uso semanal, se revoca por dispositivo y al cambiar la contraseña | `seguridad` |
+| AQ-10 | ¿LWW por el reloj del dispositivo, recortado a +5 min? | Sí | usuario |
+| AQ-11 | ¿Exportar desde el cliente, con el registro de compartidos solo si hay conexión? | Sí; sin conexión, el archivo lo indica | `legal` |
+| AQ-12 | ¿Las cuentas se identifican con nombre de usuario, sin correo? | Sí (NF-12) | usuario |
+| AQ-13 | ¿postgres.js 3.4.10 y TypeScript 6.0.x (como Munch Mate) en vez de 4.2.0 y 7.0.2? | Sí; las versiones nuevas se evalúan aparte | `devops` |
+| AQ-14 | ¿Se aprueban `dexie`, `dexie-react-hooks` y `vite-plugin-pwa`? | Sí (ADR 0006) | usuario |
+| AQ-15 | ¿Fuentes Barlow con `@fontsource/*` (2 dependencias npm, OFL-1.1, subconjunto latino incluido) o WOFF2 copiados con su licencia (propuesta S-07 de la UX)? | `@fontsource/*`: versionadas y con la licencia dentro del paquete. Ambas cumplen NF-12 | usuario |
+| AQ-16 | ¿Tope duro de 50 cuentas en la base? | Sí, como protección del plan gratuito | usuario |
+| AQ-17 | ¿Linter o formateador? | Ninguno en el MVP: `tsc` estricto y `.editorconfig` | usuario, `devops` |
+| AQ-18 | Al borrar una cuenta, ¿se conservan sus eventos en el registro de consentimiento de los demás? | Sí, sin nombre (`counterpart_id = NULL`) | `legal` |
+| AQ-19 | ¿Escritorio sin firma y sin auto-actualización del envoltorio en la primera iteración? | Sí, con el aviso `DESKTOP_MIN_VERSION` | usuario |
+| AQ-20 | ¿Cloudflare deja usar Workers sin tarjeta? | Se supone que sí; `devops` lo verifica antes de desplegar | `devops` |
+| AQ-21 | ¿La app de escritorio entra en el MVP (P-26)? | No, es Should y va justo después | usuario |
+| AQ-22 | ¿Las invitaciones pendientes siguen valiendo tras traspasar el rol de dueño? | Sí | usuario |
+| AQ-23 | ¿Tema claro? | Resuelta por el usuario (2026-12-06): oscuro, claro y «seguir al sistema» desde el inicio; oscuro por defecto; guardado en `user_settings.theme` (`dark`/`light`/`system`) | usuario, `ux` |
+| AQ-24 | ¿Distancias en metros, sin millas? | Sí (P-22 solo habla de peso) | usuario |
+| AQ-25 | ¿Borrar la cuenta se confirma escribiendo el nombre de usuario (S-08 de la UX) o con la contraseña? | La API exige la **contraseña** (volver a autenticarse antes de una acción irreversible). `ux` ajusta la hoja de confirmación | `ux`, `seguridad` |
 
-La puesta en marcha y la operación están en [operations.md](operations.md).
+La puesta en marcha y la operación estarán en [operations.md](operations.md) (paso 22).

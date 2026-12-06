@@ -1,8 +1,8 @@
-# UX de Buffalo Gym MVP (PROVISIONAL)
+# UX de Buffalo Gym MVP
 
-- Estado: borrador para elegir dirección visual. Nada está aprobado.
-- Fecha: 2026-12-05
-- Fuentes: [requisitos](../requisitos/buffalo-gym-mvp.md) (borrador), [logo](../marketing/marca/logo.md) (logo A «Embiste», provisional).
+- Estado: **dirección A «Brasa» y logo C «Cuernos-barra» elegidos por el usuario (✅requisitos, 2026-12-06).** Las secciones 1 a 10 son la exploración original (provisional); la sección 11 y el [sistema de diseño](sistema-diseno.md) son las vigentes. Pantallas y textos siguen pendientes de revisión.
+- Fecha: 2026-12-05 (actualizado 2026-12-06)
+- Fuentes: [requisitos](../requisitos/buffalo-gym-mvp.md) (aprobados), [logo](../marketing/marca/logo.md) (logo C elegido), [sistema de diseño](sistema-diseno.md), [prototipo navegable](prototipos/buffalo-gym-prototipo.html).
 - Sin referencias externas nuevas. Las maquetas son diseño e ilustración propios.
 
 ## 1. Maquetas
@@ -75,7 +75,7 @@ Cuenta -> Exportar (JSON, CSV) | Cerrar sesión (aviso si hay pendientes) | Borr
 Cuenta (dueño) -> Invitar
 ```
 
-Sin maqueta todavía: ingreso y registro, crear y editar rutina, crear ejercicio, resumen de sesión, cuenta. Se diseñan tras elegir dirección.
+Antes sin maqueta, ahora en el prototipo (sección 11): ingreso y registro, crear y editar rutina, crear ejercicio, resumen de sesión, cuenta y ajustes, dispositivos, administración, guía de instalación y comparación con amigos.
 
 ## 4. Estados
 
@@ -234,7 +234,70 @@ Las maquetas llevan texto es-CL de relleno, provisional. Claves:
 | U-03 | Los días de semana o rotación son Should | «Hoy» propone la siguiente rutina; la regla para elegirla queda por definir (`pm`) |
 | U-04 | «kg movidos» y «series por músculo» no están en los requisitos | Incluidos como propuesta; `pm` decide y define el cálculo (calentamientos, músculos secundarios) |
 | U-05 | Prellenado tras cambiar el peso en una serie | La maqueta mantiene el valor de la última vez en las series siguientes (CA-18); alternativa: arrastrar el último peso usado |
-| U-06 | Tema claro u oscuro | Un tema por maqueta; segundo tema fuera de esta ronda |
+| U-06 | Tema claro u oscuro | **Resuelta (2026-12-06):** oscuro principal y claro opcional, ambos con tokens y ratios en el [sistema de diseño](sistema-diseno.md) |
 | U-07 | Nombre de usuario y datos | «Nico» y cifras inventadas; ejercicios, pasos y atribución son de ejemplo |
 | U-08 | Tuteo | Español de Chile neutro con «tú»; `redactor-ux` confirma |
-| U-09 | Logo en C | Versión de una tinta; apartarse de la paleta brasa requiere aprobación |
+| U-09 | Logo en C | **Obsoleta:** el usuario eligió el logo C «Cuernos-barra» y la dirección A (D-02, D-03). Ver [sistema de diseño §9](sistema-diseno.md) para favicon, maskable y la propuesta «C-16» |
+
+## 11. Pantallas completadas (prototipo navegable)
+
+Prototipo: [prototipos/buffalo-gym-prototipo.html](prototipos/buffalo-gym-prototipo.html) (un archivo, sin red, abre con doble clic; panel lateral para forzar pantalla, estado, tema, unidad, rol y dispositivo, y mostrar las claves de texto). Sistema visual: [sistema-diseno.md](sistema-diseno.md). Datos ficticios; textos de relleno `{clave}` para `redactor-ux`. **No se ejecutó** en esta sesión: pendiente de renderizar y revisar.
+
+Decisión tomada: se desarrolla A «Brasa» y no se crean más `variant-*.html` (S-12 del sistema de diseño). Las tres maquetas originales quedan como historia.
+
+### Flujos nuevos
+
+```
+Ingreso -> Hoy                         Ingreso -> [Tengo una invitación] -> Registro -> Guía de instalación -> Hoy
+Ingreso -> [Primera vez] -> Cuenta de dueño -> Guía de instalación -> Hoy
+Hoy -> perfil -> Cuenta y ajustes -> Unidad kg/lb | Tema | Amigos | Instalar | Dispositivos | Exportar
+                                   | Privacidad y términos | Administración (solo dueño) | Cerrar sesión | Borrar cuenta
+Sesión -> [Terminar] -> Resumen -> [Guardar] -> Progreso        Resumen -> [Corregir series] -> Sesión
+Rutinas -> [Nueva] o fila -> Crear/editar rutina -> selector de ejercicio -> Guardar
+Ejercicios -> [+] -> Crear ejercicio propio -> Ejercicios
+Progreso o Cuenta -> Amigos -> invitar (por usuario) | revisar solicitud -> Amigo (control de lo que ve) -> Comparar
+Amigo -> [Dejar de compartir o eliminar la conexión] (hoja de confirmación)
+Cuenta (dueño) -> Administración: Invitaciones | Usuarios | Límites -> hojas: nueva invitación, restablecer, desactivar, traspasar
+```
+
+### Estados por pantalla
+
+`n` normal, `c` carga, `v` vacío, `e` error, `s` sin conexión. Todas las pantallas del prototipo responden a los cinco estados; esta tabla dice qué se ve.
+
+| Pantalla | Carga | Vacío | Error | Sin conexión |
+|---|---|---|---|---|
+| Ingreso | Botón ocupado; aviso de servidor despertando (hasta 60 s) con barra | n/a (igual que normal) | Credenciales incorrectas sin revelar si la cuenta existe; freno tras 10 intentos | Aviso: el primer ingreso requiere red; botón desactivado con motivo |
+| Registro e invitación | Esqueleto: «revisando la invitación» | n/a | Invitación inválida, usada, caducada, retirada o sin cupo; volver a ingresar | Desactivado con motivo. Validación local: nombre, tres casillas sin premarcar |
+| Cuenta de dueño | Igual que registro | n/a | Igual que registro | Igual que registro |
+| Guía de instalación | «Reconociendo tu dispositivo» | Ya instalada: no se muestra la guía (CA-68) | iPhone fuera de Safari: copiar enlace; Android sin ventana: menú de Chrome | La guía se ve; instalar necesita señal |
+| Hoy | Esqueleto | Sin rutinas: crear o entreno libre | Falló el envío, con reintento; lo local sigue | Franja y contador |
+| Sesión activa | Igual que normal (todo es local) | Entreno libre sin ejercicios | Peso inválido bajo el campo, sin guardar; almacenamiento lleno | Franja fija |
+| Resumen de sesión | «Guardando…» | Sin series registradas: volver o descartar | No se pudo guardar en el teléfono: reintentar o exportar | «Guardada aquí; se enviará después» |
+| Ejercicios | Descarga con progreso y esqueleto | Sin resultados | Descarga incompleta, reintentar | Funciona completo |
+| Crear ejercicio | Botón ocupado | n/a | Límite de 200 propios; faltan nombre, músculo o equipamiento | Se crea y queda pendiente |
+| Rutinas | Esqueleto | Sin rutinas | No se pudo traer lo nuevo; límite de 100 | Funciona completo |
+| Crear / editar rutina | Botón ocupado | Rutina sin ejercicios | Falta nombre o ejercicio; límite | Editable, queda pendiente |
+| Progreso | Esqueleto | Sin sesiones | No se pudo traer lo nuevo | Muestra lo local |
+| Cuenta y ajustes | Esqueleto | n/a | No se pudo guardar el cambio; vuelve al valor anterior | Ajustes locales; borrar cuenta desactivado |
+| Dispositivos | Esqueleto | n/a | Lista incompleta | Solo este teléfono |
+| Privacidad y términos | n/a | n/a | n/a | n/a (texto estático de `legal`) |
+| Administración | Esqueleto | Sin invitaciones; sin otros usuarios | No se pudo cargar | Todo desactivado con motivo; miembro: «solo el dueño» |
+| Amigos | Esqueleto | Sin conexiones: invitar | No se pudo traer | Requiere red; este teléfono no guarda datos ajenos |
+| Control de lo que ve el amigo | Esqueleto | No compartes nada con él | No se pudo guardar el cambio | Interruptores desactivados con motivo |
+| Comparar | «Consultando lo que compartió» | Sin datos; no distingue entre «no registró» y «ocultó» (CA-53) | Falló la consulta; o «dejó de compartir» (CA-55) | Requiere conexión (CA-57) |
+
+### Notas de diseño por criterio
+
+- **CA-04, CA-49:** las casillas de términos, privacidad y mayoría de edad nacen sin marcar; el error de consentimiento se lista junto a ellas.
+- **CA-44, CA-46, CA-47:** invitaciones con 4 estados; lista de usuarios con rol, estado, alta y cantidad de dispositivos, sin datos de entrenamiento; la clave temporal se muestra una sola vez y avisa que se cierran sus sesiones.
+- **CA-51 a CA-56:** la hoja de aceptación enumera tres cosas (qué podrá ver, qué nunca, estado por defecto «nada»); cada categoría y cada ejercicio es un interruptor con texto; el cambio avisa «hasta 60 s»; revocar tiene dos niveles (dejar de compartir todo, eliminar la conexión).
+- **CA-60 a CA-66:** segmentado kg/lb en Cuenta, ayuda con ejemplo de conversión, pasos distintos por unidad, entrada con validación (ver [sistema de diseño §6](sistema-diseno.md)).
+- **CA-67 a CA-71:** guía diferenciada por dispositivo (Android: botón y pasos del menú; iPhone: Compartir, «Agregar a inicio» y aviso de límites de iOS), «Mis dispositivos» con nombre, tipo, sistema, instalada, última sincronización, pendientes y corrección.
+
+### Pendiente de diseño
+
+Selección de «Mi gimnasio» tras instalar (paso saltable, sin dibujar); ficha de ejercicio con ilustración genérica; edición real del nombre y tipo de dispositivo; deshacer al eliminar una rutina; ilustraciones genéricas por grupo; mapa muscular (posterior al MVP).
+
+### Textos pendientes de `redactor-ux`
+
+Además de los de la sección 8, ver los grupos de claves en [sistema-diseno.md §11](sistema-diseno.md). Los textos legales (`privacy.*`, `legal.*`, consentimientos) los redacta `legal`.
