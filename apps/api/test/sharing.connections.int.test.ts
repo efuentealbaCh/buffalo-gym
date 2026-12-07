@@ -330,6 +330,89 @@ describe('PUT /connections/:id/sharing (CA-54)', () => {
   });
 });
 
+describe('PUT sharing: concurrencia e identificadores', () => {
+  it('dos PUT identicos simultaneos dan 200 y 200, una fila y un solo evento', async () => {
+    const body = { records: true, consistency: false, hiddenExerciseIds: [catalog.bench] };
+    for (let i = 0; i < 8; i++) {
+      const id = await connect(a, b, 'ana');
+      const res = await Promise.all([
+        a.request('PUT', `/connections/${id}/sharing`, { body }),
+        a.request('PUT', `/connections/${id}/sharing`, { body }),
+      ]);
+      expect(res.map((r) => r.status)).toEqual([200, 200]);
+      expect(await app.sql`SELECT 1 FROM share_grants WHERE connection_id = ${id}`).toHaveLength(1);
+      expect(await app.sql`SELECT 1 FROM share_hidden_exercises WHERE connection_id = ${id}`).toHaveLength(1);
+      await b.delete(`/connections/${id}`);
+    }
+    expect(await app.sql`SELECT 1 FROM share_events WHERE user_id = ${aId} AND event = 'grant_added'`).toHaveLength(8);
+    expect(await app.sql`SELECT 1 FROM share_events WHERE user_id = ${aId} AND event = 'exercise_hidden'`).toHaveLength(8);
+  });
+
+  it('los uuid en mayusculas se normalizan: repetir la peticion es idempotente y [X, x] se deduplica', async () => {
+    const id = await connect(a, b, 'ana');
+    const upper = catalog.bench.toUpperCase();
+    const put = () => a.request('PUT', `/connections/${id}/sharing`, { body: { records: true, consistency: false, hiddenExerciseIds: [upper, catalog.bench] } });
+    const first = await put();
+    expect(first.status).toBe(200);
+    expect(first.body.mine.hiddenExerciseIds).toEqual([catalog.bench]);
+    const second = await put();
+    expect(second.status).toBe(200);
+    expect(second.body).toEqual(first.body);
+    expect(await app.sql`SELECT 1 FROM share_hidden_exercises`).toHaveLength(1);
+    expect(await app.sql`SELECT 1 FROM share_events WHERE event = 'exercise_hidden'`).toHaveLength(1);
+    // quitarlo con la forma en mayusculas tambien funciona
+    const shown = await a.request('PUT', `/connections/${id}/sharing`, { body: { records: true, consistency: false, hiddenExerciseIds: [] } });
+    expect(shown.body.mine.hiddenExerciseIds).toEqual([]);
+  });
+});
+
+/** Mantiene abierta una transaccion que desactiva a `userId` (sin confirmarla) para forzar la carrera. */
+async function holdDeactivation(userId: string) {
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  let locked!: () => void;
+  const hasLock = new Promise<void>((r) => (locked = r));
+  const tx = app.sql.begin(async (t) => {
+    await t`UPDATE users SET status = 'disabled', disabled_at = now() WHERE id = ${userId}`;
+    locked();
+    await gate;
+  });
+  await hasLock;
+  return { commit: async () => { release(); await tx; } };
+}
+
+async function waitForBlockedQuery(): Promise<void> {
+  const deadline = Date.now() + 5_000;
+  while (Date.now() < deadline) {
+    const [row] = await app.sql<{ n: number }[]>`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`;
+    if ((row?.n ?? 0) > 0) return;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  throw new Error('la peticion no quedo esperando el candado');
+}
+
+describe('carreras con la desactivacion de una cuenta', () => {
+  it('pedir conexion a quien se esta desactivando espera y termina en NOT_FOUND, sin conexion huerfana', async () => {
+    const hold = await holdDeactivation(bId);
+    const pending = a.post('/connections', { username: 'ana' });
+    await waitForBlockedQuery();
+    await hold.commit();
+    const res = await pending;
+    expect(res.status).toBe(404);
+    expect(await app.sql`SELECT 1 FROM connections`).toHaveLength(0);
+  });
+
+  it('aceptar mientras la otra parte se desactiva espera y termina en NOT_FOUND, sin conexion activa', async () => {
+    const id = (await a.post('/connections', { username: 'ana' })).body.connection.id as string;
+    const hold = await holdDeactivation(bId);
+    const pending = b.post(`/connections/${id}/accept`);
+    await waitForBlockedQuery();
+    await hold.commit();
+    expect((await pending).status).toBe(404);
+    expect(await app.sql`SELECT 1 FROM connections WHERE status = 'active'`).toHaveLength(0);
+  });
+});
+
 describe('GET /connections: aislamiento', () => {
   it('cada persona solo ve sus conexiones; un tercero no ve las ajenas ni sus avisos', async () => {
     const ab = await connect(a, b, 'ana');
