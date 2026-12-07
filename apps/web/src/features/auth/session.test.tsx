@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApiClient } from '../../api/client.ts';
 import { MOCK_SETUP_CODE, createMockApi } from '../../api/mock/index.ts';
 import { clearMeta, readMeta } from '../../local-db/meta.ts';
+import { openUserDb, userDbName } from '../../local-db/user-db.ts';
 import { type SessionValue, SessionProvider, useApi, useSession } from './session.tsx';
 
 const LEGAL = { acceptTerms: true, acceptPrivacy: true, adult: true, termsVersion: '1.0-borrador', privacyVersion: '1.0-borrador' } as const;
@@ -149,5 +150,52 @@ describe('sesión', () => {
     });
     await waitFor(() => expect(latest.status).toBe('anonymous'));
     expect(latest.expired).toBe(true);
+  });
+
+  async function databaseNames() {
+    return (await indexedDB.databases()).map((d) => d.name);
+  }
+
+  it('cerrar sesión borra la base local del usuario y el respaldo de bg-meta (CA-29, CA-37)', async () => {
+    const mock = await seededOwner();
+    mount(mock.fetch);
+    await waitFor(() => expect(latest.status).toBe('authenticated'));
+    const userId = latest.user!.id;
+    await openUserDb(userId).routines.toArray();
+    expect(await databaseNames()).toContain(userDbName(userId));
+    await act(async () => latest.logout());
+    expect(latest.status).toBe('anonymous');
+    await waitFor(async () => expect(await databaseNames()).not.toContain(userDbName(userId)));
+    expect(await readMeta()).toBeNull();
+  });
+
+  it('cerrar sesión sin conexión falla y no borra nada: la cuenta sigue abierta en el servidor', async () => {
+    const mock = await seededOwner();
+    let down = false;
+    mount(async (input, init) => {
+      if (down && String(input).includes('/auth/logout')) throw new TypeError('offline');
+      return mock.fetch(input, init);
+    });
+    await waitFor(() => expect(latest.status).toBe('authenticated'));
+    const userId = latest.user!.id;
+    await openUserDb(userId).routines.toArray();
+    down = true;
+    await expect(act(async () => latest.logout())).rejects.toMatchObject({ code: 'NETWORK' });
+    expect(latest.status).toBe('authenticated');
+    expect(await databaseNames()).toContain(userDbName(userId));
+  });
+
+  it('borrar la cuenta pide la contraseña, borra la base local y deja la sesión anónima', async () => {
+    const mock = await seededOwner();
+    mount(mock.fetch);
+    await waitFor(() => expect(latest.status).toBe('authenticated'));
+    const userId = latest.user!.id;
+    await openUserDb(userId).routines.toArray();
+    await expect(act(async () => latest.deleteAccount('mala'))).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    expect(latest.status).toBe('authenticated');
+    await act(async () => latest.deleteAccount('clave-larga-1'));
+    expect(latest.status).toBe('anonymous');
+    await waitFor(async () => expect(await databaseNames()).not.toContain(userDbName(userId)));
+    expect(await readMeta()).toBeNull();
   });
 });

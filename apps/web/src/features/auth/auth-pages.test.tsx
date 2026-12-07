@@ -258,7 +258,10 @@ describe('registro con invitación', () => {
     const failing: typeof fetch = async (input, init) =>
       String(input).includes('/auth/register')
         ? new Response(JSON.stringify({ error: { code, message: 'x' } }), { status: 409, headers: { 'Content-Type': 'application/json' } })
-        : createMockApi().fetch(input, init);
+        : String(input).includes('/auth/invitations/validate')
+          ? // La invitación se ve válida al abrir el enlace y falla al enviar (otra persona la usó mientras tanto).
+            new Response(JSON.stringify({ invitedBy: { displayName: 'Dueña' }, expiresAt: '2026-12-14T10:00:00.000Z' }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+          : createMockApi().fetch(input, init);
     await renderApp('/registro?codigo=bg-x', failing);
     await screen.findByRole('heading', { level: 1, name: 'Crear cuenta' });
     type('Nombre visible', 'Ana');
@@ -270,6 +273,71 @@ describe('registro con invitación', () => {
     expect(alert.textContent).toContain(title);
     expect(alert.textContent).toContain(body);
     expect(screen.getByRole('link', { name: 'Volver a ingresar' }).getAttribute('href')).toBe('/ingresar');
+  });
+
+  it('al abrir el enlace revisa la invitación y muestra quién invita y hasta cuándo vale', async () => {
+    const { mock, code } = await inviteLink();
+    const spy = spyOn(mock.fetch);
+    await renderApp(`/registro?codigo=${code}`, spy.fetch);
+    expect(await screen.findByText('Invitación de Dueña')).toBeTruthy();
+    expect(screen.getByText(/^Válida hasta \d{2}-\d{2}-\d{4} · un solo uso$/)).toBeTruthy();
+    expect(spy.calls.filter((c) => c.startsWith('POST /auth/invitations/validate'))).toHaveLength(1);
+    expect(spy.calls.some((c) => c.startsWith('POST /auth/register'))).toBe(false);
+  });
+
+  it('mientras revisa la invitación lo dice con un estado de carga', async () => {
+    const { mock, code } = await inviteLink();
+    let release: () => void = () => undefined;
+    const slow: typeof fetch = (input, init) =>
+      String(input).includes('/auth/invitations/validate') ? new Promise((resolve) => (release = () => resolve(mock.fetch(input, init)))) : mock.fetch(input, init);
+    await renderApp(`/registro?codigo=${code}`, slow);
+    expect(await screen.findByText('Revisando la invitación…')).toBeTruthy();
+    await act(async () => release());
+    await waitFor(() => expect(screen.queryByText('Revisando la invitación…')).toBeNull());
+  });
+
+  it.each([
+    ['inválida', 'bg-no-existe', 'Esta invitación no es válida'],
+  ])('un enlace con invitación %s se explica antes de pedir nada más', async (_l, codigo, title) => {
+    const { mock } = await inviteLink();
+    await renderApp(`/registro?codigo=${codigo}`, mock.fetch);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(title);
+    expect(screen.getByRole('link', { name: 'Volver a ingresar' }).getAttribute('href')).toBe('/ingresar');
+  });
+
+  it('una invitación ya usada o retirada se explica al abrir el enlace', async () => {
+    const { mock, api, code } = await inviteLink();
+    await api.auth.login({ username: 'dueno', password: 'clave-larga-1', device: DEVICE });
+    const revoked = await api.invitations.create();
+    await api.invitations.revoke((await api.invitations.list())[0]!.id);
+    await api.auth.logout();
+    await renderApp(`/registro?codigo=${revoked.code}`, mock.fetch);
+    expect((await screen.findByRole('alert')).textContent).toContain('Esta invitación fue retirada');
+    cleanup();
+    await api.auth.register({ invitationCode: code, username: 'ana', displayName: 'Ana', password: 'otra-clave-1', legal: LEGAL, device: DEVICE });
+    await api.auth.logout();
+    await renderApp(`/registro?codigo=${code}`, mock.fetch);
+    expect((await screen.findByRole('alert')).textContent).toContain('Esta invitación ya se usó');
+  });
+
+  it('sin conexión no revisa la invitación (se revisa al enviar)', async () => {
+    const { mock, code } = await inviteLink();
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    const spy = spyOn(mock.fetch);
+    await renderApp(`/registro?codigo=${code}`, spy.fetch);
+    await screen.findByRole('heading', { level: 1, name: 'Crear cuenta' });
+    expect(spy.calls.some((c) => c.includes('/auth/invitations/validate'))).toBe(false);
+  });
+
+  it('si escribe el código a mano, lo revisa al salir del campo', async () => {
+    const { mock, code } = await inviteLink();
+    const spy = spyOn(mock.fetch);
+    await renderApp('/registro', spy.fetch);
+    await screen.findByRole('heading', { level: 1, name: 'Crear cuenta' });
+    type('Código de invitación', code);
+    fireEvent.blur(field('Código de invitación'));
+    expect(await screen.findByText('Invitación de Dueña')).toBeTruthy();
   });
 
   it('un nombre de usuario repetido se marca en su campo', async () => {

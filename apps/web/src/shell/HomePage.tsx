@@ -7,6 +7,7 @@ import { EmptyState } from '../components/ui/EmptyState.tsx';
 import { Notice } from '../components/ui/Notice.tsx';
 import { SkeletonList } from '../components/ui/Skeleton.tsx';
 import { useSession } from '../features/auth/session.tsx';
+import { InstallBanner } from '../features/install-guide/InstallBanner.tsx';
 import { useExercises } from '../features/catalog/useExercises.ts';
 import { useUserData } from '../features/user-data/UserData.tsx';
 import { routineMeta } from '../features/routines/RoutinesPage.tsx';
@@ -41,6 +42,7 @@ export function HomePage() {
   return (
     <div className="stack-l">
       <ScreenHeader title={t('home.greeting', { nombre: user?.displayName ?? '' })} />
+      <InstallBanner />
       {error ? <Notice tone="danger">{t('session.error.storage')}</Notice> : null}
       {data === undefined ? (
         <SkeletonList rows={2} height={120} />

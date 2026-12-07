@@ -19,13 +19,13 @@ import { MyGymSheet } from './MyGymSheet.tsx';
 import { useExercises } from './useExercises.ts';
 
 /** Catálogo (HU-04): búsqueda sin tildes y filtros por parte del cuerpo, músculo y equipamiento, todo local (CA-08, CA-09, CA-15). */
-export function CatalogPage() {
+export function CatalogPage({ openGym = false }: { openGym?: boolean } = {}) {
   const navigate = useNavigate();
   const { views, lastUsed, loading, catalog } = useExercises();
   const { settings, update } = useSettings();
   const [filters, setFilters] = useState<ExerciseFilters>(NO_FILTERS);
   const [creating, setCreating] = useState(false);
-  const [gymOpen, setGymOpen] = useState(false);
+  const [gymOpen, setGymOpen] = useState(openGym);
   const searchId = useId();
 
   const results = useMemo(() => sortForPicker(filterExercises(views, filters, settings), lastUsed), [views, filters, settings, lastUsed]);

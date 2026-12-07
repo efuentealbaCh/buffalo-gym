@@ -50,13 +50,14 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/sesion'));
     expect(await screen.findByRole('heading', { level: 1, name: 'Empuje A' })).toBeTruthy();
     expect(screen.queryByRole('navigation', { name: 'Navegación principal' })).toBeNull();
-    expect(screen.getAllByLabelText('Peso (kg)').map((i) => (i as HTMLInputElement).value)).toEqual(['60', '60']);
-    expect(screen.getAllByLabelText('reps').map((i) => (i as HTMLInputElement).value)).toEqual(['8', '8', '6']);
+    expect((await screen.findAllByLabelText('Peso (kg)')).map((i) => (i as HTMLInputElement).value)).toEqual(['60', '60']);
+    expect((await screen.findAllByLabelText('reps')).map((i) => (i as HTMLInputElement).value)).toEqual(['8', '8', '6']);
   });
 
   it('una serie prellenada se marca hecha con un toque, arranca el descanso y se puede saltar', async () => {
     const { mock, db } = await withRoutine();
     await renderApp('/', mock.fetch);
+    await screen.findByRole('heading', { name: 'Empuje A' });
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     const done = await screen.findAllByRole('button', { name: 'Serie hecha' });
     fireEvent.click(done[0] as HTMLElement);
@@ -73,6 +74,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
   it('un peso no numérico o negativo muestra el error bajo el campo y no se guarda (CA-20, CA-66)', async () => {
     const { mock, db } = await withRoutine();
     await renderApp('/', mock.fetch);
+    await screen.findByRole('heading', { name: 'Empuje A' });
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     const weight = (await screen.findAllByLabelText('Peso (kg)'))[0] as HTMLInputElement;
     for (const bad of ['abc', '-5', '1001', '62,555']) {
@@ -91,6 +93,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
   it('los botones ± cambian el peso con el paso elegido (kg: 1,25, 2,5 y 5)', async () => {
     const { mock, db } = await withRoutine();
     await renderApp('/', mock.fetch);
+    await screen.findByRole('heading', { name: 'Empuje A' });
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     const group = await screen.findByRole('group', { name: 'Paso:' });
     expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['1,25 kg', '2,5 kg', '5 kg']);
@@ -102,6 +105,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
   it('en lb muestra el peso guardado en kg convertido y, al marcarla hecha sin editar, guarda el mismo kg (CA-61, CA-64)', async () => {
     const { mock, db } = await withRoutine({ unit: 'lb' });
     await renderApp('/', mock.fetch);
+    await screen.findByRole('heading', { name: 'Empuje A' });
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     const weight = (await screen.findAllByLabelText('Peso (lb)'))[0] as HTMLInputElement;
     expect(weight.value).toBe('132,3');
@@ -116,6 +120,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
   it('terminar muestra el resumen; guardar pasa la sesión al historial y vuelve a Hoy', async () => {
     const { mock, db } = await withRoutine();
     await renderApp('/', mock.fetch);
+    await screen.findByRole('heading', { name: 'Empuje A' });
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     fireEvent.click((await screen.findAllByRole('button', { name: 'Serie hecha' }))[0] as HTMLElement);
     await screen.findByRole('button', { name: 'Hecha' });
@@ -133,6 +138,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
   it('sin series hechas el resumen es vacío y permite volver o descartar', async () => {
     const { mock } = await withRoutine();
     await renderApp('/', mock.fetch);
+    await screen.findByRole('heading', { name: 'Empuje A' });
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Terminar' }));
     expect(await screen.findByRole('heading', { name: 'No registraste series' })).toBeTruthy();
@@ -143,6 +149,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
   it('descartar pide confirmación y no borra nada si se sigue entrenando', async () => {
     const { mock, db } = await withRoutine();
     await renderApp('/', mock.fetch);
+    await screen.findByRole('heading', { name: 'Empuje A' });
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Descartar sesión' }));
     expect(await screen.findByRole('heading', { name: '¿Descartar la sesión?' })).toBeTruthy();
@@ -157,6 +164,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
   it('al cerrar y volver a abrir la app, Hoy ofrece continuar la sesión con todo lo registrado (CA-22)', async () => {
     const { mock } = await withRoutine();
     const first = await renderApp('/', mock.fetch);
+    await screen.findByRole('heading', { name: 'Empuje A' });
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     fireEvent.click((await screen.findAllByRole('button', { name: 'Serie hecha' }))[0] as HTMLElement);
     await screen.findByRole('button', { name: 'Hecha' });

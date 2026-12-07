@@ -3,6 +3,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Providers } from './app/Providers.tsx';
+import { captureInstallPrompt } from './pwa/install-prompt.ts';
 import { router } from './router';
 import './styles.css';
 
@@ -14,10 +15,12 @@ if (!root) throw new Error('Falta el elemento #root');
  * API simulada del navegador y queda reservada a las pruebas E2E (ver playwright.config.ts).
  */
 async function start() {
+  // El aviso de instalación del navegador llega una sola vez y pronto: se guarda para la guía.
+  captureInstallPrompt();
   let fetchImpl: typeof fetch | undefined;
   if (import.meta.env.VITE_API_MOCK === '1') {
     const { createMockApi } = await import('./api/mock/index.ts');
-    fetchImpl = createMockApi({ storage: localStorage }).fetch;
+    fetchImpl = createMockApi({ storage: localStorage, networkAware: true }).fetch;
   }
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     const { registerServiceWorker } = await import('./pwa/register.ts');

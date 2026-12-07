@@ -208,3 +208,137 @@ describe('catálogo simulado (GET /catalog)', () => {
     expect(await codeError(api.catalog.get())).toBe('NOT_FOUND');
   });
 });
+
+describe('API simulada: sincronización, dispositivos y cuenta (16c)', () => {
+  const ROUTINE = '00000000-0000-4000-8000-0000000000a1';
+  const mutation = (n: number, id: string, name: string, at: string) => ({
+    mutationId: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    entity: 'routine' as const,
+    op: 'upsert' as const,
+    id,
+    clientUpdatedAt: at,
+    data: { id, name, notes: null, position: 0, items: [] },
+  });
+
+  it('push aplica, repetir el mismo mutationId es duplicate, una versión más vieja es stale', async () => {
+    const { api } = await ownerSession();
+    const first = mutation(1, ROUTINE, 'A', '2026-12-07T10:00:00.000Z');
+    expect((await api.sync.push({ mutations: [first] })).results[0]?.status).toBe('applied');
+    expect((await api.sync.push({ mutations: [first] })).results[0]?.status).toBe('duplicate');
+    expect((await api.sync.push({ mutations: [mutation(2, ROUTINE, 'vieja', '2026-12-07T09:00:00.000Z')] })).results[0]?.status).toBe('stale');
+  });
+
+  it('rechaza lo inválido y un delete de exercisePref o userSettings, sin tumbar el lote', async () => {
+    const { api } = await ownerSession();
+    const del = { mutationId: '00000000-0000-4000-8000-000000000003', entity: 'exercisePref' as const, op: 'delete' as const, id: ROUTINE, clientUpdatedAt: '2026-12-07T10:00:00.000Z' };
+    const bad = { ...mutation(4, ROUTINE, 'x', '2026-12-07T10:00:00.000Z'), data: { id: ROUTINE } };
+    const ok = mutation(5, ROUTINE, 'B', '2026-12-07T10:00:00.000Z');
+    const { results } = await api.sync.push({ mutations: [del, bad, ok] });
+    expect(results.map((r) => [r.status, r.code])).toEqual([['rejected', 'VALIDATION_FAILED'], ['rejected', 'VALIDATION_FAILED'], ['applied', undefined]]);
+  });
+
+  it('pull devuelve lo posterior al cursor con su seq; un cursor mayor que la secuencia vuelve a 0', async () => {
+    const { api } = await ownerSession();
+    await api.sync.push({ mutations: [mutation(1, ROUTINE, 'A', '2026-12-07T10:00:00.000Z')] });
+    const all = await api.sync.pull({ cursor: 0 });
+    expect(all.changes).toMatchObject([{ entity: 'routine', id: ROUTINE, deleted: false }]);
+    expect(all.cursor).toBe(1);
+    expect((await api.sync.pull({ cursor: 1 })).changes).toEqual([]);
+    const reset = await api.sync.pull({ cursor: 999 });
+    expect(reset.cursor).toBe(1);
+    expect(reset.changes).toHaveLength(1);
+  });
+
+  it('una lápida gana a un upsert posterior y llega en el pull', async () => {
+    const { api } = await ownerSession();
+    await api.sync.push({ mutations: [mutation(1, ROUTINE, 'A', '2026-12-07T10:00:00.000Z')] });
+    await api.sync.push({ mutations: [{ mutationId: '00000000-0000-4000-8000-000000000002', entity: 'routine', op: 'delete', id: ROUTINE, clientUpdatedAt: '2026-12-07T10:05:00.000Z' }] });
+    expect((await api.sync.push({ mutations: [mutation(3, ROUTINE, 'tarde', '2026-12-07T11:00:00.000Z')] })).results[0]?.status).toBe('stale');
+    expect((await api.sync.pull({ cursor: 0 })).changes).toMatchObject([{ id: ROUTINE, deleted: true }]);
+  });
+
+  it('pull respeta el límite y avisa hasMore', async () => {
+    const { api } = await ownerSession();
+    const ids = [1, 2, 3].map((n) => `00000000-0000-4000-8000-0000000001${n}0`);
+    await api.sync.push({ mutations: ids.map((id, i) => mutation(10 + i, id, `R${i}`, '2026-12-07T10:00:00.000Z')) });
+    const page = await api.sync.pull({ cursor: 0, limit: 2 });
+    expect(page).toMatchObject({ hasMore: true, cursor: 2 });
+    expect((await api.sync.pull({ cursor: page.cursor, limit: 2 })).hasMore).toBe(false);
+  });
+
+  it('sin sesión, sync responde UNAUTHENTICATED', async () => {
+    expect(await codeError(setup().api.sync.pull({ cursor: 0 }))).toBe('UNAUTHENTICATED');
+  });
+
+  it('el dispositivo queda registrado con lo que declara el cliente y el pull anota pendientes', async () => {
+    const { api } = await ownerSession();
+    await api.sync.pull({ cursor: 0, pending: 4 });
+    const list = await api.devices.list();
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ os: 'android', formFactor: 'phone', appMode: 'browser', current: true, hasSession: true, pendingCount: 4, userCorrected: false });
+    expect(list[0]?.lastPullAt).not.toBeNull();
+  });
+
+  it('PATCH corrige el dispositivo y marca userCorrected salvo que solo cambie appMode', async () => {
+    const { api } = await ownerSession();
+    const [device] = await api.devices.list();
+    expect((await api.devices.patch(device!.id, { appMode: 'installed_pwa' })).device).toMatchObject({ appMode: 'installed_pwa', userCorrected: false });
+    expect((await api.devices.patch(device!.id, { name: 'Mi cel', os: 'ios' })).device).toMatchObject({ name: 'Mi cel', os: 'ios', userCorrected: true });
+    expect(await codeError(api.devices.patch('00000000-0000-4000-8000-0000000000ff', { name: 'x' }))).toBe('NOT_FOUND');
+  });
+
+  it('DELETE: no se puede quitar el dispositivo actual', async () => {
+    const { api } = await ownerSession();
+    const [device] = await api.devices.list();
+    expect(await codeError(api.devices.remove(device!.id))).toBe('CANNOT_REMOVE_CURRENT_DEVICE');
+  });
+
+  it('valida una invitación sin consumirla y responde los errores del registro', async () => {
+    const { api } = await ownerSession();
+    const { code } = await api.invitations.create();
+    const valid = await api.invitations.validate(code);
+    expect(valid.invitedBy.displayName).toBe('Dueño');
+    expect(await api.invitations.validate(code)).toEqual(valid);
+    expect(await codeError(api.invitations.validate('no-existe'))).toBe('INVITATION_INVALID');
+  });
+
+  it('DELETE /me con contraseña incorrecta no borra nada', async () => {
+    const { api } = await ownerSession();
+    expect(await codeError(api.me.delete({ password: 'mala' }))).toBe('INVALID_CREDENTIALS');
+    expect((await api.me.get()).user.username).toBe('dueno');
+  });
+
+  it('el dueño con otras cuentas recibe OWNER_TRANSFER_REQUIRED; un miembro puede borrarse; luego el dueño también', async () => {
+    const { api } = await ownerSession();
+    const { code } = await api.invitations.create();
+    await api.auth.logout();
+    await api.auth.register({ invitationCode: code, username: 'ana', displayName: 'Ana', password: 'clave-larga-2', legal: LEGAL, device: DEVICE });
+    await api.auth.logout();
+    await api.auth.login({ username: 'dueno', password: 'clave-larga-1', device: DEVICE });
+    expect(await codeError(api.me.delete({ password: 'clave-larga-1' }))).toBe('OWNER_TRANSFER_REQUIRED');
+    await api.auth.logout();
+    await api.auth.login({ username: 'ana', password: 'clave-larga-2', device: DEVICE });
+    await api.me.delete({ password: 'clave-larga-2' });
+    expect(await codeError(api.me.get())).toBe('UNAUTHENTICATED');
+    await api.auth.login({ username: 'dueno', password: 'clave-larga-1', device: DEVICE });
+    await api.me.delete({ password: 'clave-larga-1' });
+    expect((await api.auth.status()).setupRequired).toBe(true);
+  });
+
+  it('con networkAware, sin conexión del navegador el fetch simulado falla como una red caída', async () => {
+    const mock = createMockApi({ networkAware: true });
+    const api = createApiClient({ fetch: mock.fetch });
+    await api.auth.setup({ setupCode: MOCK_SETUP_CODE, username: 'dueno', displayName: 'Dueño', password: 'clave-larga-1', legal: LEGAL, device: DEVICE });
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    try {
+      expect(await codeError(api.sync.pull({ cursor: 0 }))).toBe('NETWORK');
+    } finally {
+      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+    }
+  });
+
+  it('el registro de compartidos de una cuenta nueva está vacío', async () => {
+    const { api } = await ownerSession();
+    expect(await api.me.sharingLog()).toEqual([]);
+  });
+});
