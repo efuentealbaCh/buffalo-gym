@@ -124,19 +124,26 @@ export async function setupOwner(deps: AccountDeps, input: NewAccountInput & { s
   }) as Promise<AuthResult>;
 }
 
+export interface UsableInvitation {
+  id: string;
+  createdBy: string;
+  expiresAt: Date;
+}
+
 /** Devuelve la invitacion si sirve; si no, el error con el motivo (CA-04). */
-async function findUsableInvitation(q: Queryable, codeHash: Buffer, now: Date, lock: boolean): Promise<{ id: string }> {
+export async function findUsableInvitation(q: Queryable, codeHash: Buffer, now: Date, lock: boolean): Promise<UsableInvitation> {
+  type Row = { id: string; created_by: string; expires_at: Date; used_at: Date | null; revoked_at: Date | null };
   const rows = lock
-    ? await q<{ id: string; expires_at: Date; used_at: Date | null; revoked_at: Date | null }[]>`
-        SELECT id, expires_at, used_at, revoked_at FROM invitations WHERE code_hash = ${codeHash} FOR UPDATE`
-    : await q<{ id: string; expires_at: Date; used_at: Date | null; revoked_at: Date | null }[]>`
-        SELECT id, expires_at, used_at, revoked_at FROM invitations WHERE code_hash = ${codeHash}`;
+    ? await q<Row[]>`
+        SELECT id, created_by, expires_at, used_at, revoked_at FROM invitations WHERE code_hash = ${codeHash} FOR UPDATE`
+    : await q<Row[]>`
+        SELECT id, created_by, expires_at, used_at, revoked_at FROM invitations WHERE code_hash = ${codeHash}`;
   const invitation = rows[0];
   if (!invitation) throw new ApiError('INVITATION_INVALID');
   if (invitation.used_at) throw new ApiError('INVITATION_USED');
   if (invitation.revoked_at) throw new ApiError('INVITATION_REVOKED');
   if (invitation.expires_at.getTime() <= now.getTime()) throw new ApiError('INVITATION_EXPIRED');
-  return { id: invitation.id };
+  return { id: invitation.id, createdBy: invitation.created_by, expiresAt: invitation.expires_at };
 }
 
 /**

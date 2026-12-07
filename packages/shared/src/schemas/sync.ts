@@ -39,12 +39,18 @@ function dataIdField(entity: SyncEntity): 'id' | 'exerciseId' | null {
   return entity === 'exercisePref' ? 'exerciseId' : 'id';
 }
 
-/** Valida `data` según la entidad y que su id coincida con el de la mutación. Un delete ignora `data`. */
+/** Entidades de una fila por clave natural que no se borran: «quitar» es un upsert con valores por defecto. */
+const NON_DELETABLE: ReadonlySet<SyncEntity> = new Set<SyncEntity>(['exercisePref', 'userSettings']);
+
+/** Valida `data` según la entidad y que su id coincida con el de la mutación. Un delete ignora `data`; exercisePref y userSettings no admiten delete. */
 export function validateMutation(
   mutation: MutationEnvelope,
 ): { ok: true; mutation: ValidatedMutation } | { ok: false; fieldErrors: string[] } {
   const { data: _data, ...head } = mutation;
-  if (mutation.op === 'delete') return { ok: true, mutation: { ...head, op: 'delete' } };
+  if (mutation.op === 'delete') {
+    if (NON_DELETABLE.has(mutation.entity)) return { ok: false, fieldErrors: ['op'] };
+    return { ok: true, mutation: { ...head, op: 'delete' } };
+  }
   const parsed = ENTITY_DATA_SCHEMAS[mutation.entity].safeParse(mutation.data);
   if (!parsed.success) return { ok: false, fieldErrors: parsed.error.issues.map((issue) => issue.path.join('.') || 'data') };
   const data = parsed.data as Record<string, unknown>;
@@ -74,13 +80,15 @@ export const pushResponseSchema = z.object({ results: z.array(mutationResultSche
 export type PushResponse = z.infer<typeof pushResponseSchema>;
 
 const countSchema = z.coerce.number().int().min(0);
+/** Tope realista de mutaciones pendientes de un dispositivo; evita valores que desbordan el `int` de la base. */
+export const MAX_PENDING_COUNT = 100_000;
 
 /** Query string de `GET /sync/pull`. */
 export const pullQuerySchema = z.object({
   cursor: countSchema.default(0),
   limit: z.coerce.number().int().min(1).max(MAX_PULL_LIMIT).default(DEFAULT_PULL_LIMIT),
   /** Mutaciones pendientes del dispositivo (para `pending_count`). */
-  pending: countSchema.optional(),
+  pending: countSchema.max(MAX_PENDING_COUNT).optional(),
 });
 export type PullQuery = z.infer<typeof pullQuerySchema>;
 
@@ -103,6 +111,7 @@ export const pullResponseSchema = z.object({
   changes: z.array(pullChangeSchema),
   cursor: z.number().int().min(0),
   hasMore: z.boolean(),
-  catalogVersion: z.number().int().positive(),
+  /** 0: aún no hay catálogo importado (el cliente no descarga nada). */
+  catalogVersion: z.number().int().min(0),
 });
 export type PullResponse = z.infer<typeof pullResponseSchema>;

@@ -8,6 +8,10 @@
   - la [UX](ux/buffalo-gym-mvp.md), el [sistema de diseño Brasa](ux/sistema-diseno.md) y el [logo](marketing/marca/logo.md).
 - **La aprobación de este documento incluye el OK al [esquema inicial](#esquema-inicial).** Ese OK sirve solo para aplicarlo en la base **local**. Cualquier cambio posterior del esquema vuelve a pedirse.
 - Lo que no tenía respuesta se resolvió con un valor por defecto, anotado en [Preguntas abiertas](#preguntas-abiertas).
+- **Cambios posteriores a la aprobación** (2026-12-06, paso 15b, con decisiones del usuario de esa fecha):
+  - migración `0002_invitation_code_hint.sql`: columna `invitations.code_hint`, autorizada por el usuario;
+  - `exercisePref` y `userSettings` no admiten `delete` (ADR 0006);
+  - contrato completado según el código: `POST /auth/invitations/validate`, `codeHint`, `catalogVersion` 0 y 404 del catálogo, cursor que vuelve a 0, tope de `pending`, purga de `applied_mutations` y `setval` tras restaurar (hallazgos 3 y 6 de la revisión de 15b).
 
 ## Decisiones
 
@@ -165,7 +169,7 @@ buffalo-gym/
 ├─ apps/api/
 │  ├─ src/main.ts  app.ts  config/env.ts
 │  ├─ src/http/                       # errors, routes, middleware/ (session, require-owner, password-change, origin, proxy, rate-limit)
-│  ├─ src/db/                         # client.ts, migrate.ts, migrations/0001_init.sql
+│  ├─ src/db/                         # client.ts, migrate.ts, migrations/{0001_init,0002_invitation_code_hint}.sql
 │  ├─ src/modules/                    # auth, invitations, account, admin, devices, catalog, sync, sharing (access.ts, connections.ts, compare.ts), health
 │  ├─ src/catalog-import/             # cli.ts, core/ (validate, plan, apply, report), sources/ (own.ts, own.mapping.ts)
 │  ├─ src/admin/cli.ts                # reset-password del dueño (recuperación de emergencia)
@@ -189,9 +193,14 @@ buffalo-gym/
 
 ## Esquema inicial
 
-Esta es la referencia de `0001_init.sql`, que escribe `dba` para **PostgreSQL 18**. Lo vinculante son los nombres, tipos, claves, restricciones e índices; la sintaxis exacta la ajusta `dba`.
+Esta es la referencia de `0001_init.sql`, que escribe `dba` para **PostgreSQL 18**, con lo que agregan las migraciones posteriores. Lo vinculante son los nombres, tipos, claves, restricciones e índices; la sintaxis exacta la ajusta `dba`.
 
 - Las migraciones solo agregan cambios.
+- Migraciones posteriores a `0001_init.sql`:
+
+  | Migración | Cambio | Autorización |
+  |---|---|---|
+  | `0002_invitation_code_hint.sql` | `ALTER TABLE invitations ADD COLUMN code_hint ...` (nullable, sin valor por defecto: no reescribe la tabla) | Usuario, 2026-12-06 (solo local; Neon requiere ✅producción) |
 - No hace falta ninguna extensión: `gen_random_uuid()` es nativa.
 - Se aplica **solo en local** con la ✅arquitectura. Neon requiere ✅producción.
 
@@ -233,6 +242,8 @@ CREATE TABLE legal_acceptances (
 CREATE TABLE invitations (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code_hash  bytea NOT NULL UNIQUE,                                                     -- SHA-256 de un código de 128 bits
+  code_hint  text CHECK (char_length(code_hint) BETWEEN 1 AND 8),                       -- 0002: últimos caracteres del código (hoy 4), solo para
+                                                                                        -- mostrarlo recortado al dueño; NULL en las previas a 0002
   created_by uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
   expires_at timestamptz NOT NULL,
@@ -473,6 +484,8 @@ CREATE TABLE applied_mutations (                                                
 CREATE INDEX applied_mutations_age ON applied_mutations (applied_at);
 ```
 
+`exercise_prefs` y `user_settings` llevan `deleted_at` porque es una columna común, pero **la API nunca la llena**: esas dos entidades no admiten `delete` (ADR 0006). Su id de sincronización es fijo (el ejercicio o el usuario), así que una lápida bloquearía para siempre los upserts posteriores de esa fila.
+
 ### Compartir entre personas (ADR 0009)
 
 ```sql
@@ -610,6 +623,7 @@ Detalle en el [ADR 0006](adr/0006-offline-first-y-sincronizacion.md).
 | `GET /auth/status` | público | | 200 `{setupRequired, legal:{termsVersion, privacyVersion}}` | |
 | `POST /auth/setup` | público, solo sin usuarios | `{setupCode, username, displayName, password, legal, device}` | 201 `{user, deviceId}` + cookie | `SETUP_ALREADY_DONE` 409, `SETUP_CODE_INVALID` 403, `LEGAL_ACCEPTANCE_REQUIRED` 400 |
 | `POST /auth/register` | público | `{invitationCode, username, displayName, password, legal, device}` | 201 `{user, deviceId}` + cookie | `INVITATION_INVALID` 400, `INVITATION_USED` 409, `INVITATION_EXPIRED` 410, `INVITATION_REVOKED` 410, `ACCOUNT_LIMIT_REACHED` 409, `USERNAME_TAKEN` 409, `LEGAL_ACCEPTANCE_REQUIRED` 400 |
+| `POST /auth/invitations/validate` | público. Comparte con el registro (y el resto de `/auth/*`) el cupo de 20/min por IP | `{invitationCode}` (1 a 200 caracteres; se recortan los espacios de los extremos) | 200 `{invitedBy:{displayName}, expiresAt}`. No consume la invitación | Los mismos de la invitación en el registro: `INVITATION_INVALID` 400, `INVITATION_USED` 409, `INVITATION_EXPIRED` 410, `INVITATION_REVOKED` 410; además `ACCOUNT_LIMIT_REACHED` 409 y `RATE_LIMITED` 429 |
 | `POST /auth/login` | público | `{username, password, device}` | 200 `{user, deviceId}` + cookie | `INVALID_CREDENTIALS` 401 (no distingue si la cuenta existe), `ACCOUNT_DISABLED` 403 (solo con la contraseña correcta), `DEVICE_LIMIT_REACHED` 409, `RATE_LIMITED` 429 |
 | `POST /auth/logout` | sesión | | 204. Borra la sesión, el dispositivo y la cookie | |
 | `GET /me` | sesión | | 200 `{user, deviceId, limits:{customExercises, routines, noteChars}, legal:{termsVersion, privacyVersion, pending}}` | |
@@ -640,14 +654,14 @@ Detalle en el [ADR 0006](adr/0006-offline-first-y-sincronizacion.md).
 | `DELETE /admin/users/:id` | `{password}` | 204. Solo sobre cuentas desactivadas | `ACCOUNT_NOT_DISABLED` 409, `INVALID_CREDENTIALS` 401 |
 | `POST /admin/users/:id/transfer-ownership` | `{password}` | 204 | `ACCOUNT_DISABLED` 409, `INVALID_CREDENTIALS` 401 |
 | `POST /invitations` | `{}` | 201 `{id, code, expiresAt}`. El código solo se muestra esta vez | `ACCOUNT_LIMIT_REACHED` 409, `INVITATION_LIMIT_REACHED` 409 |
-| `GET /invitations` | | 200 `[{id, createdAt, expiresAt, status, usedBy:{displayName} \| null}]` (`status`: `pending`, `used`, `expired` o `revoked`) | |
+| `GET /invitations` | | 200 `[{id, createdAt, expiresAt, status, codeHint, usedBy:{displayName} \| null}]`, de la más nueva a la más vieja. `status`: `pending`, `used`, `expired` o `revoked`. `codeHint`: los últimos 4 caracteres del código (el contrato y la columna admiten de 1 a 8), para mostrarlo recortado; `null` en las invitaciones creadas antes de la migración 0002. Nunca se devuelve el código completo | |
 | `DELETE /invitations/:id` | | 204, revoca (CA-44) | `NOT_FOUND`, `INVITATION_USED` 409 |
 
 ### Catálogo
 
-| Método y ruta | Acceso | Response |
-|---|---|---|
-| `GET /catalog` | sesión | 200 `{version, sources:[{id, name, licenseName, licenseUrl, attributionText, attributionUrl}], exercises:[CatalogExercise]}`. Lleva `ETag: "<version>"`; con un `If-None-Match` igual, responde 304. `Cache-Control: private, no-cache` |
+| Método y ruta | Acceso | Response | Errores |
+|---|---|---|---|
+| `GET /catalog` | sesión | 200 `{version, sources:[{id, name, licenseName, licenseUrl, attributionText, attributionUrl}], exercises:[CatalogExercise]}`. Lleva `ETag: "<version>"`; con un `If-None-Match` igual, responde 304. `Cache-Control: private, no-cache` | `NOT_FOUND` 404 si aún no se importó ningún catálogo (versión 0) |
 
 `CatalogExercise` = `{id, sourceId, name, nameEn?, aliases[], bodyPart, primaryMuscle, secondaryMuscles[], equipment[], trackingType, instructions[], isCore, status, replacedBy?}`. En la fase 1 no hay endpoint de imágenes.
 
@@ -661,7 +675,7 @@ Detalle en el [ADR 0006](adr/0006-offline-first-y-sincronizacion.md).
     {
       "mutationId": "uuid",
       "entity": "customExercise | exercisePref | userSettings | routine | workout | workoutExercise | workoutSet",
-      "op": "upsert | delete",
+      "op": "upsert | delete (exercisePref y userSettings: solo upsert)",
       "id": "uuid (exercisePref: exerciseId; userSettings: userId)",
       "clientUpdatedAt": "2026-12-06T21:14:03.120Z",
       "data": { "...fila completa sin userId ni seq; workoutSet.weight = {amount, unit} | null; se omite en delete": true }
@@ -685,7 +699,7 @@ Response 200:
 }
 ```
 
-`GET /sync/pull?cursor=<int>&limit=<1..1000, por defecto 500>&pending=<int>` (sesión). Response 200:
+`GET /sync/pull?cursor=<int ≥ 0, por defecto 0>&limit=<1..1000, por defecto 500>&pending=<0..100000, opcional>` (sesión). Un parámetro fuera de rango responde 400 `VALIDATION_FAILED` a toda la petición. Response 200:
 
 ```json
 {
@@ -700,9 +714,15 @@ Response 200:
 
 - Candado advisory por usuario y un savepoint por mutación. Una mutación rechazada no aborta el lote.
 - Una lápida gana a cualquier upsert posterior de la misma fila. La lápida de un padre se aplica también a sus hijos.
-- Si el `id` es de otra persona, la mutación responde `NOT_FOUND` y nada cambia (CA-06).
-- Si se reintenta una mutación ya rechazada, se repite su `rejected` con el mismo código.
-- El pull actualiza `last_pull_at` y `pending_count` del dispositivo.
+- Si el `id` es de otra persona, la mutación responde `NOT_FOUND` y nada cambia (CA-06). En `userSettings`, un `id` distinto del usuario de la sesión también responde `NOT_FOUND`.
+- **`exercisePref` y `userSettings` no se borran:** un `delete` sobre ellas se rechaza con `VALIDATION_FAILED`. «Quitar» una preferencia (o restablecer los ajustes) es un `upsert` con los valores por defecto: `{favorite:false, note:null, aliases:[]}` para `exercisePref`; `{weightUnit:"kg", theme:"dark", equipment:[], myGymEnabled:false}` para `userSettings` (ADR 0006).
+- Si se reintenta una mutación ya rechazada, se repite su `rejected` con el mismo código. Con `LIMIT_EXCEEDED`, `details` se recalcula desde la mutación reenviada.
+- Idempotencia: al empezar cada push se borran las filas de `applied_mutations` de **todos los usuarios** con más de 30 días (purga global con el índice `applied_mutations_age` y `FOR UPDATE SKIP LOCKED`).
+- El pull lee las 7 tablas en una sola transacción `REPEATABLE READ` de solo lectura (una sola instantánea) y devuelve los cambios ordenados por `seq`.
+- **Cursor mayor que la secuencia:** si `cursor` supera el último valor emitido por `change_seq` (por ejemplo, tras restaurar un respaldo), el pull lee desde 0 y devuelve el cursor correspondiente, que puede ser **menor** que el enviado. El cliente adopta siempre el `cursor` de la respuesta.
+- Sin cambios, `cursor` vuelve igual al enviado (o 0 si se reinició).
+- `catalogVersion` es el mayor id de `catalog_versions`, y **vale 0 si aún no hay catálogo**: en ese caso el cliente no descarga nada, y `GET /catalog` respondería 404.
+- El pull actualiza `last_pull_at` del dispositivo, y `pending_count` solo si llega `pending`.
 
 ### Conexiones y comparación (ADR 0009)
 
@@ -770,6 +790,12 @@ Todas las rutas requieren sesión, responden con `Cache-Control: no-store` y el 
 
 - `pnpm db:backup` corre `pg_dump -Fc` desde la imagen de Postgres 18 y deja el archivo en `backups/`, que está ignorado.
 - `pnpm db:restore <archivo>` corre `pg_restore --clean --no-owner`.
+- **Tras restaurar, la secuencia `change_seq` no debe retroceder** (hallazgo 6 de la revisión de 15b). El respaldo trae el valor que tenía la secuencia al respaldar, que puede ser menor que los cursores que ya tienen los dispositivos. Si nuevas escrituras la hacen pasar de nuevo por esos valores, un dispositivo con un cursor alto se salta esos cambios para siempre.
+  0. Detener la API mientras dura todo el procedimiento: estos pasos escriben sin el candado por usuario.
+  1. Antes de restaurar, anotar `SELECT last_value FROM change_seq;`.
+  2. Después de restaurar, `SELECT setval('change_seq', GREATEST(<valor anotado>, (SELECT last_value FROM change_seq)));`.
+  - El reinicio automático del pull (cursor mayor que la secuencia → lee desde 0) es solo una red de seguridad si se olvida el paso 2: deja de proteger en cuanto la secuencia alcanza el cursor del dispositivo.
+  - Con la secuencia hacia adelante, los dispositivos no vuelven a descargar el estado restaurado, y las filas que se perdieron con la restauración no se reenvían (ya salieron del outbox). Para que todos reciban el estado restaurado, tras el `setval` se puede tocar cada fila de las 7 tablas (`UPDATE <tabla> SET client_updated_at = client_updated_at;`) para que el trigger les dé un `seq` nuevo.
 - Se prueba una vez en local. Los respaldos contienen datos personales de terceros: nunca se versionan ni se suben a lugares públicos.
 
 ## Flujo git y CI
@@ -873,7 +899,7 @@ Los crea `devops`; hasta entonces no existe ninguno.
 ### Puntos de control humano
 
 1. **✅arquitectura** (este documento y los ADR 0001 y 0003 a 0012), que incluye el OK al esquema inicial **solo en local**.
-2. Cualquier cambio de esquema posterior al paso 14 vuelve al usuario.
+2. Cualquier cambio de esquema posterior al paso 14 vuelve al usuario. Autorizados hasta ahora: `0002_invitation_code_hint.sql` (2026-12-06).
 3. Antes de invitar a una persona real: textos de `legal` aprobados por una persona (11c).
 4. **✅producción** antes de cualquier despliegue (fuera del alcance del MVP), de la carga en Neon o de publicar instaladores.
 5. Commit, push, merge, tag y release: siempre con la confirmación del usuario.

@@ -69,6 +69,13 @@ describe('validateMutation', () => {
     expect(result.ok).toBe(true);
     expect(validateMutation(parse({ ...del, data: { cualquier: 'cosa' } })).ok).toBe(true);
   });
+
+  it('exercisePref y userSettings no se borran: quitar es un upsert con valores por defecto', () => {
+    for (const entity of ['exercisePref', 'userSettings']) {
+      const del = { mutationId: ID_3, entity, op: 'delete', id: ID_1, clientUpdatedAt: NOW };
+      expect(validateMutation(parse(del))).toMatchObject({ ok: false });
+    }
+  });
 });
 
 describe('push response', () => {
@@ -89,10 +96,11 @@ describe('pull', () => {
   it('la consulta usa cursor 0 y límite 500 por defecto, y convierte textos', () => {
     expect(pullQuerySchema.parse({})).toEqual({ cursor: 0, limit: 500 });
     expect(pullQuerySchema.parse({ cursor: '1234', limit: '1000', pending: '3' })).toEqual({ cursor: 1234, limit: 1000, pending: 3 });
+    expect(pullQuerySchema.parse({ pending: '100000' }).pending).toBe(100_000);
   });
 
   it('rechaza cursor negativo, límite fuera de 1..1000 y no enteros', () => {
-    for (const q of [{ cursor: '-1' }, { limit: '0' }, { limit: '1001' }, { cursor: '1.5' }, { pending: '-2' }, { cursor: 'abc' }]) {
+    for (const q of [{ cursor: '-1' }, { limit: '0' }, { limit: '1001' }, { cursor: '1.5' }, { pending: '-2' }, { cursor: 'abc' }, { pending: '100001' }, { pending: '2147483648' }]) {
       expect(pullQuerySchema.safeParse(q).success).toBe(false);
     }
   });
@@ -108,6 +116,12 @@ describe('pull', () => {
       catalogVersion: 1,
     };
     expect(pullResponseSchema.safeParse(response).success).toBe(true);
+  });
+
+  it('catalogVersion 0 significa que aún no hay catálogo importado; no admite negativos', () => {
+    const base = { changes: [], cursor: 0, hasMore: false };
+    expect(pullResponseSchema.safeParse({ ...base, catalogVersion: 0 }).success).toBe(true);
+    expect(pullResponseSchema.safeParse({ ...base, catalogVersion: -1 }).success).toBe(false);
   });
 
   it('un cambio vivo exige `data` válida y una lápida no', () => {

@@ -51,4 +51,13 @@ describe('administración (dueño)', () => {
     expect(invitationListResponseSchema.safeParse([item, { ...item, status: 'pending', usedBy: null }]).success).toBe(true);
     expect(invitationListResponseSchema.safeParse([{ ...item, status: 'burnt' }]).success).toBe(false);
   });
+
+  it('GET /invitations: el código va recortado (pista de pocos caracteres), nunca completo', () => {
+    const item = { id: ID_1, createdAt: NOW, expiresAt: NOW, status: 'pending', usedBy: null };
+    expect(invitationListResponseSchema.safeParse([{ ...item, codeHint: 'k3Qz' }]).success).toBe(true);
+    expect(invitationListResponseSchema.safeParse([{ ...item, codeHint: null }]).success).toBe(true);
+    expect(invitationListResponseSchema.safeParse([item]).success).toBe(true);
+    expect(invitationListResponseSchema.safeParse([{ ...item, codeHint: 'a'.repeat(22) }]).success).toBe(false);
+    expect(invitationListResponseSchema.safeParse([{ ...item, codeHint: '' }]).success).toBe(false);
+  });
 });

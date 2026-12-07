@@ -7,9 +7,11 @@ import {
   patchMeRequestSchema,
   registerRequestSchema,
   setupRequestSchema,
+  validateInvitationRequestSchema,
 } from '@app/shared';
 import { Router, type Response } from 'express';
 import type { ZodType } from 'zod';
+import { validateInvitation } from '../admin/invitations.ts';
 import { acceptLegal, changePassword, deleteOwnAccount, getMe, updateDisplayName } from './me.ts';
 import { login, registerMember, setupOwner, type AuthResult } from './accounts.ts';
 import type { AccountDeps } from './deps.ts';
@@ -53,6 +55,12 @@ export function createAuthRouter(deps: AccountDeps, limiter: RateLimiter): Route
   router.post('/auth/register', authLimit, async (req, res) => {
     const { invitationCode, ...account } = parseAccountBody(registerRequestSchema, req.body);
     sendSession(res, deps, 201, await registerMember(deps, { invitationCode, ...account }));
+  });
+
+  // Publica y con el mismo limite por IP que el registro: no sirve para probar codigos.
+  router.post('/auth/invitations/validate', authLimit, async (req, res) => {
+    const { invitationCode } = parseBody(validateInvitationRequestSchema, req.body);
+    res.json(await validateInvitation(deps, invitationCode));
   });
 
   router.post('/auth/login', authLimit, async (req, res) => {

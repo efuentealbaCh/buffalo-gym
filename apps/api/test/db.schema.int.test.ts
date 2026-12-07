@@ -203,8 +203,8 @@ async function count(tx: Tx, table: string, column: string, value: string): Prom
 
 // --- base vacia --------------------------------------------------------------
 
-describe('0001_init sobre una base vacia', () => {
-  it('crea las 22 tablas del esquema inicial y registra la migracion', async () => {
+describe('0001_init y 0002 sobre una base vacia', () => {
+  it('crea las 22 tablas del esquema inicial y registra las migraciones', async () => {
     const tables = await sql<{ table_name: string }[]>`
       SELECT table_name FROM information_schema.tables
       WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'schema_migrations'
@@ -212,8 +212,12 @@ describe('0001_init sobre una base vacia', () => {
     expect(tables.map((t) => t.table_name)).toEqual([...EXPECTED_TABLES].sort());
     expect(EXPECTED_TABLES).toHaveLength(22);
 
-    const applied = await sql<{ version: string; name: string }[]>`SELECT version, name FROM schema_migrations`;
-    expect(applied).toEqual([{ version: '0001', name: 'init' }]);
+    const applied = await sql<{ version: string; name: string }[]>`
+      SELECT version, name FROM schema_migrations ORDER BY version`;
+    expect(applied).toEqual([
+      { version: '0001', name: 'init' },
+      { version: '0002', name: 'invitation_code_hint' },
+    ]);
   });
 
   it('tiene exactamente los indices esperados (nombre y definicion)', async () => {
@@ -896,6 +900,25 @@ describe('restricciones adicionales', () => {
       await tx`
         INSERT INTO invitations (created_by, code_hash, expires_at, used_at, used_by)
         VALUES (${owner}, ${randomBytes(32)}, now() + interval '1 day', now(), ${member})`;
+    });
+  });
+
+  it('invitations: code_hint es opcional, de 1 a 8 caracteres', async () => {
+    const column = await sql<{ data_type: string; is_nullable: string; column_default: string | null }[]>`
+      SELECT data_type, is_nullable, column_default FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'invitations' AND column_name = 'code_hint'`;
+    expect(column).toEqual([{ data_type: 'text', is_nullable: 'YES', column_default: null }]);
+
+    await inTx(async (tx) => {
+      const owner = await newUser(tx, 'owner');
+      const insert = (hint: string | null) => (sp: Tx) => sp`
+        INSERT INTO invitations (created_by, code_hash, expires_at, code_hint)
+        VALUES (${owner}, ${randomBytes(32)}, now() + interval '1 day', ${hint})`;
+      await insert(null)(tx);
+      await insert('a')(tx);
+      await insert('12345678')(tx);
+      await violation(tx, CHECK, insert(''));
+      await violation(tx, CHECK, insert('123456789'));
     });
   });
 
