@@ -8,6 +8,7 @@ import {
   adminSettingsResponseSchema,
   adminUserListResponseSchema,
   authSessionResponseSchema,
+  catalogResponseSchema,
   authStatusResponseSchema,
   changePasswordRequestSchema,
   confirmPasswordRequestSchema,
@@ -63,8 +64,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
     path: string,
     schema: S | null,
     body?: Body,
+    extra: { headers?: Record<string, string>; allowNotModified?: boolean } = {},
   ): Promise<z.output<S>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = { ...extra.headers };
     const init: RequestInit = { method, credentials: 'same-origin', headers };
     // Guardia CSRF de la API (ADR 0004): todo método no seguro lleva `Content-Type: application/json`,
     // aunque no tenga cuerpo. El navegador pone `Origin` solo en las peticiones del mismo origen.
@@ -78,6 +80,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
       throw new ApiError('NETWORK', 0);
     }
 
+    if (response.status === 304 && extra.allowNotModified) return undefined as z.output<S>;
     if (!response.ok) {
       const parsed = errorResponseSchema.safeParse(await response.json().catch(() => null));
       if (!parsed.success) throw new ApiError('INTERNAL', response.status);
@@ -112,6 +115,14 @@ export function createApiClient(options: ApiClientOptions = {}) {
       get: () => request('GET', '/me', meResponseSchema),
       changePassword: (req: z.input<typeof changePasswordRequestSchema>) => request('POST', '/me/password', null, req),
       acceptLegal: (req: z.input<typeof legalAcceptRequestSchema>) => request('POST', '/me/legal/accept', null, req),
+    },
+    catalog: {
+      /** Catálogo común. Con la versión local envía `If-None-Match`: `undefined` = sin cambios (304). 404 = aún no hay catálogo. */
+      get: (knownVersion?: number) =>
+        request('GET', '/catalog', catalogResponseSchema, undefined, {
+          allowNotModified: true,
+          ...(knownVersion ? { headers: { 'If-None-Match': `"${knownVersion}"` } } : {}),
+        }) as Promise<z.output<typeof catalogResponseSchema> | undefined>,
     },
     admin: {
       users: () => request('GET', '/admin/users', adminUserListResponseSchema),

@@ -8,6 +8,7 @@ import { Notice } from '../../components/ui/Notice.tsx';
 import { Sheet } from '../../components/ui/Sheet.tsx';
 import { t } from '../../i18n/index.ts';
 import { useSession } from '../auth/session.tsx';
+import { UnitSelector } from '../user-data/UnitSelector.tsx';
 import { ThemeSelector } from '../theme/ThemeProvider.tsx';
 
 /** Cuenta y ajustes. 16a: rol, apariencia, administración, términos, privacidad y cierre de sesión; 16c agrega unidades, dispositivos, exportar y borrar. */
@@ -54,6 +55,10 @@ export function AccountPage() {
 
       <section className="card" style={{ marginTop: 'var(--s4)' }}>
         <ThemeSelector />
+      </section>
+
+      <section className="card" style={{ marginTop: 'var(--s4)' }}>
+        <UnitSelector />
       </section>
 
       <section className="card" style={{ marginTop: 'var(--s4)' }}>

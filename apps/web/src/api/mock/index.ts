@@ -18,6 +18,7 @@ import {
   setupRequestSchema,
 } from '@app/shared';
 import type { z } from 'zod';
+import { MOCK_CATALOG } from './catalog-fixture.ts';
 
 export const MOCK_SETUP_CODE = 'dev-setup-code';
 const STORAGE_KEY = 'bg.mock.db';
@@ -59,6 +60,8 @@ interface MockState {
 }
 
 export interface MockOptions {
+  /** `none` simula un servidor sin catálogo importado (404). Por defecto, la semilla `MOCK_CATALOG`. */
+  catalog?: 'seed' | 'none';
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
   now?: () => number;
 }
@@ -334,6 +337,17 @@ export function createMockApi(options: MockOptions = {}) {
     const contentType = new Headers(init?.headers).get('content-type')?.split(';')[0]?.trim().toLowerCase();
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && contentType !== 'application/json') {
       return json(ERROR_HTTP_STATUS.ORIGIN_NOT_ALLOWED, { error: { code: 'ORIGIN_NOT_ALLOWED', message: 'Mock: ORIGIN_NOT_ALLOWED' } });
+    }
+    if (method === 'GET' && path === '/catalog') {
+      try {
+        currentUser();
+      } catch {
+        return json(401, { error: { code: 'UNAUTHENTICATED', message: 'Mock: UNAUTHENTICATED' } });
+      }
+      if (options.catalog === 'none') return json(404, { error: { code: 'NOT_FOUND', message: 'Mock: no catalog' } });
+      const etag = `"${MOCK_CATALOG.version}"`;
+      if (new Headers(init?.headers).get('if-none-match') === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
+      return json(200, MOCK_CATALOG, { ETag: etag, 'Cache-Control': 'private, no-cache' });
     }
     if (!route) return json(404, { error: { code: 'NOT_FOUND', message: 'Unknown route' } });
     try {
