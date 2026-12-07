@@ -118,6 +118,8 @@ export async function deleteUser(deps: AccountDeps, ownerId: string, targetId: s
 export async function transferOwnership(deps: AccountDeps, ownerId: string, targetId: string, password: string): Promise<void> {
   await assertOwnerPassword(deps, ownerId, password);
   await deps.sql.begin(async (tx) => {
+    // Ambas filas en orden de id (el orden de candados de toda la API: users por id, luego connections).
+    await tx`SELECT id FROM users WHERE id IN (${ownerId}, ${targetId}) ORDER BY id FOR UPDATE`;
     // Bloquea primero la fila del dueno: un traspaso concurrente ya lo dejo como miembro -> FORBIDDEN, no 500.
     const [current] = await tx<{ role: 'owner' | 'member' }[]>`SELECT role FROM users WHERE id = ${ownerId} FOR UPDATE`;
     if (current?.role !== 'owner') throw new ApiError('FORBIDDEN');

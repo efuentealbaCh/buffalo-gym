@@ -16,6 +16,16 @@ interface ConnectionRow {
   peer_display_name: string;
 }
 
+/**
+ * Orden de candados de toda la API: primero las filas de `users` (por id) y despues `connections`.
+ * Desactivar, borrar cuenta y traspasar ya lo siguen (`FOR UPDATE`); aqui se toma `FOR SHARE` para
+ * esperar a esas operaciones. Devuelve cuantas de las cuentas pedidas existen y estan activas.
+ */
+async function lockActiveUsers(tx: Queryable, ids: string[]): Promise<number> {
+  const rows = await tx<{ id: string }[]>`SELECT id FROM users WHERE id = ANY(${ids}::uuid[]) AND status = 'active' ORDER BY id FOR SHARE`;
+  return rows.length;
+}
+
 const NO_SHARING: PutSharingRequest = { records: false, consistency: false, hiddenExerciseIds: [] };
 
 /** Conexiones de `userId` con su contraparte activa; con `onlyId`, una sola. Nunca devuelve las de otras personas. */
@@ -103,10 +113,11 @@ export async function listConnections(deps: AccountDeps, userId: string): Promis
 /** `POST /connections`: solicitud por nombre de usuario exacto (sin directorio). Uno mismo es VALIDATION_FAILED. */
 export async function requestConnection(deps: AccountDeps, userId: string, username: string): Promise<Connection> {
   return deps.sql.begin(async (tx) => {
-    // FOR SHARE: una desactivacion en curso termina antes de crear la conexion (o esta se crea antes y ella la borra).
-    const [target] = await tx<{ id: string }[]>`SELECT id FROM users WHERE username = ${username} AND status = 'active' FOR SHARE`;
+    const [target] = await tx<{ id: string }[]>`SELECT id FROM users WHERE username = ${username} AND status = 'active'`;
     if (!target) throw new ApiError('NOT_FOUND');
     if (target.id === userId) throw new ApiError('VALIDATION_FAILED', { details: { fieldErrors: { username: ['No puedes conectarte contigo'] } } });
+    // Una desactivacion o borrado en curso termina antes de crear la conexion (o esta se crea antes y la operacion la borra).
+    if ((await lockActiveUsers(tx, [userId, target.id])) !== 2) throw new ApiError('NOT_FOUND');
     const { userA, userB } = orderPair(userId, target.id);
     const [created] = await tx<{ id: string }[]>`
       INSERT INTO connections (user_a, user_b, requested_by, status, created_at)
@@ -128,8 +139,8 @@ export async function acceptConnection(deps: AccountDeps, userId: string, id: st
       SELECT user_a, user_b FROM connections
       WHERE id = ${id} AND status = 'pending' AND requested_by <> ${userId} AND (user_a = ${userId} OR user_b = ${userId})`;
     if (!pending) throw new ApiError('NOT_FOUND');
-    // Mismo orden de candados en toda la API (por id); una desactivacion simultanea espera o gana.
-    await tx`SELECT id FROM users WHERE id IN (${pending.user_a}, ${pending.user_b}) ORDER BY id FOR SHARE`;
+    // Primero users (por id), luego la conexion; una desactivacion o borrado simultaneo espera o gana.
+    await lockActiveUsers(tx, [pending.user_a, pending.user_b]);
     const [accepted] = await tx<{ requested_by: string }[]>`
       UPDATE connections c SET status = 'active', accepted_at = ${deps.now()}
       WHERE c.id = ${id} AND c.status = 'pending' AND c.requested_by <> ${userId}
@@ -172,8 +183,10 @@ export async function endConnection(deps: AccountDeps, userId: string, id: strin
 }
 
 /**
- * `PUT /connections/:id/sharing`: reemplaza el estado completo de lo que YO concedo (CA-54). El candado
- * `FOR NO KEY UPDATE` sobre la conexion serializa dos PUT del mismo par y hace esperar a una revocacion simultanea (el DELETE lo necesita), sin bloquear las FK de los permisos.
+ * `PUT /connections/:id/sharing`: reemplaza el estado completo de lo que YO concedo (CA-54). Primero se leen
+ * los dos usuarios del par sin candado, se bloquean con `FOR SHARE` (por id: esperan a una desactivacion o
+ * borrado de cuenta) y despues la conexion con `FOR NO KEY UPDATE`, que serializa dos PUT del mismo par y
+ * hace esperar a una revocacion simultanea (el DELETE lo necesita) sin bloquear las FK de los permisos.
  */
 export async function putSharing(
   deps: AccountDeps,
@@ -183,6 +196,10 @@ export async function putSharing(
 ): Promise<{ mine: PutSharingRequest }> {
   const next: PutSharingRequest = { ...request, hiddenExerciseIds: [...new Set(request.hiddenExerciseIds.map((x) => x.toLowerCase()))] };
   return deps.sql.begin(async (tx) => {
+    const [pair] = await tx<{ user_a: string; user_b: string }[]>`
+      SELECT user_a, user_b FROM connections WHERE id = ${id} AND (user_a = ${userId} OR user_b = ${userId})`;
+    if (!pair) throw new ApiError('NOT_FOUND');
+    await lockActiveUsers(tx, [pair.user_a, pair.user_b]);
     const [conn] = await tx<{ id: string; user_a: string; user_b: string }[]>`
       SELECT c.id, c.user_a, c.user_b FROM connections c
       WHERE c.id = ${id} AND c.status = 'active' AND (c.user_a = ${userId} OR c.user_b = ${userId})

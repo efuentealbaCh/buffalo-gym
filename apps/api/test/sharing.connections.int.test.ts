@@ -360,9 +360,11 @@ describe('PUT sharing: concurrencia e identificadores', () => {
     expect(second.body).toEqual(first.body);
     expect(await app.sql`SELECT 1 FROM share_hidden_exercises`).toHaveLength(1);
     expect(await app.sql`SELECT 1 FROM share_events WHERE event = 'exercise_hidden'`).toHaveLength(1);
-    // quitarlo con la forma en mayusculas tambien funciona
+    // volver a mostrarlo (lista vacia) borra la fila y deja el evento
     const shown = await a.request('PUT', `/connections/${id}/sharing`, { body: { records: true, consistency: false, hiddenExerciseIds: [] } });
     expect(shown.body.mine.hiddenExerciseIds).toEqual([]);
+    expect(await app.sql`SELECT 1 FROM share_hidden_exercises`).toHaveLength(0);
+    expect(await app.sql`SELECT 1 FROM share_events WHERE event = 'exercise_shown' AND exercise_id = ${catalog.bench}`).toHaveLength(1);
   });
 });
 
@@ -410,6 +412,49 @@ describe('carreras con la desactivacion de una cuenta', () => {
     await hold.commit();
     expect((await pending).status).toBe(404);
     expect(await app.sql`SELECT 1 FROM connections WHERE status = 'active'`).toHaveLength(0);
+  });
+});
+
+describe('carreras de candados: users antes que connections', () => {
+  it('cambiar permisos mientras la otra parte se desactiva espera y termina en NOT_FOUND', async () => {
+    const id = await connect(a, b, 'ana');
+    const hold = await holdDeactivation(bId);
+    const pending = a.request('PUT', `/connections/${id}/sharing`, { body: { records: true, consistency: false, hiddenExerciseIds: [] } });
+    await waitForBlockedQuery();
+    await hold.commit();
+    expect((await pending).status).toBe(404);
+    expect(await app.sql`SELECT 1 FROM share_grants`).toHaveLength(0);
+  });
+
+  it('pedir una conexion mientras quien pide se desactiva espera y termina en NOT_FOUND', async () => {
+    const hold = await holdDeactivation(bId);
+    const pending = b.post('/connections', { username: 'carla' });
+    await waitForBlockedQuery();
+    await hold.commit();
+    expect((await pending).status).toBe(404);
+    expect(await app.sql`SELECT 1 FROM connections`).toHaveLength(0);
+  });
+
+  it('aceptar y borrar la propia cuenta a la vez nunca dan 500 ni dejan conexiones', async () => {
+    for (let i = 0; i < 6; i++) {
+      const member = await memberClient(app, a, `temp${i}`, `Temp ${i}`);
+      const memberId = await userIdOf(member);
+      const id = (await a.post('/connections', { username: `temp${i}` })).body.connection.id as string;
+      const [accept, del] = await Promise.all([member.post(`/connections/${id}/accept`), member.delete('/me', { password: PASSWORD })]);
+      expect([200, 404]).toContain(accept.status);
+      expect(del.status).toBe(204);
+      expect(await app.sql`SELECT 1 FROM connections WHERE user_a = ${memberId} OR user_b = ${memberId}`).toHaveLength(0);
+    }
+  });
+
+  it('aceptar y traspasar el rol de dueno a la vez nunca dan 500', async () => {
+    const id = (await b.post('/connections', { username: 'carla' })).body.connection.id as string;
+    const [accept, transfer] = await Promise.all([
+      c.post(`/connections/${id}/accept`),
+      a.post(`/admin/users/${bId}/transfer-ownership`, { password: PASSWORD }),
+    ]);
+    expect([200, 404]).toContain(accept.status);
+    expect(transfer.status).toBe(204);
   });
 });
 

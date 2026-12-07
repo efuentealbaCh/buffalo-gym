@@ -76,6 +76,8 @@ export async function deleteOwnAccount(deps: AccountDeps, session: SessionContex
   const user = await loadUser(deps, session.userId);
   if (!(await verifyPassword(user.password_hash, password))) throw new ApiError('INVALID_CREDENTIALS');
   await deps.sql.begin(async (tx) => {
+    // Orden de candados: users antes que connections (igual que desactivar/borrar desde administracion).
+    await tx`SELECT id FROM users WHERE id = ${user.id} FOR UPDATE`;
     if (user.role === 'owner') {
       const [counted] = await tx<{ others: number }[]>`SELECT count(*)::int AS others FROM users WHERE id <> ${user.id}`;
       if ((counted?.others ?? 0) > 0) throw new ApiError('OWNER_TRANSFER_REQUIRED');
