@@ -97,14 +97,20 @@ describe('POST /auth/invitations/validate', () => {
 });
 
 describe('GET /invitations: codigo recortado', () => {
-  it('cumple el contrato y nunca expone el codigo completo', async () => {
+  it('cumple el contrato, nunca expone el codigo completo y las nuevas traen los ultimos 4 caracteres', async () => {
     await boot();
+    // Una invitacion previa a la migracion 0002: sin pista.
+    await app.sql`INSERT INTO invitations (created_by, code_hash, expires_at)
+      SELECT id, convert_to('previa-sin-pista', 'UTF8'), now() + interval '3 days' FROM users LIMIT 1`;
     const { code } = await newInvitation(owner);
     const res = await owner.get('/invitations');
     const list = invitationListResponseSchema.parse(res.body);
-    expect(list).toHaveLength(1);
+    expect(list).toHaveLength(2);
     expect(JSON.stringify(res.body)).not.toContain(code);
-    const hint = list[0]?.codeHint;
-    if (hint) expect(code.endsWith(hint) && hint.length <= 8).toBe(true);
+    const hints = list.map((item) => item.codeHint ?? null);
+    expect(hints.filter((hint) => hint === null)).toHaveLength(1);
+    expect(hints).toContain(code.slice(-4));
+    expect(code.slice(-4)).toHaveLength(4);
+    expect(await app.sql`SELECT code_hint FROM invitations WHERE code_hash = convert_to('previa-sin-pista', 'UTF8')`).toEqual([{ code_hint: null }]);
   });
 });

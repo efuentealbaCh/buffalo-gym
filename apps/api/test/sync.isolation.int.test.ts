@@ -205,3 +205,128 @@ describe('borrar la cuenta (I-1, CA-37)', () => {
     expect(await snapshotOfA()).toBe(before);
   });
 });
+
+/** Espera a que alguna consulta quede bloqueada esperando un candado (la de A, tras la insercion sin confirmar de B). */
+async function waitForBlockedWriter(): Promise<void> {
+  for (let i = 0; i < 200; i++) {
+    const [row] = await app.sql<{ n: number }[]>`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`;
+    if ((row?.n ?? 0) > 0) return;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  throw new Error('el push de A nunca quedo esperando a B');
+}
+
+describe('I-3 bajo concurrencia: dos personas toman el MISMO id a la vez', () => {
+  const BTIME = '2026-12-06T09:00:00.000Z';
+
+  /**
+   * B inserta la fila `x` y mantiene su transaccion abierta; A empuja el mismo `x` (mas nuevo), de modo que su
+   * lectura previa no ve nada y su upsert espera a B. Al confirmar B, el upsert de A cae en `DO UPDATE`: sin
+   * `WHERE user_id = A` pisaria la fila de B. Debe responder NOT_FOUND y dejar la fila tal como la dejo B.
+   */
+  async function race(table: string, insertB: (tx: any, x: string) => Promise<unknown>, mutationA: (x: string) => ReturnType<typeof upsert>): Promise<void> {
+    const x = uuid();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let inserted!: (before: string) => void;
+    const ready = new Promise<string>((resolve) => (inserted = resolve));
+    const holder = app.sql.begin(async (tx) => {
+      await insertB(tx, x);
+      const [row] = await tx.unsafe(`SELECT to_jsonb(t)::text AS j FROM ${table} t WHERE id = '${x}'`);
+      inserted(row?.j as string);
+      await gate;
+    });
+    const before = await ready;
+    const pending = pushOk(a, [mutationA(x)]);
+    await waitForBlockedWriter();
+    release();
+    await holder;
+    expect((await pending)[0]).toMatchObject({ status: 'rejected', code: 'NOT_FOUND' });
+    const rows = await app.sql.unsafe(`SELECT to_jsonb(t)::text AS j FROM ${table} t WHERE id = '${x}'`);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.j).toBe(before);
+    expect(JSON.parse(before).user_id).toBe(bId);
+  }
+
+  it('customExercise', () =>
+    race(
+      'custom_exercises',
+      (tx, x) => tx`INSERT INTO custom_exercises (id, user_id, name, body_part, primary_muscle, equipment, tracking_type, client_updated_at)
+                    VALUES (${x}, ${bId}, 'Ejercicio de B', 'back', 'lats', ARRAY['dumbbell'], 'weight_reps', ${BTIME})`,
+      (x) => upsert('customExercise', x, customExerciseData(x, { name: 'Pisado por A' }), LATER),
+    ));
+
+  it('routine', () =>
+    race(
+      'routines',
+      (tx, x) => tx`INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${x}, ${bId}, 'Rutina de B', ${BTIME})`,
+      (x) => upsert('routine', x, routineData(x, [], { name: 'Pisada por A' }), LATER),
+    ));
+
+  it('workout', () =>
+    race(
+      'workouts',
+      (tx, x) => tx`INSERT INTO workouts (id, user_id, started_at, status, notes, client_updated_at)
+                    VALUES (${x}, ${bId}, ${BTIME}, 'active', 'sesion de B', ${BTIME})`,
+      (x) => upsert('workout', x, workoutData(x, { notes: 'pisada por A' }), LATER),
+    ));
+
+  it('workoutExercise', async () => {
+    const [bw] = [uuid()];
+    await pushOk(b, [upsert('workout', bw, workoutData(bw), BTIME)]);
+    await race(
+      'workout_exercises',
+      (tx, x) => tx`INSERT INTO workout_exercises (id, user_id, workout_id, position, exercise_id, exercise_source, exercise_name, tracking_type, client_updated_at)
+                    VALUES (${x}, ${bId}, ${bw}, 0, ${catalog.bench}, 'catalog', 'Ejercicio de B', 'weight_reps', ${BTIME})`,
+      (x) => upsert('workoutExercise', x, workoutExerciseData(x, ids.workout, catalog.bench, { exerciseName: 'Pisado por A' }), LATER),
+    );
+  });
+
+  it('workoutSet', async () => {
+    const [bw, bwe] = [uuid(), uuid()];
+    await pushOk(b, [
+      upsert('workout', bw, workoutData(bw), BTIME),
+      upsert('workoutExercise', bwe, workoutExerciseData(bwe, bw, catalog.bench), BTIME),
+    ]);
+    await race(
+      'workout_sets',
+      (tx, x) => tx`INSERT INTO workout_sets (id, user_id, workout_exercise_id, position, is_warmup, reps, client_updated_at)
+                    VALUES (${x}, ${bId}, ${bwe}, 0, false, 7, ${BTIME})`,
+      (x) => upsert('workoutSet', x, workoutSetData(x, ids.workoutExercise, { reps: 99 }), LATER),
+    );
+  });
+});
+
+describe('un pull intercalado en medio de un push', () => {
+  it('no ve el lote a medias y, al confirmarse, el mismo cursor recibe lo aplicado sin saltarse nada', async () => {
+    const before = await pull(a, 'cursor=0&limit=1000');
+    const [x, y] = [uuid(), uuid()];
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let held!: () => void;
+    const ready = new Promise<void>((resolve) => (held = resolve));
+    // B retiene (sin confirmar) la fila `y`: el push de A aplica `x` y queda esperando en `y`, a mitad de lote.
+    const holder = app.sql.begin(async (tx) => {
+      await tx`INSERT INTO custom_exercises (id, user_id, name, body_part, primary_muscle, equipment, tracking_type, client_updated_at)
+               VALUES (${y}, ${bId}, 'Ejercicio de B', 'back', 'lats', ARRAY['dumbbell'], 'weight_reps', '2026-12-06T09:00:00.000Z')`;
+      held();
+      await gate;
+    });
+    await ready;
+    const batch = pushOk(a, [upsert('customExercise', x, customExerciseData(x)), upsert('customExercise', y, customExerciseData(y), LATER)]);
+    await waitForBlockedWriter();
+
+    const during = await pull(a, `cursor=${before.cursor}&limit=1000`);
+    expect(during.changes).toEqual([]);
+    expect(during.cursor).toBe(before.cursor);
+
+    release();
+    await holder;
+    expect((await batch).map((r) => r.status)).toEqual(['applied', 'rejected']);
+
+    const after = await pull(a, `cursor=${during.cursor}&limit=1000`);
+    expect(after.changes.map((c) => c.id)).toEqual([x]);
+    expect(after.changes[0]?.seq).toBeGreaterThan(before.cursor);
+    expect(after.cursor).toBe(after.changes[0]?.seq);
+  });
+});

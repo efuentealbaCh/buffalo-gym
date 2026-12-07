@@ -109,13 +109,14 @@ describe('GET /sync/pull: cursor y paginacion', () => {
     expect(afterEdit.changes[0]?.seq).toBeGreaterThan(firstSeq);
   });
 
-  it('valida la consulta: limit fuera de 1..1000, cursor negativo o no numerico', async () => {
-    for (const q of ['limit=0', 'limit=1001', 'cursor=-1', 'cursor=abc', 'pending=-1']) {
+  it('valida la consulta: limit fuera de 1..1000, cursor negativo o no numerico, pending fuera de 0..100000', async () => {
+    for (const q of ['limit=0', 'limit=1001', 'cursor=-1', 'cursor=abc', 'pending=-1', 'pending=100001', 'pending=2147483648', 'pending=99999999999999']) {
       const res = await owner.get(`/sync/pull?${q}`);
       expect(res.status, q).toBe(400);
       expect(res.body.error.code).toBe('VALIDATION_FAILED');
     }
     expect((await owner.get('/sync/pull?limit=1000')).status).toBe(200);
+    expect((await owner.get('/sync/pull?pending=100000')).status).toBe(200);
   });
 
   it('un cursor mayor que la secuencia del servidor (por ejemplo tras restaurar un respaldo) devuelve todo y lo corrige', async () => {

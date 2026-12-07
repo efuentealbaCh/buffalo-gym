@@ -152,7 +152,7 @@ describe('DELETE /devices/:id (RD-02)', () => {
 });
 
 describe('DEVICE_LIMIT_REACHED al ingresar con el tope de dispositivos', () => {
-  it('con todos con sesion, el ingreso numero 11 es 409 y quitar uno desde Mis dispositivos lo libera', async () => {
+  it('con deviceLimit 2 y ambos con sesion, el ingreso del tercero es 409 y quitar uno desde Mis dispositivos lo libera', async () => {
     await app.close();
     app = await startApp(await freshDb(pg), { deviceLimit: 2 });
     owner = await ownerClient(app);
@@ -160,6 +160,9 @@ describe('DEVICE_LIMIT_REACHED al ingresar con el tope de dispositivos', () => {
     const blocked = await new Client(app).login('dueno', undefined, { ...DEVICE, formFactor: 'desktop' });
     expect(blocked.status).toBe(409);
     expect(blocked.body.error.code).toBe('DEVICE_LIMIT_REACHED');
+    // El rechazo no deja rastro: siguen exactamente los 2 dispositivos del tope y ninguna sesion del tercero.
+    expect(await app.sql`SELECT 1 FROM devices`).toHaveLength(2);
+    expect(await app.sql`SELECT 1 FROM auth_sessions`).toHaveLength(2);
     expect((await owner.delete(`/devices/${deviceId}`)).status).toBe(204);
     expect((await new Client(app).login('dueno', undefined, { ...DEVICE, formFactor: 'desktop' })).status).toBe(200);
   });

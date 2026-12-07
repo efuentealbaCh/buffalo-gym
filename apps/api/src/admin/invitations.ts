@@ -6,6 +6,8 @@ import type { AccountDeps } from '../auth/deps.ts';
 import { ApiError } from '../auth/errors.ts';
 
 const DAY_MS = 86_400_000;
+/** Ultimos caracteres del codigo que se guardan para reconocerlo en la lista (nunca el codigo completo). */
+const CODE_HINT_CHARS = 4;
 
 type InvitationStatus = 'pending' | 'used' | 'expired' | 'revoked';
 
@@ -35,8 +37,8 @@ export async function createInvitation(deps: AccountDeps, ownerId: string): Prom
     await assertAccountCapacity(tx);
     if ((await countPendingInvitations(tx, now)) >= deps.config.limits.pendingInvitations) throw new ApiError('INVITATION_LIMIT_REACHED');
     const [row] = await tx<{ id: string }[]>`
-      INSERT INTO invitations (code_hash, created_by, created_at, expires_at)
-      VALUES (${sha256(code)}, ${ownerId}, ${now}, ${expiresAt}) RETURNING id`;
+      INSERT INTO invitations (code_hash, code_hint, created_by, created_at, expires_at)
+      VALUES (${sha256(code)}, ${code.slice(-CODE_HINT_CHARS)}, ${ownerId}, ${now}, ${expiresAt}) RETURNING id`;
     return (row as { id: string }).id;
   });
   return { id: id as string, code, expiresAt: expiresAt.toISOString() };
@@ -45,9 +47,9 @@ export async function createInvitation(deps: AccountDeps, ownerId: string): Prom
 export async function listInvitations(deps: AccountDeps) {
   const now = deps.now();
   const rows = await deps.sql<
-    { id: string; created_at: Date; expires_at: Date; used_at: Date | null; revoked_at: Date | null; used_by_name: string | null }[]
+    { id: string; code_hint: string | null; created_at: Date; expires_at: Date; used_at: Date | null; revoked_at: Date | null; used_by_name: string | null }[]
   >`
-    SELECT i.id, i.created_at, i.expires_at, i.used_at, i.revoked_at, u.display_name AS used_by_name
+    SELECT i.id, i.code_hint, i.created_at, i.expires_at, i.used_at, i.revoked_at, u.display_name AS used_by_name
     FROM invitations i LEFT JOIN users u ON u.id = i.used_by
     ORDER BY i.created_at DESC`;
   return rows.map((row) => ({
@@ -55,8 +57,8 @@ export async function listInvitations(deps: AccountDeps) {
     createdAt: row.created_at.toISOString(),
     expiresAt: row.expires_at.toISOString(),
     status: statusOf(row, now),
-    // Pendiente de dba: la base solo guarda el SHA-256 del codigo; la pista exige una columna nueva.
-    codeHint: null,
+    // Las invitaciones previas a la migracion 0002 no tienen pista.
+    codeHint: row.code_hint,
     usedBy: row.used_by_name === null ? null : { displayName: row.used_by_name },
   }));
 }

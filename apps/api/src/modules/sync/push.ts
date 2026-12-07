@@ -51,6 +51,17 @@ async function record(tx: Queryable, userId: string, mutationId: string, status:
     ON CONFLICT (user_id, mutation_id) DO NOTHING`;
 }
 
+/**
+ * Purga global (no solo del que empuja) por antiguedad, con el indice `applied_mutations_age`. `SKIP LOCKED`
+ * evita esperar o chocar (deadlock) con otro push que purga las mismas filas al mismo tiempo.
+ */
+async function purgeAppliedMutations(tx: Queryable, now: Date): Promise<void> {
+  const cutoff = new Date(now.getTime() - IDEMPOTENCY_DAYS * DAY_MS);
+  await tx`
+    DELETE FROM applied_mutations WHERE ctid IN (
+      SELECT ctid FROM applied_mutations WHERE applied_at < ${cutoff} FOR UPDATE SKIP LOCKED)`;
+}
+
 function rejected(mutationId: string, code: SyncRejectCode, details?: Record<string, unknown>): MutationResult {
   return { mutationId, status: 'rejected', code, ...(details ? { details } : {}) };
 }
@@ -104,7 +115,7 @@ export async function pushMutations(deps: AccountDeps, session: SessionContext, 
   const { userId } = session;
   const response = await deps.sql.begin(async (tx) => {
     await lockUserSync(tx, userId);
-    await tx`DELETE FROM applied_mutations WHERE user_id = ${userId} AND applied_at < ${new Date(now.getTime() - IDEMPOTENCY_DAYS * DAY_MS)}`;
+    await purgeAppliedMutations(tx, now);
 
     const ids = [...new Set(request.mutations.map((m) => m.mutationId))];
     const known = ids.length === 0 ? [] : await tx<{ mutation_id: string; status: Seen['status']; code: string | null }[]>`

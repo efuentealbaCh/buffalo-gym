@@ -1,6 +1,6 @@
 import { pullResponseSchema, pushResponseSchema } from '@app/shared';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Client, freshDb, ownerClient, startApp, startPostgres, stopPostgres, type PgHarness, type TestApp } from './auth.helpers.ts';
+import { Client, freshDb, memberClient, ownerClient, startApp, startPostgres, stopPostgres, type PgHarness, type TestApp } from './auth.helpers.ts';
 import {
   customExerciseData,
   pull,
@@ -111,6 +111,24 @@ describe('idempotencia y reintentos (CA-27)', () => {
     expect(await app.sql`SELECT 1 FROM custom_exercises`).toHaveLength(1);
     expect(await app.sql`SELECT 1 FROM routines`).toHaveLength(1);
     expect(await pullAll(owner)).toHaveLength(2);
+  });
+
+  it('cada push purga las marcas de idempotencia de TODAS las personas con mas de 30 dias, y solo esas', async () => {
+    const member = await memberClient(app, owner);
+    const memberId = (await member.get('/me')).body.user.id as string;
+    const day = 86_400_000;
+    const mark = (user: string, id: string, ageDays: number) =>
+      app.sql`INSERT INTO applied_mutations (user_id, mutation_id, status, applied_at)
+              VALUES (${user}, ${id}, 'applied', ${new Date(NOW.getTime() - ageDays * day)})`;
+    const [oldOwn, oldOther, freshOther, edge] = [uuid(), uuid(), uuid(), uuid()];
+    await mark(userId, oldOwn, 31);
+    await mark(memberId, oldOther, 45);
+    await mark(memberId, freshOther, 29);
+    await mark(memberId, edge, 30); // justo en el limite: aun no es mas vieja que 30 dias
+    // Empuja SOLO el dueno, con un lote vacio: la purga no depende de que haya mutaciones.
+    await pushOk(owner, []);
+    const left = (await app.sql<{ mutation_id: string }[]>`SELECT mutation_id FROM applied_mutations`).map((r) => r.mutation_id);
+    expect(left.sort()).toEqual([freshOther, edge].sort());
   });
 
   it('el mismo mutationId dos veces en un lote: la segunda es duplicate', async () => {
@@ -280,16 +298,26 @@ describe('lapidas (borrado) y cascada', () => {
     expect((await pushOk(owner, [remove('customExercise', uuid())]))[0]).toMatchObject({ status: 'rejected', code: 'NOT_FOUND' });
   });
 
-  it('borrar un ejercicio propio libera su lugar en el limite y exercisePref tambien se borra', async () => {
+  it('exercisePref no se borra: delete es VALIDATION_FAILED y no bloquea el resto del lote', async () => {
     const [c, w] = [uuid(), uuid()];
-    await pushOk(owner, [
-      upsert('customExercise', c, customExerciseData(c)),
-      upsert('exercisePref', c, { exerciseId: c, exerciseSource: 'custom', favorite: true, note: null, aliases: [] }),
+    const pref = { exerciseId: c, exerciseSource: 'custom', favorite: true, note: 'Agarre', aliases: ['remo'] };
+    await pushOk(owner, [upsert('customExercise', c, customExerciseData(c)), upsert('exercisePref', c, pref)]);
+    const del = remove('exercisePref', c);
+    const results = await pushOk(owner, [
+      remove('exercisePref', catalog.bench), // tampoco existe: igual es un rechazo de contrato, no NOT_FOUND
+      del,
       upsert('workout', w, workoutData(w)),
     ]);
-    expect(statuses(await pushOk(owner, [remove('exercisePref', c)]))).toEqual(['applied']);
-    const page = (await pullAll(owner)).find((ch) => ch.entity === 'exercisePref');
-    expect(page).toMatchObject({ id: c, deleted: true });
+    expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected', 'applied']);
+    expect(results.slice(0, 2).map((r) => r.code)).toEqual(['VALIDATION_FAILED', 'VALIDATION_FAILED']);
+    // La fila sigue viva y sin lapida; el rechazo repetido es idempotente.
+    expect(await app.sql`SELECT 1 FROM exercise_prefs WHERE exercise_id = ${c} AND deleted_at IS NULL`).toHaveLength(1);
+    expect((await pushOk(owner, [del]))[0]).toMatchObject({ status: 'rejected', code: 'VALIDATION_FAILED' });
+    expect((await pullAll(owner)).filter((ch) => ch.entity === 'exercisePref')).toMatchObject([{ id: c, deleted: false }]);
+    // «Quitar» la preferencia es un upsert con valores por defecto.
+    const reset = { exerciseId: c, exerciseSource: 'custom', favorite: false, note: null, aliases: [] };
+    expect(statuses(await pushOk(owner, [upsert('exercisePref', c, reset)]))).toEqual(['applied']);
+    expect((await pullAll(owner)).find((ch) => ch.entity === 'exercisePref')?.data).toMatchObject(reset);
   });
 
   it('las lapidas no se purgan: un cursor 0 siempre las recibe', async () => {
