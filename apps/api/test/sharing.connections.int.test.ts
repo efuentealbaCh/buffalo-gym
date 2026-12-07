@@ -18,6 +18,7 @@ import {
   type PgHarness,
   type TestApp,
 } from './auth.helpers.ts';
+import { hashPassword } from '../src/auth/passwords.ts';
 import { connect, NOW, RATE_OFF, share, userIdOf } from './sharing.helpers.ts';
 import { seedCatalog, uuid, type SeededCatalog } from './sync.helpers.ts';
 
@@ -414,15 +415,19 @@ async function deactivationInFlight(userId: string) {
   };
 }
 
-/** Un miembro nuevo cuyo id es mayor que el del dueno (orden de candados conocido en el traspaso). */
+/** El mayor uuid v4 posible: mayor que el id de cualquier dueno (orden de candados conocido en el traspaso). */
+const MAX_UUID = 'ffffffff-ffff-4fff-bfff-ffffffffffff';
+
+/** Un miembro con id `MAX_UUID`, creado por SQL con clave real, que entra por la API. */
 async function memberAfterOwner(): Promise<{ client: Client; id: string; username: string }> {
-  for (let i = 0; i < 50; i++) {
-    const username = `mayor${i}`;
-    const client = await memberClient(app, a, username, `Mayor ${i}`);
-    const id = await userIdOf(client);
-    if (id > aId) return { client, id, username };
-  }
-  throw new Error('no se obtuvo un id mayor que el del dueno');
+  const username = 'mayor';
+  await app.sql`
+    INSERT INTO users (id, username, display_name, password_hash, role, adult_declared_at)
+    VALUES (${MAX_UUID}, ${username}, 'Mayor', ${await hashPassword(PASSWORD)}, 'member', now())`;
+  const client = new Client(app);
+  const login = await client.login(username);
+  expect(login.status).toBe(200);
+  return { client, id: MAX_UUID, username };
 }
 
 describe('carreras con la desactivacion real de una cuenta', () => {
