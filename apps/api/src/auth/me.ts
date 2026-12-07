@@ -1,6 +1,6 @@
 import { CURRENT_LEGAL_VERSIONS, type MeResponse } from '@app/shared';
 import type { AccountDeps } from './deps.ts';
-import { endConnections } from '../admin/connections.ts';
+import { endConnections, lockAccountTermination } from '../admin/connections.ts';
 import { toUser, type UserRow } from './accounts.ts';
 import { ApiError } from './errors.ts';
 import { hashPassword, verifyPassword } from './passwords.ts';
@@ -76,7 +76,11 @@ export async function deleteOwnAccount(deps: AccountDeps, session: SessionContex
   const user = await loadUser(deps, session.userId);
   if (!(await verifyPassword(user.password_hash, password))) throw new ApiError('INVALID_CREDENTIALS');
   await deps.sql.begin(async (tx) => {
-    if (user.role === 'owner') {
+    // Orden de candados (admin/connections.ts): advisory de terminacion, la propia fila y luego conexiones.
+    await lockAccountTermination(tx);
+    // El rol se lee con la fila bloqueada: un traspaso que termino mientras se verificaba la clave cuenta.
+    const [locked] = await tx<{ role: 'owner' | 'member' }[]>`SELECT role FROM users WHERE id = ${user.id} FOR UPDATE`;
+    if (locked?.role === 'owner') {
       const [counted] = await tx<{ others: number }[]>`SELECT count(*)::int AS others FROM users WHERE id <> ${user.id}`;
       if ((counted?.others ?? 0) > 0) throw new ApiError('OWNER_TRANSFER_REQUIRED');
     }

@@ -29,6 +29,8 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
   ACCOUNT_NOT_DISABLED: 'Para borrar una cuenta, primero hay que desactivarla.',
   DEVICE_LIMIT_REACHED: 'Esta cuenta ya tiene el máximo de dispositivos. Quita uno en Mis dispositivos.',
   LEGAL_VERSION_MISMATCH: 'Los términos cambiaron mientras los leías. Revísalos y acéptalos de nuevo.',
+  CONNECTION_EXISTS: 'Ya tienes una conexión con esa persona.',
+  EXERCISE_NOT_FOUND: 'Ese ejercicio ya no está en el catálogo.',
   OWNER_TRANSFER_REQUIRED: 'Antes de borrar tu cuenta, traspasa el rol de dueño.',
 };
 

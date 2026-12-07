@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { lockAccountTermination } from '../src/admin/connections.ts';
 import {
   Client,
   PASSWORD,
@@ -314,6 +315,40 @@ describe('traspaso de propiedad (CA-45)', () => {
     expect(results.map((r) => r.status).sort()).toEqual([204, 403]);
     expect(results.find((r) => r.status === 403)?.body.error.code).toBe('FORBIDDEN');
     expect(await app.sql`SELECT 1 FROM users WHERE role = 'owner'`).toHaveLength(1);
+  });
+
+  it('si recibe el rol mientras borra su cuenta, DELETE /me usa el rol vigente: 409 y nunca queda sin dueno', async () => {
+    // Se retiene el candado de terminacion de cuentas: el traspaso llega primero y queda en cola; el
+    // borrado lee la cuenta (aun miembro) y verifica la clave antes de quedar en cola detras de el.
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let locked!: () => void;
+    const hasLock = new Promise<void>((resolve) => (locked = resolve));
+    const holder = app.sql.begin(async (tx) => {
+      await lockAccountTermination(tx);
+      locked();
+      await released;
+    });
+    await hasLock;
+    const waitingFor = async (n: number) => {
+      const deadline = Date.now() + 8000;
+      while (Date.now() < deadline) {
+        if (((await app.sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock'`)[0]?.n as number) >= n) return;
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      throw new Error(`no quedaron ${n} peticiones esperando`);
+    };
+    const transfer = owner.post(`/admin/users/${anaId}/transfer-ownership`, { password: PASSWORD });
+    await waitingFor(1);
+    const deleting = ana.delete('/me', { password: PASSWORD });
+    await waitingFor(2);
+    release();
+    await holder;
+    expect((await transfer).status).toBe(204);
+    const res = await deleting;
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('OWNER_TRANSFER_REQUIRED');
+    expect((await app.sql`SELECT username FROM users WHERE role = 'owner'`).map((r) => r.username)).toEqual(['ana']);
   });
 
   it('traspasarse a si mismo es 403 FORBIDDEN', async () => {

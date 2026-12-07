@@ -7,6 +7,7 @@ import { displayNameSchema, isoDateSchema, isoDateTimeSchema, usernameSchema, uu
 export const MAX_HIDDEN_EXERCISES = 300;
 export const SHARE_CATEGORIES = ['records', 'consistency'] as const;
 export const shareCategorySchema = z.enum(SHARE_CATEGORIES);
+export type ShareCategory = z.infer<typeof shareCategorySchema>;
 
 export const connectionStatusSchema = z.enum(['pending_incoming', 'pending_outgoing', 'active']);
 
