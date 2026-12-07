@@ -1,0 +1,151 @@
+import { Minus, Plus } from 'lucide-react';
+import { useId, useState } from 'react';
+import { formatWeight, parseWeightInput, toNanoKg, type Weight, type WeightUnit } from '@app/shared';
+import { ErrorText } from '../../components/ui/Field.tsx';
+import { t } from '../../i18n/index.ts';
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+function Stepper({ id, label, value, error, errorText, onText, onBlur, onStep }: { id: string; label: string; value: string; error: boolean; errorText: string; onText: (text: string) => void; onBlur: () => void; onStep: (delta: 1 | -1) => void }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="stepper">
+        <button type="button" className="ib" aria-label={`${t('session.field.decrease')}: ${label}`} onClick={() => onStep(-1)}>
+          <Minus aria-hidden="true" />
+        </button>
+        <input id={id} className="in" inputMode="decimal" autoComplete="off" value={value} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-err` : undefined} onChange={(e) => onText(e.target.value)} onBlur={onBlur} />
+        <button type="button" className="ib" aria-label={`${t('session.field.increase')}: ${label}`} onClick={() => onStep(1)}>
+          <Plus aria-hidden="true" />
+        </button>
+      </div>
+      {error ? <ErrorText id={`${id}-err`}>{errorText}</ErrorText> : null}
+    </div>
+  );
+}
+
+/**
+ * Peso de una serie en la unidad elegida (CA-60 a CA-66). Mostrar un peso guardado en la otra unidad no lo
+ * modifica: solo se guarda lo que la persona edita (CA-62, CA-64).
+ */
+export function WeightInput({ value, unit, step, onCommit }: { value: Weight | null; unit: WeightUnit; step: number; onCommit: (weight: Weight | null) => void }) {
+  const id = useId();
+  const display = value ? formatWeight(toNanoKg(value), unit) : '';
+  const [draft, setDraft] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const text = draft ?? display;
+
+  function commit(raw: string) {
+    if (raw === display) {
+      setDraft(null);
+      setInvalid(false);
+      return;
+    }
+    if (raw.trim() === '') {
+      setDraft(null);
+      setInvalid(false);
+      onCommit(null);
+      return;
+    }
+    const parsed = parseWeightInput(raw, unit);
+    if (!parsed.ok) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    setDraft(null);
+    onCommit(parsed.weight);
+  }
+
+  function stepBy(delta: 1 | -1) {
+    const current = parseWeightInput(text, unit);
+    const base = current.ok ? current.weight.amount : text.trim() === '' ? 0 : Number.NaN;
+    if (Number.isNaN(base)) return;
+    const next = parseWeightInput(String(round2(base + delta * step)), unit);
+    if (!next.ok) return; // por debajo de 0 o sobre el tope: no cambia
+    setInvalid(false);
+    setDraft(null);
+    onCommit(next.weight);
+  }
+
+  return <Stepper id={id} label={t('session.field.weight', { unit })} value={text} error={invalid} errorText={t('session.error.invalidNumber')} onText={setDraft} onBlur={() => draft !== null && commit(draft)} onStep={stepBy} />;
+}
+
+/** Entero acotado (repeticiones, segundos). Vacío = sin valor; no numérico o fuera de rango = error y no se guarda. */
+export function IntInput({ label, value, max, onCommit, step = 1 }: { label: string; value: number | null; max: number; onCommit: (value: number | null) => void; step?: number }) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const display = value === null ? '' : String(value);
+  const text = draft ?? display;
+
+  function commit(raw: string) {
+    if (raw === display) {
+      setDraft(null);
+      setInvalid(false);
+      return;
+    }
+    if (raw.trim() === '') {
+      setDraft(null);
+      onCommit(null);
+      return;
+    }
+    const n = /^\d+$/u.test(raw.trim()) ? Number(raw) : Number.NaN;
+    if (Number.isNaN(n) || n > max) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    setDraft(null);
+    onCommit(n);
+  }
+
+  function stepBy(delta: 1 | -1) {
+    const base = /^\d+$/u.test(text.trim()) ? Number(text) : text.trim() === '' ? 0 : Number.NaN;
+    if (Number.isNaN(base)) return;
+    const next = Math.min(max, Math.max(0, base + delta * step));
+    setInvalid(false);
+    setDraft(null);
+    onCommit(next);
+  }
+
+  return <Stepper id={id} label={label} value={text} error={invalid} errorText={t('session.error.invalidValue')} onText={setDraft} onBlur={() => draft !== null && commit(draft)} onStep={stepBy} />;
+}
+
+/** Metros con hasta 2 decimales, coma o punto. */
+export function DistanceInput({ value, onCommit }: { value: number | null; onCommit: (value: number | null) => void }) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const display = value === null ? '' : String(value).replace('.', ',');
+  const text = draft ?? display;
+
+  function commit(raw: string) {
+    if (raw === display) {
+      setDraft(null);
+      return;
+    }
+    if (raw.trim() === '') {
+      setDraft(null);
+      onCommit(null);
+      return;
+    }
+    const match = /^(\d+)(?:[.,](\d{1,2}))?$/u.exec(raw.trim());
+    const n = match ? Number(`${match[1] ?? '0'}.${match[2] ?? '0'}`) : Number.NaN;
+    if (Number.isNaN(n) || n > 1_000_000) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    setDraft(null);
+    onCommit(n);
+  }
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{t('session.field.distance')}</label>
+      <input id={id} className="in" inputMode="decimal" autoComplete="off" value={text} aria-invalid={invalid ? true : undefined} aria-describedby={invalid ? `${id}-err` : undefined} onChange={(e) => setDraft(e.target.value)} onBlur={() => draft !== null && commit(draft)} />
+      {invalid ? <ErrorText id={`${id}-err`}>{t('session.error.invalidValue')}</ErrorText> : null}
+    </div>
+  );
+}

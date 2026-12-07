@@ -188,3 +188,23 @@ describe('API simulada (contrato de docs/architecture.md)', () => {
     await api.me.acceptLegal({ termsVersion: '1.0-borrador', privacyVersion: '1.0-borrador' });
   });
 });
+
+describe('catálogo simulado (GET /catalog)', () => {
+  it('exige sesión, entrega la semilla con ETag y responde 304 con la versión conocida', async () => {
+    const { api } = await ownerSession();
+    const catalog = await api.catalog.get();
+    expect(catalog?.version).toBe(1);
+    expect(catalog?.exercises.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(catalog?.exercises.map((e) => e.bodyPart)).size).toBe(8);
+    expect(await api.catalog.get(1)).toBeUndefined();
+  });
+
+  it('sin sesión responde UNAUTHENTICATED y sin catálogo importado, NOT_FOUND', async () => {
+    const anon = createApiClient({ fetch: createMockApi().fetch });
+    expect(await codeError(anon.catalog.get())).toBe('UNAUTHENTICATED');
+    const mock = createMockApi({ catalog: 'none' });
+    const api = createApiClient({ fetch: mock.fetch });
+    await api.auth.setup({ setupCode: MOCK_SETUP_CODE, username: 'dueno', displayName: 'Dueño', password: 'clave-larga-1', legal: LEGAL, device: DEVICE });
+    expect(await codeError(api.catalog.get())).toBe('NOT_FOUND');
+  });
+});
