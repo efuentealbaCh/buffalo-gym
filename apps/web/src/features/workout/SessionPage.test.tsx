@@ -60,7 +60,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     const done = await screen.findAllByRole('button', { name: 'Serie hecha' });
     fireEvent.click(done[0] as HTMLElement);
-    expect(await screen.findByRole('button', { name: 'Hecha', exact: true })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Hecha' })).toBeTruthy();
     const rest = await screen.findByRole('region', { name: 'Descanso' });
     expect(within(rest).getByRole('timer').textContent).toMatch(/^1:(\d\d)$|^0:\d\d$/u);
     fireEvent.click(within(rest).getByRole('button', { name: 'Saltar descanso' }));
@@ -118,7 +118,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
     await renderApp('/', mock.fetch);
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     fireEvent.click((await screen.findAllByRole('button', { name: 'Serie hecha' }))[0] as HTMLElement);
-    await screen.findByRole('button', { name: 'Hecha', exact: true });
+    await screen.findByRole('button', { name: 'Hecha' });
     fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Resumen de la sesión' })).toBeTruthy();
     expect(screen.getByText('480 kg movidos')).toBeTruthy();
@@ -159,13 +159,13 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
     const first = await renderApp('/', mock.fetch);
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     fireEvent.click((await screen.findAllByRole('button', { name: 'Serie hecha' }))[0] as HTMLElement);
-    await screen.findByRole('button', { name: 'Hecha', exact: true });
+    await screen.findByRole('button', { name: 'Hecha' });
     first.unmount();
     cleanup();
     await renderApp('/', mock.fetch);
     expect(await screen.findByText('Sesión en curso: Empuje A')).toBeTruthy();
     fireEvent.click(screen.getByRole('link', { name: 'Continuar' }));
-    expect(await screen.findByRole('button', { name: 'Hecha', exact: true })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Hecha' })).toBeTruthy();
   });
 });
 
