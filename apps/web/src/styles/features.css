@@ -62,3 +62,35 @@
 .stat b { display: block; font: 800 34px/1 var(--display); font-variant-numeric: tabular-nums; }
 .stat span { color: var(--muted); font-size: 13px; }
 .num-in { font-variant-numeric: tabular-nums; }
+
+/* Estado de sincronización (16c) */
+.sync-region { position: sticky; top: 0; z-index: 34; }
+.sync-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: 6px 20px; min-height: 32px; font-size: 13px; font-weight: 600; background: var(--surface); color: var(--muted); border-bottom: 1px solid var(--line); }
+.sync-bar[data-status='offline'] { background: var(--warn-bg); color: var(--warn); }
+.sync-bar[data-status='error'], .sync-bar[data-status='expired'] { background: var(--danger-bg); color: var(--text); }
+.sync-action, .sync-link { color: inherit; font: inherit; font-weight: 700; text-decoration: underline; background: none; border: 0; padding: 10px 4px; min-height: 44px; cursor: pointer; }
+.sync-region .notice { margin: 0; border-radius: 0; }
+.spin-icon { animation: bg-spin 1s linear infinite; }
+@keyframes bg-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin-icon { animation: none; } }
+
+/* Dispositivos */
+.device-card .device-title { display: inline-flex; align-items: center; gap: var(--s2); }
+.device-card p { margin-top: 2px; }
+.device-card .notice { margin-top: var(--s2); }
+
+/* Instalación */
+.steps { counter-reset: step; list-style: none; padding: 0; display: grid; gap: var(--s3); }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: var(--s3); align-items: start; }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-fill); color: var(--on-accent-fill); font: 700 16px var(--display); }
+.inline-icon { display: inline-block; vertical-align: text-bottom; }
+.install-banner { display: grid; grid-template-columns: 24px 1fr auto; gap: var(--s3); align-items: center; margin-bottom: var(--s4); }
+.install-banner p { margin: 0; }
+
+/* Historial */
+.set-list { margin-top: var(--s2); }
+.set-list li { padding: 10px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.set-list li:first-child { border-top: 0; }
+
+.danger-row b, .danger-row > svg { color: var(--danger); }
+.menu-row[aria-disabled='true'] { opacity: 0.6; cursor: not-allowed; }

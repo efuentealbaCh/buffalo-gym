@@ -50,7 +50,7 @@ export function useTheme(): ThemeContextValue {
 const LABELS = { dark: 'account.theme.dark', light: 'account.theme.light', system: 'account.theme.system' } as const;
 
 /** Selector de tres opciones: radios nativos (flechas y Tab gratis) con aspecto de segmentado. */
-export function ThemeSelector() {
+export function ThemeSelector({ onSelect }: { onSelect?: (pref: ThemePref) => void } = {}) {
   const { pref, setPref } = useTheme();
   return (
     <fieldset className="seg-group">
@@ -63,7 +63,10 @@ export function ThemeSelector() {
               name="theme"
               value={value}
               checked={pref === value}
-              onChange={() => setPref(value)}
+              onChange={() => {
+                setPref(value);
+                onSelect?.(value);
+              }}
             />
             <span>{t(LABELS[value])}</span>
           </label>

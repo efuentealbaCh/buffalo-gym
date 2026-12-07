@@ -79,11 +79,62 @@ describe('cliente de API', () => {
     expect(formatWait(5400)).toBe('2 horas');
   });
 
-  it('validar la invitación antes de registrar aún no tiene ruta publicada: no llama a la red', async () => {
-    const fetchMock = vi.fn();
+  it('valida la invitación con POST /auth/invitations/validate, sin consumirla', async () => {
+    const fetchMock = vi.fn(async () => json(200, { invitedBy: { displayName: 'Ana' }, expiresAt: '2026-12-14T10:00:00.000Z' }));
     const api = createApiClient({ fetch: fetchMock });
-    await expect(api.invitations.validate('i_abc')).resolves.toEqual({ available: false });
-    expect(fetchMock).not.toHaveBeenCalled();
+    await expect(api.invitations.validate('bg-abc')).resolves.toEqual({ invitedBy: { displayName: 'Ana' }, expiresAt: '2026-12-14T10:00:00.000Z' });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/auth/invitations/validate');
+    expect(JSON.parse(init.body as string)).toEqual({ invitationCode: 'bg-abc' });
+  });
+
+  it('el pull manda cursor, límite y pendientes en la query y valida la respuesta', async () => {
+    const fetchMock = vi.fn(async () => json(200, { changes: [], cursor: 0, hasMore: false, catalogVersion: 0 }));
+    const api = createApiClient({ fetch: fetchMock });
+    await api.sync.pull({ cursor: 12, limit: 500, pending: 3 });
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('/api/sync/pull?cursor=12&limit=500&pending=3');
+    await api.sync.pull({ cursor: 0 });
+    expect((fetchMock.mock.calls[1] as unknown as [string])[0]).toBe('/api/sync/pull?cursor=0');
+  });
+
+  it('el push envía las mutaciones y entiende rechazos con código', async () => {
+    const id = '0b0f3a3e-5f4b-4a7e-9d51-1f3c2b7c9a10';
+    const fetchMock = vi.fn(async () => json(200, { results: [{ mutationId: id, status: 'rejected', code: 'LIMIT_EXCEEDED', details: { limit: 'routines', max: 100 } }] }));
+    const api = createApiClient({ fetch: fetchMock });
+    const result = await api.sync.push({ mutations: [{ mutationId: id, entity: 'routine', op: 'delete', id, clientUpdatedAt: '2026-12-07T10:00:00.000Z' }] });
+    expect(result.results[0]).toMatchObject({ status: 'rejected', code: 'LIMIT_EXCEEDED' });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/sync/push');
+    expect(init.method).toBe('POST');
+  });
+
+  it('pasa la señal de cancelación al fetch (timeout del motor)', async () => {
+    const fetchMock = vi.fn(async () => json(200, { results: [] }));
+    const api = createApiClient({ fetch: fetchMock });
+    const controller = new AbortController();
+    await api.sync.push({ mutations: [] }, controller.signal);
+    expect((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].signal).toBe(controller.signal);
+  });
+
+  it('dispositivos: lista, corrige y quita', async () => {
+    const device = { id: DEVICE, name: 'Android', formFactor: 'phone', os: 'android', osMajor: 15, appMode: 'browser', userCorrected: false, lastSeenAt: '2026-12-07T10:00:00.000Z', lastPushAt: null, lastPullAt: null, pendingCount: 0, hasSession: true, current: true };
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => (init?.method === 'DELETE' ? new Response(null, { status: 204 }) : init?.method === 'PATCH' ? json(200, { device }) : json(200, [device])));
+    const api = createApiClient({ fetch: fetchMock as unknown as typeof fetch });
+    expect(await api.devices.list()).toHaveLength(1);
+    expect((await api.devices.patch(DEVICE, { name: 'Mi cel' })).device.id).toBe(DEVICE);
+    await expect(api.devices.remove(DEVICE)).resolves.toBeUndefined();
+    expect(fetchMock.mock.calls.map((c) => `${(c[1] as RequestInit | undefined)?.method ?? 'GET'} ${c[0]}`)).toEqual([`GET /api/devices`, `PATCH /api/devices/${DEVICE}`, `DELETE /api/devices/${DEVICE}`]);
+  });
+
+  it('borrar la cuenta manda la contraseña en un DELETE /me con JSON', async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    const api = createApiClient({ fetch: fetchMock });
+    await api.me.delete({ password: 'clave-larga-1' });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/me');
+    expect(init.method).toBe('DELETE');
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json');
+    expect(JSON.parse(init.body as string)).toEqual({ password: 'clave-larga-1' });
   });
 
   it('avisa onUnauthenticated en un 401 UNAUTHENTICATED', async () => {

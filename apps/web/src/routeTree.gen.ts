@@ -14,8 +14,7 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as CambiarClaveRouteImport } from './routes/cambiar-clave'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
-import { Route as AppCuentaRouteImport } from './routes/_app/cuenta'
-import { Route as AppProgresoRouteImport } from './routes/_app/progreso'
+import { Route as AppInstalarRouteImport } from './routes/_app/instalar'
 import { Route as AppSesionRouteImport } from './routes/_app/sesion'
 import { Route as AuthIngresarRouteImport } from './routes/_auth/ingresar'
 import { Route as AuthPrimerAccesoRouteImport } from './routes/_auth/primer-acceso'
@@ -23,11 +22,15 @@ import { Route as AuthRegistroRouteImport } from './routes/_auth/registro'
 import { Route as LegalAceptarRouteImport } from './routes/legal.aceptar'
 import { Route as LegalPrivacidadRouteImport } from './routes/legal.privacidad'
 import { Route as LegalTerminosRouteImport } from './routes/legal.terminos'
+import { Route as AppCuentaIndexRouteImport } from './routes/_app/cuenta.index'
+import { Route as AppCuentaDispositivosRouteImport } from './routes/_app/cuenta.dispositivos'
 import { Route as AppEjerciciosIndexRouteImport } from './routes/_app/ejercicios.index'
 import { Route as AppEjerciciosExerciseIdRouteImport } from './routes/_app/ejercicios.$exerciseId'
+import { Route as AppProgresoIndexRouteImport } from './routes/_app/progreso.index'
 import { Route as AppRutinasIndexRouteImport } from './routes/_app/rutinas.index'
 import { Route as AppRutinasRoutineIdRouteImport } from './routes/_app/rutinas.$routineId'
 import { Route as AppRutinasNuevaRouteImport } from './routes/_app/rutinas.nueva'
+import { Route as AppProgresoSesionWorkoutIdRouteImport } from './routes/_app/progreso.sesion.$workoutId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -52,14 +55,9 @@ const AppAdminRoute = AppAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCuentaRoute = AppCuentaRouteImport.update({
-  id: '/cuenta',
-  path: '/cuenta',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProgresoRoute = AppProgresoRouteImport.update({
-  id: '/progreso',
-  path: '/progreso',
+const AppInstalarRoute = AppInstalarRouteImport.update({
+  id: '/instalar',
+  path: '/instalar',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSesionRoute = AppSesionRouteImport.update({
@@ -97,6 +95,16 @@ const LegalTerminosRoute = LegalTerminosRouteImport.update({
   path: '/legal/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppCuentaIndexRoute = AppCuentaIndexRouteImport.update({
+  id: '/cuenta/',
+  path: '/cuenta/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCuentaDispositivosRoute = AppCuentaDispositivosRouteImport.update({
+  id: '/cuenta/dispositivos',
+  path: '/cuenta/dispositivos',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEjerciciosIndexRoute = AppEjerciciosIndexRouteImport.update({
   id: '/ejercicios/',
   path: '/ejercicios/',
@@ -105,6 +113,11 @@ const AppEjerciciosIndexRoute = AppEjerciciosIndexRouteImport.update({
 const AppEjerciciosExerciseIdRoute = AppEjerciciosExerciseIdRouteImport.update({
   id: '/ejercicios/$exerciseId',
   path: '/ejercicios/$exerciseId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgresoIndexRoute = AppProgresoIndexRouteImport.update({
+  id: '/progreso/',
+  path: '/progreso/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppRutinasIndexRoute = AppRutinasIndexRouteImport.update({
@@ -122,13 +135,18 @@ const AppRutinasNuevaRoute = AppRutinasNuevaRouteImport.update({
   path: '/rutinas/nueva',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProgresoSesionWorkoutIdRoute =
+  AppProgresoSesionWorkoutIdRouteImport.update({
+    id: '/progreso/sesion/$workoutId',
+    path: '/progreso/sesion/$workoutId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/cambiar-clave': typeof CambiarClaveRoute
   '/admin': typeof AppAdminRoute
-  '/cuenta': typeof AppCuentaRoute
-  '/progreso': typeof AppProgresoRoute
+  '/instalar': typeof AppInstalarRoute
   '/sesion': typeof AppSesionRoute
   '/ingresar': typeof AuthIngresarRoute
   '/primer-acceso': typeof AuthPrimerAccesoRoute
@@ -136,18 +154,21 @@ export interface FileRoutesByFullPath {
   '/legal/aceptar': typeof LegalAceptarRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
+  '/cuenta/dispositivos': typeof AppCuentaDispositivosRoute
   '/ejercicios/$exerciseId': typeof AppEjerciciosExerciseIdRoute
   '/rutinas/$routineId': typeof AppRutinasRoutineIdRoute
   '/rutinas/nueva': typeof AppRutinasNuevaRoute
+  '/cuenta/': typeof AppCuentaIndexRoute
   '/ejercicios/': typeof AppEjerciciosIndexRoute
+  '/progreso/': typeof AppProgresoIndexRoute
   '/rutinas/': typeof AppRutinasIndexRoute
+  '/progreso/sesion/$workoutId': typeof AppProgresoSesionWorkoutIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/cambiar-clave': typeof CambiarClaveRoute
   '/admin': typeof AppAdminRoute
-  '/cuenta': typeof AppCuentaRoute
-  '/progreso': typeof AppProgresoRoute
+  '/instalar': typeof AppInstalarRoute
   '/sesion': typeof AppSesionRoute
   '/ingresar': typeof AuthIngresarRoute
   '/primer-acceso': typeof AuthPrimerAccesoRoute
@@ -155,11 +176,15 @@ export interface FileRoutesByTo {
   '/legal/aceptar': typeof LegalAceptarRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
+  '/cuenta/dispositivos': typeof AppCuentaDispositivosRoute
   '/ejercicios/$exerciseId': typeof AppEjerciciosExerciseIdRoute
   '/rutinas/$routineId': typeof AppRutinasRoutineIdRoute
   '/rutinas/nueva': typeof AppRutinasNuevaRoute
+  '/cuenta': typeof AppCuentaIndexRoute
   '/ejercicios': typeof AppEjerciciosIndexRoute
+  '/progreso': typeof AppProgresoIndexRoute
   '/rutinas': typeof AppRutinasIndexRoute
+  '/progreso/sesion/$workoutId': typeof AppProgresoSesionWorkoutIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -167,8 +192,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/cambiar-clave': typeof CambiarClaveRoute
   '/_app/admin': typeof AppAdminRoute
-  '/_app/cuenta': typeof AppCuentaRoute
-  '/_app/progreso': typeof AppProgresoRoute
+  '/_app/instalar': typeof AppInstalarRoute
   '/_app/sesion': typeof AppSesionRoute
   '/_auth/ingresar': typeof AuthIngresarRoute
   '/_auth/primer-acceso': typeof AuthPrimerAccesoRoute
@@ -177,11 +201,15 @@ export interface FileRoutesById {
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/cuenta/dispositivos': typeof AppCuentaDispositivosRoute
   '/_app/ejercicios/$exerciseId': typeof AppEjerciciosExerciseIdRoute
   '/_app/rutinas/$routineId': typeof AppRutinasRoutineIdRoute
   '/_app/rutinas/nueva': typeof AppRutinasNuevaRoute
+  '/_app/cuenta/': typeof AppCuentaIndexRoute
   '/_app/ejercicios/': typeof AppEjerciciosIndexRoute
+  '/_app/progreso/': typeof AppProgresoIndexRoute
   '/_app/rutinas/': typeof AppRutinasIndexRoute
+  '/_app/progreso/sesion/$workoutId': typeof AppProgresoSesionWorkoutIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -189,8 +217,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cambiar-clave'
     | '/admin'
-    | '/cuenta'
-    | '/progreso'
+    | '/instalar'
     | '/sesion'
     | '/ingresar'
     | '/primer-acceso'
@@ -198,18 +225,21 @@ export interface FileRouteTypes {
     | '/legal/aceptar'
     | '/legal/privacidad'
     | '/legal/terminos'
+    | '/cuenta/dispositivos'
     | '/ejercicios/$exerciseId'
     | '/rutinas/$routineId'
     | '/rutinas/nueva'
+    | '/cuenta/'
     | '/ejercicios/'
+    | '/progreso/'
     | '/rutinas/'
+    | '/progreso/sesion/$workoutId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/cambiar-clave'
     | '/admin'
-    | '/cuenta'
-    | '/progreso'
+    | '/instalar'
     | '/sesion'
     | '/ingresar'
     | '/primer-acceso'
@@ -217,19 +247,22 @@ export interface FileRouteTypes {
     | '/legal/aceptar'
     | '/legal/privacidad'
     | '/legal/terminos'
+    | '/cuenta/dispositivos'
     | '/ejercicios/$exerciseId'
     | '/rutinas/$routineId'
     | '/rutinas/nueva'
+    | '/cuenta'
     | '/ejercicios'
+    | '/progreso'
     | '/rutinas'
+    | '/progreso/sesion/$workoutId'
   id:
     | '__root__'
     | '/_app'
     | '/_auth'
     | '/cambiar-clave'
     | '/_app/admin'
-    | '/_app/cuenta'
-    | '/_app/progreso'
+    | '/_app/instalar'
     | '/_app/sesion'
     | '/_auth/ingresar'
     | '/_auth/primer-acceso'
@@ -238,11 +271,15 @@ export interface FileRouteTypes {
     | '/legal/privacidad'
     | '/legal/terminos'
     | '/_app/'
+    | '/_app/cuenta/dispositivos'
     | '/_app/ejercicios/$exerciseId'
     | '/_app/rutinas/$routineId'
     | '/_app/rutinas/nueva'
+    | '/_app/cuenta/'
     | '/_app/ejercicios/'
+    | '/_app/progreso/'
     | '/_app/rutinas/'
+    | '/_app/progreso/sesion/$workoutId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -291,18 +328,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/cuenta': {
-      id: '/_app/cuenta'
-      path: '/cuenta'
-      fullPath: '/cuenta'
-      preLoaderRoute: typeof AppCuentaRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/progreso': {
-      id: '/_app/progreso'
-      path: '/progreso'
-      fullPath: '/progreso'
-      preLoaderRoute: typeof AppProgresoRouteImport
+    '/_app/instalar': {
+      id: '/_app/instalar'
+      path: '/instalar'
+      fullPath: '/instalar'
+      preLoaderRoute: typeof AppInstalarRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/sesion': {
@@ -354,6 +384,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalTerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/cuenta/': {
+      id: '/_app/cuenta/'
+      path: '/cuenta'
+      fullPath: '/cuenta/'
+      preLoaderRoute: typeof AppCuentaIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/cuenta/dispositivos': {
+      id: '/_app/cuenta/dispositivos'
+      path: '/cuenta/dispositivos'
+      fullPath: '/cuenta/dispositivos'
+      preLoaderRoute: typeof AppCuentaDispositivosRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/ejercicios/': {
       id: '/_app/ejercicios/'
       path: '/ejercicios'
@@ -366,6 +410,13 @@ declare module '@tanstack/react-router' {
       path: '/ejercicios/$exerciseId'
       fullPath: '/ejercicios/$exerciseId'
       preLoaderRoute: typeof AppEjerciciosExerciseIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/progreso/': {
+      id: '/_app/progreso/'
+      path: '/progreso'
+      fullPath: '/progreso/'
+      preLoaderRoute: typeof AppProgresoIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/rutinas/': {
@@ -389,33 +440,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRutinasNuevaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/progreso/sesion/$workoutId': {
+      id: '/_app/progreso/sesion/$workoutId'
+      path: '/progreso/sesion/$workoutId'
+      fullPath: '/progreso/sesion/$workoutId'
+      preLoaderRoute: typeof AppProgresoSesionWorkoutIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
-  AppCuentaRoute: typeof AppCuentaRoute
-  AppProgresoRoute: typeof AppProgresoRoute
+  AppInstalarRoute: typeof AppInstalarRoute
   AppSesionRoute: typeof AppSesionRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppCuentaDispositivosRoute: typeof AppCuentaDispositivosRoute
   AppEjerciciosExerciseIdRoute: typeof AppEjerciciosExerciseIdRoute
   AppRutinasRoutineIdRoute: typeof AppRutinasRoutineIdRoute
   AppRutinasNuevaRoute: typeof AppRutinasNuevaRoute
+  AppCuentaIndexRoute: typeof AppCuentaIndexRoute
   AppEjerciciosIndexRoute: typeof AppEjerciciosIndexRoute
+  AppProgresoIndexRoute: typeof AppProgresoIndexRoute
   AppRutinasIndexRoute: typeof AppRutinasIndexRoute
+  AppProgresoSesionWorkoutIdRoute: typeof AppProgresoSesionWorkoutIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
-  AppCuentaRoute: AppCuentaRoute,
-  AppProgresoRoute: AppProgresoRoute,
+  AppInstalarRoute: AppInstalarRoute,
   AppSesionRoute: AppSesionRoute,
   AppIndexRoute: AppIndexRoute,
+  AppCuentaDispositivosRoute: AppCuentaDispositivosRoute,
   AppEjerciciosExerciseIdRoute: AppEjerciciosExerciseIdRoute,
   AppRutinasRoutineIdRoute: AppRutinasRoutineIdRoute,
   AppRutinasNuevaRoute: AppRutinasNuevaRoute,
+  AppCuentaIndexRoute: AppCuentaIndexRoute,
   AppEjerciciosIndexRoute: AppEjerciciosIndexRoute,
+  AppProgresoIndexRoute: AppProgresoIndexRoute,
   AppRutinasIndexRoute: AppRutinasIndexRoute,
+  AppProgresoSesionWorkoutIdRoute: AppProgresoSesionWorkoutIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

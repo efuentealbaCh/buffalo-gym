@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { type FormEvent, type ReactNode, useEffect, useId, useState } from 'react';
+import { type FormEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { CURRENT_LEGAL_VERSIONS } from '@app/shared';
 import { ApiError } from '../../api/client.ts';
@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { PasswordField, TextField } from '../../components/ui/Field.tsx';
 import { Notice } from '../../components/ui/Notice.tsx';
+import { formatDate } from '../../i18n/format.ts';
 import { type MessageKey, t } from '../../i18n/index.ts';
 import { linkify } from '../../i18n/rich.tsx';
 import { useOnline } from '../../pwa/online.ts';
@@ -46,6 +47,8 @@ export function AccountForm({ mode, initialCode = '' }: { mode: Mode; initialCod
   const [inviteFailure, setInviteFailure] = useState<'invalid' | 'used' | 'expired' | 'revoked' | 'cap' | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [invite, setInvite] = useState<{ state: 'checking' } | { state: 'valid'; from: string; until: string } | null>(null);
+  const checked = useRef({ code: '', request: 0 });
   const [versions, setVersions] = useState<{ termsVersion: string; privacyVersion: string }>({
     termsVersion: CURRENT_LEGAL_VERSIONS.terms,
     privacyVersion: CURRENT_LEGAL_VERSIONS.privacy,
@@ -61,6 +64,35 @@ export function AccountForm({ mode, initialCode = '' }: { mode: Mode; initialCod
       alive = false;
     };
   }, [api]);
+
+  /** Revisa la invitación sin consumirla (`POST /auth/invitations/validate`); solo con conexión. */
+  const checkInvite = useCallback(
+    async (rawCode: string) => {
+      const code = rawCode.trim();
+      if (mode !== 'invite' || !code || !online || checked.current.code === code) return;
+      checked.current = { code, request: checked.current.request + 1 };
+      const request = checked.current.request;
+      setInvite({ state: 'checking' });
+      setInviteFailure(null);
+      try {
+        const result = await api.invitations.validate(code);
+        if (checked.current.request !== request) return;
+        setInvite({ state: 'valid', from: result.invitedBy.displayName, until: result.expiresAt });
+      } catch (error) {
+        if (checked.current.request !== request) return;
+        setInvite(null);
+        const failure = error instanceof ApiError ? INVITE_FAILURES[error.code] : undefined;
+        // Un fallo de red o un 429 no dicen nada de la invitación: se revisa de nuevo al enviar.
+        if (failure) setInviteFailure(failure);
+        else checked.current = { ...checked.current, code: '' };
+      }
+    },
+    [api, mode, online],
+  );
+
+  useEffect(() => {
+    void checkInvite(initialCode);
+  }, [checkInvite, initialCode]);
 
   const set = <K extends keyof AccountDraft>(key: K, value: AccountDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
@@ -144,6 +176,18 @@ export function AccountForm({ mode, initialCode = '' }: { mode: Mode; initialCod
         </>
       ) : null}
 
+      {invite?.state === 'checking' ? (
+        <p className="muted" role="status">
+          {t('auth.register.checking')}
+        </p>
+      ) : null}
+      {invite?.state === 'valid' ? (
+        <section className="card" aria-label={t('auth.invite.from', { nombre: invite.from })}>
+          <b>{t('auth.invite.from', { nombre: invite.from })}</b>
+          <p className="muted sm">{t('auth.invite.valid', { fecha: formatDate(invite.until) })}</p>
+        </section>
+      ) : null}
+
       {banner ? <Notice tone="danger">{banner}</Notice> : null}
 
       <form onSubmit={onSubmit} noValidate>
@@ -153,6 +197,7 @@ export function AccountForm({ mode, initialCode = '' }: { mode: Mode; initialCod
           label={t(mode === 'invite' ? 'auth.field.invitationCode' : 'auth.field.setupCode')}
           value={draft.code}
           onChange={(e) => set('code', e.target.value)}
+          onBlur={(e) => void checkInvite(e.target.value)}
           error={errors.code}
           autoComplete="off"
           autoCapitalize="none"

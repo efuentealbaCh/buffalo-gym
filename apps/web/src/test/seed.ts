@@ -2,7 +2,7 @@ import { createApiClient } from '../api/client.ts';
 import { MOCK_SETUP_CODE, createMockApi } from '../api/mock/index.ts';
 import { openCatalogDb } from '../local-db/catalog-db.ts';
 
-const DEVICE = { formFactor: 'phone', os: 'android', appMode: 'browser' } as const;
+const DEVICE = { name: 'Android', formFactor: 'phone', os: 'android', appMode: 'browser' } as const;
 const LEGAL = { acceptTerms: true, acceptPrivacy: true, adult: true, termsVersion: '1.0-borrador', privacyVersion: '1.0-borrador' } as const;
 
 /** Dueño con sesión sobre la API simulada (con o sin catálogo importado). */

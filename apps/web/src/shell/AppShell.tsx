@@ -1,6 +1,7 @@
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { Dumbbell, Home, ListChecks, TrendingUp } from 'lucide-react';
 import { t } from '../i18n/index.ts';
+import { SyncStatusBar } from '../features/sync-status/SyncStatusBar.tsx';
 import { UpdateBanner } from '../pwa/UpdateBanner.tsx';
 
 const TABS = [
@@ -31,6 +32,7 @@ export function AppShell() {
       )}
       <div className="app-content">
         <UpdateBanner />
+        <SyncStatusBar />
         <main id="main" className="app-main">
           <Outlet />
         </main>

@@ -10,6 +10,15 @@ import {
   authSessionResponseSchema,
   catalogResponseSchema,
   authStatusResponseSchema,
+  deleteAccountRequestSchema,
+  deviceListResponseSchema,
+  patchDeviceResponseSchema,
+  pullResponseSchema,
+  pushResponseSchema,
+  sharingLogResponseSchema,
+  validateInvitationResponseSchema,
+  type PatchDeviceRequest,
+  type PushRequest,
   changePasswordRequestSchema,
   confirmPasswordRequestSchema,
   createInvitationResponseSchema,
@@ -64,7 +73,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
     path: string,
     schema: S | null,
     body?: Body,
-    extra: { headers?: Record<string, string>; allowNotModified?: boolean } = {},
+    extra: { headers?: Record<string, string>; allowNotModified?: boolean; signal?: AbortSignal | undefined } = {},
   ): Promise<z.output<S>> {
     const headers: Record<string, string> = { ...extra.headers };
     const init: RequestInit = { method, credentials: 'same-origin', headers };
@@ -72,6 +81,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
     // aunque no tenga cuerpo. El navegador pone `Origin` solo en las peticiones del mismo origen.
     if (!SAFE_METHODS.has(method) || body !== undefined) headers['Content-Type'] = 'application/json';
     if (body !== undefined) init.body = JSON.stringify(body);
+    if (extra.signal) init.signal = extra.signal;
 
     let response: Response;
     try {
@@ -115,6 +125,25 @@ export function createApiClient(options: ApiClientOptions = {}) {
       get: () => request('GET', '/me', meResponseSchema),
       changePassword: (req: z.input<typeof changePasswordRequestSchema>) => request('POST', '/me/password', null, req),
       acceptLegal: (req: z.input<typeof legalAcceptRequestSchema>) => request('POST', '/me/legal/accept', null, req),
+      /** Borra la cuenta y todo lo suyo (CA-37). Pide la contraseña. */
+      delete: (req: z.input<typeof deleteAccountRequestSchema>) => request('DELETE', '/me', null, req),
+      /** Registro de lo compartido (CA-59); solo con conexión. */
+      sharingLog: () => request('GET', '/me/sharing-log', sharingLogResponseSchema),
+    },
+    sync: {
+      /** `signal` corta la petición (timeout de 90 s del motor). */
+      push: (req: PushRequest, signal?: AbortSignal) => request('POST', '/sync/push', pushResponseSchema, req, { signal }),
+      pull: (query: { cursor: number; limit?: number; pending?: number }, signal?: AbortSignal) => {
+        const params = new URLSearchParams({ cursor: String(query.cursor) });
+        if (query.limit !== undefined) params.set('limit', String(query.limit));
+        if (query.pending !== undefined) params.set('pending', String(query.pending));
+        return request('GET', `/sync/pull?${params}`, pullResponseSchema, undefined, { signal });
+      },
+    },
+    devices: {
+      list: () => request('GET', '/devices', deviceListResponseSchema),
+      patch: (id: string, req: PatchDeviceRequest) => request('PATCH', `/devices/${validId(id)}`, patchDeviceResponseSchema, req),
+      remove: (id: string) => request('DELETE', `/devices/${validId(id)}`, null),
     },
     catalog: {
       /** Catálogo común. Con la versión local envía `If-None-Match`: `undefined` = sin cambios (304). 404 = aún no hay catálogo. */
@@ -140,12 +169,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
       list: () => request('GET', '/invitations', invitationListResponseSchema),
       create: () => request('POST', '/invitations', createInvitationResponseSchema, {}),
       revoke: (id: string) => request('DELETE', `/invitations/${validId(id)}`, null),
-      /**
-       * Validar una invitación antes de registrar (paso 15b). Su contrato aún no está en `@app/shared`, así
-       * que no se inventa la ruta: hoy no hace nada y la pantalla de registro sigue validando al enviar.
-       * Al publicarse el contrato, solo cambia este cuerpo (y `available` pasa a depender del servidor).
-       */
-      validate: async (_code: string): Promise<{ available: false }> => ({ available: false }),
+      /** Comprueba una invitación antes de registrar, sin consumirla (público). */
+      validate: (invitationCode: string) =>
+        request('POST', '/auth/invitations/validate', validateInvitationResponseSchema, { invitationCode }),
     },
   };
 }

@@ -10,12 +10,19 @@ import {
   type ErrorCode,
   ERROR_HTTP_STATUS,
   changePasswordRequestSchema,
+  type DeviceInput,
   confirmPasswordRequestSchema,
+  deleteAccountRequestSchema,
   legalAcceptRequestSchema,
   loginRequestSchema,
   patchAdminSettingsRequestSchema,
+  patchDeviceRequestSchema,
+  pullQuerySchema,
+  pushRequestSchema,
   registerRequestSchema,
   setupRequestSchema,
+  validateInvitationRequestSchema,
+  validateMutation,
 } from '@app/shared';
 import type { z } from 'zod';
 import { MOCK_CATALOG } from './catalog-fixture.ts';
@@ -51,7 +58,38 @@ interface MockInvitation {
   usedBy: string | null;
 }
 
+interface MockRow {
+  userId: string;
+  entity: string;
+  id: string;
+  seq: number;
+  deleted: boolean;
+  clientUpdatedAt: string;
+  data?: Record<string, unknown>;
+}
+
+interface MockDevice {
+  id: string;
+  userId: string;
+  name: string;
+  formFactor: DeviceInput['formFactor'];
+  os: DeviceInput['os'];
+  osMajor: number | null;
+  appMode: DeviceInput['appMode'];
+  userCorrected: boolean;
+  lastSeenAt: string;
+  lastPushAt: string | null;
+  lastPullAt: string | null;
+  pendingCount: number;
+}
+
 interface MockState {
+  /** Secuencia global de cambios (`change_seq`). */
+  seq: number;
+  rows: MockRow[];
+  /** `mutationId` ya aplicados (idempotencia). */
+  applied: string[];
+  devices: MockDevice[];
   users: MockUser[];
   invitations: MockInvitation[];
   maxAccounts: number;
@@ -64,6 +102,8 @@ export interface MockOptions {
   catalog?: 'seed' | 'none';
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
   now?: () => number;
+  /** Con el navegador sin conexión (`navigator.onLine`), el fetch falla como una red caída. Para E2E con `context.setOffline`. */
+  networkAware?: boolean;
 }
 
 class Reply extends Error {
@@ -76,7 +116,7 @@ class Reply extends Error {
   }
 }
 
-const newState = (): MockState => ({ users: [], invitations: [], maxAccounts: 10, session: null, failures: {} });
+const newState = (): MockState => ({ seq: 0, rows: [], applied: [], devices: [], users: [], invitations: [], maxAccounts: 10, session: null, failures: {} });
 
 function randomCode(): string {
   const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -90,7 +130,7 @@ export function createMockApi(options: MockOptions = {}) {
   let state: MockState = (() => {
     try {
       const raw = storage?.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as MockState) : newState();
+      return raw ? { ...newState(), ...(JSON.parse(raw) as MockState) } : newState();
     } catch {
       return newState();
     }
@@ -121,11 +161,33 @@ export function createMockApi(options: MockOptions = {}) {
     }
   }
 
-  function startSession(user: MockUser, deviceId: string | undefined) {
-    const id = deviceId ?? crypto.randomUUID();
-    if (!user.deviceIds.includes(id)) user.deviceIds.push(id);
-    state.session = { userId: user.id, deviceId: id };
-    return { user: publicUser(user), deviceId: id };
+  function startSession(user: MockUser, input: DeviceInput) {
+    const at = new Date(now()).toISOString();
+    let device = input.id ? state.devices.find((d) => d.id === input.id && d.userId === user.id) : undefined;
+    if (!device) {
+      device = {
+        id: crypto.randomUUID(),
+        userId: user.id,
+        name: input.name ?? 'Dispositivo',
+        formFactor: input.formFactor,
+        os: input.os,
+        osMajor: input.osMajor ?? null,
+        appMode: input.appMode,
+        userCorrected: false,
+        lastSeenAt: at,
+        lastPushAt: null,
+        lastPullAt: null,
+        pendingCount: 0,
+      };
+      state.devices.push(device);
+    } else {
+      device.appMode = input.appMode;
+      device.lastSeenAt = at;
+      if (!device.userCorrected) Object.assign(device, { formFactor: input.formFactor, os: input.os, osMajor: input.osMajor ?? null });
+    }
+    if (!user.deviceIds.includes(device.id)) user.deviceIds.push(device.id);
+    state.session = { userId: user.id, deviceId: device.id };
+    return { user: publicUser(user), deviceId: device.id };
   }
 
   function currentUser(allowPasswordChange = false): MockUser {
@@ -166,7 +228,53 @@ export function createMockApi(options: MockOptions = {}) {
     return user;
   }
 
-  type Handler = (body: unknown, params: string[]) => { status: number; body?: unknown };
+  const publicDevice = (d: MockDevice) => {
+    const { userId: _userId, ...rest } = d;
+    return { ...rest, current: d.id === state.session?.deviceId, hasSession: d.id === state.session?.deviceId };
+  };
+
+  const bump = (user: MockUser, entity: string, id: string, deleted: boolean, clientUpdatedAt: string, data?: Record<string, unknown>) => {
+    state.seq += 1;
+    const row: MockRow = { userId: user.id, entity, id, seq: state.seq, deleted, clientUpdatedAt, ...(deleted || !data ? {} : { data }) };
+    const at = state.rows.findIndex((r) => r.userId === user.id && r.entity === entity && r.id === id);
+    if (at >= 0) state.rows[at] = row;
+    else state.rows.push(row);
+  };
+
+  /** Lápidas en cascada: una sesión arrastra a sus ejercicios y series. */
+  function tombstoneChildren(user: MockUser, entity: string, id: string, at: string) {
+    const live = (e: string) => state.rows.filter((r) => r.userId === user.id && r.entity === e && !r.deleted);
+    if (entity === 'workout') {
+      for (const child of live('workoutExercise').filter((r) => r.data?.workoutId === id)) {
+        bump(user, 'workoutExercise', child.id, true, at);
+        tombstoneChildren(user, 'workoutExercise', child.id, at);
+      }
+    } else if (entity === 'workoutExercise') {
+      for (const set of live('workoutSet').filter((r) => r.data?.workoutExerciseId === id)) bump(user, 'workoutSet', set.id, true, at);
+    }
+  }
+
+  function applyMutation(user: MockUser, m: z.output<typeof pushRequestSchema>['mutations'][number]) {
+    const done = (status: 'applied' | 'duplicate' | 'stale') => ({ mutationId: m.mutationId, status });
+    const rejected = (code: 'VALIDATION_FAILED' | 'NOT_FOUND') => ({ mutationId: m.mutationId, status: 'rejected' as const, code });
+    if (state.applied.includes(m.mutationId)) return done('duplicate');
+    const checked = validateMutation(m);
+    if (!checked.ok) return rejected('VALIDATION_FAILED');
+    if (m.entity === 'userSettings' && m.id !== user.id) return rejected('NOT_FOUND');
+    const existing = state.rows.find((r) => r.userId === user.id && r.entity === m.entity && r.id === m.id);
+    state.applied.push(m.mutationId);
+    if (existing?.deleted) return done('stale');
+    if (existing && existing.clientUpdatedAt > m.clientUpdatedAt) return done('stale');
+    if (checked.mutation.op === 'delete') {
+      bump(user, m.entity, m.id, true, m.clientUpdatedAt);
+      tombstoneChildren(user, m.entity, m.id, m.clientUpdatedAt);
+    } else {
+      bump(user, m.entity, m.id, false, m.clientUpdatedAt, checked.mutation.data);
+    }
+    return done('applied');
+  }
+
+  type Handler = (body: unknown, params: string[], query: URLSearchParams) => { status: number; body?: unknown };
   const ok = (body: unknown, status = 200) => ({ status, body });
   const noContent = () => ({ status: 204 });
 
@@ -179,7 +287,7 @@ export function createMockApi(options: MockOptions = {}) {
       if (code !== MOCK_SETUP_CODE) throw new Reply('SETUP_CODE_INVALID');
       requireLegalFlags(raw);
       const body = parse(setupRequestSchema, raw);
-      return ok(startSession(newAccount(body, 'owner'), body.device.id), 201);
+      return ok(startSession(newAccount(body, 'owner'), body.device), 201);
     }],
     ['POST', /^\/auth\/register$/, (raw) => {
       requireLegalFlags(raw);
@@ -193,7 +301,7 @@ export function createMockApi(options: MockOptions = {}) {
       if (activeCount() >= state.maxAccounts) throw new Reply('ACCOUNT_LIMIT_REACHED');
       const user = newAccount(body, 'member');
       inv.usedBy = user.id;
-      return ok(startSession(user, body.device.id), 201);
+      return ok(startSession(user, body.device), 201);
     }],
     ['POST', /^\/auth\/login$/, (raw) => {
       const body = parse(loginRequestSchema, raw);
@@ -207,7 +315,84 @@ export function createMockApi(options: MockOptions = {}) {
       }
       if (user.status === 'disabled') throw new Reply('ACCOUNT_DISABLED');
       state.failures[body.username] = 0;
-      return ok(startSession(user, body.device.id));
+      return ok(startSession(user, body.device));
+    }],
+    ['POST', /^\/auth\/invitations\/validate$/, (raw) => {
+      const body = parse(validateInvitationRequestSchema, raw);
+      const inv = state.invitations.find((i) => i.code === body.invitationCode.trim());
+      if (!inv) throw new Reply('INVITATION_INVALID');
+      const status = invitationStatus(inv);
+      if (status === 'used') throw new Reply('INVITATION_USED');
+      if (status === 'revoked') throw new Reply('INVITATION_REVOKED');
+      if (status === 'expired') throw new Reply('INVITATION_EXPIRED');
+      if (activeCount() >= state.maxAccounts) throw new Reply('ACCOUNT_LIMIT_REACHED');
+      const inviter = state.users.find((u) => u.role === 'owner');
+      return ok({ invitedBy: { displayName: inviter?.displayName ?? '' }, expiresAt: inv.expiresAt });
+    }],
+    ['DELETE', /^\/me$/, (raw) => {
+      const me = currentUser();
+      const body = parse(deleteAccountRequestSchema, raw);
+      if (me.password !== body.password) throw new Reply('INVALID_CREDENTIALS');
+      if (me.role === 'owner' && state.users.some((u) => u.id !== me.id)) throw new Reply('OWNER_TRANSFER_REQUIRED');
+      state.users = state.users.filter((u) => u.id !== me.id);
+      state.rows = state.rows.filter((r) => r.userId !== me.id);
+      state.devices = state.devices.filter((d) => d.userId !== me.id);
+      state.session = null;
+      return noContent();
+    }],
+    ['GET', /^\/me\/sharing-log$/, () => {
+      currentUser();
+      return ok([]);
+    }],
+    ['GET', /^\/devices$/, () => {
+      const me = currentUser();
+      return ok(state.devices.filter((d) => d.userId === me.id).map((d) => publicDevice(d)));
+    }],
+    ['PATCH', /^\/devices\/([^/]+)$/, (raw, [id]) => {
+      const me = currentUser();
+      const body = parse(patchDeviceRequestSchema, raw);
+      const device = state.devices.find((d) => d.id === id && d.userId === me.id);
+      if (!device) throw new Reply('NOT_FOUND');
+      if (Object.entries(body).some(([key, value]) => value !== undefined && key !== 'appMode')) device.userCorrected = true;
+      for (const [key, value] of Object.entries(body)) if (value !== undefined) (device as unknown as Record<string, unknown>)[key] = value;
+      return ok({ device: publicDevice(device) });
+    }],
+    ['DELETE', /^\/devices\/([^/]+)$/, (_b, [id]) => {
+      const me = currentUser();
+      const device = state.devices.find((d) => d.id === id && d.userId === me.id);
+      if (!device) throw new Reply('NOT_FOUND');
+      if (device.id === state.session?.deviceId) throw new Reply('CANNOT_REMOVE_CURRENT_DEVICE');
+      state.devices = state.devices.filter((d) => d !== device);
+      me.deviceIds = me.deviceIds.filter((d) => d !== device.id);
+      return noContent();
+    }],
+    ['POST', /^\/sync\/push$/, (raw) => {
+      const me = currentUser();
+      const body = parse(pushRequestSchema, raw);
+      const device = state.devices.find((d) => d.id === state.session?.deviceId);
+      if (device) device.lastPushAt = new Date(now()).toISOString();
+      return ok({ results: body.mutations.map((m) => applyMutation(me, m)) });
+    }],
+    ['GET', /^\/sync\/pull$/, (_b, _p, query) => {
+      const me = currentUser();
+      const parsed = pullQuerySchema.safeParse(Object.fromEntries(query));
+      if (!parsed.success) throw new Reply('VALIDATION_FAILED', { fieldErrors: {} });
+      const { limit, pending } = parsed.data;
+      // Un cursor mayor que la secuencia no puede ser legítimo: se lee desde 0.
+      const from = parsed.data.cursor > state.seq ? 0 : parsed.data.cursor;
+      const mine = state.rows.filter((r) => r.userId === me.id && r.seq > from).sort((a, b) => a.seq - b.seq);
+      const page = mine.slice(0, limit);
+      const device = state.devices.find((d) => d.id === state.session?.deviceId);
+      if (device) {
+        device.lastPullAt = new Date(now()).toISOString();
+        if (pending !== undefined) device.pendingCount = pending;
+      }
+      return ok({
+        changes: page.map((r) => ({ entity: r.entity, id: r.id, seq: r.seq, deleted: r.deleted, ...(r.deleted ? {} : { data: r.data }) })),
+        cursor: page.length > 0 ? page[page.length - 1]!.seq : from,
+        hasMore: mine.length > page.length,
+        catalogVersion: options.catalog === 'none' ? 0 : MOCK_CATALOG.version,
+      });
     }],
     ['POST', /^\/auth\/logout$/, () => {
       state.session = null;
@@ -327,6 +512,8 @@ export function createMockApi(options: MockOptions = {}) {
   ];
 
   const mockFetch: typeof fetch = async (input, init) => {
+    // Como una red caída: con el navegador sin conexión (modo avión de las pruebas E2E) la petición falla.
+    if (options.networkAware && typeof navigator !== 'undefined' && navigator.onLine === false) throw new TypeError('Failed to fetch');
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, 'http://mock.local');
     const method = (init?.method ?? 'GET').toUpperCase();
     const path = url.pathname.replace(/^\/api/, '');
@@ -352,7 +539,7 @@ export function createMockApi(options: MockOptions = {}) {
     if (!route) return json(404, { error: { code: 'NOT_FOUND', message: 'Unknown route' } });
     try {
       const raw: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
-      const result = route[2](raw, route[1].exec(path)?.slice(1) ?? []);
+      const result = route[2](raw, route[1].exec(path)?.slice(1) ?? [], url.searchParams);
       save();
       return json(result.status, result.body);
     } catch (error) {

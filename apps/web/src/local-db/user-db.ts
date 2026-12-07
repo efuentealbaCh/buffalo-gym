@@ -34,6 +34,8 @@ export interface RejectedRow {
   entity: SyncEntity;
   id: string;
   code: string;
+  /** Por ejemplo `{limit: 'customExercises', max: 200}` con `LIMIT_EXCEEDED`. */
+  details?: Record<string, unknown>;
   at: string;
 }
 

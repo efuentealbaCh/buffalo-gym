@@ -16,6 +16,7 @@ import {
 import { ApiError, type ApiClient, createApiClient } from '../../api/client.ts';
 import { detectDevice, readEnv } from '../../device/detect.ts';
 import { type Meta, type StoredUser, clearMeta, readMeta, writeMeta } from '../../local-db/meta.ts';
+import { deleteUserDb } from '../../local-db/user-db.ts';
 
 export type SessionStatus = 'loading' | 'authenticated' | 'anonymous';
 
@@ -39,7 +40,10 @@ export interface SessionValue {
   login: (username: string, password: string) => Promise<void>;
   register: (input: Omit<RegisterRequest, 'device'>) => Promise<void>;
   setup: (input: Omit<SetupRequest, 'device'>) => Promise<void>;
+  /** Cierra la sesión (necesita conexión) y borra los datos locales del usuario. */
   logout: () => Promise<void>;
+  /** Borra la cuenta con la contraseña (CA-37): el servidor, y luego este dispositivo. */
+  deleteAccount: (password: string) => Promise<void>;
   /** Vuelve a pedir `GET /me` (por ejemplo, tras aceptar una versión legal o cambiar la clave). */
   refresh: () => Promise<void>;
 }
@@ -145,13 +149,33 @@ export function SessionProvider({ children, fetch: fetchImpl }: { children: Reac
     [api, enter],
   );
 
-  const logout = useCallback(async () => {
-    await api.auth.logout();
+  /** Usuario cuya base local se borra tras desmontar la app (borrarla con las consultas vivas las rompería). */
+  const purge = useRef<string | null>(null);
+  useEffect(() => {
+    if (state.status !== 'anonymous' || !purge.current) return;
+    const userId = purge.current;
+    purge.current = null;
+    void deleteUserDb(userId).catch(() => undefined);
+  }, [state.status]);
+
+  const endSession = useCallback(async () => {
+    purge.current = stateRef.current.user?.id ?? null;
     await clearMeta().catch(() => undefined);
     setState(ANONYMOUS);
-  }, [api]);
+  }, []);
+  const logout = useCallback(async () => {
+    await api.auth.logout();
+    await endSession();
+  }, [api, endSession]);
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await api.me.delete({ password });
+      await endSession();
+    },
+    [api, endSession],
+  );
 
-  const value = useMemo<SessionValue>(() => ({ ...state, login, register, setup, logout, refresh }), [state, login, register, setup, logout, refresh]);
+  const value = useMemo<SessionValue>(() => ({ ...state, login, register, setup, logout, deleteAccount, refresh }), [state, login, register, setup, logout, deleteAccount, refresh]);
 
   return (
     <ApiContext.Provider value={api}>
