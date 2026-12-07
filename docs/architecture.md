@@ -744,6 +744,16 @@ Todas las rutas requieren sesión, responden con `Cache-Control: no-store` y el 
 - Contiene `{bestWeight?:{weight, reps}, repsByWeight?:[{weight, reps}] (hasta 10, de mayor a menor peso), bestReps?, bestDurationS?, bestDistanceM?}`, según el tipo de registro.
 - Excluye calentamientos (CA-34, CA-52).
 
+Comportamiento implementado en `apps/api/src/modules/sharing` (15e):
+
+- **Quién ve qué:** A ve de B solo lo que B concedió (el permiso es de quien da los datos, sin reciprocidad obligatoria), mientras la conexión esté activa y las dos cuentas activas. Todo se evalúa en el SQL de cada consulta (`access.ts`, único lector de datos ajenos); no hay caché ni copias, así que revocar o apagar una categoría vale desde la consulta siguiente.
+- **`POST /connections`:** el nombre se compara sin distinguir mayúsculas; un par solo tiene una conexión, en cualquier sentido y estado (`CONNECTION_EXISTS`, también ante solicitudes simultáneas). Quien recibe la solicitud es quien puede aceptarla; quien la pidió solo puede cancelarla.
+- **`DELETE /connections/:id`:** lo puede pedir cualquiera de las dos personas del par. Un tercero o un id inexistente reciben `NOT_FOUND`. Solo la revocación de una conexión activa genera el aviso `connection_ended` para la otra persona; rechazar o cancelar no avisa.
+- **`PUT /connections/:id/sharing`:** quita duplicados de `hiddenExerciseIds`, exige ejercicios del catálogo (los retirados valen; uno propio o inexistente es `EXERCISE_NOT_FOUND`) y solo registra en `share_events` lo que cambió, por lo que repetir la misma petición no crea eventos. Una revocación simultánea espera (`FOR SHARE` sobre la conexión) y la respuesta es 200 o `NOT_FOUND`, nunca 500.
+- **`GET /me/sharing-log`:** `share_events` propios, del más antiguo al más reciente. `counterpart` es `null` si esa persona borró su cuenta. Aceptar registra `connection_accepted` en ambas personas; rechazar, `connection_declined`; cancelar, `connection_cancelled`; revocar, `connection_revoked` (quien revoca) y `connection_ended` (la otra).
+- **`GET /compare/.../consistency`:** cuenta sesiones con `status = 'finished'` y sin borrar, por `started_at`, en las últimas 4 semanas de lunes a domingo (America/Santiago). Una sesión sin terminar no cuenta.
+- **Límites:** `/connections`, `/compare` y `/me/sharing-log` cuentan en el límite por usuario existente (`RATE_LIMIT_USER_PER_MIN`, 429 `RATE_LIMITED`). El tope de conexiones por usuario es implícito: un par solo admite una conexión, y el máximo de cuentas acota los pares posibles.
+
 ## Seguridad
 
 - **Contraseñas:** argon2id (m = 19 MiB, t = 2, p = 1). Nunca aparecen en logs. La clave temporal del restablecimiento tiene 16 caracteres aleatorios, se muestra una sola vez y obliga a cambiarla.
