@@ -16,14 +16,22 @@ interface ConnectionRow {
   peer_display_name: string;
 }
 
-/**
- * Orden de candados de toda la API: primero las filas de `users` (por id) y despues `connections`.
- * Desactivar, borrar cuenta y traspasar ya lo siguen (`FOR UPDATE`); aqui se toma `FOR SHARE` para
- * esperar a esas operaciones. Devuelve cuantas de las cuentas pedidas existen y estan activas.
+/*
+ * Orden de candados: la regla unica esta en `admin/connections.ts`. Aqui, toda transaccion bloquea primero
+ * las dos cuentas del par `FOR SHARE` en una sola sentencia `ORDER BY id` (espera a una desactivacion,
+ * borrado o traspaso en curso), despues vuelve a leer la conexion y solo entonces escribe en
+ * `connections` y `share_*`, cuyas FK ya no tienen que esperar nada.
  */
+
+/** Bloquea las cuentas activas del par y devuelve cuantas hay (las desactivadas no se bloquean). */
 async function lockActiveUsers(tx: Queryable, ids: string[]): Promise<number> {
   const rows = await tx<{ id: string }[]>`SELECT id FROM users WHERE id = ANY(${ids}::uuid[]) AND status = 'active' ORDER BY id FOR SHARE`;
   return rows.length;
+}
+
+/** Bloquea las cuentas del par que existan, sin mirar su estado: revocar sigue funcionando con una desactivada. */
+async function lockUsers(tx: Queryable, ids: string[]): Promise<void> {
+  await tx`SELECT id FROM users WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR SHARE`;
 }
 
 const NO_SHARING: PutSharingRequest = { records: false, consistency: false, hiddenExerciseIds: [] };
@@ -163,6 +171,12 @@ export async function acceptConnection(deps: AccountDeps, userId: string, id: st
  */
 export async function endConnection(deps: AccountDeps, userId: string, id: string): Promise<void> {
   await deps.sql.begin(async (tx) => {
+    const [pair] = await tx<{ user_a: string; user_b: string }[]>`
+      SELECT user_a, user_b FROM connections WHERE id = ${id} AND (user_a = ${userId} OR user_b = ${userId})`;
+    if (!pair) throw new ApiError('NOT_FOUND');
+    // Cuentas antes que la conexion: el aviso en share_events pide FOR KEY SHARE sobre ambas (FK).
+    await lockUsers(tx, [pair.user_a, pair.user_b]);
+    // El DELETE vuelve a leer la conexion: si una desactivacion o borrado ya la termino, es NOT_FOUND.
     const [gone] = await tx<{ status: 'pending' | 'active'; requested_by: string; user_a: string; user_b: string }[]>`
       DELETE FROM connections
       WHERE id = ${id} AND (user_a = ${userId} OR user_b = ${userId})

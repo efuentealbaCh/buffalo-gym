@@ -368,71 +368,167 @@ describe('PUT sharing: concurrencia e identificadores', () => {
   });
 });
 
-/** Mantiene abierta una transaccion que desactiva a `userId` (sin confirmarla) para forzar la carrera. */
-async function holdDeactivation(userId: string) {
+/**
+ * Una transaccion de prueba que bloquea la fila de `userId` (`FOR UPDATE`) hasta `release`. Sirve para
+ * encolar peticiones reales detras de ella en un orden conocido: al soltarla, Postgres entrega la fila
+ * a la primera que llego, y las demas siguen esperando con lo que ya tenian bloqueado.
+ */
+async function holdUserRow(userId: string) {
   let release!: () => void;
   const gate = new Promise<void>((r) => (release = r));
   let locked!: () => void;
   const hasLock = new Promise<void>((r) => (locked = r));
   const tx = app.sql.begin(async (t) => {
-    await t`UPDATE users SET status = 'disabled', disabled_at = now() WHERE id = ${userId}`;
+    await t`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
     locked();
     await gate;
   });
   await hasLock;
-  return { commit: async () => { release(); await tx; } };
+  return { release: async () => { release(); await tx; } };
 }
 
-async function waitForBlockedQuery(): Promise<void> {
+/** Espera a que al menos `n` consultas esten bloqueadas esperando un candado. */
+async function waitForBlockedQueries(n = 1): Promise<void> {
   const deadline = Date.now() + 5_000;
   while (Date.now() < deadline) {
     const [row] = await app.sql<{ n: number }[]>`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`;
-    if ((row?.n ?? 0) > 0) return;
+    if ((row?.n ?? 0) >= n) return;
     await new Promise((r) => setTimeout(r, 25));
   }
-  throw new Error('la peticion no quedo esperando el candado');
+  throw new Error(`no quedaron ${n} peticiones esperando un candado`);
 }
 
-describe('carreras con la desactivacion de una cuenta', () => {
+/**
+ * La desactivacion real (`POST /admin/users/:id/deactivate`) en curso: queda en cola detras de una fila
+ * bloqueada de `userId`; lo que se lance despues espera detras de ella. `finish` la deja terminar.
+ */
+async function deactivationInFlight(userId: string) {
+  const hold = await holdUserRow(userId);
+  const deactivation = a.post(`/admin/users/${userId}/deactivate`);
+  await waitForBlockedQueries(1);
+  return {
+    finish: async () => {
+      await hold.release();
+      expect((await deactivation).status).toBe(204);
+    },
+  };
+}
+
+/** Un miembro nuevo cuyo id es mayor que el del dueno (orden de candados conocido en el traspaso). */
+async function memberAfterOwner(): Promise<{ client: Client; id: string; username: string }> {
+  for (let i = 0; i < 50; i++) {
+    const username = `mayor${i}`;
+    const client = await memberClient(app, a, username, `Mayor ${i}`);
+    const id = await userIdOf(client);
+    if (id > aId) return { client, id, username };
+  }
+  throw new Error('no se obtuvo un id mayor que el del dueno');
+}
+
+describe('carreras con la desactivacion real de una cuenta', () => {
   it('pedir conexion a quien se esta desactivando espera y termina en NOT_FOUND, sin conexion huerfana', async () => {
-    const hold = await holdDeactivation(bId);
+    const inFlight = await deactivationInFlight(bId);
     const pending = a.post('/connections', { username: 'ana' });
-    await waitForBlockedQuery();
-    await hold.commit();
-    const res = await pending;
-    expect(res.status).toBe(404);
+    await waitForBlockedQueries(2);
+    await inFlight.finish();
+    expect((await pending).status).toBe(404);
     expect(await app.sql`SELECT 1 FROM connections`).toHaveLength(0);
   });
 
   it('aceptar mientras la otra parte se desactiva espera y termina en NOT_FOUND, sin conexion activa', async () => {
     const id = (await a.post('/connections', { username: 'ana' })).body.connection.id as string;
-    const hold = await holdDeactivation(bId);
+    const inFlight = await deactivationInFlight(bId);
     const pending = b.post(`/connections/${id}/accept`);
-    await waitForBlockedQuery();
-    await hold.commit();
+    await waitForBlockedQueries(2);
+    await inFlight.finish();
     expect((await pending).status).toBe(404);
-    expect(await app.sql`SELECT 1 FROM connections WHERE status = 'active'`).toHaveLength(0);
+    expect(await app.sql`SELECT 1 FROM connections`).toHaveLength(0);
   });
-});
 
-describe('carreras de candados: users antes que connections', () => {
   it('cambiar permisos mientras la otra parte se desactiva espera y termina en NOT_FOUND', async () => {
     const id = await connect(a, b, 'ana');
-    const hold = await holdDeactivation(bId);
+    const inFlight = await deactivationInFlight(bId);
     const pending = a.request('PUT', `/connections/${id}/sharing`, { body: { records: true, consistency: false, hiddenExerciseIds: [] } });
-    await waitForBlockedQuery();
-    await hold.commit();
+    await waitForBlockedQueries(2);
+    await inFlight.finish();
     expect((await pending).status).toBe(404);
     expect(await app.sql`SELECT 1 FROM share_grants`).toHaveLength(0);
   });
 
   it('pedir una conexion mientras quien pide se desactiva espera y termina en NOT_FOUND', async () => {
-    const hold = await holdDeactivation(bId);
+    const inFlight = await deactivationInFlight(bId);
     const pending = b.post('/connections', { username: 'carla' });
-    await waitForBlockedQuery();
-    await hold.commit();
+    await waitForBlockedQueries(2);
+    await inFlight.finish();
     expect((await pending).status).toBe(404);
     expect(await app.sql`SELECT 1 FROM connections`).toHaveLength(0);
+  });
+
+  it('revocar mientras la otra parte se desactiva no da deadlock: la desactivacion gana y revocar es NOT_FOUND', async () => {
+    const id = await connect(a, b, 'ana');
+    const inFlight = await deactivationInFlight(bId);
+    const pending = a.delete(`/connections/${id}`);
+    await waitForBlockedQueries(2);
+    await inFlight.finish();
+    expect((await pending).status).toBe(404);
+    expect(await app.sql`SELECT 1 FROM connections`).toHaveLength(0);
+    // el aviso neutro llega una sola vez, el de la desactivacion
+    expect(await app.sql`SELECT 1 FROM share_events WHERE user_id = ${aId} AND event = 'connection_ended'`).toHaveLength(1);
+  });
+
+  it('desactivar a una persona mientras su contraparte borra su cuenta no da deadlock', async () => {
+    const cId = await userIdOf(c);
+    await connect(b, c, 'carla');
+    const inFlight = await deactivationInFlight(bId);
+    const deleting = c.delete('/me', { password: PASSWORD });
+    await waitForBlockedQueries(2);
+    await inFlight.finish();
+    expect((await deleting).status).toBe(204);
+    expect(await app.sql`SELECT 1 FROM users WHERE id = ${cId}`).toHaveLength(0);
+    expect(await app.sql`SELECT 1 FROM connections`).toHaveLength(0);
+  });
+});
+
+describe('carreras al terminar cuentas conectadas', () => {
+  it('revocar mientras la otra parte borra su cuenta no da deadlock: el borrado gana y revocar es NOT_FOUND', async () => {
+    const id = await connect(a, b, 'ana');
+    const hold = await holdUserRow(bId);
+    const deleting = b.delete('/me', { password: PASSWORD });
+    await waitForBlockedQueries(1);
+    const revoking = a.delete(`/connections/${id}`);
+    await waitForBlockedQueries(2);
+    await hold.release();
+    expect((await deleting).status).toBe(204);
+    expect((await revoking).status).toBe(404);
+    expect(await app.sql`SELECT 1 FROM connections`).toHaveLength(0);
+  });
+
+  it('dos personas conectadas borran su cuenta a la vez: ambas 204, sin deadlock', async () => {
+    const cId = await userIdOf(c);
+    await connect(b, c, 'carla');
+    const hold = await holdUserRow(bId);
+    const first = b.delete('/me', { password: PASSWORD });
+    await waitForBlockedQueries(1);
+    const second = c.delete('/me', { password: PASSWORD });
+    await waitForBlockedQueries(2);
+    await hold.release();
+    expect([(await first).status, (await second).status]).toEqual([204, 204]);
+    expect(await app.sql`SELECT 1 FROM users WHERE id IN (${bId}, ${cId})`).toHaveLength(0);
+    expect(await app.sql`SELECT 1 FROM connections`).toHaveLength(0);
+  });
+
+  it('traspasar el rol a quien, conectado con el dueno, borra su cuenta a la vez no da deadlock', async () => {
+    const target = await memberAfterOwner();
+    await connect(a, target.client, target.username);
+    const hold = await holdUserRow(target.id);
+    const deleting = target.client.delete('/me', { password: PASSWORD });
+    await waitForBlockedQueries(1);
+    const transfer = a.post(`/admin/users/${target.id}/transfer-ownership`, { password: PASSWORD });
+    await waitForBlockedQueries(2);
+    await hold.release();
+    expect((await deleting).status).toBe(204);
+    expect((await transfer).status).toBe(404);
+    expect(await app.sql`SELECT id FROM users WHERE role = 'owner'`).toEqual([{ id: aId }]);
   });
 
   it('aceptar y borrar la propia cuenta a la vez nunca dan 500 ni dejan conexiones', async () => {
@@ -445,16 +541,6 @@ describe('carreras de candados: users antes que connections', () => {
       expect(del.status).toBe(204);
       expect(await app.sql`SELECT 1 FROM connections WHERE user_a = ${memberId} OR user_b = ${memberId}`).toHaveLength(0);
     }
-  });
-
-  it('aceptar y traspasar el rol de dueno a la vez nunca dan 500', async () => {
-    const id = (await b.post('/connections', { username: 'carla' })).body.connection.id as string;
-    const [accept, transfer] = await Promise.all([
-      c.post(`/connections/${id}/accept`),
-      a.post(`/admin/users/${bId}/transfer-ownership`, { password: PASSWORD }),
-    ]);
-    expect([200, 404]).toContain(accept.status);
-    expect(transfer.status).toBe(204);
   });
 });
 

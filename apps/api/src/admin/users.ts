@@ -5,7 +5,7 @@ import { generateTemporaryPassword } from '../auth/crypto.ts';
 import { ApiError } from '../auth/errors.ts';
 import { hashPassword, verifyPassword } from '../auth/passwords.ts';
 import { deleteSessionsOfUser } from '../auth/sessions.ts';
-import { endConnections } from './connections.ts';
+import { endConnections, lockAccountTermination } from './connections.ts';
 import { countPendingInvitations } from './invitations.ts';
 
 export async function listUsers(deps: AccountDeps) {
@@ -84,6 +84,7 @@ export async function resetMemberPassword(deps: AccountDeps, ownerId: string, ta
 export async function deactivateUser(deps: AccountDeps, ownerId: string, targetId: string): Promise<void> {
   const now = deps.now();
   await deps.sql.begin(async (tx) => {
+    await lockAccountTermination(tx); // orden de candados: ver admin/connections.ts
     const target = await findTarget(tx, ownerId, targetId);
     if (target.status === 'disabled') return;
     await tx`UPDATE users SET status = 'disabled', disabled_at = ${now} WHERE id = ${targetId}`;
@@ -107,6 +108,7 @@ export async function reactivateUser(deps: AccountDeps, ownerId: string, targetI
 export async function deleteUser(deps: AccountDeps, ownerId: string, targetId: string, password: string): Promise<void> {
   await assertOwnerPassword(deps, ownerId, password);
   await deps.sql.begin(async (tx) => {
+    await lockAccountTermination(tx); // orden de candados: ver admin/connections.ts
     const target = await findTarget(tx, ownerId, targetId);
     if (target.status !== 'disabled') throw new ApiError('ACCOUNT_NOT_DISABLED');
     await endConnections(tx, targetId);
@@ -118,10 +120,11 @@ export async function deleteUser(deps: AccountDeps, ownerId: string, targetId: s
 export async function transferOwnership(deps: AccountDeps, ownerId: string, targetId: string, password: string): Promise<void> {
   await assertOwnerPassword(deps, ownerId, password);
   await deps.sql.begin(async (tx) => {
-    // Ambas filas en orden de id (el orden de candados de toda la API: users por id, luego connections).
+    // Orden de candados (admin/connections.ts): el advisory de terminacion y despues ambas filas por id.
+    await lockAccountTermination(tx);
     await tx`SELECT id FROM users WHERE id IN (${ownerId}, ${targetId}) ORDER BY id FOR UPDATE`;
-    // Bloquea primero la fila del dueno: un traspaso concurrente ya lo dejo como miembro -> FORBIDDEN, no 500.
-    const [current] = await tx<{ role: 'owner' | 'member' }[]>`SELECT role FROM users WHERE id = ${ownerId} FOR UPDATE`;
+    // Leido con la fila ya bloqueada: si un traspaso concurrente ya lo dejo como miembro -> FORBIDDEN, no 500.
+    const [current] = await tx<{ role: 'owner' | 'member' }[]>`SELECT role FROM users WHERE id = ${ownerId}`;
     if (current?.role !== 'owner') throw new ApiError('FORBIDDEN');
     const target = await findTarget(tx, ownerId, targetId);
     if (target.status === 'disabled') throw new ApiError('ACCOUNT_DISABLED', { status: 409 });
