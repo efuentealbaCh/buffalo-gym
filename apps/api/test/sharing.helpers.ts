@@ -45,7 +45,7 @@ export interface SetSeed {
 /** Una sesion con un ejercicio del catalogo y sus series, empujada por la API de sincronizacion. */
 export async function seedWorkout(
   client: Client,
-  opts: { exerciseId: string; startedAt: string; status?: 'active' | 'finished'; sets?: SetSeed[]; notes?: string | null; trackingType?: string },
+  opts: { exerciseId: string; startedAt: string; status?: 'active' | 'finished'; sets?: SetSeed[]; notes?: string | null; trackingType?: string; exerciseSource?: 'catalog' | 'custom'; exerciseName?: string },
 ): Promise<{ workoutId: string; workoutExerciseId: string; setIds: string[] }> {
   const workoutId = uuid();
   const workoutExerciseId = uuid();
@@ -53,12 +53,16 @@ export async function seedWorkout(
   const endedAt = status === 'finished' ? new Date(Date.parse(opts.startedAt) + 3_600_000).toISOString() : null;
   const sets = opts.sets ?? [];
   const setIds = sets.map(() => uuid());
-  await pushOk(client, [
+  const results = await pushOk(client, [
     upsert('workout', workoutId, workoutData(workoutId, { startedAt: opts.startedAt, endedAt, status, notes: opts.notes ?? null })),
     upsert(
       'workoutExercise',
       workoutExerciseId,
-      workoutExerciseData(workoutExerciseId, workoutId, opts.exerciseId, { trackingType: opts.trackingType ?? 'weight_reps' }),
+      workoutExerciseData(workoutExerciseId, workoutId, opts.exerciseId, {
+        trackingType: opts.trackingType ?? 'weight_reps',
+        exerciseSource: opts.exerciseSource ?? 'catalog',
+        ...(opts.exerciseName === undefined ? {} : { exerciseName: opts.exerciseName }),
+      }),
     ),
     ...sets.map((s, i) =>
       upsert(
@@ -76,5 +80,7 @@ export async function seedWorkout(
       ),
     ),
   ]);
+  // Una siembra que el servidor rechaza haria pasar las pruebas sin probar nada.
+  expect(results.map((r) => r.status)).toEqual(results.map(() => 'applied'));
   return { workoutId, workoutExerciseId, setIds };
 }

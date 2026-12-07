@@ -47,7 +47,7 @@ beforeAll(async () => {
 afterAll(() => stopPostgres(pg));
 afterEach(() => app.close());
 
-const SECRETS = ['nota secreta de B', 'alias secreto', 'sesion secreta', 'Rutina secreta de B', 'Press propio de B'];
+const SECRETS = ['Nombre secreto del ejercicio propio', '"amount":777', 'nota secreta de B', 'alias secreto', 'sesion secreta', 'Rutina secreta de B', 'Press propio de B'];
 
 beforeEach(async () => {
   app = await startApp(await freshDb(pg), { rateLimit: RATE_OFF });
@@ -86,7 +86,13 @@ beforeEach(async () => {
   await pushOk(b, [remove('workoutSet', second.setIds[0] as string)]); // serie borrada: no cuenta
   const deleted = await seedWorkout(b, { exerciseId: catalog.bench, startedAt: '2026-12-04T12:00:00.000Z', sets: [{ weight: { amount: 400, unit: 'kg' }, reps: 1 }] });
   await pushOk(b, [remove('workout', deleted.workoutId)]); // sesion borrada: no cuenta
-  await seedWorkout(b, { exerciseId: customId, startedAt: '2026-11-26T12:00:00.000Z', sets: [{ weight: { amount: 500, unit: 'kg' }, reps: 1 }] }); // propio
+  await seedWorkout(b, {
+    exerciseId: customId,
+    exerciseSource: 'custom',
+    exerciseName: 'Nombre secreto del ejercicio propio',
+    startedAt: '2026-11-26T12:00:00.000Z',
+    sets: [{ weight: { amount: 777, unit: 'kg' }, reps: 1 }],
+  }); // propio
   await seedWorkout(b, { exerciseId: catalog.squat, startedAt: '2026-11-24T12:00:00.000Z', sets: [{ weight: { amount: 140, unit: 'kg' }, reps: 4 }] });
   await seedWorkout(b, { exerciseId: catalog.squat, startedAt: '2026-12-05T12:00:00.000Z', status: 'active', sets: [] }); // sin terminar: no es constancia
   await seedWorkout(b, { exerciseId: catalog.squat, startedAt: '2026-11-17T02:30:00.000Z' }); // 16-nov 23:30 en Santiago: semana del 16
@@ -391,6 +397,25 @@ describe('10. ejercicios propios nunca aparecen', () => {
     const id = await connect(a, b, 'ana');
     const res = await b.request('PUT', `/connections/${id}/sharing`, { body: { records: true, consistency: false, hiddenExerciseIds: [customId] } });
     expect(res.body.error.code).toBe('EXERCISE_NOT_FOUND');
+  });
+});
+
+describe('10b. la sesion con ejercicio propio solo cuenta como sesion', () => {
+  it('ni su peso ni su nombre salen en ninguna respuesta, y en los records del catalogo no suma', async () => {
+    const id = await connect(a, b, 'ana');
+    await share(b, id, { records: true, consistency: true });
+    const bodies = [
+      (await a.get('/connections')).body,
+      (await a.get(consistencyPath(id))).body,
+      (await a.get('/me/sharing-log')).body,
+      ...(await Promise.all([catalog.bench, catalog.squat, catalog.retired].map(async (ex) => (await a.get(exercisePath(id, ex))).body))),
+    ];
+    const text = JSON.stringify(bodies);
+    expect(text).not.toContain('Nombre secreto del ejercicio propio');
+    expect(text).not.toContain('"amount":777');
+    // Semana del 23-nov: squat del 24 + la sesion propia del 26, contada solo como sesion terminada.
+    expect((await consistencyOf(a, id)).weeks.find((w) => w.weekStart === '2026-11-23')?.peer).toBe(2);
+    expect((await exerciseOf(a, id, catalog.bench)).peer.record).toEqual(B_BENCH);
   });
 });
 
