@@ -57,11 +57,9 @@ test('recorrido del MVP: invitar, entrenar sin conexión, sincronizar, comparar 
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
   const weight = page.getByLabel('Peso (kg)', { exact: true }).first();
   await weight.fill('63,75');
-  await weight.blur();
-  // El peso queda escrito antes de marcar la serie (ver el bug en set-edit-race.test.tsx).
-  await expect(weight).toHaveValue('63,75');
   await page.getByRole('button', { name: 'Serie hecha' }).first().click();
   await expect(page.getByRole('button', { name: 'Hecha', exact: true })).toBeVisible();
+  await expect(weight).toHaveValue('63,75');
   await page.getByRole('button', { name: 'Terminar', exact: true }).click();
   await page.getByLabel('Notas de la sesión').fill(SECRET_NOTE);
   await page.getByRole('button', { name: 'Guardar sesión' }).click();

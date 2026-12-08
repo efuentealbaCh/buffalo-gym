@@ -110,10 +110,6 @@ test('del dueño a revocar: invitar, entrenar sin conexión, sincronizar, compar
     await member.page.getByRole('button', { name: 'Empezar sesión' }).click();
     await member.page.getByLabel('Peso (kg)', { exact: true }).first().fill('63,75');
     await member.page.getByLabel('reps', { exact: true }).first().fill('8');
-    // Se espera el guardado antes de tocar el botón: si no, `setDone` pisa las repeticiones (bug documentado en
-    // `src/features/workout/set-edit-race.test.tsx`). Al arreglarlo se puede quitar esta espera.
-    await member.page.getByLabel('reps', { exact: true }).first().blur();
-    await expect.poll(async () => (await deviceStorage(member.page)).data).toContain('"reps":8');
     await member.page.getByRole('button', { name: 'Serie hecha' }).first().click();
     await expect(member.page.getByRole('button', { name: 'Hecha', exact: true })).toBeVisible();
     await member.page.getByRole('button', { name: 'Terminar', exact: true }).click();

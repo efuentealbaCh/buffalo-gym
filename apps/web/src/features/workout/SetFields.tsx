@@ -27,15 +27,31 @@ function Stepper({ id, label, value, error, errorText, onText, onBlur, onStep }:
 }
 
 /**
+ * Texto del valor guardado, adelantado a lo recién confirmado mientras la base no lo refleja: así «+», «−» y el
+ * siguiente cambio parten de lo escrito y no del valor anterior.
+ */
+function useCommitted(stored: string): [string, (next: string) => void] {
+  const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
+  if (pending && pending.from !== stored) setPending(null);
+  return [pending?.from === stored ? pending.to : stored, (to) => setPending({ from: stored, to })];
+}
+
+/**
  * Peso de una serie en la unidad elegida (CA-60 a CA-66). Mostrar un peso guardado en la otra unidad no lo
  * modifica: solo se guarda lo que la persona edita (CA-62, CA-64).
  */
 export function WeightInput({ value, unit, step, onCommit }: { value: Weight | null; unit: WeightUnit; step: number; onCommit: (weight: Weight | null) => void }) {
   const id = useId();
-  const display = value ? formatWeight(toNanoKg(value), unit) : '';
+  const format = (weight: Weight | null) => (weight ? formatWeight(toNanoKg(weight), unit) : '');
+  const [display, setCommitted] = useCommitted(format(value));
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const text = draft ?? display;
+
+  function save(weight: Weight | null) {
+    setCommitted(format(weight));
+    onCommit(weight);
+  }
 
   function commit(raw: string) {
     if (raw === display) {
@@ -46,7 +62,7 @@ export function WeightInput({ value, unit, step, onCommit }: { value: Weight | n
     if (raw.trim() === '') {
       setDraft(null);
       setInvalid(false);
-      onCommit(null);
+      save(null);
       return;
     }
     const parsed = parseWeightInput(raw, unit);
@@ -56,7 +72,7 @@ export function WeightInput({ value, unit, step, onCommit }: { value: Weight | n
     }
     setInvalid(false);
     setDraft(null);
-    onCommit(parsed.weight);
+    save(parsed.weight);
   }
 
   function stepBy(delta: 1 | -1) {
@@ -67,7 +83,7 @@ export function WeightInput({ value, unit, step, onCommit }: { value: Weight | n
     if (!next.ok) return; // por debajo de 0 o sobre el tope: no cambia
     setInvalid(false);
     setDraft(null);
-    onCommit(next.weight);
+    save(next.weight);
   }
 
   return <Stepper id={id} label={t('session.field.weight', { unit })} value={text} error={invalid} errorText={t('session.error.invalidNumber')} onText={setDraft} onBlur={() => draft !== null && commit(draft)} onStep={stepBy} />;
@@ -78,8 +94,14 @@ export function IntInput({ label, value, max, onCommit, step = 1 }: { label: str
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
-  const display = value === null ? '' : String(value);
+  const format = (n: number | null) => (n === null ? '' : String(n));
+  const [display, setCommitted] = useCommitted(format(value));
   const text = draft ?? display;
+
+  function save(next: number | null) {
+    setCommitted(format(next));
+    onCommit(next);
+  }
 
   function commit(raw: string) {
     if (raw === display) {
@@ -89,7 +111,7 @@ export function IntInput({ label, value, max, onCommit, step = 1 }: { label: str
     }
     if (raw.trim() === '') {
       setDraft(null);
-      onCommit(null);
+      save(null);
       return;
     }
     const n = /^\d+$/u.test(raw.trim()) ? Number(raw) : Number.NaN;
@@ -99,7 +121,7 @@ export function IntInput({ label, value, max, onCommit, step = 1 }: { label: str
     }
     setInvalid(false);
     setDraft(null);
-    onCommit(n);
+    save(n);
   }
 
   function stepBy(delta: 1 | -1) {
@@ -108,7 +130,7 @@ export function IntInput({ label, value, max, onCommit, step = 1 }: { label: str
     const next = Math.min(max, Math.max(0, base + delta * step));
     setInvalid(false);
     setDraft(null);
-    onCommit(next);
+    save(next);
   }
 
   return <Stepper id={id} label={label} value={text} error={invalid} errorText={t('session.error.invalidValue')} onText={setDraft} onBlur={() => draft !== null && commit(draft)} onStep={stepBy} />;
@@ -119,8 +141,14 @@ export function DistanceInput({ value, onCommit }: { value: number | null; onCom
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
-  const display = value === null ? '' : String(value).replace('.', ',');
+  const format = (n: number | null) => (n === null ? '' : String(n).replace('.', ','));
+  const [display, setCommitted] = useCommitted(format(value));
   const text = draft ?? display;
+
+  function save(next: number | null) {
+    setCommitted(format(next));
+    onCommit(next);
+  }
 
   function commit(raw: string) {
     if (raw === display) {
@@ -129,7 +157,7 @@ export function DistanceInput({ value, onCommit }: { value: number | null; onCom
     }
     if (raw.trim() === '') {
       setDraft(null);
-      onCommit(null);
+      save(null);
       return;
     }
     const match = /^(\d+)(?:[.,](\d{1,2}))?$/u.exec(raw.trim());
@@ -140,7 +168,7 @@ export function DistanceInput({ value, onCommit }: { value: number | null; onCom
     }
     setInvalid(false);
     setDraft(null);
-    onCommit(n);
+    save(n);
   }
 
   return (
