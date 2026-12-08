@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ChevronRight, Dumbbell, Download, FileText, Laptop, LogOut, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Dumbbell, Download, FileText, Info, Laptop, LogOut, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { PageTitle } from '../../app/PageTitle.tsx';
 import { Notice } from '../../components/ui/Notice.tsx';
@@ -130,6 +130,16 @@ export function AccountPage() {
               <span>
                 <b>{t('privacy.settings.title')}</b>
                 <small>{t('account.privacy.sub')}</small>
+              </span>
+              <ChevronRight aria-hidden="true" />
+            </Link>
+          </li>
+          <li>
+            <Link to="/cuenta/creditos" className="menu-row">
+              <Info aria-hidden="true" />
+              <span>
+                <b>{t('account.credits')}</b>
+                <small>{t('account.credits.sub')}</small>
               </span>
               <ChevronRight aria-hidden="true" />
             </Link>

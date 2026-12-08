@@ -9,7 +9,7 @@ import {
   muscleSchema,
   trackingTypeSchema,
 } from '../taxonomy.ts';
-import { isoDateTimeSchema, uuidSchema, weightSchema, weightUnitSchema } from './common.ts';
+import { isoDateTimeSchema, textSchema, uuidSchema, weightSchema, weightUnitSchema } from './common.ts';
 
 /** Entidades que admite /sync/push y /sync/pull. */
 export const SYNC_ENTITIES = [
@@ -30,7 +30,7 @@ export const themeSchema = z.enum(['dark', 'light', 'system']);
 const NOTE_MAX = 4000; // tope de la base; la API aplica además `limits.noteChars`
 const positionSchema = z.number().int().min(0).max(99);
 const restSecondsSchema = z.number().int().min(0).max(900);
-const nullableNote = z.string().max(NOTE_MAX).nullable().default(null);
+const nullableNote = textSchema.max(NOTE_MAX).nullable().default(null);
 
 /** Objetivo de un ejercicio en una rutina o sesión (jsonb): todo opcional. */
 export const exerciseTargetSchema = z.object({
@@ -44,7 +44,7 @@ export type ExerciseTarget = z.infer<typeof exerciseTargetSchema>;
 
 export const customExerciseDataSchema = z.object({
   id: uuidSchema,
-  name: z.string().min(1).max(80),
+  name: textSchema.min(1).max(80),
   bodyPart: bodyPartSchema,
   primaryMuscle: muscleSchema,
   secondaryMuscles: z.array(muscleSchema).default([]),
@@ -58,8 +58,8 @@ export const exercisePrefDataSchema = z.object({
   exerciseId: uuidSchema,
   exerciseSource: exerciseSourceSchema,
   favorite: z.boolean().default(false),
-  note: z.string().max(NOTE_MAX).nullable().default(null),
-  aliases: z.array(z.string().min(1).max(40)).max(10).default([]),
+  note: textSchema.max(NOTE_MAX).nullable().default(null),
+  aliases: z.array(textSchema.min(1).max(40)).max(10).default([]),
 });
 export type ExercisePrefData = z.infer<typeof exercisePrefDataSchema>;
 
@@ -83,7 +83,7 @@ export type RoutineItem = z.infer<typeof routineItemSchema>;
 /** Se sincroniza como documento. */
 export const routineDataSchema = z.object({
   id: uuidSchema,
-  name: z.string().min(1).max(60),
+  name: textSchema.min(1).max(60),
   notes: nullableNote,
   position: z.number().int().min(0),
   items: z.array(routineItemSchema).max(50),
@@ -96,7 +96,7 @@ export const workoutDataSchema = z
   .object({
     id: uuidSchema,
     routineId: uuidSchema.nullable().default(null),
-    routineName: z.string().max(60).nullable().default(null),
+    routineName: textSchema.max(60).nullable().default(null),
     startedAt: isoDateTimeSchema,
     endedAt: isoDateTimeSchema.nullable().default(null),
     status: workoutStatusSchema,
@@ -119,7 +119,7 @@ export const workoutExerciseDataSchema = z.object({
   exerciseId: uuidSchema,
   exerciseSource: exerciseSourceSchema,
   /** Copia del nombre: el pasado no cambia (CA-17). */
-  exerciseName: z.string().min(1).max(80),
+  exerciseName: textSchema.min(1).max(80),
   trackingType: trackingTypeSchema,
   restS: restSecondsSchema.nullable().default(null),
   target: exerciseTargetSchema.nullable().default(null),

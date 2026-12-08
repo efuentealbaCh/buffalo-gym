@@ -708,6 +708,24 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `sharingLog.exercise_hidden` | Ocultaste {ejercicio} a {nombre} | Registro, evento | `{ejercicio}` = nombre del ejercicio |
 | `sharingLog.exercise_shown` | Volviste a mostrar {ejercicio} a {nombre} | Registro, evento | |
 
+## Corrección del historial, créditos y catálogo pendiente
+
+| Clave | Texto | Dónde aparece | Notas |
+|---|---|---|---|
+| `history.edit` | Corregir sesión | Detalle de sesión, botón |  |
+| `history.edit.done` | Listo | Corrección, botón para volver al detalle |  |
+| `history.edit.hint` | Los cambios se guardan al momento, también sin conexión. | Corrección, ayuda |  |
+| `history.edit.error` | No se pudo guardar la corrección. Tus datos siguen como estaban. | Corrección, error |  |
+| `history.edit.removeSet` | Quitar serie {n}: {ejercicio} | Corrección, etiqueta accesible del botón | `{ejercicio}` = nombre del ejercicio |
+| `catalog.pending` | El catálogo de ejercicios aún se está descargando. Conéctate a internet y vuelve a intentarlo en un momento. | Hoy y Rutinas, al empezar una rutina sin sus ejercicios | No se crea la sesión |
+| `account.credits` | Créditos | Cuenta, fila y título de la pantalla |  |
+| `account.credits.sub` | Fuentes y licencias | Cuenta, subtítulo de la fila |  |
+| `credits.own` | Los nombres de los ejercicios son una lista propia de Buffalo Gym. Las ilustraciones genéricas también son propias. | Créditos, texto inicial | CA-11 |
+| `credits.license` | Licencia: {licencia} | Créditos, por fuente |  |
+| `credits.pending` | Las fuentes y licencias aparecerán cuando se descargue el catálogo. | Créditos, sin catálogo |  |
+| `credits.source.link` | Ver la fuente | Créditos, enlace |  |
+| `credits.license.link` | Ver la licencia | Créditos, enlace |  |
+
 ## Pendientes
 
 - `exercise.steps.*` (pasos de ejecución): es contenido del catálogo, no texto de interfaz. No se traduce aquí; decidir su origen con `pm` y `datos-ia`.

@@ -1,8 +1,10 @@
 import { Minus, Plus } from 'lucide-react';
 import { useId, useState } from 'react';
-import { formatWeight, parseWeightInput, toNanoKg, type Weight, type WeightUnit } from '@app/shared';
+import { formatWeight, parseWeightInput, toNanoKg, type TrackingType, type Weight, type WeightUnit, type WorkoutSetData } from '@app/shared';
 import { ErrorText } from '../../components/ui/Field.tsx';
 import { t } from '../../i18n/index.ts';
+
+export const DEFAULT_STEP: Record<WeightUnit, number> = { kg: 2.5, lb: 5 };
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -146,6 +148,18 @@ export function DistanceInput({ value, onCommit }: { value: number | null; onCom
       <label htmlFor={id}>{t('session.field.distance')}</label>
       <input id={id} className="in" inputMode="decimal" autoComplete="off" value={text} aria-invalid={invalid ? true : undefined} aria-describedby={invalid ? `${id}-err` : undefined} onChange={(e) => setDraft(e.target.value)} onBlur={() => draft !== null && commit(draft)} />
       {invalid ? <ErrorText id={`${id}-err`}>{t('session.error.invalidValue')}</ErrorText> : null}
+    </div>
+  );
+}
+
+/** Los campos de una serie según el tipo de ejercicio (sesión activa y corrección del historial). */
+export function SetValueFields({ type, set, unit, step, onPatch }: { type: TrackingType; set: WorkoutSetData; unit: WeightUnit; step: number; onPatch: (patch: Partial<Pick<WorkoutSetData, 'weight' | 'reps' | 'durationS' | 'distanceM'>>) => void }) {
+  return (
+    <div className="s-fields">
+      {type === 'weight_reps' ? <WeightInput value={set.weight} unit={unit} step={step} onCommit={(weight) => onPatch({ weight })} /> : null}
+      {type === 'weight_reps' || type === 'reps' ? <IntInput label={t('session.reps.unit')} value={set.reps} max={1000} onCommit={(reps) => onPatch({ reps })} /> : null}
+      {type === 'time' || type === 'distance_time' ? <IntInput label={t('session.field.duration')} value={set.durationS} max={86400} step={5} onCommit={(durationS) => onPatch({ durationS })} /> : null}
+      {type === 'distance_time' ? <DistanceInput value={set.distanceM} onCommit={(distanceM) => onPatch({ distanceM })} /> : null}
     </div>
   );
 }

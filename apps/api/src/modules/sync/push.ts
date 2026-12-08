@@ -34,11 +34,11 @@ export async function lockUserSync(tx: Queryable, userId: string): Promise<void>
 /**
  * La fila propia de `users`, antes de cualquier otro candado de fila (ver admin/connections.ts): las FK la
  * piden igual al escribir, pero tarde, y un borrado de la cuenta a la vez se cruzaba en deadlock. Si la
- * cuenta ya no existe (se borro mientras se esperaba), la sesion tampoco.
+ * cuenta ya no existe o se desactivo mientras se esperaba, la sesion tampoco: no se escribe nada.
  */
 async function lockOwnAccount(tx: Queryable, userId: string): Promise<void> {
-  const rows = await tx`SELECT id FROM users WHERE id = ${userId} FOR KEY SHARE`;
-  if (rows.length === 0) throw new ApiError('UNAUTHENTICATED');
+  const [account] = await tx<{ status: 'active' | 'disabled' }[]>`SELECT status FROM users WHERE id = ${userId} FOR KEY SHARE`;
+  if (account?.status !== 'active') throw new ApiError('UNAUTHENTICATED');
 }
 
 function clampClientTime(clientUpdatedAt: string, now: Date): string {

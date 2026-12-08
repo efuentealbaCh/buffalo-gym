@@ -23,7 +23,7 @@ import { useSettings } from '../user-data/useSettings.ts';
 import { exerciseRefOf } from '../routines/refs.ts';
 import { formatSet } from './format.ts';
 import { RestTimer } from './RestTimer.tsx';
-import { DistanceInput, IntInput, WeightInput } from './SetFields.tsx';
+import { DEFAULT_STEP, SetValueFields } from './SetFields.tsx';
 import {
   addExercise,
   addSet,
@@ -42,8 +42,6 @@ import {
   updateSet,
   type SetPatch,
 } from './workout.ts';
-
-const DEFAULT_STEP: Record<WeightUnit, number> = { kg: 2.5, lb: 5 };
 
 function stepText(step: number): string {
   return String(step).replace('.', ',');
@@ -277,16 +275,7 @@ export function SessionPage() {
                           <Trash2 aria-hidden="true" />
                         </button>
                       </div>
-                      <div className="s-fields">
-                        {exercise.trackingType === 'weight_reps' ? <WeightInput value={set.weight} unit={unit} step={activeStep} onCommit={(weight) => void patchSet(set, { weight })} /> : null}
-                        {exercise.trackingType === 'weight_reps' || exercise.trackingType === 'reps' ? (
-                          <IntInput label={t('session.reps.unit')} value={set.reps} max={1000} onCommit={(reps) => void patchSet(set, { reps })} />
-                        ) : null}
-                        {exercise.trackingType === 'time' || exercise.trackingType === 'distance_time' ? (
-                          <IntInput label={t('session.field.duration')} value={set.durationS} max={86400} step={5} onCommit={(durationS) => void patchSet(set, { durationS })} />
-                        ) : null}
-                        {exercise.trackingType === 'distance_time' ? <DistanceInput value={set.distanceM} onCommit={(distanceM) => void patchSet(set, { distanceM })} /> : null}
-                      </div>
+                      <SetValueFields type={exercise.trackingType} set={set} unit={unit} step={activeStep} onPatch={(patch) => void patchSet(set, patch)} />
                       {exercise.trackingType === 'weight_reps' || exercise.trackingType === 'reps' ? (
                         <Checkbox checked={set.isWarmup} onChange={(e) => void patchSet(set, { isWarmup: e.target.checked })}>
                           {t('session.set.warmup')}

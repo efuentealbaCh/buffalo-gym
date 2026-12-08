@@ -65,25 +65,95 @@ describe('CA-50: el aviso de privacidad se alcanza desde la cuenta', () => {
   });
 });
 
-describe('huecos del producto (bugs reportados en 17a)', () => {
-  // BUG CA-33: el detalle de una sesión terminada solo permite eliminarla, no corregirla.
-  // Quitar `.fails` cuando `SessionDetailPage.tsx` ofrezca la corrección.
-  it.fails('CA-33: una sesión del historial se puede corregir', async () => {
+describe('CA-33: una sesión del historial se puede corregir', () => {
+  const id = '00000000-0000-4000-8000-000000000001';
+  const exerciseId = '00000000-0000-4000-8000-000000000002';
+  const setId = '00000000-0000-4000-8000-000000000003';
+  const endedAt = '2026-12-06T16:00:00.000Z';
+
+  async function openSession() {
     const { mock, userId } = await seedOwner();
     const db = openUserDb(userId);
-    const id = '00000000-0000-4000-8000-000000000001';
-    await db.workouts.put({ id, routineId: null, routineName: 'Pecho', startedAt: '2026-12-06T15:00:00.000Z', endedAt: '2026-12-06T16:00:00.000Z', status: 'finished', notes: null });
+    await db.workouts.put({ id, routineId: null, routineName: 'Pecho', startedAt: '2026-12-06T15:00:00.000Z', endedAt, status: 'finished', notes: null });
+    await db.workoutExercises.put({ id: exerciseId, workoutId: id, position: 0, exerciseId: MOCK_CATALOG.exercises[0]!.id, exerciseSource: 'catalog', exerciseName: 'Press', trackingType: 'weight_reps', restS: null, target: null });
+    await db.workoutSets.put({ id: setId, workoutExerciseId: exerciseId, position: 0, isWarmup: false, weight: { amount: 50, unit: 'kg' }, reps: 8, durationS: null, distanceM: null, doneAt: endedAt });
     await renderApp(`/progreso/sesion/${id}`, withoutSync(mock.fetch));
-    await screen.findByRole('button', { name: 'Eliminar sesión' });
-    const edit = [...screen.queryAllByRole('button', { name: /editar|corregir/iu }), ...screen.queryAllByRole('link', { name: /editar|corregir/iu })];
-    expect(edit.length).toBeGreaterThan(0);
+    fireEvent.click(await screen.findByRole('button', { name: 'Corregir sesión' }));
+    return db;
+  }
+  const type = (label: string, value: string, index = 0) => {
+    const input = screen.getAllByLabelText(label)[index]!;
+    fireEvent.change(input, { target: { value } });
+    fireEvent.blur(input);
+  };
+
+  it('sin red, corrige peso y repeticiones, quedan en el outbox y la sesión sigue terminada', async () => {
+    const db = await openSession();
+    type('Peso (kg)', '55');
+    await waitFor(async () => expect((await db.workoutSets.get(setId))?.weight).toEqual({ amount: 55, unit: 'kg' }));
+    type('reps', '10');
+    await waitFor(async () => expect((await db.workoutSets.get(setId))?.reps).toBe(10));
+    expect((await db.workoutSets.get(setId))?.doneAt).toBe(endedAt);
+    expect((await db.outbox.toArray()).map((m) => m.entity)).toEqual(['workoutSet', 'workoutSet']);
+    expect((await db.workouts.get(id))?.status).toBe('finished');
+    fireEvent.click(screen.getByRole('button', { name: 'Listo' }));
+    expect(await screen.findByText(/55 kg/u)).toBeTruthy();
   });
 
-  // BUG CA-11: no existe la sección de créditos; la atribución solo aparece en cada ficha.
-  it.fails('CA-11: hay una sección de créditos alcanzable desde la cuenta', async () => {
+  it('agrega una serie hecha con la hora de la sesión (no la de hoy) y la quita', async () => {
+    const db = await openSession();
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar serie' }));
+    await waitFor(async () => expect(await db.workoutSets.count()).toBe(2));
+    expect((await db.workoutSets.toArray()).map((s) => s.doneAt)).toEqual([endedAt, endedAt]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Quitar serie 2: Press' }));
+    await waitFor(async () => expect(await db.workoutSets.count()).toBe(1));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Agregar serie' }));
+  });
+
+  it('puede desmarcar una serie como hecha y marcarla como calentamiento', async () => {
+    const db = await openSession();
+    fireEvent.click(screen.getByLabelText('Marcar calentamiento'));
+    await waitFor(async () => expect((await db.workoutSets.get(setId))?.isWarmup).toBe(true));
+    fireEvent.click(screen.getByLabelText('Serie hecha'));
+    await waitFor(async () => expect((await db.workoutSets.get(setId))?.doneAt).toBeNull());
+  });
+});
+
+describe('CA-11: sección de créditos', () => {
+  it('se llega desde Cuenta e indica que los nombres son propios, con la licencia de cada fuente', async () => {
     const { mock } = await seedOwner();
     await renderApp('/cuenta', mock.fetch);
-    await screen.findByRole('link', { name: /Mis dispositivos/u });
-    expect(screen.queryByRole('link', { name: /créditos/iu })).not.toBeNull();
+    fireEvent.click(await screen.findByRole('link', { name: /créditos/iu }));
+    expect(await screen.findByRole('heading', { name: 'Créditos' })).toBeTruthy();
+    expect(screen.getByText(/lista propia de Buffalo Gym/u)).toBeTruthy();
+    expect(await screen.findByText(MOCK_CATALOG.sources[0]!.attributionText)).toBeTruthy();
+    expect(screen.getByText(new RegExp(MOCK_CATALOG.sources[0]!.licenseName, 'u'))).toBeTruthy();
+  });
+});
+
+describe('dispositivo sin catálogo descargado', () => {
+  const routine = {
+    id: '00000000-0000-4000-8000-000000000010',
+    name: 'Pecho',
+    notes: null,
+    position: 0,
+    items: [{ exerciseId: MOCK_CATALOG.exercises[0]!.id, exerciseSource: 'catalog' as const, restS: 90, target: null }],
+  };
+
+  it.each(['/', '/rutinas'])('en %s no crea una sesión vacía y avisa que el catálogo aún se descarga', async (path) => {
+    await resetCatalogDb();
+    const { mock, userId } = await seedOwner();
+    const db = openUserDb(userId);
+    await db.routines.put(routine);
+    const offline: typeof fetch = async (input, init) => {
+      if (String(input instanceof Request ? input.url : input).includes('/catalog')) throw new TypeError('sin red');
+      return withoutSync(mock.fetch)(input, init);
+    };
+    const { router } = await renderApp(path, offline);
+    fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
+    expect(await screen.findByText(/catálogo de ejercicios aún se está descargando/u)).toBeTruthy();
+    expect(await db.workouts.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+    expect(router.state.location.pathname).toBe(path);
   });
 });

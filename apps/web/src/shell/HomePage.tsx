@@ -13,7 +13,7 @@ import { useUserData } from '../features/user-data/UserData.tsx';
 import { routineMeta } from '../features/routines/RoutinesPage.tsx';
 import { exerciseRefOf } from '../features/routines/refs.ts';
 import { nextRoutine } from '../features/routines/routines.ts';
-import { findActiveWorkout, startWorkout } from '../features/workout/workout.ts';
+import { MissingExercisesError, findActiveWorkout, startWorkout } from '../features/workout/workout.ts';
 import { t } from '../i18n/index.ts';
 import { ScreenHeader } from './ScreenHeader.tsx';
 
@@ -23,20 +23,25 @@ export function HomePage() {
   const { db, deps } = useUserData();
   const navigate = useNavigate();
   // Sin `loading` en falso, `byId` está vacío y la sesión se crearía sin los ejercicios de la rutina.
-  const { byId, loading } = useExercises();
+  const { byId, loading, catalog } = useExercises();
   const data = useLiveQuery(async () => {
     const [routines, workouts, active] = await Promise.all([db.routines.toArray(), db.workouts.toArray(), findActiveWorkout(db)]);
     return { routines, active: active ?? null, next: nextRoutine(routines, workouts) };
   }, [db]);
   const [error, setError] = useState(false);
+  const [pendingCatalog, setPendingCatalog] = useState(false);
 
   async function start(routine: RoutineData | null) {
     setError(false);
+    setPendingCatalog(false);
     try {
       await startWorkout(db, deps, { routine, resolve: (id) => exerciseRefOf(byId.get(id)) });
       void navigate({ to: '/sesion' });
-    } catch {
-      setError(true);
+    } catch (failure) {
+      if (failure instanceof MissingExercisesError) {
+        setPendingCatalog(true);
+        catalog.retry();
+      } else setError(true);
     }
   }
 
@@ -45,6 +50,7 @@ export function HomePage() {
       <ScreenHeader title={t('home.greeting', { nombre: user?.displayName ?? '' })} />
       <InstallBanner />
       {error ? <Notice tone="danger">{t('session.error.storage')}</Notice> : null}
+      {pendingCatalog ? <Notice tone="warn">{t('catalog.pending')}</Notice> : null}
       {data === undefined || loading ? (
         <SkeletonList rows={2} height={120} />
       ) : (
