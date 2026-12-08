@@ -429,7 +429,7 @@ describe('cambio de contraseña obligatorio y nueva versión legal', () => {
     const ana = await api.auth.register({ invitationCode: inv.code, username: 'ana', displayName: 'Ana', password: 'otra-clave-1', legal: LEGAL, device: DEVICE });
     await api.auth.logout();
     await api.auth.login({ username: 'dueno', password: 'clave-larga-1', device: DEVICE });
-    const { temporaryPassword } = await api.admin.resetPassword(ana.user.id);
+    const { temporaryPassword } = await api.admin.resetPassword(ana.user.id, { password: 'clave-larga-1' });
     await api.auth.logout();
     await api.auth.login({ username: 'ana', password: temporaryPassword, device: DEVICE });
     const { router } = await renderApp('/ejercicios', mock.fetch);

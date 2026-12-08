@@ -179,8 +179,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
       settings: () => request('GET', '/admin/settings', adminSettingsResponseSchema),
       setMaxAccounts: (maxAccounts: number) =>
         request('PATCH', '/admin/settings', patchAdminSettingsResponseSchema, { maxAccounts }),
-      resetPassword: (id: string) =>
-        request('POST', `/admin/users/${validId(id)}/reset-password`, resetPasswordResponseSchema),
+      /** Exige la contraseña del dueño (`confirmPasswordRequest`), igual que traspasar o borrar la cuenta. */
+      resetPassword: (id: string, req: z.input<typeof confirmPasswordRequestSchema>) =>
+        request('POST', `/admin/users/${validId(id)}/reset-password`, resetPasswordResponseSchema, req),
       deactivate: (id: string) => request('POST', `/admin/users/${validId(id)}/deactivate`, null),
       reactivate: (id: string) => request('POST', `/admin/users/${validId(id)}/reactivate`, null),
       transferOwnership: (id: string, req: z.input<typeof confirmPasswordRequestSchema>) =>
