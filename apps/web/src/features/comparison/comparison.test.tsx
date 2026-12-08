@@ -368,6 +368,68 @@ describe('Comparar (CA-52, CA-53, CA-56, CA-57)', () => {
     expect(await screen.findByText(/Comparar necesita conexión/)).toBeTruthy();
     expect(document.body.textContent).not.toContain('137,25 kg');
   });
+  it('con mi unidad en libras, lo de la otra persona también llega en libras', async () => {
+    const { mock, api, id, userId } = await connected({ records: true });
+    const at = new Date().toISOString();
+    await api.sync.push({
+      mutations: [{ mutationId: crypto.randomUUID(), entity: 'userSettings', op: 'upsert', id: userId, clientUpdatedAt: at, data: { weightUnit: 'lb', theme: 'dark', equipment: [], myGymEnabled: false } }],
+    } as never);
+    await as(api, 'beto');
+    await logBench(api, 100, 'kg', 3);
+    await as(api, 'dueno');
+    await renderApp(`/amigos/${id}/comparar`, mock.fetch);
+    fireEvent.click(await screen.findByRole('button', { name: 'Elegir ejercicio' }));
+    fireEvent.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: new RegExp(BENCH.name) }));
+    await waitFor(() => expect(screen.getByRole('row', { name: /Mayor peso/ }).textContent).toContain('220,5 lb × 3'));
+    expect(screen.getByRole('table').textContent).not.toContain('kg');
+  });
+
+  it('si la otra persona retira «récords», al actualizar ya no se ve su marca y la constancia sigue', async () => {
+    const { mock, api, id } = await connected({ records: true, consistency: true });
+    await logBench(api, 60, 'kg', 8);
+    await as(api, 'beto');
+    await logBench(api, 137.25, 'kg', 3);
+    await as(api, 'dueno');
+    await renderApp(`/amigos/${id}/comparar`, mock.fetch);
+    await waitFor(() => expect(document.body.textContent).toContain('137,25 kg × 3'));
+    await as(api, 'beto');
+    await api.connections.putSharing(id, { records: false, consistency: true, hiddenExerciseIds: [] });
+    await as(api, 'dueno');
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar comparación' }));
+    expect(await screen.findByText('Beto no comparte sus récords contigo.')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('137,25');
+    expect(screen.getByRole('list', { name: 'Sesiones por semana, últimas 4 semanas' }).textContent).toContain('Beto: 1');
+  });
+
+  it('abierta sin conexión no consulta nada ajeno; al volver la red pide datos frescos', async () => {
+    const { mock, api, id } = await connected({ records: true });
+    await logBench(api, 60, 'kg', 8);
+    const asked: string[] = [];
+    const spy: typeof fetch = (input, init) => {
+      asked.push(String(input));
+      return mock.fetch(input, init);
+    };
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    await renderApp(`/amigos/${id}/comparar`, spy);
+    expect(await screen.findByText(/Comparar necesita conexión/)).toBeTruthy();
+    expect(asked.filter((url) => /\/(compare|connections)/.test(url))).toEqual([]);
+    expect(document.body.textContent).not.toContain('Beto');
+
+    Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+    window.dispatchEvent(new Event('online'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tú y Beto' })).toBeTruthy();
+    expect(asked.some((url) => url.includes(`/compare/${id}/consistency`))).toBe(true);
+
+    goOffline();
+    await screen.findByText(/Comparar necesita conexión/);
+    await as(api, 'beto');
+    await api.connections.remove(id);
+    await as(api, 'dueno');
+    Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+    window.dispatchEvent(new Event('online'));
+    expect(await screen.findByRole('heading', { name: 'Beto dejó de compartir' })).toBeTruthy();
+    expect(screen.queryByRole('table')).toBeNull();
+  });
 });
 
 describe('Registro de compartición (CA-59)', () => {

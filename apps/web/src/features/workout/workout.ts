@@ -17,7 +17,7 @@ import {
   findLastTime,
 } from '@app/shared';
 import type { UserDb } from '../../local-db/user-db.ts';
-import { type WriteDeps, type WriteOp, applyWrites } from '../../local-db/writes.ts';
+import { type WriteDeps, type WriteOp, applyWrites, withWriteTx } from '../../local-db/writes.ts';
 
 /** Lo mínimo de un ejercicio para anotarlo en una sesión. */
 export interface ExerciseRef {
@@ -181,67 +181,87 @@ export async function addExercise(db: UserDb, deps: WriteDeps, workoutId: string
 
 /** Cambia el ejercicio en su lugar (mismo `id` y posición); sus series se rehacen para el nuevo. */
 export async function swapExercise(db: UserDb, deps: WriteDeps, workoutExerciseId: string, ref: ExerciseRef): Promise<void> {
-  const current = await db.workoutExercises.get(workoutExerciseId);
-  if (!current) return;
-  const oldSets = await db.workoutSets.where('workoutExerciseId').equals(workoutExerciseId).primaryKeys();
-  const last = findLastTime(ref.id, await loadLastTimeEntries(db, current.workoutId));
-  await applyWrites(db, deps, [
-    ...oldSets.map((id): WriteOp => ({ entity: 'workoutSet', op: 'delete', id })),
-    ...exerciseOps(deps, current.workoutId, current.position, ref, current.restS ?? DEFAULT_REST_S, null, last, workoutExerciseId),
-  ]);
+  await withWriteTx(db, async () => {
+    const current = await db.workoutExercises.get(workoutExerciseId);
+    if (!current) return;
+    const oldSets = await db.workoutSets.where('workoutExerciseId').equals(workoutExerciseId).primaryKeys();
+    const last = findLastTime(ref.id, await loadLastTimeEntries(db, current.workoutId));
+    await applyWrites(db, deps, [
+      ...oldSets.map((id): WriteOp => ({ entity: 'workoutSet', op: 'delete', id })),
+      ...exerciseOps(deps, current.workoutId, current.position, ref, current.restS ?? DEFAULT_REST_S, null, last, workoutExerciseId),
+    ]);
+  });
 }
 
 export async function removeExercise(db: UserDb, deps: WriteDeps, workoutExerciseId: string): Promise<void> {
-  const current = await db.workoutExercises.get(workoutExerciseId);
-  if (!current) return;
-  const rest = (await db.workoutExercises.where('workoutId').equals(current.workoutId).toArray())
-    .filter((e) => e.id !== workoutExerciseId)
-    .sort((a, b) => a.position - b.position);
-  await applyWrites(db, deps, [
-    { entity: 'workoutExercise', op: 'delete', id: workoutExerciseId },
-    ...rest.flatMap((e, position): WriteOp[] => (e.position === position ? [] : [{ entity: 'workoutExercise', op: 'upsert', data: { ...e, position } }])),
-  ]);
+  await withWriteTx(db, async () => {
+    const current = await db.workoutExercises.get(workoutExerciseId);
+    if (!current) return;
+    const rest = (await db.workoutExercises.where('workoutId').equals(current.workoutId).toArray())
+      .filter((e) => e.id !== workoutExerciseId)
+      .sort((a, b) => a.position - b.position);
+    await applyWrites(db, deps, [
+      { entity: 'workoutExercise', op: 'delete', id: workoutExerciseId },
+      ...rest.flatMap((e, position): WriteOp[] => (e.position === position ? [] : [{ entity: 'workoutExercise', op: 'upsert', data: { ...e, position } }])),
+    ]);
+  });
 }
 
 /** `doneAt` solo al corregir una sesión terminada: la serie nace hecha, con la hora de aquella sesión. */
 export async function addSet(db: UserDb, deps: WriteDeps, workoutExerciseId: string, doneAt: string | null = null): Promise<void> {
-  const sets = (await db.workoutSets.where('workoutExerciseId').equals(workoutExerciseId).toArray()).sort((a, b) => a.position - b.position);
-  const previous = sets[sets.length - 1];
-  const values: SetValues = previous
-    ? { weight: previous.weight, reps: previous.reps, durationS: previous.durationS, distanceM: previous.distanceM }
-    : { ...EMPTY_VALUES };
-  await applyWrites(db, deps, [newSet(deps, workoutExerciseId, sets.length, values, doneAt)]);
+  await withWriteTx(db, async () => {
+    const sets = (await db.workoutSets.where('workoutExerciseId').equals(workoutExerciseId).toArray()).sort((a, b) => a.position - b.position);
+    const previous = sets[sets.length - 1];
+    const values: SetValues = previous
+      ? { weight: previous.weight, reps: previous.reps, durationS: previous.durationS, distanceM: previous.distanceM }
+      : { ...EMPTY_VALUES };
+    await applyWrites(db, deps, [newSet(deps, workoutExerciseId, sets.length, values, doneAt)]);
+  });
 }
 
 export async function removeSet(db: UserDb, deps: WriteDeps, set: WorkoutSetData): Promise<void> {
-  const rest = (await db.workoutSets.where('workoutExerciseId').equals(set.workoutExerciseId).toArray())
-    .filter((s) => s.id !== set.id)
-    .sort((a, b) => a.position - b.position);
-  await applyWrites(db, deps, [
-    { entity: 'workoutSet', op: 'delete', id: set.id },
-    ...rest.flatMap((s, position): WriteOp[] => (s.position === position ? [] : [{ entity: 'workoutSet', op: 'upsert', data: { ...s, position } }])),
-  ]);
+  await withWriteTx(db, async () => {
+    const rest = (await db.workoutSets.where('workoutExerciseId').equals(set.workoutExerciseId).toArray())
+      .filter((s) => s.id !== set.id)
+      .sort((a, b) => a.position - b.position);
+    await applyWrites(db, deps, [
+      { entity: 'workoutSet', op: 'delete', id: set.id },
+      ...rest.flatMap((s, position): WriteOp[] => (s.position === position ? [] : [{ entity: 'workoutSet', op: 'upsert', data: { ...s, position } }])),
+    ]);
+  });
 }
 
 export type SetPatch = Partial<Pick<WorkoutSetData, 'weight' | 'reps' | 'durationS' | 'distanceM' | 'isWarmup' | 'doneAt'>>;
 
-/** Edita una serie. Los valores fuera de contrato (peso negativo, más de 1.000 kg…) lanzan y no se guardan. */
+/**
+ * Edita una serie: lee la fila actual y aplica solo el cambio, en una transacción. `set` puede ser una copia del
+ * render anterior (p. ej. el campo se guarda al salir y enseguida se toca un botón). Si ya no existe, no la revive.
+ * Los valores fuera de contrato (peso negativo, más de 1.000 kg…) lanzan y no se guardan.
+ */
 export async function updateSet(db: UserDb, deps: WriteDeps, set: WorkoutSetData, patch: SetPatch): Promise<void> {
-  await applyWrites(db, deps, [{ entity: 'workoutSet', op: 'upsert', data: { ...set, ...patch } }]);
+  await withWriteTx(db, async () => {
+    const current = await db.workoutSets.get(set.id);
+    if (current) await applyWrites(db, deps, [{ entity: 'workoutSet', op: 'upsert', data: { ...current, ...patch } }]);
+  });
 }
 
 export async function setDone(db: UserDb, deps: WriteDeps, set: WorkoutSetData, done: boolean): Promise<void> {
-  await applyWrites(db, deps, [{ entity: 'workoutSet', op: 'upsert', data: { ...set, doneAt: done ? deps.now().toISOString() : null } }]);
+  await updateSet(db, deps, set, { doneAt: done ? deps.now().toISOString() : null });
 }
 
 export async function setWorkoutNotes(db: UserDb, deps: WriteDeps, workout: WorkoutData, notes: string | null): Promise<void> {
-  await applyWrites(db, deps, [{ entity: 'workout', op: 'upsert', data: { ...workout, notes } }]);
+  await withWriteTx(db, async () => {
+    const current = await db.workouts.get(workout.id);
+    if (current) await applyWrites(db, deps, [{ entity: 'workout', op: 'upsert', data: { ...current, notes } }]);
+  });
 }
 
-export async function finishWorkout(db: UserDb, deps: WriteDeps, workoutId: string, notes: string | null): Promise<void> {
-  const workout = await db.workouts.get(workoutId);
-  if (!workout) return;
-  await applyWrites(db, deps, [{ entity: 'workout', op: 'upsert', data: { ...workout, status: 'finished', endedAt: deps.now().toISOString(), notes } }]);
+/** Termina la sesión. Sin `notes`, conserva las ya guardadas (las de la pantalla pueden ir un render atrás). */
+export async function finishWorkout(db: UserDb, deps: WriteDeps, workoutId: string, notes?: string | null): Promise<void> {
+  await withWriteTx(db, async () => {
+    const workout = await db.workouts.get(workoutId);
+    if (workout) await applyWrites(db, deps, [{ entity: 'workout', op: 'upsert', data: { ...workout, status: 'finished', endedAt: deps.now().toISOString(), ...(notes === undefined ? {} : { notes }) } }]);
+  });
   await setRestEnd(db, null);
 }
 

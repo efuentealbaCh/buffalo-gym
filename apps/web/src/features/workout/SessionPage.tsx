@@ -196,7 +196,7 @@ export function SessionPage() {
               busy={saving}
               onClick={async () => {
                 setSaving(true);
-                const ok = await guard(() => finishWorkout(db, deps, detail.workout.id, detail.workout.notes));
+                const ok = await guard(() => finishWorkout(db, deps, detail.workout.id));
                 setSaving(false);
                 if (!ok) return;
                 toast(online ? t('summary.saved') : t('summary.saved.offline'));
