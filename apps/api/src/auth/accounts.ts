@@ -4,7 +4,7 @@ import type { AccountDeps } from './deps.ts';
 import { safeEqual, sha256 } from './crypto.ts';
 import { registerDevice } from './devices.ts';
 import { ApiError } from './errors.ts';
-import { assertLoginAllowed, recordLoginFailure } from './login-throttle.ts';
+import { withLoginThrottle } from './login-throttle.ts';
 import { hashPassword, verifyDummyPassword, verifyPassword } from './passwords.ts';
 import { createSession } from './sessions.ts';
 
@@ -175,16 +175,15 @@ export async function login(
 ): Promise<AuthResult> {
   const { sql } = deps;
   const usernameKey = input.username.toLowerCase();
-  await assertLoginAllowed(sql, { usernameKey, ip: input.ip, now: deps.now() });
 
   const rows = await sql<UserRow[]>`
     SELECT id, username, display_name, password_hash, role, status, must_change_password FROM users WHERE username = ${usernameKey}`;
   const user = rows[0];
-  const valid = user ? await verifyPassword(user.password_hash, input.password) : await verifyDummyPassword(input.password);
-  if (!user || !valid) {
-    await recordLoginFailure(sql, { usernameKey, ip: input.ip, now: deps.now() });
-    throw new ApiError('INVALID_CREDENTIALS');
-  }
+  // El intento se registra antes de verificar (S-02) y la verificacion no distingue cuenta inexistente de clave mala.
+  const valid = await withLoginThrottle(sql, { usernameKey, ip: input.ip, now: deps.now(), logger: deps.logger, action: 'login' }, async () =>
+    user ? verifyPassword(user.password_hash, input.password) : verifyDummyPassword(input.password),
+  );
+  if (!user || !valid) throw new ApiError('INVALID_CREDENTIALS');
   // Solo con la clave correcta se revela que la cuenta esta desactivada.
   if (user.status === 'disabled') throw new ApiError('ACCOUNT_DISABLED');
 

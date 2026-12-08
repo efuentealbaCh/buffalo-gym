@@ -7,6 +7,7 @@ import {
 import { Router } from 'express';
 import type { AccountDeps } from '../auth/deps.ts';
 import { parseBody } from '../auth/errors.ts';
+import { clientIpOf } from '../auth/guards.ts';
 import { currentSession, requireOwner, requireSession } from '../auth/session-middleware.ts';
 import { createInvitation, listInvitations, revokeInvitation } from './invitations.ts';
 import {
@@ -58,14 +59,14 @@ export function createAdminRouter(deps: AccountDeps): Router {
   router.delete('/admin/users/:id', async (req, res) => {
     const { id } = parseBody(idParamsSchema, req.params);
     const { password } = parseBody(confirmPasswordRequestSchema, req.body);
-    await deleteUser(deps, currentSession(res).userId, id, password);
+    await deleteUser(deps, currentSession(res).userId, id, password, clientIpOf(res));
     res.status(204).end();
   });
 
   router.post('/admin/users/:id/transfer-ownership', async (req, res) => {
     const { id } = parseBody(idParamsSchema, req.params);
     const { password } = parseBody(confirmPasswordRequestSchema, req.body);
-    await transferOwnership(deps, currentSession(res).userId, id, password);
+    await transferOwnership(deps, currentSession(res).userId, id, password, clientIpOf(res));
     res.status(204).end();
   });
 

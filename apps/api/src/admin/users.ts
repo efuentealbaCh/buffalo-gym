@@ -3,7 +3,9 @@ import type { Queryable } from '../auth/queryable.ts';
 import { assertAccountCapacity, lockRegistration } from '../auth/accounts.ts';
 import { generateTemporaryPassword } from '../auth/crypto.ts';
 import { ApiError } from '../auth/errors.ts';
-import { hashPassword, verifyPassword } from '../auth/passwords.ts';
+import { assertPasswordUnderThrottle } from '../auth/login-throttle.ts';
+import { hashPassword } from '../auth/passwords.ts';
+import { logSecurityEvent } from '../auth/security-log.ts';
 import { deleteSessionsOfUser } from '../auth/sessions.ts';
 import { endConnections, lockAccountTermination } from './connections.ts';
 import { countPendingInvitations } from './invitations.ts';
@@ -60,9 +62,15 @@ async function findTarget(tx: Queryable, ownerId: string, targetId: string): Pro
   return row;
 }
 
-async function assertOwnerPassword(deps: AccountDeps, ownerId: string, password: string): Promise<void> {
-  const [owner] = await deps.sql<{ password_hash: string }[]>`SELECT password_hash FROM users WHERE id = ${ownerId}`;
-  if (!owner || !(await verifyPassword(owner.password_hash, password))) throw new ApiError('INVALID_CREDENTIALS');
+/** La clave del dueno, con el mismo freno que el ingreso (S-01); antes de abrir la transaccion de la accion. */
+async function assertOwnerPassword(deps: AccountDeps, ownerId: string, password: string, ip: string | null, action: string): Promise<void> {
+  const [owner] = await deps.sql<{ username: string; password_hash: string }[]>`SELECT username, password_hash FROM users WHERE id = ${ownerId}`;
+  if (!owner) throw new ApiError('INVALID_CREDENTIALS');
+  await assertPasswordUnderThrottle(
+    deps.sql,
+    { username: owner.username, ip, now: deps.now(), logger: deps.logger, action },
+    { passwordHash: owner.password_hash, password },
+  );
 }
 
 /** CA-47: clave temporal de 16 caracteres, una sola vez; cierra las sesiones y obliga a cambiarla. */
@@ -77,6 +85,7 @@ export async function resetMemberPassword(deps: AccountDeps, ownerId: string, ta
       WHERE id = ${targetId}`;
     await deleteSessionsOfUser(tx, targetId);
   });
+  logSecurityEvent(deps.logger, 'admin.member_password_reset', { userId: ownerId, targetId });
   return temporaryPassword;
 }
 
@@ -91,6 +100,7 @@ export async function deactivateUser(deps: AccountDeps, ownerId: string, targetI
     await deleteSessionsOfUser(tx, targetId);
     await endConnections(tx, targetId);
   });
+  logSecurityEvent(deps.logger, 'admin.user_deactivated', { userId: ownerId, targetId });
 }
 
 /** Reactivar vuelve a comprobar el tope, con el mismo candado que el registro (I-7). */
@@ -105,8 +115,8 @@ export async function reactivateUser(deps: AccountDeps, ownerId: string, targetI
 }
 
 /** Borra una cuenta ya desactivada, a pedido de esa persona; exige la clave del dueno. */
-export async function deleteUser(deps: AccountDeps, ownerId: string, targetId: string, password: string): Promise<void> {
-  await assertOwnerPassword(deps, ownerId, password);
+export async function deleteUser(deps: AccountDeps, ownerId: string, targetId: string, password: string, ip: string | null): Promise<void> {
+  await assertOwnerPassword(deps, ownerId, password, ip, 'delete_user');
   await deps.sql.begin(async (tx) => {
     await lockAccountTermination(tx); // orden de candados: ver admin/connections.ts
     const target = await findTarget(tx, ownerId, targetId);
@@ -114,11 +124,12 @@ export async function deleteUser(deps: AccountDeps, ownerId: string, targetId: s
     await endConnections(tx, targetId);
     await tx`DELETE FROM users WHERE id = ${targetId}`;
   });
+  logSecurityEvent(deps.logger, 'admin.user_deleted', { userId: ownerId, targetId, ip });
 }
 
 /** Traspasa el rol de dueno. Los dos cambios van en una transaccion: nunca hay dos duenos (I-6) ni ninguno. */
-export async function transferOwnership(deps: AccountDeps, ownerId: string, targetId: string, password: string): Promise<void> {
-  await assertOwnerPassword(deps, ownerId, password);
+export async function transferOwnership(deps: AccountDeps, ownerId: string, targetId: string, password: string, ip: string | null): Promise<void> {
+  await assertOwnerPassword(deps, ownerId, password, ip, 'transfer_ownership');
   await deps.sql.begin(async (tx) => {
     // Orden de candados (admin/connections.ts): el advisory de terminacion y despues ambas filas por id.
     await lockAccountTermination(tx);
@@ -131,4 +142,5 @@ export async function transferOwnership(deps: AccountDeps, ownerId: string, targ
     await tx`UPDATE users SET role = 'member' WHERE id = ${ownerId} AND role = 'owner'`;
     await tx`UPDATE users SET role = 'owner' WHERE id = ${targetId}`;
   });
+  logSecurityEvent(deps.logger, 'admin.ownership_transferred', { userId: ownerId, targetId, ip });
 }
