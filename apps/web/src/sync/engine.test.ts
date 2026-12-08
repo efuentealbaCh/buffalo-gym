@@ -279,3 +279,27 @@ describe('pull', () => {
     expect(await readSyncState(db)).toEqual({ cursor: 0, lastSuccessAt: null });
   });
 });
+
+describe('convergencia cuando el servidor responde «stale» (CA-30, CA-72)', () => {
+  // BUG: con el reloj del dispositivo atrasado, su edición vuelve «stale», sale del outbox y el cursor ya pasó
+  // la fila del servidor: el teléfono muestra para siempre un dato que nadie más tiene (`engine.ts`, pushAll).
+  // Quitar `.fails` cuando el motor recupere la versión del servidor.
+  it.fails('el dispositivo termina con la versión del servidor, no con la suya descartada', async () => {
+    const server = fakeServer({
+      push: (req) => ({ results: req.mutations.map((m) => ({ mutationId: m.mutationId, status: 'stale' as const })) }),
+      pull: ({ cursor }) => ({
+        changes: cursor < 5 ? [{ entity: 'exercisePref', id: EX.id, seq: 5, deleted: false, data: { exerciseId: EX.id, exerciseSource: 'catalog', favorite: false, note: 'del servidor', aliases: [] } }] : [],
+        cursor: 5,
+        hasMore: false,
+        catalogVersion: 0,
+      }),
+    });
+    await run(server);
+    expect((await db.exercisePrefs.get(EX.id))?.note).toBe('del servidor');
+    await savePref(db, deps, EX, { note: 'edición con reloj atrasado' });
+    await run(server);
+    await run(server);
+    expect(await listOutbox(db)).toEqual([]);
+    expect((await db.exercisePrefs.get(EX.id))?.note).toBe('del servidor');
+  });
+});

@@ -6,8 +6,9 @@ import { openCatalogDb, replaceCatalog } from '../../local-db/catalog-db.ts';
 import { clearMeta } from '../../local-db/meta.ts';
 import { listOutbox } from '../../local-db/outbox.ts';
 import { openUserDb } from '../../local-db/user-db.ts';
+import { applyWrites, defaultWriteDeps } from '../../local-db/writes.ts';
 import { renderApp } from '../../test/render.tsx';
-import { resetCatalogDb, seedOwner } from '../../test/seed.ts';
+import { holdCatalogRead, resetCatalogDb, seedOwner, withoutSync } from '../../test/seed.ts';
 
 beforeEach(async () => {
   await clearMeta();
@@ -32,9 +33,30 @@ describe('Rutinas (CA-16, CA-17)', () => {
     expect(screen.getByRole('link', { name: 'Crear mi primera rutina' }).getAttribute('href')).toBe('/rutinas/nueva');
   });
 
+  it('no ofrece empezar una rutina mientras no lee los ejercicios: la sesión nunca nace vacía', async () => {
+    const { mock, userId } = await seedOwner();
+    const db = openUserDb(userId);
+    const exerciseId = MOCK_CATALOG.exercises[0]?.id ?? '';
+    await applyWrites(db, defaultWriteDeps, [
+      { entity: 'routine', op: 'upsert', data: { id: '00000000-0000-4000-8000-0000000000b1', name: 'Empuje A', notes: null, position: 0, items: [{ exerciseId, exerciseSource: 'catalog', target: { sets: 2 }, restS: null }] } },
+    ]);
+    const release = await holdCatalogRead();
+    try {
+      await renderApp('/rutinas', mock.fetch);
+      await screen.findByRole('heading', { level: 1, name: 'Rutinas' });
+      // Margen para que la rutina (otra base, sin retener) ya se haya leído.
+      await expect(screen.findByRole('button', { name: 'Empezar sesión' }, { timeout: 500 })).rejects.toThrow();
+    } finally {
+      await release();
+    }
+    fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
+    await waitFor(async () => expect(await db.workouts.count()).toBe(1));
+    expect(await db.workoutExercises.count()).toBe(1);
+  });
+
   it('crea una rutina: valida, ordena los ejercicios, guarda local y encola la mutación', async () => {
     const { mock, userId } = await seedOwner();
-    const { router } = await renderApp('/rutinas/nueva', mock.fetch);
+    const { router } = await renderApp('/rutinas/nueva', withoutSync(mock.fetch));
     fireEvent.click(await screen.findByRole('button', { name: 'Guardar rutina' }));
     expect(await screen.findByText('Falta el nombre de la rutina.')).toBeTruthy();
     expect(screen.getByText('Agrega al menos un ejercicio.')).toBeTruthy();
@@ -75,7 +97,7 @@ describe('Rutinas (CA-16, CA-17)', () => {
 
   it('eliminar pide confirmación, deja deshacer y al salir de la pantalla se confirma con su lápida', async () => {
     const { mock, userId } = await seedOwner();
-    await renderApp('/rutinas/nueva', mock.fetch);
+    await renderApp('/rutinas/nueva', withoutSync(mock.fetch));
     fireEvent.change(await screen.findByLabelText('Nombre de la rutina'), { target: { value: 'Piernas' } });
     await pick('sentadilla', 'Sentadilla con barra');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar rutina' }));
