@@ -6,9 +6,10 @@ import {
   idParamsSchema,
   putSharingRequestSchema,
 } from '@app/shared';
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import type { AccountDeps } from '../../auth/deps.ts';
-import { parseBody } from '../../auth/errors.ts';
+import { ApiError, parseBody } from '../../auth/errors.ts';
+import { createRateLimiter } from '../../auth/rate-limit.ts';
 import { currentSession, requireSession } from '../../auth/session-middleware.ts';
 import { compareConsistency, compareExercise } from './compare.ts';
 import { ackNotices, acceptConnection, endConnection, listConnections, putSharing, requestConnection, sharingLog } from './connections.ts';
@@ -19,13 +20,19 @@ import { ackNotices, acceptConnection, endConnection, listConnections, putSharin
  */
 export function createSharingRouter(deps: AccountDeps): Router {
   const router = Router();
+  // Cada intento cuenta, exista o no el nombre: es lo que frena el sondeo de nombres de usuario (S-15).
+  const connectionLimiter = createRateLimiter({ now: () => deps.now().getTime() });
+  const limitConnectionRequests: RequestHandler = (_req, res, next) => {
+    const result = connectionLimiter.hit(`connection-request:${currentSession(res).userId}`, deps.config.connectionRequestsPerMin);
+    next(result.allowed ? undefined : new ApiError('RATE_LIMITED', { retryAfterSeconds: result.retryAfterSeconds }));
+  };
   router.use(['/connections', '/compare', '/me/sharing-log'], requireSession());
 
   router.get('/connections', async (_req, res) => {
     res.json(await listConnections(deps, currentSession(res).userId));
   });
 
-  router.post('/connections', async (req, res) => {
+  router.post('/connections', limitConnectionRequests, async (req, res) => {
     const { username } = parseBody(createConnectionRequestSchema, req.body);
     res.status(201).json({ connection: await requestConnection(deps, currentSession(res).userId, username) });
   });

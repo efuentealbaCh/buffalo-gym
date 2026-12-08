@@ -75,6 +75,36 @@ describe('sesion y cabeceras', () => {
   });
 });
 
+describe('POST /connections: tope de solicitudes por minuto (S-15)', () => {
+  it('tras el tope responde 429 con Retry-After (cuenten o no los intentos fallidos) y no afecta a otras personas ni a la lectura', async () => {
+    app.config.connectionRequestsPerMin = 3;
+    // 2 intentos por nombres que no existen y 1 real: el sondeo de nombres consume cupo igual que una solicitud valida.
+    expect((await a.post('/connections', { username: 'nadie-1' })).status).toBe(404);
+    expect((await a.post('/connections', { username: 'nadie-2' })).status).toBe(404);
+    expect((await a.post('/connections', { username: 'ana' })).status).toBe(201);
+    const blocked = await a.post('/connections', { username: 'nadie-3' });
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe('RATE_LIMITED');
+    expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect(Number(blocked.headers.get('retry-after'))).toBeLessThanOrEqual(60);
+    // Con el cupo agotado tampoco se distingue un nombre real de uno inexistente.
+    expect((await a.post('/connections', { username: 'carla' })).status).toBe(429);
+    // Otra persona conserva su cupo; leer y aceptar no cuentan.
+    expect((await b.post('/connections', { username: 'carla' })).status).toBe(201);
+    expect((await a.get('/connections')).status).toBe(200);
+    // La ventana es de 60 s: pasado el minuto, A vuelve a poder pedir.
+    app.clock.now = new Date(NOW.getTime() + 61_000);
+    expect((await a.post('/connections', { username: 'carla' })).status).toBe(201);
+  });
+
+  it('con el valor por defecto (10/min) el uso normal no se ve afectado', async () => {
+    expect(app.config.connectionRequestsPerMin).toBe(10);
+    expect((await a.post('/connections', { username: 'ana' })).status).toBe(201);
+    expect((await a.post('/connections', { username: 'carla' })).status).toBe(201);
+    expect((await a.post('/connections', { username: 'ana' })).body.error.code).toBe('CONNECTION_EXISTS');
+  });
+});
+
 describe('POST /connections (CA-51)', () => {
   it('crea una solicitud pendiente: A la ve saliente y B entrante, sin datos de entrenamiento', async () => {
     const res = await a.post('/connections', { username: 'ana' });

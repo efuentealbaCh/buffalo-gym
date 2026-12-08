@@ -170,7 +170,7 @@ describe('lectura: el pull solo trae lo propio', () => {
     expect(aAll).toHaveLength(7);
   });
 
-  it('el cursor de A no sirve para leer a B ni al reves (los seq son globales pero el filtro es por usuario)', async () => {
+  it('el cursor de A no sirve para leer a B ni al reves (el seq es un contador por usuario y el filtro es por usuario)', async () => {
     const bCustom = uuid();
     await pushOk(b, [upsert('customExercise', bCustom, customExerciseData(bCustom), LATER)]);
     const viaZero = await pull(a, 'cursor=0');
