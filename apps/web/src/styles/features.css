@@ -94,3 +94,17 @@
 
 .danger-row b, .danger-row > svg { color: var(--danger); }
 .menu-row[aria-disabled='true'] { opacity: 0.6; cursor: not-allowed; }
+
+/* Comparación (16d) */
+.compare-table { width: 100%; border-collapse: collapse; margin-top: var(--s3); font-variant-numeric: tabular-nums; }
+.compare-table caption { text-align: left; font: 700 20px/1.1 var(--display); text-transform: uppercase; padding-bottom: var(--s2); }
+.compare-table th, .compare-table td { text-align: left; padding: 8px 6px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.compare-table th { font-weight: 600; font-size: 14px; }
+.compare-table .compare-group { color: var(--accent-text); padding-top: var(--s4); }
+.compare-week { padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.compare-bar { display: grid; grid-template-columns: minmax(96px, max-content) 1fr; gap: var(--s3); align-items: center; margin-top: 6px; }
+.compare-track { height: 12px; }
+.compare-track > span { display: block; height: 100%; background: var(--primary); border-radius: 3px; }
+.compare-track > span.peer { background: repeating-linear-gradient(45deg, var(--text) 0 4px, transparent 4px 7px); }
+.check input[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+.compare-block > h2, .compare-block > p { margin-bottom: var(--s2); }

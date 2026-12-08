@@ -22,6 +22,8 @@ import { Route as AuthRegistroRouteImport } from './routes/_auth/registro'
 import { Route as LegalAceptarRouteImport } from './routes/legal.aceptar'
 import { Route as LegalPrivacidadRouteImport } from './routes/legal.privacidad'
 import { Route as LegalTerminosRouteImport } from './routes/legal.terminos'
+import { Route as AppAmigosIndexRouteImport } from './routes/_app/amigos.index'
+import { Route as AppAmigosRegistroRouteImport } from './routes/_app/amigos.registro'
 import { Route as AppCuentaIndexRouteImport } from './routes/_app/cuenta.index'
 import { Route as AppCuentaDispositivosRouteImport } from './routes/_app/cuenta.dispositivos'
 import { Route as AppEjerciciosIndexRouteImport } from './routes/_app/ejercicios.index'
@@ -30,6 +32,8 @@ import { Route as AppProgresoIndexRouteImport } from './routes/_app/progreso.ind
 import { Route as AppRutinasIndexRouteImport } from './routes/_app/rutinas.index'
 import { Route as AppRutinasRoutineIdRouteImport } from './routes/_app/rutinas.$routineId'
 import { Route as AppRutinasNuevaRouteImport } from './routes/_app/rutinas.nueva'
+import { Route as AppAmigosConnectionIdIndexRouteImport } from './routes/_app/amigos.$connectionId.index'
+import { Route as AppAmigosConnectionIdCompararRouteImport } from './routes/_app/amigos.$connectionId.comparar'
 import { Route as AppProgresoSesionWorkoutIdRouteImport } from './routes/_app/progreso.sesion.$workoutId'
 
 const AppRoute = AppRouteImport.update({
@@ -95,6 +99,16 @@ const LegalTerminosRoute = LegalTerminosRouteImport.update({
   path: '/legal/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAmigosIndexRoute = AppAmigosIndexRouteImport.update({
+  id: '/amigos/',
+  path: '/amigos/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAmigosRegistroRoute = AppAmigosRegistroRouteImport.update({
+  id: '/amigos/registro',
+  path: '/amigos/registro',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCuentaIndexRoute = AppCuentaIndexRouteImport.update({
   id: '/cuenta/',
   path: '/cuenta/',
@@ -135,6 +149,18 @@ const AppRutinasNuevaRoute = AppRutinasNuevaRouteImport.update({
   path: '/rutinas/nueva',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAmigosConnectionIdIndexRoute =
+  AppAmigosConnectionIdIndexRouteImport.update({
+    id: '/amigos/$connectionId/',
+    path: '/amigos/$connectionId/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppAmigosConnectionIdCompararRoute =
+  AppAmigosConnectionIdCompararRouteImport.update({
+    id: '/amigos/$connectionId/comparar',
+    path: '/amigos/$connectionId/comparar',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppProgresoSesionWorkoutIdRoute =
   AppProgresoSesionWorkoutIdRouteImport.update({
     id: '/progreso/sesion/$workoutId',
@@ -154,15 +180,19 @@ export interface FileRoutesByFullPath {
   '/legal/aceptar': typeof LegalAceptarRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
+  '/amigos/registro': typeof AppAmigosRegistroRoute
   '/cuenta/dispositivos': typeof AppCuentaDispositivosRoute
   '/ejercicios/$exerciseId': typeof AppEjerciciosExerciseIdRoute
   '/rutinas/$routineId': typeof AppRutinasRoutineIdRoute
   '/rutinas/nueva': typeof AppRutinasNuevaRoute
+  '/amigos/': typeof AppAmigosIndexRoute
   '/cuenta/': typeof AppCuentaIndexRoute
   '/ejercicios/': typeof AppEjerciciosIndexRoute
   '/progreso/': typeof AppProgresoIndexRoute
   '/rutinas/': typeof AppRutinasIndexRoute
+  '/amigos/$connectionId/comparar': typeof AppAmigosConnectionIdCompararRoute
   '/progreso/sesion/$workoutId': typeof AppProgresoSesionWorkoutIdRoute
+  '/amigos/$connectionId/': typeof AppAmigosConnectionIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -176,15 +206,19 @@ export interface FileRoutesByTo {
   '/legal/aceptar': typeof LegalAceptarRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
+  '/amigos/registro': typeof AppAmigosRegistroRoute
   '/cuenta/dispositivos': typeof AppCuentaDispositivosRoute
   '/ejercicios/$exerciseId': typeof AppEjerciciosExerciseIdRoute
   '/rutinas/$routineId': typeof AppRutinasRoutineIdRoute
   '/rutinas/nueva': typeof AppRutinasNuevaRoute
+  '/amigos': typeof AppAmigosIndexRoute
   '/cuenta': typeof AppCuentaIndexRoute
   '/ejercicios': typeof AppEjerciciosIndexRoute
   '/progreso': typeof AppProgresoIndexRoute
   '/rutinas': typeof AppRutinasIndexRoute
+  '/amigos/$connectionId/comparar': typeof AppAmigosConnectionIdCompararRoute
   '/progreso/sesion/$workoutId': typeof AppProgresoSesionWorkoutIdRoute
+  '/amigos/$connectionId': typeof AppAmigosConnectionIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -201,15 +235,19 @@ export interface FileRoutesById {
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/amigos/registro': typeof AppAmigosRegistroRoute
   '/_app/cuenta/dispositivos': typeof AppCuentaDispositivosRoute
   '/_app/ejercicios/$exerciseId': typeof AppEjerciciosExerciseIdRoute
   '/_app/rutinas/$routineId': typeof AppRutinasRoutineIdRoute
   '/_app/rutinas/nueva': typeof AppRutinasNuevaRoute
+  '/_app/amigos/': typeof AppAmigosIndexRoute
   '/_app/cuenta/': typeof AppCuentaIndexRoute
   '/_app/ejercicios/': typeof AppEjerciciosIndexRoute
   '/_app/progreso/': typeof AppProgresoIndexRoute
   '/_app/rutinas/': typeof AppRutinasIndexRoute
+  '/_app/amigos/$connectionId/comparar': typeof AppAmigosConnectionIdCompararRoute
   '/_app/progreso/sesion/$workoutId': typeof AppProgresoSesionWorkoutIdRoute
+  '/_app/amigos/$connectionId/': typeof AppAmigosConnectionIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -225,15 +263,19 @@ export interface FileRouteTypes {
     | '/legal/aceptar'
     | '/legal/privacidad'
     | '/legal/terminos'
+    | '/amigos/registro'
     | '/cuenta/dispositivos'
     | '/ejercicios/$exerciseId'
     | '/rutinas/$routineId'
     | '/rutinas/nueva'
+    | '/amigos/'
     | '/cuenta/'
     | '/ejercicios/'
     | '/progreso/'
     | '/rutinas/'
+    | '/amigos/$connectionId/comparar'
     | '/progreso/sesion/$workoutId'
+    | '/amigos/$connectionId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -247,15 +289,19 @@ export interface FileRouteTypes {
     | '/legal/aceptar'
     | '/legal/privacidad'
     | '/legal/terminos'
+    | '/amigos/registro'
     | '/cuenta/dispositivos'
     | '/ejercicios/$exerciseId'
     | '/rutinas/$routineId'
     | '/rutinas/nueva'
+    | '/amigos'
     | '/cuenta'
     | '/ejercicios'
     | '/progreso'
     | '/rutinas'
+    | '/amigos/$connectionId/comparar'
     | '/progreso/sesion/$workoutId'
+    | '/amigos/$connectionId'
   id:
     | '__root__'
     | '/_app'
@@ -271,15 +317,19 @@ export interface FileRouteTypes {
     | '/legal/privacidad'
     | '/legal/terminos'
     | '/_app/'
+    | '/_app/amigos/registro'
     | '/_app/cuenta/dispositivos'
     | '/_app/ejercicios/$exerciseId'
     | '/_app/rutinas/$routineId'
     | '/_app/rutinas/nueva'
+    | '/_app/amigos/'
     | '/_app/cuenta/'
     | '/_app/ejercicios/'
     | '/_app/progreso/'
     | '/_app/rutinas/'
+    | '/_app/amigos/$connectionId/comparar'
     | '/_app/progreso/sesion/$workoutId'
+    | '/_app/amigos/$connectionId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -384,6 +434,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalTerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/amigos/': {
+      id: '/_app/amigos/'
+      path: '/amigos'
+      fullPath: '/amigos/'
+      preLoaderRoute: typeof AppAmigosIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/amigos/registro': {
+      id: '/_app/amigos/registro'
+      path: '/amigos/registro'
+      fullPath: '/amigos/registro'
+      preLoaderRoute: typeof AppAmigosRegistroRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/cuenta/': {
       id: '/_app/cuenta/'
       path: '/cuenta'
@@ -440,6 +504,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRutinasNuevaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/amigos/$connectionId/': {
+      id: '/_app/amigos/$connectionId/'
+      path: '/amigos/$connectionId'
+      fullPath: '/amigos/$connectionId/'
+      preLoaderRoute: typeof AppAmigosConnectionIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/amigos/$connectionId/comparar': {
+      id: '/_app/amigos/$connectionId/comparar'
+      path: '/amigos/$connectionId/comparar'
+      fullPath: '/amigos/$connectionId/comparar'
+      preLoaderRoute: typeof AppAmigosConnectionIdCompararRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/progreso/sesion/$workoutId': {
       id: '/_app/progreso/sesion/$workoutId'
       path: '/progreso/sesion/$workoutId'
@@ -455,15 +533,19 @@ interface AppRouteChildren {
   AppInstalarRoute: typeof AppInstalarRoute
   AppSesionRoute: typeof AppSesionRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppAmigosRegistroRoute: typeof AppAmigosRegistroRoute
   AppCuentaDispositivosRoute: typeof AppCuentaDispositivosRoute
   AppEjerciciosExerciseIdRoute: typeof AppEjerciciosExerciseIdRoute
   AppRutinasRoutineIdRoute: typeof AppRutinasRoutineIdRoute
   AppRutinasNuevaRoute: typeof AppRutinasNuevaRoute
+  AppAmigosIndexRoute: typeof AppAmigosIndexRoute
   AppCuentaIndexRoute: typeof AppCuentaIndexRoute
   AppEjerciciosIndexRoute: typeof AppEjerciciosIndexRoute
   AppProgresoIndexRoute: typeof AppProgresoIndexRoute
   AppRutinasIndexRoute: typeof AppRutinasIndexRoute
+  AppAmigosConnectionIdCompararRoute: typeof AppAmigosConnectionIdCompararRoute
   AppProgresoSesionWorkoutIdRoute: typeof AppProgresoSesionWorkoutIdRoute
+  AppAmigosConnectionIdIndexRoute: typeof AppAmigosConnectionIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -471,15 +553,19 @@ const AppRouteChildren: AppRouteChildren = {
   AppInstalarRoute: AppInstalarRoute,
   AppSesionRoute: AppSesionRoute,
   AppIndexRoute: AppIndexRoute,
+  AppAmigosRegistroRoute: AppAmigosRegistroRoute,
   AppCuentaDispositivosRoute: AppCuentaDispositivosRoute,
   AppEjerciciosExerciseIdRoute: AppEjerciciosExerciseIdRoute,
   AppRutinasRoutineIdRoute: AppRutinasRoutineIdRoute,
   AppRutinasNuevaRoute: AppRutinasNuevaRoute,
+  AppAmigosIndexRoute: AppAmigosIndexRoute,
   AppCuentaIndexRoute: AppCuentaIndexRoute,
   AppEjerciciosIndexRoute: AppEjerciciosIndexRoute,
   AppProgresoIndexRoute: AppProgresoIndexRoute,
   AppRutinasIndexRoute: AppRutinasIndexRoute,
+  AppAmigosConnectionIdCompararRoute: AppAmigosConnectionIdCompararRoute,
   AppProgresoSesionWorkoutIdRoute: AppProgresoSesionWorkoutIdRoute,
+  AppAmigosConnectionIdIndexRoute: AppAmigosConnectionIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

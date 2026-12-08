@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ChevronRight, Dumbbell, Download, FileText, Laptop, LogOut, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Dumbbell, Download, FileText, Laptop, LogOut, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { PageTitle } from '../../app/PageTitle.tsx';
 import { Notice } from '../../components/ui/Notice.tsx';
@@ -62,6 +62,16 @@ export function AccountPage() {
               <span>
                 <b>{t('account.myGym')}</b>
                 <small>{t('account.myGym.sub')}</small>
+              </span>
+              <ChevronRight aria-hidden="true" />
+            </Link>
+          </li>
+          <li>
+            <Link to="/amigos" className="menu-row">
+              <UserPlus aria-hidden="true" />
+              <span>
+                <b>{t('friends.title')}</b>
+                <small>{t('progress.friends.body')}</small>
               </span>
               <ChevronRight aria-hidden="true" />
             </Link>
