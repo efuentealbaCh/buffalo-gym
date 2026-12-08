@@ -25,6 +25,7 @@ import { Route as LegalTerminosRouteImport } from './routes/legal.terminos'
 import { Route as AppAmigosIndexRouteImport } from './routes/_app/amigos.index'
 import { Route as AppAmigosRegistroRouteImport } from './routes/_app/amigos.registro'
 import { Route as AppCuentaIndexRouteImport } from './routes/_app/cuenta.index'
+import { Route as AppCuentaCreditosRouteImport } from './routes/_app/cuenta.creditos'
 import { Route as AppCuentaDispositivosRouteImport } from './routes/_app/cuenta.dispositivos'
 import { Route as AppEjerciciosIndexRouteImport } from './routes/_app/ejercicios.index'
 import { Route as AppEjerciciosExerciseIdRouteImport } from './routes/_app/ejercicios.$exerciseId'
@@ -114,6 +115,11 @@ const AppCuentaIndexRoute = AppCuentaIndexRouteImport.update({
   path: '/cuenta/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCuentaCreditosRoute = AppCuentaCreditosRouteImport.update({
+  id: '/cuenta/creditos',
+  path: '/cuenta/creditos',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCuentaDispositivosRoute = AppCuentaDispositivosRouteImport.update({
   id: '/cuenta/dispositivos',
   path: '/cuenta/dispositivos',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
   '/amigos/registro': typeof AppAmigosRegistroRoute
+  '/cuenta/creditos': typeof AppCuentaCreditosRoute
   '/cuenta/dispositivos': typeof AppCuentaDispositivosRoute
   '/ejercicios/$exerciseId': typeof AppEjerciciosExerciseIdRoute
   '/rutinas/$routineId': typeof AppRutinasRoutineIdRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
   '/amigos/registro': typeof AppAmigosRegistroRoute
+  '/cuenta/creditos': typeof AppCuentaCreditosRoute
   '/cuenta/dispositivos': typeof AppCuentaDispositivosRoute
   '/ejercicios/$exerciseId': typeof AppEjerciciosExerciseIdRoute
   '/rutinas/$routineId': typeof AppRutinasRoutineIdRoute
@@ -236,6 +244,7 @@ export interface FileRoutesById {
   '/legal/terminos': typeof LegalTerminosRoute
   '/_app/': typeof AppIndexRoute
   '/_app/amigos/registro': typeof AppAmigosRegistroRoute
+  '/_app/cuenta/creditos': typeof AppCuentaCreditosRoute
   '/_app/cuenta/dispositivos': typeof AppCuentaDispositivosRoute
   '/_app/ejercicios/$exerciseId': typeof AppEjerciciosExerciseIdRoute
   '/_app/rutinas/$routineId': typeof AppRutinasRoutineIdRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/legal/privacidad'
     | '/legal/terminos'
     | '/amigos/registro'
+    | '/cuenta/creditos'
     | '/cuenta/dispositivos'
     | '/ejercicios/$exerciseId'
     | '/rutinas/$routineId'
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/legal/privacidad'
     | '/legal/terminos'
     | '/amigos/registro'
+    | '/cuenta/creditos'
     | '/cuenta/dispositivos'
     | '/ejercicios/$exerciseId'
     | '/rutinas/$routineId'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/legal/terminos'
     | '/_app/'
     | '/_app/amigos/registro'
+    | '/_app/cuenta/creditos'
     | '/_app/cuenta/dispositivos'
     | '/_app/ejercicios/$exerciseId'
     | '/_app/rutinas/$routineId'
@@ -455,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCuentaIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/cuenta/creditos': {
+      id: '/_app/cuenta/creditos'
+      path: '/cuenta/creditos'
+      fullPath: '/cuenta/creditos'
+      preLoaderRoute: typeof AppCuentaCreditosRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/cuenta/dispositivos': {
       id: '/_app/cuenta/dispositivos'
       path: '/cuenta/dispositivos'
@@ -534,6 +553,7 @@ interface AppRouteChildren {
   AppSesionRoute: typeof AppSesionRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAmigosRegistroRoute: typeof AppAmigosRegistroRoute
+  AppCuentaCreditosRoute: typeof AppCuentaCreditosRoute
   AppCuentaDispositivosRoute: typeof AppCuentaDispositivosRoute
   AppEjerciciosExerciseIdRoute: typeof AppEjerciciosExerciseIdRoute
   AppRutinasRoutineIdRoute: typeof AppRutinasRoutineIdRoute
@@ -554,6 +574,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSesionRoute: AppSesionRoute,
   AppIndexRoute: AppIndexRoute,
   AppAmigosRegistroRoute: AppAmigosRegistroRoute,
+  AppCuentaCreditosRoute: AppCuentaCreditosRoute,
   AppCuentaDispositivosRoute: AppCuentaDispositivosRoute,
   AppEjerciciosExerciseIdRoute: AppEjerciciosExerciseIdRoute,
   AppRutinasRoutineIdRoute: AppRutinasRoutineIdRoute,

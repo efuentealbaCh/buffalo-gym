@@ -17,6 +17,7 @@ import {
   remainingSeconds,
   setDone,
   startWorkout,
+  MissingExercisesError,
   swapExercise,
   updateSet,
 } from './workout.ts';
@@ -109,10 +110,13 @@ describe('startWorkout (CA-18, CA-21, CA-22)', () => {
     expect(await db.workouts.count()).toBe(1);
   });
 
-  it('omite lo que ya no se puede resolver (ejercicio retirado sin reemplazo)', async () => {
-    const id = await startWorkout(db, deps, { routine, resolve: (x) => (x === BENCH.id ? BENCH : undefined) });
-    expect((await loadWorkout(db, id))?.exercises).toHaveLength(1);
+  it('si falta algún ejercicio (catálogo sin descargar) no crea nada: ni sesión ni mutaciones', async () => {
+    const only = (x: string) => (x === BENCH.id ? BENCH : undefined);
+    await expect(startWorkout(db, deps, { routine, resolve: only })).rejects.toBeInstanceOf(MissingExercisesError);
+    expect(await db.workouts.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
   });
+
 });
 
 describe('registro de series (CA-19, CA-20, CA-64)', () => {

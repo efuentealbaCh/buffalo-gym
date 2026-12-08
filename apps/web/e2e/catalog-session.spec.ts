@@ -52,6 +52,22 @@ test('catálogo, rutina y sesión funcionan sin conexión y sobreviven a una rec
   await expect(page.getByRole('heading', { level: 1, name: /Hola/u })).toBeVisible();
   await expect(page.getByText('Guardada en este teléfono. Se enviará cuando vuelva la señal.')).toBeVisible();
 
+  // Corregir la sesión del historial sin red (CA-33) y ver los créditos (CA-11).
+  await page.getByRole('link', { name: 'Progreso' }).click();
+  await page.getByRole('link', { name: /Empuje A/u }).first().click();
+  await page.getByRole('button', { name: 'Corregir sesión' }).click();
+  await page.getByRole('textbox', { name: 'Peso (kg)' }).first().fill('42,5');
+  await page.getByRole('textbox', { name: 'Peso (kg)' }).first().blur();
+  await expectNoHorizontalScroll(page);
+  await page.getByRole('button', { name: 'Listo' }).click();
+  await expect(page.getByText(/42,5 kg/u).first()).toBeVisible();
+
+  await page.getByRole('link', { name: 'Hoy' }).click();
+  await page.getByRole('link', { name: /Cuenta/u }).click();
+  await page.getByRole('link', { name: /Créditos/u }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Créditos' })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
   await context.setOffline(false);
   expect(problems.filter((p) => !p.includes('Failed to load resource') && !p.includes('ERR_INTERNET_DISCONNECTED')).join('\n')).toBe('');
 });
