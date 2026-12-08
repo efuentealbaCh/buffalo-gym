@@ -41,7 +41,8 @@ export function createAdminRouter(deps: AccountDeps): Router {
 
   router.post('/admin/users/:id/reset-password', async (req, res) => {
     const { id } = parseBody(idParamsSchema, req.params);
-    res.json({ temporaryPassword: await resetMemberPassword(deps, currentSession(res).userId, id) });
+    const { password } = parseBody(confirmPasswordRequestSchema, req.body);
+    res.json({ temporaryPassword: await resetMemberPassword(deps, currentSession(res).userId, id, password, clientIpOf(res)) });
   });
 
   router.post('/admin/users/:id/deactivate', async (req, res) => {
