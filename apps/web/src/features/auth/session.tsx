@@ -15,8 +15,8 @@ import {
 } from 'react';
 import { ApiError, type ApiClient, createApiClient } from '../../api/client.ts';
 import { detectDevice, readEnv } from '../../device/detect.ts';
-import { type Meta, type StoredUser, clearMeta, readMeta, writeMeta } from '../../local-db/meta.ts';
-import { deleteUserDb } from '../../local-db/user-db.ts';
+import { DEFAULT_LIMITS, type Meta, type StoredUser, clearMeta, readMeta, writeMeta } from '../../local-db/meta.ts';
+import { deleteUserDb, onUserDbClosed } from '../../local-db/user-db.ts';
 
 export type SessionStatus = 'loading' | 'authenticated' | 'anonymous';
 
@@ -69,13 +69,26 @@ function fromMe(me: MeResponse): State {
   return { status: 'authenticated', user: me.user, deviceId: me.deviceId, limits: me.limits, legal: me.legal, offline: false, expired: false, offlineFirst: false };
 }
 
-async function persist(me: MeResponse) {
+/** Canal entre pestañas: quien entra o sale de la cuenta avisa a las demás (A1). */
+const SESSION_CHANNEL = 'bg-session';
+
+type AuthSessionResponse = Awaited<ReturnType<ApiClient['auth']['login']>>;
+
+async function persist(me: { user: StoredUser; deviceId: string; limits: Meta['limits'] }) {
   const meta: Meta = { currentUser: me.user, deviceId: me.deviceId, limits: me.limits };
   try {
     await writeMeta(meta);
   } catch {
     // Sin IndexedDB la sesión sigue funcionando; solo se pierde el respaldo sin red.
   }
+}
+
+/** Respaldo para quien acaba de ingresar: solo reutiliza lo guardado si es de la misma persona. */
+async function metaForEntered(entered: AuthSessionResponse, stored: Meta | null): Promise<Meta> {
+  const same = stored?.currentUser.id === entered.user.id;
+  const meta: Meta = { currentUser: entered.user, deviceId: entered.deviceId, limits: same ? stored.limits : DEFAULT_LIMITS };
+  await persist({ user: meta.currentUser, deviceId: meta.deviceId, limits: meta.limits });
+  return meta;
 }
 
 async function safeReadMeta(): Promise<Meta | null> {
@@ -100,13 +113,18 @@ export function SessionProvider({ children, fetch: fetchImpl }: { children: Reac
     [fetchImpl],
   );
 
-  const refresh = useCallback(async () => {
+  /**
+   * `entered` = la respuesta de un login/registro/setup recién hecho: si `GET /me` falla, la app abre con ESA
+   * persona y nunca con el respaldo de otra cuenta que quedó en `bg-meta` (A2).
+   */
+  const refresh = useCallback(async (entered?: AuthSessionResponse) => {
     try {
       const me = await api.me.get();
       await persist(me);
       setState(fromMe(me));
     } catch (error) {
-      const meta = await safeReadMeta();
+      const stored = await safeReadMeta();
+      const meta = entered ? await metaForEntered(entered, stored) : stored;
       if (error instanceof ApiError && error.code === 'UNAUTHENTICATED') {
         setState({ ...ANONYMOUS, expired: meta !== null });
       } else if (error instanceof ApiError && (error.code === 'NETWORK' || error.code === 'INTERNAL') && meta) {
@@ -121,6 +139,27 @@ export function SessionProvider({ children, fetch: fetchImpl }: { children: Reac
     void refresh();
   }, [refresh]);
 
+  // Otra pestaña cambió de cuenta o cerró sesión (aviso por canal, o su borrado cerró nuestra base):
+  // se suelta al usuario actual —desmonta lo que usa su base— y se vuelve a preguntar al servidor.
+  const channel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    const resync = () => {
+      if (stateRef.current.status === 'authenticated') setState(INITIAL);
+      void refresh();
+    };
+    const offClosed = onUserDbClosed(resync);
+    if (typeof BroadcastChannel === 'undefined') return offClosed;
+    const bc = new BroadcastChannel(SESSION_CHANNEL);
+    channel.current = bc;
+    bc.onmessage = resync;
+    return () => {
+      offClosed();
+      bc.close();
+      channel.current = null;
+    };
+  }, [refresh]);
+  const announce = useCallback(() => channel.current?.postMessage('changed'), []);
+
   const deviceInput = useCallback(async () => {
     const detected = detectDevice(readEnv());
     const meta = await safeReadMeta();
@@ -129,11 +168,12 @@ export function SessionProvider({ children, fetch: fetchImpl }: { children: Reac
   }, []);
 
   const enter = useCallback(
-    async (call: (device: Awaited<ReturnType<typeof deviceInput>>) => Promise<unknown>) => {
-      await call(await deviceInput());
-      await refresh();
+    async (call: (device: Awaited<ReturnType<typeof deviceInput>>) => Promise<AuthSessionResponse>) => {
+      const entered = await call(await deviceInput());
+      await refresh(entered);
+      announce();
     },
-    [deviceInput, refresh],
+    [deviceInput, refresh, announce],
   );
 
   const login = useCallback(
@@ -161,8 +201,9 @@ export function SessionProvider({ children, fetch: fetchImpl }: { children: Reac
   const endSession = useCallback(async () => {
     purge.current = stateRef.current.user?.id ?? null;
     await clearMeta().catch(() => undefined);
+    announce();
     setState(ANONYMOUS);
-  }, []);
+  }, [announce]);
   const logout = useCallback(async () => {
     await api.auth.logout();
     await endSession();

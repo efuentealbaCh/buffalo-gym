@@ -129,14 +129,15 @@ function randomCode(): string {
 export function createMockApi(options: MockOptions = {}) {
   const now = options.now ?? Date.now;
   const storage = options.storage;
-  let state: MockState = (() => {
+  const load = (): MockState => {
     try {
       const raw = storage?.getItem(STORAGE_KEY);
       return raw ? { ...newState(), ...(JSON.parse(raw) as MockState) } : newState();
     } catch {
       return newState();
     }
-  })();
+  };
+  let state: MockState = load();
   const save = () => storage?.setItem(STORAGE_KEY, JSON.stringify(state));
 
   const invitationStatus = (inv: MockInvitation) =>
@@ -514,6 +515,8 @@ export function createMockApi(options: MockOptions = {}) {
   const mockFetch: typeof fetch = async (input, init) => {
     // Como una red caída: con el navegador sin conexión (modo avión de las pruebas E2E) la petición falla.
     if (options.networkAware && typeof navigator !== 'undefined' && navigator.onLine === false) throw new TypeError('Failed to fetch');
+    // Como el servidor real, el estado es compartido: otra pestaña (mismo `storage`) pudo cambiar la sesión.
+    if (storage) state = load();
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, 'http://mock.local');
     const method = (init?.method ?? 'GET').toUpperCase();
     const path = url.pathname.replace(/^\/api/, '');

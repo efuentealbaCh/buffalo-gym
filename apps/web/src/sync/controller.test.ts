@@ -65,6 +65,44 @@ afterEach(() => {
 });
 
 describe('controlador de sincronización', () => {
+  it('si la sesión del navegador es de otra persona que la de la base, no hace pull ni push y avisa (A1)', async () => {
+    await savePref(db, deps, EX, { favorite: true });
+    const { api, calls } = makeApi();
+    const mismatches: string[] = [];
+    const controller = createSyncController({
+      api,
+      db,
+      now: nowFn,
+      isOnline: () => online,
+      isVisible: () => true,
+      currentUserId: async () => 'otra-persona',
+      expectedUserId: 'esta-persona',
+      onUserMismatch: () => mismatches.push('mismatch'),
+    });
+    stop = controller.start();
+    await flush();
+    expect(calls).toEqual([]);
+    expect(mismatches).toEqual(['mismatch']);
+    expect(controller.getSnapshot().status).toBe('expired');
+  });
+
+  it('si la sesión coincide con la base sincroniza con normalidad (A1)', async () => {
+    await savePref(db, deps, EX, { favorite: true });
+    const { api, calls } = makeApi();
+    const controller = createSyncController({
+      api,
+      db,
+      now: nowFn,
+      isOnline: () => online,
+      isVisible: () => true,
+      currentUserId: async () => 'esta-persona',
+      expectedUserId: 'esta-persona',
+    });
+    stop = controller.start();
+    await flush();
+    expect(calls).toEqual(['push:1', 'pull']);
+  });
+
   it('al abrir sincroniza lo pendiente y queda «sincronizado»', async () => {
     await savePref(db, deps, EX, { favorite: true });
     const { api, calls } = makeApi();

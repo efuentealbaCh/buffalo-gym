@@ -1,5 +1,6 @@
 /** Acceso a IndexedDB del usuario con sesión (`bg-user-<id>`) y a sus escrituras con outbox. */
 import { type ReactNode, createContext, useContext, useMemo } from 'react';
+import { DEFAULT_LIMITS } from '../../local-db/meta.ts';
 import { type UserDb, openUserDb } from '../../local-db/user-db.ts';
 import { type WriteDeps, defaultWriteDeps } from '../../local-db/writes.ts';
 import { useSession } from '../auth/session.tsx';
@@ -10,8 +11,6 @@ export interface UserDataValue {
   userId: string;
   limits: { customExercises: number; routines: number; noteChars: number };
 }
-
-const DEFAULT_LIMITS = { customExercises: 200, routines: 100, noteChars: 1000 };
 
 /** Se exporta para que las pruebas inyecten una base y un reloj propios. */
 export const UserDataContext = createContext<UserDataValue | null>(null);
