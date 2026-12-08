@@ -95,11 +95,11 @@ export function prefillValues(count: number, last: LastTime | null, target: Exer
   });
 }
 
-function newSet(deps: WriteDeps, workoutExerciseId: string, position: number, values: SetValues): WriteOp {
+function newSet(deps: WriteDeps, workoutExerciseId: string, position: number, values: SetValues, doneAt: string | null = null): WriteOp {
   return {
     entity: 'workoutSet',
     op: 'upsert',
-    data: { id: deps.uuid(), workoutExerciseId, position, isWarmup: false, ...values, doneAt: null },
+    data: { id: deps.uuid(), workoutExerciseId, position, isWarmup: false, ...values, doneAt },
   };
 }
 
@@ -130,7 +130,15 @@ export async function findActiveWorkout(db: UserDb): Promise<WorkoutData | undef
   return (await db.workouts.where('status').equals('active').toArray())[0];
 }
 
-/** Inicia una sesión (con rutina o libre). Si ya hay una activa, devuelve esa: nunca hay dos. */
+/** Algún ejercicio de la rutina aún no está en el dispositivo (catálogo o sincronización a medio descargar). */
+export class MissingExercisesError extends Error {
+  constructor() {
+    super('Faltan ejercicios de la rutina en este dispositivo');
+    this.name = 'MissingExercisesError';
+  }
+}
+
+/** Inicia una sesión (con rutina o libre). Si ya hay una activa, devuelve esa: nunca hay dos. Si falta algún ejercicio, no escribe nada. */
 export async function startWorkout(
   db: UserDb,
   deps: WriteDeps,
@@ -158,7 +166,7 @@ export async function startWorkout(
   let position = 0;
   for (const item of input.routine?.items ?? []) {
     const ref = input.resolve(item.exerciseId);
-    if (!ref) continue;
+    if (!ref) throw new MissingExercisesError();
     ops.push(...exerciseOps(deps, id, position++, ref, item.restS ?? null, item.target ?? null, findLastTime(ref.id, entries)));
   }
   await applyWrites(db, deps, ops);
@@ -195,13 +203,14 @@ export async function removeExercise(db: UserDb, deps: WriteDeps, workoutExercis
   ]);
 }
 
-export async function addSet(db: UserDb, deps: WriteDeps, workoutExerciseId: string): Promise<void> {
+/** `doneAt` solo al corregir una sesión terminada: la serie nace hecha, con la hora de aquella sesión. */
+export async function addSet(db: UserDb, deps: WriteDeps, workoutExerciseId: string, doneAt: string | null = null): Promise<void> {
   const sets = (await db.workoutSets.where('workoutExerciseId').equals(workoutExerciseId).toArray()).sort((a, b) => a.position - b.position);
   const previous = sets[sets.length - 1];
   const values: SetValues = previous
     ? { weight: previous.weight, reps: previous.reps, durationS: previous.durationS, distanceM: previous.distanceM }
     : { ...EMPTY_VALUES };
-  await applyWrites(db, deps, [newSet(deps, workoutExerciseId, sets.length, values)]);
+  await applyWrites(db, deps, [newSet(deps, workoutExerciseId, sets.length, values, doneAt)]);
 }
 
 export async function removeSet(db: UserDb, deps: WriteDeps, set: WorkoutSetData): Promise<void> {
@@ -214,7 +223,7 @@ export async function removeSet(db: UserDb, deps: WriteDeps, set: WorkoutSetData
   ]);
 }
 
-export type SetPatch = Partial<Pick<WorkoutSetData, 'weight' | 'reps' | 'durationS' | 'distanceM' | 'isWarmup'>>;
+export type SetPatch = Partial<Pick<WorkoutSetData, 'weight' | 'reps' | 'durationS' | 'distanceM' | 'isWarmup' | 'doneAt'>>;
 
 /** Edita una serie. Los valores fuera de contrato (peso negativo, más de 1.000 kg…) lanzan y no se guardan. */
 export async function updateSet(db: UserDb, deps: WriteDeps, set: WorkoutSetData, patch: SetPatch): Promise<void> {

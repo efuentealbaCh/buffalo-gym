@@ -7,6 +7,8 @@
  * - Se adopta siempre el cursor que devuelve el servidor, aunque sea menor (cursor mayor que la secuencia → 0).
  * - `pending` se recorta a `MAX_PENDING_COUNT`.
  * - Lo rechazado nunca se pierde: pasa a `rejected` con su código.
+ * - Tras un `stale` (o un `duplicate`, que puede repetir un `stale` cuya respuesta se perdió) el cursor vuelve
+ *   a 0: la versión que manda el servidor puede estar ya detrás del cursor y el pull no la repetiría.
  */
 import {
   MAX_PENDING_COUNT,
@@ -98,11 +100,13 @@ async function pushAll(deps: CycleDeps): Promise<{ pushed: number; rejected: num
     const response = await api.sync.push({ mutations: batch.map(toEnvelope) }, signal);
     const sent = new Map(batch.map((row) => [row.mutationId, row]));
     const confirmed: string[] = [];
+    let repull = false;
     const rejectedRows: { mutationId: string; entity: OutboxRow['entity']; id: string; code: string; details?: Record<string, unknown>; at: string }[] = [];
     for (const result of response.results) {
       const row = sent.get(result.mutationId);
       if (!row) continue;
       confirmed.push(result.mutationId);
+      if (result.status === 'stale' || result.status === 'duplicate') repull = true;
       if (result.status === 'rejected') {
         rejectedRows.push({
           mutationId: row.mutationId,
@@ -114,9 +118,11 @@ async function pushAll(deps: CycleDeps): Promise<{ pushed: number; rejected: num
         });
       }
     }
-    await db.transaction('rw', db.outbox, db.rejected, async () => {
+    // Junto con la confirmación: si la app se cierra antes del pull, el próximo ciclo igual vuelve a bajar todo.
+    await db.transaction('rw', db.outbox, db.rejected, db.syncState, async () => {
       if (rejectedRows.length > 0) await db.rejected.bulkPut(rejectedRows);
       await ackOutbox(db, confirmed);
+      if (repull) await db.syncState.put({ key: 'cursor', value: 0 });
     });
     pushed += confirmed.length - rejectedRows.length;
     rejected += rejectedRows.length;

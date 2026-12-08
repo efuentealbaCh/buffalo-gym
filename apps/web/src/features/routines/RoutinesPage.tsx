@@ -14,7 +14,7 @@ import { useOnline } from '../../pwa/online.ts';
 import { applyWrites } from '../../local-db/writes.ts';
 import { useExercises } from '../catalog/useExercises.ts';
 import { useUserData } from '../user-data/UserData.tsx';
-import { findActiveWorkout, startWorkout } from '../workout/workout.ts';
+import { MissingExercisesError, findActiveWorkout, startWorkout } from '../workout/workout.ts';
 import { duplicateRoutine, estimateMinutes, summarizeRoutine } from './routines.ts';
 import { exerciseRefOf } from './refs.ts';
 
@@ -31,7 +31,7 @@ export function RoutinesPage() {
   const navigate = useNavigate();
   const online = useOnline();
   // Sin `loading` en falso, `byId` está vacío y la sesión se crearía sin los ejercicios de la rutina.
-  const { byId, loading } = useExercises();
+  const { byId, loading, catalog } = useExercises();
   const routines = useLiveQuery(() => db.routines.orderBy('position').toArray(), [db]);
   const active = useLiveQuery(async () => (await findActiveWorkout(db)) ?? null, [db]);
   const [menu, setMenu] = useState<RoutineData | null>(null);
@@ -79,8 +79,11 @@ export function RoutinesPage() {
     try {
       await startWorkout(db, deps, { routine, resolve: (id) => exerciseRefOf(byId.get(id)) });
       void navigate({ to: '/sesion' });
-    } catch {
-      setError(t('session.error.storage'));
+    } catch (failure) {
+      if (failure instanceof MissingExercisesError) {
+        setError(t('catalog.pending'));
+        catalog.retry();
+      } else setError(t('session.error.storage'));
     }
   }
 

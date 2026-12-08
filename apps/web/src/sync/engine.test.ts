@@ -281,10 +281,7 @@ describe('pull', () => {
 });
 
 describe('convergencia cuando el servidor responde «stale» (CA-30, CA-72)', () => {
-  // BUG: con el reloj del dispositivo atrasado, su edición vuelve «stale», sale del outbox y el cursor ya pasó
-  // la fila del servidor: el teléfono muestra para siempre un dato que nadie más tiene (`engine.ts`, pushAll).
-  // Quitar `.fails` cuando el motor recupere la versión del servidor.
-  it.fails('el dispositivo termina con la versión del servidor, no con la suya descartada', async () => {
+  it('el dispositivo termina con la versión del servidor, no con la suya descartada', async () => {
     const server = fakeServer({
       push: (req) => ({ results: req.mutations.map((m) => ({ mutationId: m.mutationId, status: 'stale' as const })) }),
       pull: ({ cursor }) => ({
@@ -301,5 +298,21 @@ describe('convergencia cuando el servidor responde «stale» (CA-30, CA-72)', ()
     await run(server);
     expect(await listOutbox(db)).toEqual([]);
     expect((await db.exercisePrefs.get(EX.id))?.note).toBe('del servidor');
+  });
+
+  it('también tras «duplicate» (la respuesta «stale» se perdió y se reintentó): vuelve a bajar desde 0', async () => {
+    await db.syncState.put({ key: 'cursor', value: 5 });
+    await savePref(db, deps, EX, { note: 'local' });
+    const server = fakeServer({ push: (req) => ({ results: req.mutations.map((m) => ({ mutationId: m.mutationId, status: 'duplicate' as const })) }) });
+    await run(server);
+    expect(server.pulls[0]!.cursor).toBe(0);
+  });
+
+  it('con todo aplicado no se vuelve a bajar nada: se conserva el cursor', async () => {
+    await db.syncState.put({ key: 'cursor', value: 5 });
+    await savePref(db, deps, EX, { note: 'local' });
+    const server = fakeServer();
+    await run(server);
+    expect(server.pulls[0]!.cursor).toBe(5);
   });
 });

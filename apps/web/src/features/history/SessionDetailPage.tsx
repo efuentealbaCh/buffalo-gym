@@ -15,6 +15,7 @@ import { useSettings } from '../user-data/useSettings.ts';
 import { formatSet } from '../workout/format.ts';
 import { loadWorkout } from '../workout/workout.ts';
 import { deleteSession } from './history.ts';
+import { SessionEditor } from './SessionEditor.tsx';
 
 /** Detalle de una sesión terminada (HU-11): sus ejercicios y series tal como se registraron. */
 export function SessionDetailPage({ workoutId }: { workoutId: string }) {
@@ -23,6 +24,7 @@ export function SessionDetailPage({ workoutId }: { workoutId: string }) {
   const navigate = useNavigate();
   const detail = useLiveQuery(async () => ({ value: await loadWorkout(db, workoutId) }), [db, workoutId]);
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
@@ -68,7 +70,13 @@ export function SessionDetailPage({ workoutId }: { workoutId: string }) {
       </div>
       <p className="muted">{t('home.date', { fecha: formatLongDate(workout.workout.startedAt) })}</p>
 
-      {workout.exercises.map(({ exercise, sets }) => (
+      {workout.exercises.length > 0 ? (
+        <Button variant="secondary" size="m" onClick={() => setEditing(!editing)}>
+          {t(editing ? 'history.edit.done' : 'history.edit')}
+        </Button>
+      ) : null}
+
+      {editing ? <SessionEditor detail={workout} unit={unit} /> : workout.exercises.map(({ exercise, sets }) => (
         <section key={exercise.id} className="card" aria-labelledby={`h-${exercise.id}`}>
           <h2 className="h-s" id={`h-${exercise.id}`}>
             {exercise.exerciseName}

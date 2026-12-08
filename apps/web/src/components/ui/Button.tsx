@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import type { ButtonHTMLAttributes, MouseEvent } from 'react';
+import type { ButtonHTMLAttributes, MouseEvent, Ref } from 'react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'text' | 'danger' | 'dangerOutline';
 export type ButtonSize = 'l' | 'm' | 's';
@@ -13,6 +13,7 @@ const VARIANT: Record<ButtonVariant, string> = {
 };
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'> {
+  ref?: Ref<HTMLButtonElement>;
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** Rueda a la izquierda y `aria-busy`; no acepta más toques. */
