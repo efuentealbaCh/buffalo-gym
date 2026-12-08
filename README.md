@@ -2,7 +2,7 @@
 
 Aplicación web instalable (PWA) para registrar entrenamientos de gimnasio, **con o sin señal**. Pensada para un grupo privado de unas 10 personas: se entra solo por invitación, cada quien ve sus datos y decide qué compartir.
 
-> **Estado al 2026-12-08:** MVP construido y probado en local; en auditorías finales (accesibilidad, código y seguridad). **No está desplegado.** Los textos legales son borradores y no se debe invitar a personas reales todavía.
+> **Estado al 2026-12-08:** MVP construido y probado en local; las auditorías de accesibilidad, código y seguridad ya se corrigieron. **No está desplegado.** Los textos legales son borradores y no se debe invitar a personas reales todavía.
 >
 > **Uso:** proyecto personal y de uso por invitación. No es un servicio abierto al público ni tiene registro libre.
 >
