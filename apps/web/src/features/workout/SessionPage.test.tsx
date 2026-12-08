@@ -9,7 +9,7 @@ import { countPending } from '../../local-db/outbox.ts';
 import { openUserDb } from '../../local-db/user-db.ts';
 import { defaultWriteDeps, applyWrites } from '../../local-db/writes.ts';
 import { renderApp } from '../../test/render.tsx';
-import { resetCatalogDb, seedOwner } from '../../test/seed.ts';
+import { resetCatalogDb, seedOwner, withoutSync } from '../../test/seed.ts';
 import { saveSettings } from '../user-data/settings.ts';
 
 const [BENCH, , , PULLUP] = MOCK_CATALOG.exercises;
@@ -119,7 +119,7 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
 
   it('terminar muestra el resumen; guardar pasa la sesión al historial y vuelve a Hoy', async () => {
     const { mock, db } = await withRoutine();
-    await renderApp('/', mock.fetch);
+    await renderApp('/', withoutSync(mock.fetch));
     await screen.findByRole('heading', { name: 'Empuje A' });
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
     fireEvent.click((await screen.findAllByRole('button', { name: 'Serie hecha' }))[0] as HTMLElement);

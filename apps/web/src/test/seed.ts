@@ -18,3 +18,14 @@ export async function resetCatalogDb() {
   const db = openCatalogDb();
   await Promise.all([db.exercises.clear(), db.sources.clear(), db.meta.clear()]);
 }
+
+/**
+ * La misma API, pero sin sincronización (`/sync/*` falla como sin red). Para las pruebas que miran el outbox:
+ * el motor real corre durante la prueba y, si la máquina va lenta (más de 2 s tras escribir), lo vacía antes de la aserción.
+ */
+export function withoutSync(fetchImpl: typeof fetch): typeof fetch {
+  return async (input, init) => {
+    if (String(input instanceof Request ? input.url : input).includes('/sync/')) throw new TypeError('sin red');
+    return fetchImpl(input, init);
+  };
+}

@@ -7,7 +7,7 @@ import { clearMeta } from '../../local-db/meta.ts';
 import { listOutbox } from '../../local-db/outbox.ts';
 import { openUserDb } from '../../local-db/user-db.ts';
 import { renderApp } from '../../test/render.tsx';
-import { resetCatalogDb, seedOwner } from '../../test/seed.ts';
+import { resetCatalogDb, seedOwner, withoutSync } from '../../test/seed.ts';
 
 beforeEach(async () => {
   await clearMeta();
@@ -34,7 +34,7 @@ describe('Rutinas (CA-16, CA-17)', () => {
 
   it('crea una rutina: valida, ordena los ejercicios, guarda local y encola la mutación', async () => {
     const { mock, userId } = await seedOwner();
-    const { router } = await renderApp('/rutinas/nueva', mock.fetch);
+    const { router } = await renderApp('/rutinas/nueva', withoutSync(mock.fetch));
     fireEvent.click(await screen.findByRole('button', { name: 'Guardar rutina' }));
     expect(await screen.findByText('Falta el nombre de la rutina.')).toBeTruthy();
     expect(screen.getByText('Agrega al menos un ejercicio.')).toBeTruthy();
@@ -75,7 +75,7 @@ describe('Rutinas (CA-16, CA-17)', () => {
 
   it('eliminar pide confirmación, deja deshacer y al salir de la pantalla se confirma con su lápida', async () => {
     const { mock, userId } = await seedOwner();
-    await renderApp('/rutinas/nueva', mock.fetch);
+    await renderApp('/rutinas/nueva', withoutSync(mock.fetch));
     fireEvent.change(await screen.findByLabelText('Nombre de la rutina'), { target: { value: 'Piernas' } });
     await pick('sentadilla', 'Sentadilla con barra');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar rutina' }));
