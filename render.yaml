@@ -30,13 +30,16 @@ services:
         value: info
       # Secretos y valores propios del despliegue: se piden en el panel al crear el Blueprint
       # (sync: false). Nunca se escriben en este archivo.
-      - key: DATABASE_URL # Neon, conexion DIRECTA (no la del pooler) con ?sslmode=require
+      # Neon, conexion DIRECTA (no la del pooler) con ?sslmode=verify-full. `require` cifra pero no
+      # verifica el certificado: el driver de la API lo acepta sin validar. No agregar channel_binding
+      # a esta URL (el driver lo enviaria al servidor como parametro de sesion y la conexion fallaria).
+      - key: DATABASE_URL
         sync: false
-      - key: PUBLIC_ORIGIN # https://<app>.<subdominio>.workers.dev (origen unico, ADR 0004)
+      - key: PUBLIC_ORIGIN # https://<app>.<subdominio>.workers.dev (origen unico, ADR 0004; en produccion debe ser https)
         sync: false
-      - key: SETUP_CODE
+      - key: SETUP_CODE # al menos 16 caracteres
         sync: false
-      - key: PROXY_SECRET # el mismo valor que el secreto PROXY_SECRET del Worker
+      - key: PROXY_SECRET # al menos 32 caracteres; el mismo valor que el secreto PROXY_SECRET del Worker
         sync: false
       # Valores no secretos (docs/architecture.md, «Variables de entorno»).
       - key: DEFAULT_MAX_ACCOUNTS
@@ -55,6 +58,15 @@ services:
         value: "5"
       - key: LIMIT_DEVICES
         value: "10"
+      # Limites de la rama fix/api-audit: la API sin esa rama los ignora (valores por omision del codigo).
+      - key: LIMIT_WORKOUTS
+        value: "20000"
+      - key: LIMIT_EXERCISES_PER_WORKOUT
+        value: "100"
+      - key: LIMIT_SETS_PER_EXERCISE
+        value: "100"
+      - key: LIMIT_SHARE_EVENTS
+        value: "5000"
       - key: RATE_LIMIT_USER_PER_MIN
         value: "60"
       - key: RATE_LIMIT_IP_PER_MIN

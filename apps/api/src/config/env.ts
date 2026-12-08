@@ -31,13 +31,21 @@ const envSchema = z
     LIMIT_NOTE_CHARS: positiveInt(1000),
     LIMIT_PENDING_INVITATIONS: positiveInt(5),
     LIMIT_DEVICES: positiveInt(10),
+    /** Topes de volumen por persona (S-03): holgados para uso real, solo frenan el abuso. */
+    LIMIT_WORKOUTS: positiveInt(20_000),
+    LIMIT_EXERCISES_PER_WORKOUT: positiveInt(100),
+    LIMIT_SETS_PER_EXERCISE: positiveInt(100),
+    LIMIT_SHARE_EVENTS: positiveInt(5_000),
     RATE_LIMIT_USER_PER_MIN: positiveInt(60),
     RATE_LIMIT_IP_PER_MIN: positiveInt(300),
     RATE_LIMIT_AUTH_IP_PER_MIN: positiveInt(20),
   })
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV === 'production' && !env.PROXY_SECRET) {
-      ctx.addIssue({ code: 'custom', path: ['PROXY_SECRET'], message: 'es obligatorio en produccion (ADR 0004)' });
+    if (env.NODE_ENV === 'production' && (!env.PROXY_SECRET || env.PROXY_SECRET.length < 32)) {
+      ctx.addIssue({ code: 'custom', path: ['PROXY_SECRET'], message: 'es obligatorio en produccion y debe tener al menos 32 caracteres (ADR 0004)' });
+    }
+    if (env.NODE_ENV === 'production' && !env.PUBLIC_ORIGIN.startsWith('https://')) {
+      ctx.addIssue({ code: 'custom', path: ['PUBLIC_ORIGIN'], message: 'en produccion es obligatorio y debe ser https' });
     }
     if (env.NODE_ENV === 'production' && (!env.SETUP_CODE || env.SETUP_CODE.length < 16 || env.SETUP_CODE.startsWith('change-me'))) {
       ctx.addIssue({
@@ -73,6 +81,8 @@ export interface AppConfig {
   invitationTtlDays: number;
   sessionTtlDays: number;
   limits: { customExercises: number; routines: number; noteChars: number; pendingInvitations: number };
+  /** Topes de volumen por persona (S-03). Aparte de `limits`: no forman parte del contrato de `/me` ni de ajustes. */
+  volume: { workouts: number; exercisesPerWorkout: number; setsPerExercise: number; shareEvents: number };
   deviceLimit: number;
   rateLimit: { userPerMin: number; ipPerMin: number; authIpPerMin: number };
 }
@@ -92,6 +102,12 @@ export function buildAppConfig(env: Env): AppConfig {
       routines: env.LIMIT_ROUTINES,
       noteChars: env.LIMIT_NOTE_CHARS,
       pendingInvitations: env.LIMIT_PENDING_INVITATIONS,
+    },
+    volume: {
+      workouts: env.LIMIT_WORKOUTS,
+      exercisesPerWorkout: env.LIMIT_EXERCISES_PER_WORKOUT,
+      setsPerExercise: env.LIMIT_SETS_PER_EXERCISE,
+      shareEvents: env.LIMIT_SHARE_EVENTS,
     },
     deviceLimit: env.LIMIT_DEVICES,
     rateLimit: {

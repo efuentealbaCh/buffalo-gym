@@ -34,6 +34,16 @@ async function lockUsers(tx: Queryable, ids: string[]): Promise<void> {
   await tx`SELECT id FROM users WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR SHARE`;
 }
 
+/**
+ * Tope de acumulacion del registro de consentimiento (S-03): solo se inserta, asi que sin tope una persona
+ * podria llenarlo pidiendo y cancelando conexiones o alternando permisos. Se aplica a lo que AMPLIA lo
+ * compartido o crea conexiones; dejar de compartir, ocultar, rechazar y revocar nunca se bloquean.
+ */
+async function assertShareEventsCapacity(tx: Queryable, deps: AccountDeps, userId: string): Promise<void> {
+  const [row] = await tx<{ n: number }[]>`SELECT count(*)::int AS n FROM share_events WHERE user_id = ${userId}`;
+  if ((row?.n ?? 0) >= deps.config.volume.shareEvents) throw new ApiError('RATE_LIMITED');
+}
+
 const NO_SHARING: PutSharingRequest = { records: false, consistency: false, hiddenExerciseIds: [] };
 
 /** Conexiones de `userId` con su contraparte activa; con `onlyId`, una sola. Nunca devuelve las de otras personas. */
@@ -133,6 +143,7 @@ export async function requestConnection(deps: AccountDeps, userId: string, usern
       ON CONFLICT (user_a, user_b) DO NOTHING
       RETURNING id`;
     if (!created) throw new ApiError('CONNECTION_EXISTS');
+    await assertShareEventsCapacity(tx, deps, userId); // si falla, la transaccion deshace la conexion recien creada
     await tx`
       INSERT INTO share_events (user_id, counterpart_id, event, created_at)
       VALUES (${userId}, ${target.id}, 'connection_requested', ${deps.now()})`;
@@ -228,6 +239,7 @@ export async function putSharing(
     const { mine } = await loadSharing(tx, userId, [id]);
     const current = mine.get(id) ?? NO_SHARING;
     const diff = diffSharing(current, next);
+    if (diff.grantsAdded.length > 0 || diff.shown.length > 0) await assertShareEventsCapacity(tx, deps, userId);
     const now = deps.now();
 
     for (const category of diff.grantsAdded) {

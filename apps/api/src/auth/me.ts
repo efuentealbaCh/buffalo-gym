@@ -3,7 +3,9 @@ import type { AccountDeps } from './deps.ts';
 import { endConnections, lockAccountTermination } from '../admin/connections.ts';
 import { toUser, type UserRow } from './accounts.ts';
 import { ApiError } from './errors.ts';
-import { hashPassword, verifyPassword } from './passwords.ts';
+import { assertPasswordUnderThrottle } from './login-throttle.ts';
+import { hashPassword } from './passwords.ts';
+import { logSecurityEvent } from './security-log.ts';
 import { deleteSessionsOfUser, type SessionContext } from './sessions.ts';
 
 async function loadUser(deps: AccountDeps, userId: string): Promise<UserRow> {
@@ -42,9 +44,14 @@ export async function changePassword(
   deps: AccountDeps,
   session: SessionContext,
   input: { currentPassword: string; newPassword: string },
+  ip: string | null,
 ): Promise<void> {
   const user = await loadUser(deps, session.userId);
-  if (!(await verifyPassword(user.password_hash, input.currentPassword))) throw new ApiError('INVALID_CREDENTIALS');
+  await assertPasswordUnderThrottle(
+    deps.sql,
+    { username: user.username, ip, now: deps.now(), logger: deps.logger, action: 'change_password' },
+    { passwordHash: user.password_hash, password: input.currentPassword },
+  );
   const passwordHash = await hashPassword(input.newPassword);
   const now = deps.now();
   await deps.sql.begin(async (tx) => {
@@ -53,6 +60,7 @@ export async function changePassword(
       WHERE id = ${session.userId}`;
     await deleteSessionsOfUser(tx, session.userId, session.sessionId);
   });
+  logSecurityEvent(deps.logger, 'auth.password_changed', { userId: session.userId, ip });
 }
 
 /** Registra la aceptacion de la version vigente; si la persona vio otra, `LEGAL_VERSION_MISMATCH`. */
@@ -72,9 +80,13 @@ export async function acceptLegal(
 }
 
 /** `DELETE /me` (CA-37, CA-58): borra todo lo de la persona. El dueno con otros usuarios debe traspasar antes (CA-45). */
-export async function deleteOwnAccount(deps: AccountDeps, session: SessionContext, password: string): Promise<void> {
+export async function deleteOwnAccount(deps: AccountDeps, session: SessionContext, password: string, ip: string | null): Promise<void> {
   const user = await loadUser(deps, session.userId);
-  if (!(await verifyPassword(user.password_hash, password))) throw new ApiError('INVALID_CREDENTIALS');
+  await assertPasswordUnderThrottle(
+    deps.sql,
+    { username: user.username, ip, now: deps.now(), logger: deps.logger, action: 'delete_account' },
+    { passwordHash: user.password_hash, password },
+  );
   await deps.sql.begin(async (tx) => {
     // Orden de candados (admin/connections.ts): advisory de terminacion, la propia fila y luego conexiones.
     await lockAccountTermination(tx);
@@ -87,4 +99,5 @@ export async function deleteOwnAccount(deps: AccountDeps, session: SessionContex
     await endConnections(tx, user.id);
     await tx`DELETE FROM users WHERE id = ${user.id}`;
   });
+  logSecurityEvent(deps.logger, 'auth.account_deleted', { userId: user.id, ip });
 }

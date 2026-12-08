@@ -9,6 +9,8 @@ export interface SyncContext {
   /** Hora del servidor (inyectable en pruebas). */
   now: Date;
   limits: AppConfig['limits'];
+  /** Topes de volumen por persona (S-03). */
+  volume: AppConfig['volume'];
 }
 
 /** `applied`: se escribio. `stale`: una escritura mas nueva o una lapida ya mandaba. */

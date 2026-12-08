@@ -86,7 +86,7 @@ async function processOne(ctx: SyncContext, seen: Map<string, Seen>, envelope: M
     if (previous.status !== 'rejected') return { mutationId, status: 'duplicate' };
     // Se repite el mismo rechazo. El detalle del limite se recalcula desde la mutacion reenviada.
     const code = previous.code as SyncRejectCode;
-    const details = code === 'LIMIT_EXCEEDED' && validated.ok ? limitDetailsFor(validated.mutation, ctx.limits) : undefined;
+    const details = code === 'LIMIT_EXCEEDED' && validated.ok ? limitDetailsFor(validated.mutation, ctx.limits, ctx.volume) : undefined;
     return rejected(mutationId, code, details);
   }
 
@@ -134,7 +134,7 @@ export async function pushMutations(deps: AccountDeps, session: SessionContext, 
       SELECT mutation_id, status, code FROM applied_mutations WHERE user_id = ${userId} AND mutation_id = ANY(${ids}::uuid[])`;
     const seen = new Map<string, Seen>(known.map((row) => [row.mutation_id, { status: row.status, code: row.code }]));
 
-    const ctx: SyncContext = { tx, userId, now, limits: deps.config.limits };
+    const ctx: SyncContext = { tx, userId, now, limits: deps.config.limits, volume: deps.config.volume };
     const results: MutationResult[] = [];
     for (const envelope of request.mutations) results.push(await processOne(ctx, seen, envelope));
 

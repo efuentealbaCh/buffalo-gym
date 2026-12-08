@@ -28,10 +28,10 @@ Los secretos nunca van al repositorio ni a `.env.example` (solo marcadores).
 
 | Variable | Dónde se configura | Secreto |
 |---|---|---|
-| `DATABASE_URL` (Neon, conexión **directa**, `?sslmode=require`) | Render (pedida al crear el Blueprint) | Sí |
-| `SETUP_CODE`, `PROXY_SECRET` | Render (pedidas al crear el Blueprint). `PROXY_SECRET` también en el Worker con `wrangler secret put` y con **el mismo valor** | Sí |
-| `PUBLIC_ORIGIN` (`https://<app>.<subdominio>.workers.dev`) | Render | No |
-| `NODE_ENV`, `NODE_VERSION`, `LOG_LEVEL`, `LIMIT_*`, `RATE_LIMIT_*`, `DEFAULT_MAX_ACCOUNTS`, `INVITATION_TTL_DAYS`, `SESSION_TTL_DAYS` | `render.yaml` | No |
+| `DATABASE_URL` (Neon, conexión **directa**, `?sslmode=verify-full`; ver «TLS hacia la base») | Render (pedida al crear el Blueprint) | Sí |
+| `SETUP_CODE` (≥ 16 caracteres), `PROXY_SECRET` (≥ 32 caracteres) | Render (pedidas al crear el Blueprint). `PROXY_SECRET` también en el Worker con `wrangler secret put` y con **el mismo valor**. La API los exige así en producción; `openssl rand -hex 32` da 64 | Sí |
+| `PUBLIC_ORIGIN` (`https://<app>.<subdominio>.workers.dev`; en producción debe ser **https**) | Render | No |
+| `NODE_ENV`, `NODE_VERSION`, `LOG_LEVEL`, `LIMIT_*` (incluidos `LIMIT_WORKOUTS`, `LIMIT_EXERCISES_PER_WORKOUT`, `LIMIT_SETS_PER_EXERCISE` y `LIMIT_SHARE_EVENTS`, que solo tienen efecto con la rama `fix/api-audit` integrada), `RATE_LIMIT_*`, `DEFAULT_MAX_ACCOUNTS`, `INVITATION_TTL_DAYS`, `SESSION_TTL_DAYS` | `render.yaml` | No |
 | `API_ORIGIN` | `apps/web/wrangler.jsonc` (`vars`) | No |
 
 ### Comprobaciones previas (locales, sin credenciales)
@@ -49,8 +49,8 @@ pnpm db:up && pnpm smoke:prod # migrate && start sobre una base VACÍA + /api/he
 
 1. Crear las cuentas gratuitas (Cloudflare, Render, Neon) sin tarjeta. Si Cloudflare la pide, parar y consultar al usuario (ADR 0003, «Revisar si»).
 2. Cloudflare: `pnpm --filter @app/web exec wrangler login` y registrar el subdominio `workers.dev`. Con él se conoce el origen público `https://buffalo-gym.<subdominio>.workers.dev`.
-3. Neon: proyecto en `aws-us-east-2`, con la misma versión mayor de Postgres que la local si está disponible, y cómputo máximo de **0,25 CU** (panel). Copiar la cadena de conexión **directa** (no la del pooler) con `sslmode=require`.
-4. Generar `SETUP_CODE` y `PROXY_SECRET` (`openssl rand -hex 32`) y guardarlos en un gestor de contraseñas.
+3. Neon: proyecto en `aws-us-east-2`, con la misma versión mayor de Postgres que la local si está disponible, y cómputo máximo de **0,25 CU** (panel). Copiar la cadena de conexión **directa** (no la del pooler) y cambiar `sslmode=require` por `sslmode=verify-full` (sin `channel_binding` en esta URL; ver «TLS hacia la base»).
+4. Generar `SETUP_CODE` y `PROXY_SECRET` (`openssl rand -hex 32`; la API exige ≥ 16 y ≥ 32 caracteres) y guardarlos en un gestor de contraseñas.
 5. Render: *New > Blueprint* apuntando al repositorio (el `render.yaml` debe estar en la rama que se conecte). Rellenar `DATABASE_URL`, `PUBLIC_ORIGIN`, `SETUP_CODE` y `PROXY_SECRET`. El primer arranque aplica `0001_init.sql` y deja `/api/healthz` en 200. Anotar la URL pública del servicio.
 6. Worker: escribir esa URL en `API_ORIGIN` de `apps/web/wrangler.jsonc`, fijar el secreto (`wrangler secret put PROXY_SECRET`, con el valor del paso 4) y publicar con `pnpm build && pnpm --filter @app/web exec wrangler deploy`.
 7. Verificar: `curl https://<app>.<subdominio>.workers.dev/api/healthz` (200) y abrir la PWA.
@@ -70,6 +70,13 @@ pnpm db:up && pnpm smoke:prod # migrate && start sobre una base VACÍA + /api/he
 - **Web:** `pnpm --filter @app/web exec wrangler rollback`, o volver a publicar el commit anterior.
 - **Base:** no hay migraciones «down». Una migración que falla se revierte sola (transacción única con candado advisory) y la API no arranca. Si una migración aplicada con éxito resulta mala, la salida es una migración correctiva nueva; si hubo daño en los datos, restaurar el último respaldo (se pierde lo escrito desde entonces; la PWA reenvía lo pendiente al sincronizar).
 
+### TLS hacia la base (S-05)
+
+- `sslmode=require` **cifra pero no verifica** el certificado ni el nombre del servidor: quien se interponga en la red podría suplantar a Neon. El driver de la API (`postgres` 3.4) con `require` desactiva la validación (`rejectUnauthorized: false`; comprobado en local contra un servidor con un certificado no confiable). Por eso la URL de producción lleva `sslmode=verify-full`: el driver valida la cadena contra las CA de Node (Neon usa una CA pública) y el nombre del host.
+- `channel_binding=require` **no** va en la `DATABASE_URL` de la API: el driver envía los parámetros desconocidos de la URL al servidor como parámetros de sesión y la conexión fallaría. Los scripts de respaldo sí lo exigen (variable `PGCHANNELBINDING=require` solo hacia bases remotas; `PG_CHANNEL_BINDING=prefer` lo relaja si el servidor no lo soporta) y validan con `PGSSLROOTCERT=system` (CA del sistema de la imagen; `PG_SSLROOTCERT=<ruta>` para una CA propia).
+- `backup.sh` y `restore.sh` se niegan a conectar con una base remota si la URL no lleva `sslmode=verify-full`.
+- Probado en local (2026-12-08) con un Postgres 18 con TLS y una CA propia: `require` rechazado por los scripts; `verify-full` sin la CA falla («certificate verify failed»); con la CA funciona; un host fuera del certificado falla («does not match host name»); el respaldo con `channel_binding=require` sobre SCRAM funciona. **No probado contra Neon** (validación con su CA pública y channel binding con su proxy): primera comprobación al desplegar.
+
 ### Respaldo (NF-11)
 
 ```bash
@@ -79,7 +86,7 @@ pnpm db:backup mi-archivo.dump
 
 - Corre `pg_dump -Fc` desde la imagen `postgres:18-alpine` (variable `PG_IMAGE` para cambiarla) contra `DATABASE_URL`: el Postgres local o Neon. Solo lee. Necesita Docker y red de host (Linux).
 - Comprueba que el archivo se puede leer y que tiene tablas antes de darlo por bueno, y no sobrescribe un respaldo existente.
-- `backups/` está ignorado por git (y `*.dump` también). Los respaldos contienen datos personales de terceros: no se versionan, no se suben a lugares públicos y, si se guardan fuera de este equipo, que sea cifrados.
+- `backups/` está ignorado por git (y `*.dump` también). Los respaldos contienen datos personales de terceros, **van sin cifrar** (`pg_dump` no cifra y el script no lo hace) y contienen hashes de contraseña y tokens de sesión: no se versionan, no se suben a lugares públicos y, si se guardan fuera de este equipo, se cifran antes (por ejemplo `age -p` o `gpg -c`) o van a un disco cifrado. Se guardan con permisos 600 en una carpeta 700.
 - Cuándo: antes de cada despliegue con migración, tras el primer alta de usuarios y de forma periódica (por ejemplo, semanal). Contra Neon (`DATABASE_URL=<directa> pnpm db:backup`) es una operación sobre producción y despierta el cómputo: requiere ✅producción.
 
 ### Restauración
@@ -90,14 +97,26 @@ pnpm db:restore backups/buffalo-<UTC>.dump --yes    # sin preguntar (scripts)
 ```
 
 - **Destructivo:** `pg_restore --clean --if-exists --single-transaction --no-owner --no-acl`. Reemplaza las tablas del respaldo; si algo falla, la transacción se revierte y la base queda como estaba. Lo que la base tenga y el respaldo no, se conserva.
-- Para recuperarse de un desastre, lo mejor es restaurar en una base **vacía** (un proyecto o branch nuevo de Neon) y apuntar `DATABASE_URL` de Render a ella.
-- Contra una base que no es local exige además `ALLOW_REMOTE_RESTORE=1`. Es infraestructura viva: solo con ✅producción.
+- Para recuperarse de un desastre, lo mejor es restaurar en una base **vacía** (un proyecto o branch nuevo de Neon) y apuntar `DATABASE_URL` de Render a ella. **Detener la API antes** de restaurar.
+- Contra una base que no es local exige además `ALLOW_REMOTE_RESTORE=1` y `sslmode=verify-full`. Es infraestructura viva: solo con ✅producción.
+- **Cursor de sincronización (`change_seq`):** el script anota su valor en el destino antes de restaurar y después lo deja en `GREATEST(anotado, restaurado) + margen`. Si bajara, los clientes con un cursor mayor no recibirían los cambios nuevos que reutilicen números ya vistos. Si el destino es nuevo (no hay valor previo), el cursor de los clientes pudo llegar a lo escrito desde el respaldo: hay que pasar `--seq-margin=N` con un N mayor que ese número de escrituras (p. ej. `--seq-margin=1000000`); sin él, el script se detiene. Con `0` se acepta explícitamente que no hay clientes.
+- **Sesiones:** tras restaurar se vacía `auth_sessions`: el respaldo revive sesiones que pudieron revocarse y todas las personas deben volver a iniciar sesión (los dispositivos se conservan).
+- **Lo que revive un respaldo (S-12):** contraseñas antiguas (quien la cambió después del respaldo vuelve a la anterior), cuentas ya borradas o deshabilitadas, invitaciones ya usadas o revocadas, y todo dato borrado después. Tras restaurar, reaplicar las bajas y cambios de clave hechos desde el respaldo (puede haber una obligación legal de borrado ante la solicitud de una persona) y avisar a quien corresponda. Por eso conviene llevar un registro de las bajas entre respaldos.
 - Tras restaurar un respaldo de un esquema anterior, la API aplica las migraciones pendientes al arrancar (o `pnpm db:migrate`). El `schema_migrations` restaurado impide re-aplicar o alterar las ya hechas.
-- Probado en local (2026-12-06): respaldo con datos ficticios, borrado, restauración sobre la misma base y sobre una base vacía; con confirmación equivocada, sin terminal, con archivo corrupto y con destino remoto, el script se detiene sin tocar nada. No probado contra Neon.
+- Probado en local (2026-12-06 y 2026-12-08): respaldo con datos ficticios, borrado, restauración sobre la misma base y sobre una base vacía; con confirmación equivocada, sin terminal, con archivo corrupto, con destino remoto sin permiso, sin `verify-full` y con `--seq-margin` inválido, el script se detiene sin tocar nada. Con la base en `change_seq` 505 y un respaldo en 5, tras restaurar quedó en 505, sin sesiones, con la clave antigua y la cuenta borrada de vuelta; sobre una base nueva sin margen se detuvo (código 2) y con `--seq-margin=1000000` dejó 1000006. No probado contra Neon.
 
 ### Primer acceso lento (P-15)
 
 La API gratuita de Render se duerme a los 15 min sin tráfico y tarda cerca de 1 min en despertar; Neon se suspende a los 5 min sin consultas y despierta con la primera. La PWA registra sin conexión y no lo nota; sí lo notan el ingreso, la administración, la comparación y la primera sincronización (timeout de 90 s y mensaje «Conectando con el servidor»). `/api/healthz` no toca la base, así que despertar la API no gasta cómputo de Neon. No se usa pinger (ADR 0003). Si una petición tarda más de 90 s: reintentar y revisar los logs en Render.
+
+### Cuota de Workers (S-16)
+
+El Worker pasa **todas** las peticiones `/api/*` (`run_worker_first`) y cada una cuenta contra la cuota del plan Free: 100.000 peticiones al día y 10 ms de CPU por petición (ADR 0003; verificar los valores vigentes en el panel de Cloudflare). Los estáticos de la PWA no cuentan. Riesgos:
+
+- El consumo normal es bajo (~600/día con 10 personas, < 1 %), pero **cualquiera** que conozca la URL pública puede enviar peticiones a `/api/*` (también sin sesión y con respuestas 401/429): el límite de tasa vive en la API, después del Worker, y no protege la cuota. Un bucle o un bot puede agotar las 100.000 en minutos.
+- Al agotarla, Cloudflare responde con error a las peticiones al Worker (código 1027) hasta que la cuota se reinicia a las 00:00 UTC. La PWA sigue cargando y registrando sin conexión, pero no sincroniza, no inicia sesión ni administra hasta el reinicio.
+- Vigilar en el panel (Workers y Pages > buffalo-gym > Metrics) el número de peticiones por día; revisar tras el primer mes y ante cualquier aviso de cuota.
+- Mitigación si ocurre: una regla de límite de tasa o de bloqueo en el WAF de Cloudflare para `/api/*` (comprobar qué incluye el plan gratuito), desplegar un Worker con tope propio, o pasar al plan Workers de pago. No se ha implementado ninguna: es una decisión del usuario.
 
 ### Vigilancia
 

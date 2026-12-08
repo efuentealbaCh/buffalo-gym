@@ -27,9 +27,12 @@ cleanup() {
 trap cleanup EXIT
 
 export NODE_ENV=production PORT="$port" LOG_LEVEL=info
-# La API exige estos secretos en produccion (ADR 0004). Valores efimeros, solo para esta prueba.
+# En produccion la API exige (ADR 0004): PROXY_SECRET de al menos 32 caracteres, SETUP_CODE de al menos
+# 16 y PUBLIC_ORIGIN https. Valores efimeros y ficticios, solo para esta prueba (el origen no se contacta).
 export PROXY_SECRET="${PROXY_SECRET:-$(openssl rand -hex 32)}"
 export SETUP_CODE="${SETUP_CODE:-$(openssl rand -hex 16)}"
+export PUBLIC_ORIGIN="https://smoke.example.invalid"
+[ "${#PROXY_SECRET}" -ge 32 ] || { echo "smoke-prod: PROXY_SECRET debe tener al menos 32 caracteres" >&2; exit 1; }
 
 echo "smoke-prod: migrate && start (puerto $port)"
 bash "$root/infra/scripts/start-api.sh" >"$log" 2>&1 &

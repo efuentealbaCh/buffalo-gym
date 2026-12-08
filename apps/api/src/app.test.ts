@@ -23,6 +23,13 @@ describe('GET /api/healthz', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: 'ok' });
   });
+
+  it('manda X-Content-Type-Options: nosniff, tambien en los errores', async () => {
+    expect((await fetch(`${base}/api/healthz`)).headers.get('x-content-type-options')).toBe('nosniff');
+    const missing = await fetch(`${base}/api/no-existe`);
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get('x-content-type-options')).toBe('nosniff');
+  });
 });
 
 describe('loadEnv', () => {
