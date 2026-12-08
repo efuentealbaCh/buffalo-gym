@@ -21,7 +21,7 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
   INVITATION_USED: 'Esta invitación ya se usó. Pide otra a quien te invitó.',
   INVITATION_EXPIRED: 'Esta invitación caducó. Pide una nueva.',
   INVITATION_REVOKED: 'Esta invitación fue retirada. Pregúntale a quien te invitó.',
-  INVITATION_LIMIT_REACHED: 'Ya tienes el máximo de invitaciones pendientes. Espera a que las usen o cancela alguna.',
+  INVITATION_LIMIT_REACHED: 'Ya tienes el máximo de invitaciones pendientes. Espera a que las usen o retira alguna.',
   ACCOUNT_LIMIT_REACHED: 'Se alcanzó el máximo de cuentas. Avisa a quien te invitó.',
   USERNAME_TAKEN: 'Ese nombre de usuario ya existe. Prueba con otro.',
   INVALID_CREDENTIALS: 'Usuario o contraseña incorrectos.',

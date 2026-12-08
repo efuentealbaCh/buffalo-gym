@@ -104,7 +104,7 @@ describe('Administración (solo dueño)', () => {
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Crear invitación' }));
     const alert = await within(dialog).findByRole('alert');
-    expect(alert.textContent).toBe('Ya tienes 5 invitaciones pendientes. Espera a que las usen o cancela alguna.');
+    expect(alert.textContent).toBe('Ya tienes 5 invitaciones pendientes. Espera a que las usen o retira alguna.');
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 

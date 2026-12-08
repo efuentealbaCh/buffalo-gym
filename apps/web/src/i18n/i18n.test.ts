@@ -11,7 +11,8 @@ function readTable(file: string): Map<string, string> {
   const rows = new Map<string, string>();
   for (const line of readFileSync(path.join(repoRoot, file), 'utf8').split('\n')) {
     const match = line.match(/^\| `([^`]+)` \| (.*?) \|/);
-    if (match?.[1] && match[2]) rows.set(match[1], match[2].trim());
+    // Sin trim: `routines.copySuffix` lleva un espacio delante.
+    if (match?.[1] && match[2]) rows.set(match[1], match[2]);
   }
   return rows;
 }
@@ -25,8 +26,10 @@ describe('textos de la interfaz', () => {
   ]);
 
   it('cada clave de docsMessages existe en las tablas de redactor-ux o legal con el mismo texto', () => {
+    // La tabla legal usa marcadores con tilde o espacio; `t()` solo reconoce `\w`. Se normalizan aquí.
+    const normalized = (value: string | undefined) => value?.replace('{categoría}', '{categoria}').replace('{tu nombre}', '{tuNombre}');
     for (const [key, text] of Object.entries(docsMessages)) {
-      expect(docs.get(key), key).toBe(text);
+      expect(normalized(docs.get(key)), key).toBe(text);
     }
   });
 
