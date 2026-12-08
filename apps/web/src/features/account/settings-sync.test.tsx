@@ -5,7 +5,7 @@ import { listOutbox } from '../../local-db/outbox.ts';
 import { clearMeta } from '../../local-db/meta.ts';
 import { openUserDb } from '../../local-db/user-db.ts';
 import { renderApp } from '../../test/render.tsx';
-import { resetCatalogDb, seedOwner } from '../../test/seed.ts';
+import { resetCatalogDb, seedOwner, withoutSync } from '../../test/seed.ts';
 import { THEME_STORAGE_KEY } from '../theme/theme.ts';
 
 beforeEach(async () => {
@@ -14,13 +14,7 @@ beforeEach(async () => {
   localStorage.clear();
   document.documentElement.removeAttribute('data-theme-pref');
 });
-afterEach(() => {
-  cleanup();
-  Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
-});
-
-/** Sin red el motor no envía: así se puede mirar el outbox sin que se vacíe a mitad de la prueba. */
-const goOffline = () => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+afterEach(cleanup);
 
 describe('unidades y tema sincronizados por usuario (CA-60, CA-76)', () => {
   it('lo que otro dispositivo guardó (lb y tema claro) llega con el pull y se aplica en esta cuenta', async () => {
@@ -46,8 +40,7 @@ describe('unidades y tema sincronizados por usuario (CA-60, CA-76)', () => {
 
   it('elegir «Seguir al sistema» lo aplica y lo encola como upsert de ajustes (nunca delete)', async () => {
     const { mock, userId } = await seedOwner();
-    await renderApp('/cuenta', mock.fetch);
-    goOffline();
+    await renderApp('/cuenta', withoutSync(mock.fetch));
     fireEvent.click(await screen.findByRole('radio', { name: 'Seguir al sistema' }));
     const db = openUserDb(userId);
     await waitFor(async () => expect((await listOutbox(db)).filter((m) => m.entity === 'userSettings').length).toBeGreaterThan(0));
@@ -58,8 +51,7 @@ describe('unidades y tema sincronizados por usuario (CA-60, CA-76)', () => {
 
   it('cambiar la unidad a lb se guarda en los ajustes y queda pendiente de enviar', async () => {
     const { mock, userId } = await seedOwner();
-    await renderApp('/cuenta', mock.fetch);
-    goOffline();
+    await renderApp('/cuenta', withoutSync(mock.fetch));
     fireEvent.click(await screen.findByRole('radio', { name: 'lb' }));
     const db = openUserDb(userId);
     await waitFor(async () => expect((await db.userSettings.get(userId))?.weightUnit).toBe('lb'));

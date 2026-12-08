@@ -22,7 +22,8 @@ export function HomePage() {
   const { user } = useSession();
   const { db, deps } = useUserData();
   const navigate = useNavigate();
-  const { byId } = useExercises();
+  // Sin `loading` en falso, `byId` está vacío y la sesión se crearía sin los ejercicios de la rutina.
+  const { byId, loading } = useExercises();
   const data = useLiveQuery(async () => {
     const [routines, workouts, active] = await Promise.all([db.routines.toArray(), db.workouts.toArray(), findActiveWorkout(db)]);
     return { routines, active: active ?? null, next: nextRoutine(routines, workouts) };
@@ -44,7 +45,7 @@ export function HomePage() {
       <ScreenHeader title={t('home.greeting', { nombre: user?.displayName ?? '' })} />
       <InstallBanner />
       {error ? <Notice tone="danger">{t('session.error.storage')}</Notice> : null}
-      {data === undefined ? (
+      {data === undefined || loading ? (
         <SkeletonList rows={2} height={120} />
       ) : (
         <>
