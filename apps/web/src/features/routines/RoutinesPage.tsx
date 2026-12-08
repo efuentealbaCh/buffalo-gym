@@ -30,7 +30,8 @@ export function RoutinesPage() {
   const { db, deps, limits } = useUserData();
   const navigate = useNavigate();
   const online = useOnline();
-  const { byId } = useExercises();
+  // Sin `loading` en falso, `byId` está vacío y la sesión se crearía sin los ejercicios de la rutina.
+  const { byId, loading } = useExercises();
   const routines = useLiveQuery(() => db.routines.orderBy('position').toArray(), [db]);
   const active = useLiveQuery(async () => (await findActiveWorkout(db)) ?? null, [db]);
   const [menu, setMenu] = useState<RoutineData | null>(null);
@@ -113,7 +114,7 @@ export function RoutinesPage() {
         </Notice>
       ) : null}
 
-      {routines === undefined ? (
+      {routines === undefined || loading ? (
         <SkeletonList rows={3} height={96} />
       ) : visible.length === 0 ? (
         <EmptyState
