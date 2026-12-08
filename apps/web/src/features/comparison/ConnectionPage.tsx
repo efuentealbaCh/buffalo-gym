@@ -78,8 +78,7 @@ export function ConnectionPage({ connectionId }: { connectionId: string }) {
     if (!online || busy) return;
     if (on) return setConsent(category.key);
     if (await save((mine) => ({ ...mine, [category.key]: false }))) {
-      // El texto de `legal` usa `{categoría}`, que `t()` no reconoce por la tilde.
-      toast(t('share.revoke.category.done', { nombre: name }).replace('{categoría}', t(category.label)));
+      toast(t('share.revoke.category.done', { nombre: name, categoria: t(category.label) }));
     }
   }
 
@@ -229,7 +228,7 @@ export function ConnectionPage({ connectionId }: { connectionId: string }) {
         open={stop !== null && online}
         onOpenChange={(open) => !open && !busy && setStop(null)}
         title={stop === 'end' ? t('share.end.confirm.title', { nombre: name }) : t('friend.revoke.title', { nombre: name })}
-        {...(stop === 'end' ? { description: t('share.end.confirm.body', { nombre: name }).replace('{tu nombre}', user?.displayName ?? '') } : {})}
+        {...(stop === 'end' ? { description: t('share.end.confirm.body', { nombre: name, tuNombre: user?.displayName ?? '' }) } : {})}
       >
         <div className="stack" style={{ marginTop: 'var(--s4)' }}>
           {stop === 'end' ? (

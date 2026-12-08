@@ -1,7 +1,8 @@
 /**
  * Textos de la interfaz (es-CL, «tú»). Fuente: docs/ux/textos/*.md y docs/legal/consentimientos.md.
  * `docsMessages` se copia tal cual de esas tablas (un test comprueba que no se desvíen).
- * `provisionalMessages`: claves de 16b que aún no están en las tablas de redactor-ux (ver el reporte del paso 16b).
+ * Las variables de `{...}` deben ser ASCII (`\w`): `{categoria}`, `{tuNombre}`. La tabla legal usa `{categoría}`
+ * y `{tu nombre}`; el test las normaliza (no se reescribe el texto legal).
  */
 export const docsMessages = {
   'auth.login.title': "Ingresar",
@@ -151,7 +152,7 @@ export const docsMessages = {
   'error.INVITATION_USED': "Esta invitación ya se usó. Pide otra a quien te invitó.",
   'error.INVITATION_EXPIRED': "Esta invitación caducó. Pide una nueva.",
   'error.INVITATION_REVOKED': "Esta invitación fue retirada. Pregúntale a quien te invitó.",
-  'error.INVITATION_LIMIT_REACHED': "Ya tienes {n} invitaciones pendientes. Espera a que las usen o cancela alguna.",
+  'error.INVITATION_LIMIT_REACHED': "Ya tienes {n} invitaciones pendientes. Espera a que las usen o retira alguna.",
   'error.ACCOUNT_LIMIT_REACHED': "Se alcanzó el máximo de cuentas. Avisa a quien te invitó.",
   'error.USERNAME_TAKEN': "Ese nombre de usuario ya existe. Prueba con otro.",
   'error.INVALID_CREDENTIALS': "Usuario o contraseña incorrectos.",
@@ -437,10 +438,10 @@ export const docsMessages = {
   'share.consent.version': "Consentimiento versión {v}",
   'share.hidden.title': "Ejercicios ocultos para {nombre}",
   'share.hidden.help': "{nombre} no verá tus récords de estos ejercicios y no sabrá si los registraste.",
-  'share.revoke.category.done': "Dejaste de compartir {categoría} con {nombre}. Desde ahora no la ve.",
+  'share.revoke.category.done': "Dejaste de compartir {categoria} con {nombre}. Desde ahora no la ve.",
   'share.end.button': "Terminar conexión",
   'share.end.confirm.title': "¿Terminar la conexión con {nombre}?",
-  'share.end.confirm.body': "Ninguno de los dos verá más lo que comparte el otro. {nombre} verá un aviso: «{tu nombre} dejó de compartir». Para volver a conectarse, alguien tendrá que enviar una solicitud nueva.",
+  'share.end.confirm.body': "Ninguno de los dos verá más lo que comparte el otro. {nombre} verá un aviso: «{tuNombre} dejó de compartir». Para volver a conectarse, alguien tendrá que enviar una solicitud nueva.",
   'share.end.confirm.ok': "Terminar",
   'share.notice.ended': "{nombre} dejó de compartir.",
   'share.notice.endedDeleted': "Una persona dejó de compartir.",
@@ -462,10 +463,6 @@ export const docsMessages = {
   'compare.repsByWeight': "Más repeticiones por peso",
   'compare.weekly': "Sesiones por semana, últimas 4 semanas",
   'compare.weekly.hint': "Semanas desde el lunes. La barra rayada es {nombre}.",
-} as const;
-
-/** Pendientes de `redactor-ux` (paso 16b): cuando pasen a las tablas de docs/ux/textos, se mueven a `docsMessages` (ver i18n.test.ts). */
-export const provisionalMessages = {
   'catalog.filter.all': "Todos",
   'catalog.filter.bodyPart': "Parte del cuerpo",
   'catalog.filter.choose': "Elige uno",
@@ -657,6 +654,9 @@ export const provisionalMessages = {
   'sharingLog.exercise_hidden': "Ocultaste {ejercicio} a {nombre}",
   'sharingLog.exercise_shown': "Volviste a mostrar {ejercicio} a {nombre}",
 } as const;
+
+/** Vacío: los textos de 16b ya están en `docsMessages` y en docs/ux/textos/textos-es-CL.md. */
+export const provisionalMessages = {} as const;
 
 export const messages = { ...docsMessages, ...provisionalMessages } as const;
 export type MessageKey = keyof typeof messages;

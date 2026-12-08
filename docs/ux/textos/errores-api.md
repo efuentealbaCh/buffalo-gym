@@ -29,7 +29,7 @@ Reglas: el texto dice qué pasó y qué hacer; no culpa a la persona, no muestra
 | `error.INVITATION_USED` | Esta invitación ya se usó. Pide otra a quien te invitó. | 409. Igual a `auth.invite.used.*` |
 | `error.INVITATION_EXPIRED` | Esta invitación caducó. Pide una nueva. | 410. Igual a `auth.invite.expired.*` |
 | `error.INVITATION_REVOKED` | Esta invitación fue retirada. Pregúntale a quien te invitó. | 410. Igual a `auth.invite.revoked.*` |
-| `error.INVITATION_LIMIT_REACHED` | Ya tienes {n} invitaciones pendientes. Espera a que las usen o cancela alguna. | 409. `{n}` = 5. Plural. Pantalla de administración |
+| `error.INVITATION_LIMIT_REACHED` | Ya tienes {n} invitaciones pendientes. Espera a que las usen o retira alguna. | 409. `{n}` = 5. Plural. Pantalla de administración |
 | `error.ACCOUNT_LIMIT_REACHED` | Se alcanzó el máximo de cuentas. Avisa a quien te invitó. | 409. Al reactivar en administración: «Para reactivar, primero hay que liberar un cupo.» (usar `admin.invite.cap`) |
 | `error.USERNAME_TAKEN` | Ese nombre de usuario ya existe. Prueba con otro. | 409 en registro |
 | `error.INVALID_CREDENTIALS` | Usuario o contraseña incorrectos. | 401. Igual a `auth.error.credentials`. En cambio de contraseña o en borrar la cuenta: «La contraseña no es correcta.» (clave extra `account.error.password`, pendiente de `ux`) |

@@ -513,6 +513,201 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `picker.title` | Agregar ejercicio | Selector de ejercicios, título | |
 | `picker.hint` | Tus favoritos y los que más usas, primero. | Selector, pie | |
 
+## Pantallas de 16b (catálogo, rutinas, sesión, dispositivos, historial, exportación, comparación)
+
+| Clave | Texto | Dónde aparece | Notas |
+|---|---|---|---|
+| `catalog.filter.all` | Todos | Catálogo, filtros | |
+| `catalog.filter.bodyPart` | Parte del cuerpo | Catálogo, filtro | |
+| `catalog.filter.choose` | Elige uno | Catálogo, filtro sin valor | |
+| `catalog.filter.equipment` | Equipamiento | Catálogo, filtro | |
+| `catalog.filter.muscle` | Músculo | Catálogo, filtro | |
+| `catalog.myGym.edit` | Elegir mi equipamiento | Mi gimnasio, acción | |
+| `catalog.myGym.intro` | Marca el equipamiento que tienes. Con «Mi gimnasio» activo solo verás ejercicios que puedes hacer; el peso corporal siempre cuenta. | Mi gimnasio, introducción | |
+| `catalog.none.body` | Cuando el dueño cargue los ejercicios, aparecerán aquí. Mientras tanto puedes crear los tuyos. | Catálogo vacío | |
+| `catalog.none.title` | Aún no hay catálogo | Catálogo vacío | |
+| `exercise.addToRoutine.none` | Aún no tienes rutinas. Crea una y vuelve. | Agregar a rutina, sin rutinas | |
+| `exercise.addToRoutine.title` | Agregar a una rutina | Diálogo | |
+| `exercise.addedToRoutine` | Agregado a {rutina} | Aviso tras agregar | `{rutina}` = nombre de la rutina |
+| `exercise.alias.add` | Agregar | Alias, botón | |
+| `exercise.alias.new` | Nuevo alias | Alias, campo | |
+| `exercise.alias.remove` | Quitar el alias {alias} | Alias, botón (etiqueta accesible) | `{alias}` = alias |
+| `exercise.art.alt.abs` | Ilustración genérica de abdomen: figura de frente con los abdominales resaltados. | Ilustración de ejercicio, texto alternativo | |
+| `exercise.art.alt.arms` | Ilustración genérica de brazos: figura de frente con los brazos resaltados. | Idem | |
+| `exercise.art.alt.back` | Ilustración genérica de espalda: figura de espaldas con los dorsales resaltados y la columna marcada. | Idem | |
+| `exercise.art.alt.cardio` | Ilustración genérica de cardio: corazón con una línea de pulso. | Idem | |
+| `exercise.art.alt.chest` | Ilustración genérica de pecho: figura de frente con el pectoral resaltado. | Idem | |
+| `exercise.art.alt.full_body` | Ilustración genérica de cuerpo completo: figura en salto de tijera con todo el cuerpo resaltado. | Idem | |
+| `exercise.art.alt.legs` | Ilustración genérica de piernas: dos piernas con muslos y rodillas resaltados. | Idem | |
+| `exercise.art.alt.shoulders` | Ilustración genérica de hombros: figura de frente con los deltoides resaltados. | Idem | |
+| `exercise.favorite` | Favorito | Ejercicio, marca | |
+| `exercise.history.empty` | Aún no has registrado este ejercicio. | Ejercicio, historial vacío | |
+| `exercise.notfound.body` | Puede que lo hayas borrado o que no sea tuyo. | Ejercicio no encontrado | |
+| `exercise.notfound.cta` | Ir a Ejercicios | Ejercicio no encontrado, botón | |
+| `exercise.notfound.title` | No encontramos este ejercicio | Ejercicio no encontrado | |
+| `exercise.personal` | Propio | Ejercicio, marca de ejercicio propio | |
+| `routines.copySuffix` |  (copia) | Al duplicar una rutina | Lleva un espacio delante: se añade al nombre |
+| `routines.exercise.unavailable` | Ejercicio no disponible | Rutina, ejercicio sin catálogo | |
+| `routines.field.distance` | Distancia (m) | Editor de rutina, campo | |
+| `routines.field.duration` | Tiempo (s) | Editor de rutina, campo | |
+| `routines.field.reps` | Reps | Editor de rutina, campo | |
+| `routines.field.rest` | Descanso (s) | Editor de rutina, campo | |
+| `routines.field.sets` | Series | Editor de rutina, campo | |
+| `routines.item.down` | Bajar ejercicio | Rutina, botón (etiqueta accesible) | |
+| `routines.item.remove` | Quitar ejercicio | Rutina, botón (etiqueta accesible) | |
+| `routines.item.up` | Subir ejercicio | Rutina, botón (etiqueta accesible) | |
+| `routines.meta.exercises` | {n} ejercicio / {n} ejercicios | Lista de rutinas | Plural |
+| `routines.meta.minutes` | unos {min} min | Lista de rutinas | `{min}` = minutos estimados |
+| `routines.meta.sets` | {n} serie / {n} series | Lista de rutinas | Plural |
+| `routines.notfound.body` | Puede que la hayas eliminado. | Rutina no encontrada | |
+| `routines.notfound.title` | No encontramos esta rutina | Rutina no encontrada | |
+| `session.error.invalidValue` | Escribe un número válido. No se guardó. | Sesión, campo numérico | |
+| `session.exercise.menu` | Opciones | Ejercicio en sesión, menú | |
+| `session.exercise.remove` | Quitar ejercicio | Ejercicio en sesión, menú | |
+| `session.field.decrease` | Bajar | Sesión, control de valor (etiqueta accesible) | |
+| `session.field.distance` | Distancia (m) | Sesión, campo | |
+| `session.field.duration` | Tiempo (s) | Sesión, campo | |
+| `session.field.increase` | Subir | Sesión, control de valor (etiqueta accesible) | |
+| `session.field.weight` | Peso ({unit}) | Sesión, campo | `{unit}` = kg o lb (unidad de la cuenta) |
+| `session.none.body` | Empieza una desde Hoy o desde tus rutinas. | Sin sesión en curso | |
+| `session.none.title` | No hay una sesión en curso | Sin sesión en curso | |
+| `session.offline` | Sin conexión: tus series se guardan aquí y se envían después. | Sesión sin conexión | |
+| `session.record.tag` | Récord | Serie que marca récord | |
+| `session.rest.done` | Descanso terminado | Descanso, aviso (lector de pantalla) | |
+| `session.rest.minus` | Quitar 15 segundos | Descanso, botón (etiqueta accesible) | |
+| `session.rest.plus` | Sumar 15 segundos | Descanso, botón (etiqueta accesible) | |
+| `session.set.remove` | Quitar serie | Serie, botón (etiqueta accesible) | |
+| `session.set.undo` | Hecha | Serie marcada, botón para deshacer | |
+| `summary.notes` | Notas de la sesión | Resumen, campo | Solo lo ve quien entrena |
+| `sync.region` | Estado de sincronización | Indicador de sincronización (región accesible) | |
+| `sync.offline` | Sin conexión | Indicador compacto | |
+| `sync.rejected` | {n} cambio no se pudo enviar / {n} cambios no se pudieron enviar | Indicador de cambios rechazados | Plural |
+| `sync.rejected.review` | Revisar | Indicador de cambios rechazados, acción | |
+| `sync.rejected.title` | Cambios que no se pudieron enviar | Diálogo de cambios rechazados | |
+| `sync.rejected.body` | Siguen guardados en este teléfono, pero el servidor no los aceptó. Puedes descartarlos; al exportar tus datos también van incluidos. | Idem | |
+| `sync.rejected.empty` | No hay cambios por revisar. | Idem, sin cambios | |
+| `sync.rejected.discard` | Descartar | Idem, acción | |
+| `sync.entity.customExercise` | Ejercicio propio | Lista de cambios pendientes, tipo de cambio | |
+| `sync.entity.exercisePref` | Preferencia de un ejercicio | Idem | |
+| `sync.entity.userSettings` | Ajustes | Idem | |
+| `sync.entity.routine` | Rutina | Idem | |
+| `sync.entity.workout` | Sesión | Idem | |
+| `sync.entity.workoutExercise` | Ejercicio de una sesión | Idem | |
+| `sync.entity.workoutSet` | Serie | Idem | |
+| `devices.form.phone` | Teléfono | Dispositivos, tipo | |
+| `devices.form.tablet` | Tableta | Dispositivos, tipo | |
+| `devices.form.desktop` | Computador | Dispositivos, tipo | |
+| `devices.form.unknown` | Otro tipo | Dispositivos, tipo | |
+| `devices.os.android` | Android | Dispositivos, sistema | |
+| `devices.os.ios` | iOS | Dispositivos, sistema | |
+| `devices.os.ipados` | iPadOS | Dispositivos, sistema | |
+| `devices.os.windows` | Windows | Dispositivos, sistema | |
+| `devices.os.macos` | macOS | Dispositivos, sistema | |
+| `devices.os.linux` | Linux | Dispositivos, sistema | |
+| `devices.os.chromeos` | ChromeOS | Dispositivos, sistema | |
+| `devices.os.other` | Otro sistema | Dispositivos, sistema | |
+| `devices.mode.browser` | En el navegador | Dispositivos, modo de uso | |
+| `devices.mode.installed_pwa` | App instalada | Dispositivos, modo de uso | |
+| `devices.mode.desktop_app` | App de escritorio | Dispositivos, modo de uso | |
+| `devices.lastSync` | Última sincronización: {fecha} | Dispositivos, fila | `{fecha}` en dd-mm-aaaa |
+| `devices.lastSync.never` | Aún no sincroniza | Dispositivos, fila sin sincronizar | |
+| `devices.pending` | {n} cambio por sincronizar / {n} cambios por sincronizar | Dispositivos, fila | Plural |
+| `devices.noSession` | Sin sesión activa | Dispositivos, fila | |
+| `devices.corrected` | Corregido a mano | Dispositivos, marca | |
+| `devices.edit.title` | Corregir dispositivo | Diálogo | |
+| `devices.edit.name` | Nombre | Diálogo, campo | |
+| `devices.edit.type` | Tipo | Diálogo, campo | |
+| `devices.edit.os` | Sistema | Diálogo, campo | |
+| `devices.edit.save` | Guardar | Diálogo, botón | |
+| `devices.edit.nameRequired` | Escribe un nombre (hasta 40 caracteres). | Diálogo, error de nombre | |
+| `devices.edit.offline` | Para guardar necesitas conexión. | Diálogo sin conexión | |
+| `devices.edit.error` | No se pudo guardar. Prueba de nuevo. | Diálogo, error | |
+| `devices.remove` | Quitar | Dispositivos, acción | |
+| `devices.remove.title` | ¿Quitar este dispositivo? | Diálogo | |
+| `devices.remove.body` | Se cierra su sesión. Lo que tenga sin sincronizar se queda en ese equipo y no se borra. | Diálogo | |
+| `devices.remove.cta` | Quitar dispositivo | Diálogo, botón | |
+| `devices.remove.error` | No se pudo quitar. Prueba de nuevo. | Diálogo, error | Depende de `DELETE /devices` (ver Pendientes) |
+| `devices.list.label` | Dispositivos con tu cuenta | Lista (etiqueta accesible) | |
+| `install.desktop.lead` | Te detectamos en un computador. | Guía de instalación, escritorio | |
+| `install.desktop.body` | En Chrome o Edge, busca el icono de instalar al final de la barra de direcciones, o abre el menú y elige «Instalar Buffalo Gym». | Idem | |
+| `install.android.pending` | Abriendo la instalación… | Guía, Android, en curso | |
+| `install.dismissed` | Listo. No volveremos a mostrarte esto por 30 días. | Guía, tras descartar | |
+| `history.record.reps` | {n} repetición / {n} repeticiones | Historial, récord | Plural |
+| `history.title` | Sesión | Encabezado de detalle | |
+| `history.delete` | Eliminar sesión | Detalle, acción | |
+| `history.delete.title` | ¿Eliminar esta sesión? | Diálogo | |
+| `history.delete.body` | Se borra de este teléfono y de tus otros dispositivos. Tus récords se vuelven a calcular. No se puede deshacer. | Diálogo | |
+| `history.delete.cta` | Eliminar sesión | Diálogo, botón | |
+| `history.delete.error` | No se pudo borrar. Tus datos siguen como estaban. | Diálogo, error | |
+| `history.notfound.title` | No encontramos esta sesión | Sesión no encontrada | |
+| `history.notfound.body` | Puede que la hayas eliminado. | Idem | |
+| `history.notfound.cta` | Ir a Progreso | Idem, botón | |
+| `history.warmup` | Calentamiento | Serie de calentamiento, marca | |
+| `history.undone` | Sin hacer | Serie no hecha, marca | |
+| `history.records.empty` | Aún no hay récords: se calculan con las series que marques como hechas. | Historial, récords vacíos | |
+| `history.records.more` | Ver más récords | Historial, acción | |
+| `history.records.less` | Ver menos | Historial, acción | |
+| `history.list.label` | Sesiones terminadas | Lista (etiqueta accesible) | |
+| `history.records.label` | Récords por ejercicio | Lista de récords (etiqueta accesible) | |
+| `account.install` | Instalar la app | Cuenta y ajustes, fila | |
+| `account.myGym` | Mi gimnasio | Cuenta y ajustes, fila | |
+| `account.myGym.sub` | El equipamiento que tienes | Cuenta y ajustes, subtítulo de «Mi gimnasio» | |
+| `account.devices.link.sub` | Estado de sincronización de cada equipo | Cuenta y ajustes, subtítulo de dispositivos | |
+| `account.delete.sub` | Borra todo del servidor y de este teléfono | Cuenta y ajustes, subtítulo de borrar | |
+| `account.delete.password.hint` | Escribe tu contraseña para confirmar. | Borrar cuenta, campo | |
+| `account.delete.confirmHint` | El botón se activa cuando tu usuario coincide. | Borrar cuenta, pista | |
+| `account.delete.done` | Tu cuenta se borró. | Borrar cuenta, confirmación | |
+| `account.delete.error` | No se pudo borrar la cuenta. No se borró nada. | Borrar cuenta, error | |
+| `export.title` | Exportar mis datos | Exportación, encabezado | |
+| `export.body` | Se genera en este teléfono: un JSON con todo lo tuyo y un CSV con tus series. No sale nada a internet. | Exportación | |
+| `export.pending` | Tienes {n} cambio sin sincronizar. Va en el archivo porque está en este teléfono, pero el servidor aún no lo tiene. / Tienes {n} cambios sin sincronizar. Van en el archivo porque están en este teléfono, pero el servidor aún no los tiene. | Exportación, aviso | Plural |
+| `export.offline` | Sin conexión: el archivo no incluye el registro de lo que compartiste ni tus dispositivos. | Exportación sin conexión | |
+| `export.json` | Descargar JSON | Exportación, botón | |
+| `export.csv` | Descargar CSV de series | Exportación, botón | |
+| `export.error` | No se pudo generar el archivo. Prueba de nuevo. | Exportación, error | |
+| `export.ready` | Archivo listo. | Exportación, aviso | |
+| `logout.offline` | Cerrar sesión necesita conexión. Tus datos siguen en este teléfono. | Cerrar sesión sin conexión | |
+| `compare.change` | Elegir ejercicio | Comparación, acción | |
+| `compare.noExercise` | Elige un ejercicio del catálogo para comparar. | Comparación, sin ejercicio | |
+| `compare.notFound` | No encontramos esa conexión. Vuelve a Amigos y revisa. | Comparación, conexión no encontrada | |
+| `compare.records.notShared` | {nombre} no comparte sus récords contigo. | Comparación, sección de récords | |
+| `compare.consistency.notShared` | {nombre} no comparte su constancia contigo. | Comparación, sección de constancia | |
+| `compare.refresh` | Actualizar comparación | Comparación, acción | |
+| `compare.best.time` | Mayor tiempo | Comparación, fila | |
+| `compare.best.distance` | Mayor distancia | Comparación, fila | |
+| `compare.best.reps` | Más repeticiones | Comparación, fila | |
+| `compare.week` | Semana del {fecha} | Comparación, encabezado de semana | `{fecha}` en dd-mm-aaaa |
+| `compare.week.value` | {quien}: {n} | Comparación, valor semanal | `{quien}` = «Tú» o nombre |
+| `friend.sees.records` | Sus récords | Detalle de conexión, sección | |
+| `friend.sees.consistency` | Su constancia | Detalle de conexión, sección | |
+| `friend.sees.nothing` | Todavía no comparte nada contigo. | Detalle de conexión, sin nada compartido | |
+| `friends.view.records` | récords | Lista de conexiones, «Ves:» / «Te ve:» | |
+| `friends.view.consistency` | constancia | Idem | |
+| `friends.view.both` | récords y constancia | Idem | |
+| `friends.view.none` | nada | Idem | |
+| `friends.notice.ack` | Entendido | Aviso de conexión, acción | |
+| `friends.action.error` | No se pudo completar. Prueba de nuevo. | Acción de conexión, error | |
+| `friends.invite.invalid` | Usa de 3 a 30 caracteres: minúsculas, números, punto, guion o guion bajo. | Invitar a un amigo, error de formato | |
+| `share.hidden.add` | Ocultar un ejercicio | Ejercicios ocultos, acción | |
+| `share.hidden.empty` | No ocultas ningún ejercicio. | Ejercicios ocultos, vacío | |
+| `share.hidden.limit` | Puedes ocultar hasta {n} ejercicios. | Ejercicios ocultos, tope | `{n}` = límite del servidor |
+| `sharingLog.title` | Registro de compartición | Registro, encabezado | |
+| `sharingLog.empty` | Todavía no has compartido nada. | Registro, vacío | |
+| `sharingLog.error` | No se pudo traer el registro | Registro, error | |
+| `sharingLog.offline` | El registro necesita conexión. | Registro sin conexión | |
+| `sharingLog.person` | una persona | Registro, cuando la cuenta fue borrada | |
+| `sharingLog.exercise` | un ejercicio | Registro, cuando el ejercicio no existe | |
+| `sharingLog.connection_requested` | Solicitud de conexión con {nombre} | Registro, evento | `{nombre}` = contraparte |
+| `sharingLog.connection_accepted` | Conexión aceptada con {nombre} | Registro, evento | |
+| `sharingLog.connection_declined` | Solicitud rechazada con {nombre} | Registro, evento | |
+| `sharingLog.connection_cancelled` | Solicitud cancelada con {nombre} | Registro, evento | |
+| `sharingLog.connection_revoked` | Terminaste la conexión con {nombre} | Registro, evento | |
+| `sharingLog.connection_ended` | Terminó la conexión con {nombre} | Registro, evento | |
+| `sharingLog.grant_added` | Empezaste a compartir {categoria} con {nombre} | Registro, evento | `{categoria}` = Récords o Constancia |
+| `sharingLog.grant_removed` | Dejaste de compartir {categoria} con {nombre} | Registro, evento | `{categoria}` = Récords o Constancia |
+| `sharingLog.exercise_hidden` | Ocultaste {ejercicio} a {nombre} | Registro, evento | `{ejercicio}` = nombre del ejercicio |
+| `sharingLog.exercise_shown` | Volviste a mostrar {ejercicio} a {nombre} | Registro, evento | |
+
 ## Pendientes
 
 - `exercise.steps.*` (pasos de ejecución): es contenido del catálogo, no texto de interfaz. No se traduce aquí; decidir su origen con `pm` y `datos-ia`.
@@ -521,7 +716,7 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 - Textos nuevos sin pantalla en el prototipo (decisión de `ux`): `home.greeting`, `session.record`, `routines.deleted`, `routines.undo`, `account.error.password`, texto de cambio de contraseña (`error.PASSWORD_CHANGE_REQUIRED`), límite de notas.
 - Claves del MVP §8 unidas a otra clave: `home.empty` → `home.empty.title`/`.body`; `install.guide.*` → `install.*`; `catalog.clear` → `catalog.empty.clear`; `account.delete.confirm` → `account.delete.confirmLabel`; `catalog.count` queda con plural.
 - `auth.error.throttle` lleva `{n}` con la espera real de `Retry-After` (lo formatea el cliente, ver la tabla).
-- `admin.invite.revoke` = «Retirar», pero `error.INVITATION_LIMIT_REACHED` dice «cancela alguna». Unificar en «retira» requiere cambiar `AdminPage.test.tsx` (decisión de `ux`).
+- Resuelto (16b): el botón es «Retirar» y el límite de invitaciones dice «retira alguna» (`error.INVITATION_LIMIT_REACHED`). Falta alinear el texto del servidor: `apps/api/src/auth/errors.ts` línea 24 (fuera de esta zona; lo cambia `backend`) y su test si lo compara.
 - `pwa.update.*`, `admin.invite.*` y `account.password.*`: confirmar con `frontend` la conducta sin conexión de la actualización y el flujo de cambio de contraseña obligatorio (`error.PASSWORD_CHANGE_REQUIRED` lleva a esa pantalla).
 - `error.DEVICE_LIMIT_REACHED` depende de `DELETE /devices` (Should, RD-02). Si no entra en el MVP, cambiar el texto.
 - `error.PAYLOAD_TOO_LARGE`: confirmar con `frontend` si el cliente divide los envíos.
