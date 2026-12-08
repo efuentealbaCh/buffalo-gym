@@ -8,13 +8,13 @@ import { muscleLabel } from './labels.ts';
 import { useExercises } from './useExercises.ts';
 
 /** Selector de ejercicios (rutinas y sesión): favoritos y los más usados primero (CA-13). */
-export function ExercisePicker({ open, onOpenChange, onPick, title = t('picker.title') }: { open: boolean; onOpenChange: (open: boolean) => void; onPick: (exercise: ExerciseView) => void; title?: string }) {
+export function ExercisePicker({ open, onOpenChange, onPick, title = t('picker.title'), only }: { open: boolean; onOpenChange: (open: boolean) => void; onPick: (exercise: ExerciseView) => void; title?: string; only?: (exercise: ExerciseView) => boolean }) {
   const { views, lastUsed, loading } = useExercises();
   const [query, setQuery] = useState('');
   const id = useId();
   const items = useMemo(
-    () => sortForPicker(filterExercises(views, { ...NO_FILTERS, query }, { myGymEnabled: false, equipment: [] }), lastUsed),
-    [views, query, lastUsed],
+    () => sortForPicker(filterExercises(only ? views.filter(only) : views, { ...NO_FILTERS, query }, { myGymEnabled: false, equipment: [] }), lastUsed),
+    [views, query, lastUsed, only],
   );
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={title}>

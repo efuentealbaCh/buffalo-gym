@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
+import { FriendsCard } from '../comparison/FriendsCard.tsx';
 import { SkeletonList } from '../../components/ui/Skeleton.tsx';
 import { formatLongDate } from '../../i18n/format.ts';
 import { t } from '../../i18n/index.ts';
@@ -45,6 +46,7 @@ export function ProgressPage() {
         >
           {t('progress.empty.body')}
         </EmptyState>
+        <FriendsCard />
       </div>
     );
   }
@@ -83,6 +85,8 @@ export function ProgressPage() {
           </>
         )}
       </section>
+
+      <FriendsCard />
 
       <section aria-labelledby="progress-history">
         <h2 className="h-s" id="progress-history">
