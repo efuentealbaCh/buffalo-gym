@@ -353,19 +353,20 @@ describe('Comparar (CA-52, CA-53, CA-56, CA-57)', () => {
   it('sin conexión lo avisa, quita lo ajeno y no deja nada en el dispositivo', async () => {
     const { mock, api, id } = await connected({ records: true, consistency: true });
     await as(api, 'beto');
-    await logBench(api, 137, 'kg', 3);
+    await logBench(api, 137.25, 'kg', 3);
     await as(api, 'dueno');
     await renderApp(`/amigos/${id}/comparar`, mock.fetch);
     fireEvent.click(await screen.findByRole('button', { name: 'Elegir ejercicio' }));
     fireEvent.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: new RegExp(BENCH.name) }));
-    await waitFor(() => expect(document.body.textContent).toContain('137 kg × 3'));
+    await waitFor(() => expect(document.body.textContent).toContain('137,25 kg × 3'));
     const dump = await dumpIndexedDb();
     expect(dump).toContain('Press de banca');
     expect(dump).not.toContain('Beto');
-    expect(dump).not.toContain('137');
+    // Con decimales: "137" a secas aparece por azar en un UUID o una hora.
+    expect(dump).not.toContain('137.25');
     goOffline();
     expect(await screen.findByText(/Comparar necesita conexión/)).toBeTruthy();
-    expect(document.body.textContent).not.toContain('137 kg');
+    expect(document.body.textContent).not.toContain('137,25 kg');
   });
 });
 
