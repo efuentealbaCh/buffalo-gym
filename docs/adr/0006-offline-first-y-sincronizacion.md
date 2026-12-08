@@ -9,6 +9,7 @@
   - unidades (ADR 0010);
   - los datos de otras personas nunca entran al dispositivo (ADR 0009);
   - (paso 15b, decisión del usuario del 2026-12-06) `exercisePref` y `userSettings` no admiten `delete`; además se documentan el reinicio del cursor, `catalogVersion` 0, el tope de `pending` y la purga de `applied_mutations` tal como están en el código.
+  - (2026-12-08, hallazgo S-04, **propuesto**) `seq` sale de un contador por usuario y no de `change_seq`; el reinicio del cursor y la restauración cambian en consecuencia: ver [ADR 0013](0013-cursor-de-sincronizacion-por-usuario.md), que manda sobre este en esos puntos.
 - Entradas: requisitos HU-10, HU-17, CA-18 a CA-35, CA-48, CA-57, CA-71, CA-72, NF-02, NF-03 y RC-12; [WebKit storage policy](https://webkit.org/blog/14403/updates-to-storage-policy/)
 
 ## Contexto
@@ -75,11 +76,11 @@ El cliente:
 
 **Pull** (`GET /api/sync/pull?cursor=&limit=&pending=`):
 
-- Devuelve las filas del usuario con `seq > cursor`, incluidas las lápidas. Un trigger asigna `seq` desde la secuencia global `change_seq` en cada INSERT o UPDATE.
+- Devuelve las filas del usuario con `seq > cursor`, incluidas las lápidas. Un trigger asigna `seq` desde la secuencia global `change_seq` en cada INSERT o UPDATE (desde `0003`, desde el contador del usuario: ADR 0013).
 - Como las escrituras de un usuario se serializan con su candado, sus `seq` se confirman en orden y el cursor no se salta filas. Regla: **toda escritura del servidor en tablas sincronizables de un usuario toma el candado de ese usuario.**
 - Las 7 tablas se leen en una sola transacción `REPEATABLE READ` de solo lectura: con una sola instantánea, un push que confirma entre la lectura de dos tablas no puede hacer que el cursor se salte una fila.
 - `pending` (outbox restante, 0 a 100 000) se guarda en `devices.pending_count`, junto con `last_pull_at` (CA-71). El tope impide que un valor fuera del rango de `int` convierta el pull en un error 500.
-- **Un cursor mayor que la secuencia vuelve a 0.** Si el `cursor` supera el último valor emitido por `change_seq`, no puede ser legítimo (por ejemplo, se restauró un respaldo): el pull lee desde 0 y el cliente adopta el cursor que recibe, aunque sea menor. Es solo una red de seguridad: tras restaurar, la operación hace `setval` para que la secuencia no retroceda (ver [Respaldo](../architecture.md#entornos-y-hosting)).
+- **Un cursor mayor que la secuencia vuelve a 0.** Si el `cursor` supera el último valor emitido por `change_seq`, no puede ser legítimo (por ejemplo, se restauró un respaldo): el pull lee desde 0 y el cliente adopta el cursor que recibe, aunque sea menor. Es solo una red de seguridad: tras restaurar, la operación hace `setval` para que la secuencia no retroceda (ver [Respaldo](../architecture.md#entornos-y-hosting)). Desde `0003` la comparación es con el contador del usuario y el ajuste tras restaurar es por usuario (ADR 0013).
 - El cliente aplica cada cambio, salvo que tenga en el outbox una mutación más nueva para ese `id`.
 
 **Retención:**
@@ -141,7 +142,7 @@ El cliente los ejecuta para funcionar sin conexión, y el servidor reutiliza `re
   - a favor: no hay pérdidas silenciosas por lápidas en filas de id fijo, y la regla «una lápida siempre gana» sigue siendo simple y sin excepciones;
   - en contra: una preferencia «quitada» sigue siendo una fila (con valores por defecto) en el servidor y en el dispositivo. Son como mucho una por ejercicio usado, así que el volumen no importa;
   - el cliente (16c) debe traducir «quitar» a un upsert; un `delete` enviado por error queda en `rejected`, visible, no perdido.
-- Restaurar un respaldo exige `setval` de `change_seq` (nota de operación en la arquitectura). El reinicio del cursor a 0 no lo sustituye.
+- Restaurar un respaldo exige `setval` de `change_seq` (nota de operación en la arquitectura); desde `0003`, el ajuste por usuario de `user_sync_state` (ADR 0013). El reinicio del cursor a 0 no lo sustituye.
 
 ## Revisar si
 
