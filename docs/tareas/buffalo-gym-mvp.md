@@ -4,16 +4,33 @@ Objetivo: entregar el MVP de Buffalo Gym, sin desplegar. Requisitos: `docs/requi
 Terminado (feature): tests en verde, revisión aprobada y docs actualizadas.
 Estados: `pendiente`, `listo para iniciar`, `en curso`, `bloqueada`, `hecha`. Tamaños cualitativos S, M, L (sin horas).
 
-## Estado al 2026-12-07 (`develop` en fc33b3e)
+## Estado al 2026-12-08 (`develop` en 89df791)
 
-- Hecho y fusionado: pasos 0 a 12, PARADA 1 y 2, Olas 1 a 3 (PR #2 a #11), y de las Olas 4-5: 15b (PR #16: migración 0002 `code_hint`, sin delete en `exercisePref` ni `userSettings`), 16b (PR #17: M0 alcanzado; catálogo, rutinas y sesión offline en IndexedDB, sin sync de red) y 15e (PR #18: conexiones y comparación; 4 revisiones del reviewer, escalado a opus por deadlocks de candados; regla de orden de candados en `apps/api/src/admin/connections.ts`).
-- En curso: 16c (rama `feature/pwa-sync-devices-account`, `.worktrees/frontend-16c`; hito M1). Bloqueado: nada.
-- Siguiente: Ola 6 = 16c ∥ 16d (16d desbloqueado: 15e está en `develop`); 17a al estar 16c en `develop`. Ola 7: 17b. Luego 18 ∥ 20 ∥ 21, correcciones (F), 22 y 23 (M2); después 24 Electron. Merges a `develop` con OK del usuario por ola.
-- Pendiente de personas: revisión humana de textos legales (CA-85) antes de invitar a alguien real; lista núcleo y tipos de registro dudosos del catálogo (`catalog/own/overrides.csv`); textos provisorios de 16a (paso 11b-bis, `redactor-ux`).
-- Hallazgos de la revisión de 15a que van a otros pasos: freno de ingreso en cambio/borrado de clave y carrera del freno (auditoría 21); estructura de carpetas y idioma de `message` en `docs/architecture.md` (22).
-- Camino crítico: 13 -> 14a -> 15a -> 15b -> 16c -> 17 -> auditorías (18, 20, 21) -> 22.
-- Absorbidos: 15c (unidades) y 15d (dispositivos y sync) quedan dentro de 14, 14a, 15a y 15b; ya no son pasos propios.
-- Hitos: M0 al terminar 16b; M1 al terminar 16c; M2 al cerrar 23.
+**M2 alcanzado.** Todo el MVP está fusionado en `develop` con CI verde. No se ha desplegado nada (✅producción pendiente).
+
+- Hecho: pasos 0 a 23, PARADA 1 y 2, Olas 1 a 9. PR: Olas 1-3 (#2 a #11); 15b (#16); 16b (#17, M0); 15e (#18); board (#19); 16c (#20, M1); 16d (#21); fix deadlock sync push vs `DELETE /me` (#22); 17a (#23); textos finales (#24); fixes API y web del MVP (#25, #26); 17b (#27, E2E completos).
+- Auditorías 18, 20 y 21 hechas y corregidas: infra (#28: TLS verify-full, restore, cuota de Workers); API (#29: frenos de clave S-01/S-02/S-06, topes de volumen S-03, limitador IPv6 S-08, entorno de producción S-09, logs S-11, nosniff); ADR 0013 (#30); migración 0003 contador de sync por usuario S-04 (#31); web de 18/20/21 (#32: aislamiento entre cuentas, integridad de datos, WCAG 2.2 AA, cabeceras); restore por usuario (#33); reset de clave exige clave del dueño S-07 (#34 API, #36 web); aislamiento del cursor y tope de `POST /connections` S-15 (#35).
+- Paso 22 (documentación y README): #37.
+- En curso: nada. Bloqueado: nada.
+- Siguiente fase (post-M2): paso 24 Electron (`apps/desktop`, ADR 0008) y los paquetes de `docs/investigacion/funciones-app-fitness.md`, primero «Esencial de gimnasio» y «Constancia», cada uno con `pm` y su ✅requisitos propio.
+
+### Pendientes (usuario o fase siguiente)
+
+- Revisión humana de textos legales (CA-85) antes de invitar a personas reales.
+- Pruebas manuales en Android e iPhone (CA-01, CA-02).
+- Decisión sobre la cuota de Workers.
+- Cifrado de respaldos.
+- 4 vulnerabilidades moderadas de desarrollo (minimatch/glob): override propuesto, requiere aprobación.
+- Lápidas sin tope.
+- Activar el escaneo de secretos en GitHub.
+- `DEFAULT_MAX_ACCOUNTS=10` frente a Q-09.
+- Catálogo de 285 ejercicios frente al mínimo de 300 (Q-16).
+- ✅producción antes de aplicar la migración 0003 o desplegar.
+- Deuda de docs: ADR 0006 línea ~145 (`setval`, sustituido por el ADR 0013) y `CODING_STANDARDS.md` como «propuesta pendiente».
+- Chunk de web mayor de 500 kB.
+- Heredado: lista núcleo y tipos de registro dudosos del catálogo (`catalog/own/overrides.csv`).
+
+Hitos: M0 (16b), M1 (16c) y M2 (23) alcanzados. Absorbidos: 15c y 15d dentro de 14, 14a, 15a y 15b.
 
 ## Reglas de ejecución
 
@@ -57,16 +74,17 @@ Aprobación: «✅arq» = ✅arquitectura (dada 2026-12-06). «Rev.» = además 
 | 15b | backend | Catálogo y personalización, rutinas, sesión, historial, unidades kg/lb, dispositivos y sync, exportar y borrar, `GET /catalog`, `/devices` (GET, PATCH, DELETE), validar invitación antes de registrar y código recortado en `GET /invitations`; Rev. | feature/sync-api | .worktrees/backend-15b | 4 | 14b, 15a | - | hecha (PR #16) | L |
 | 16b | frontend | Catálogo, personalización, rutinas y sesión con almacenamiento local (M0 al terminar) | feature/pwa-catalog-session | .worktrees/frontend-16b | 4-5 | 16a (cerrada), 15b (contratos) | - | hecha (PR #17, M0) | L |
 | 15e | backend | Conexiones y comparación con consentimiento revocable (récords y constancia); Rev. | feature/comparison | .worktrees/backend-15e | 5 | 15b, 11c | - | hecha (PR #18) | M |
-| 16c | frontend | Unidades, dispositivos, Mi gimnasio, guía de instalación, historial, exportar, borrar cuenta (M1) | feature/pwa-sync-devices-account | .worktrees/frontend-16c | 6 | 16b, 15b | - | en curso | M |
-| 16d | frontend | Conexiones y comparación | feature/pwa-comparison | .worktrees/frontend-16d | 6 | 16b, 15e | - | listo para iniciar | M |
-| 17a | qa | Tests del MVP, parte 1 (empieza con 16c en `develop`) | feature/mvp-tests | .worktrees/qa-17a | 6 | 16c | - | pendiente | M |
-| 17b | qa | Tests del MVP, parte 2 (comparación y E2E completos) | feature/mvp-tests | .worktrees/qa-17b | 7 | 17a, 16d | - | pendiente | M |
-| 18 | accesibilidad | Auditoría WCAG 2.2 AA (solo lectura) | - | - | 8 | 17b | - | pendiente | S |
-| 20 | reviewer | Revisión final de código (solo lectura) | - | - | 8 | 17b | - | pendiente | M |
-| 21 | seguridad | Auditoría de seguridad (solo lectura) | - | - | 8 | 17b | - | pendiente | M |
-| F | agentes de desarrollo | Correcciones de 18, 20, 21 | feature/fix-<tema> | .worktrees/<agente>-F | 8 | 18, 20, 21 | - | pendiente | M |
-| 22 | documentador | Documentación | feature/docs-mvp | .worktrees/documentador-22 | 9 | F | - | pendiente | S |
-| 23 | scrum | Cierre de estado (M2) | - | - | 9 | 22 | - | pendiente | S |
+| 16c | frontend | Unidades, dispositivos, Mi gimnasio, guía de instalación, historial, exportar, borrar cuenta (M1) | feature/pwa-sync-devices-account | .worktrees/frontend-16c | 6 | 16b, 15b | - | hecha (PR #20, M1) | M |
+| 16d | frontend | Conexiones y comparación | feature/pwa-comparison | .worktrees/frontend-16d | 6 | 16b, 15e | - | hecha (PR #21) | M |
+| 17a | qa | Tests del MVP, parte 1 (empieza con 16c en `develop`) | feature/mvp-tests | .worktrees/qa-17a | 6 | 16c | - | hecha (PR #23; textos finales #24; fixes #25, #26) | M |
+| 17b | qa | Tests del MVP, parte 2 (comparación y E2E completos) | feature/mvp-tests | .worktrees/qa-17b | 7 | 17a, 16d | - | hecha (PR #27) | M |
+| 18 | accesibilidad | Auditoría WCAG 2.2 AA (solo lectura) | - | - | 8 | 17b | - | hecha (correcciones en PR #32) | S |
+| 20 | reviewer | Revisión final de código (solo lectura) | - | - | 8 | 17b | - | hecha (correcciones en PR #32) | M |
+| 21 | seguridad | Auditoría de seguridad (solo lectura) | - | - | 8 | 17b | - | hecha (correcciones en PR #28 a #31, #33 a #36) | M |
+| F | agentes de desarrollo | Correcciones de 18, 20, 21 | feature/fix-<tema> | .worktrees/<agente>-F | 8 | 18, 20, 21 | - | hecha (PR #28 a #36) | M |
+| S | backend, web | Pasos adicionales de seguridad: S-04 contador de sync por usuario (migración 0003, ADR 0013; #30, #31), S-07 reset de clave exige clave del dueño (#34 API, #36 web), S-15 aislamiento del cursor y tope de `POST /connections` (#35). Migración 0003 pendiente de ✅producción | feature/fix-<tema> | - | 8 | 21 | punto de control de esquema (0003) | hecha (PR #30, #31, #34, #35, #36) | M |
+| 22 | documentador | Documentación | feature/docs-mvp | .worktrees/documentador-22 | 9 | F | - | hecha (PR #37) | S |
+| 23 | scrum | Cierre de estado (M2) | chore/board-m2 | .worktrees/scrum-23 | 9 | 22 | - | hecha (M2) | S |
 | 24 | frontend, devops | Electron (`apps/desktop`, ADR 0008): Must de la fase inmediatamente posterior a M2 | feature/desktop-electron | .worktrees/<agente>-24 | post-M2 | 23 | usuario inicia la fase | pendiente | M |
 
 ## Olas
@@ -174,7 +192,8 @@ Si 18, 20 o 21 piden cambios, vuelven al agente de desarrollo (F) y se repite la
 - (b) 62 textos provisionales de 16b (`redactor-ux`) y auditoría de accesibilidad de ficha y sesión (`accesibilidad`, antes o dentro de 18).
 - (c) Tests de componentes web sensibles a la carga: vigilar intermitencias (`qa`, 17a).
 - (d) `docs/architecture.md` marca el ADR 0009 como «Propuesto» y el ADR dice «Aprobado»; además precisar en el ADR 0009 el filtro de ocultos en constancia (`arquitecto`).
-- (e) `devops`: `setval` de `change_seq` en `restore.sh`. `documentador`: nota de restauración y NOTICE de la fuente Barlow (paso 22).
+- (e) Resuelto: el contador de sync es por usuario (ADR 0013, migración 0003, #31) y el restore es por usuario (#33); ya no se usa `setval` de `change_seq`. Queda la deuda de docs en ADR 0006 línea ~145.
+- (f) Riesgos abiertos tras M2: ver «Pendientes» en el estado (legales, pruebas en dispositivos, ✅producción de la migración 0003, cuota de Workers).
 
 ## Historial
 
@@ -182,3 +201,4 @@ Si 18, 20 o 21 piden cambios, vuelven al agente de desarrollo (F) y se repite la
 - 2026-12-06: PARADA 1; paso 9; pasos 10 y 11 hechos; PARADA 2 (✅arquitectura); paso 12: plan reescrito en 9 olas, 15c/15d absorbidos, 11d y 17a/17b añadidos, 19 adelantado, Electron a Must post-M2.
 - 2026-12-06 (tarde): Olas 1 a 3 fusionadas (PR #2 a #11). Decisión del usuario: la CLI del dueño pide la clave por stdin (el ADR 0005 manda sobre CA-83); `/devices` pasa de 15a a 15b.
 - 2026-12-07: 15b (PR #16), 16b (PR #17, M0) y 15e (PR #18) hechas y fusionadas; 16c en curso; 16d desbloqueado; riesgos (a) a (e) añadidos.
+- 2026-12-08: 16c (#20, M1), 16d (#21), 17a (#23), 17b (#27), auditorías 18, 20 y 21 con sus correcciones (#28 a #36), documentación (#37) y paso 23: M2 alcanzado. Pendientes y siguiente fase (24 Electron, paquetes de funciones) en «Estado».
