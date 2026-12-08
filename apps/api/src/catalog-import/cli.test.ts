@@ -7,7 +7,8 @@ function run(...args: string[]) {
   return spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env });
 }
 
-describe('cli del catalogo', () => {
+// Cada caso arranca un proceso Node real que carga TypeScript: con la maquina cargada pasa de los 5 s por defecto.
+describe('cli del catalogo', { timeout: 30_000 }, () => {
   it('check sobre la lista propia termina en 0 y muestra el conteo', () => {
     const result = run('check');
     expect(result.status).toBe(0);
