@@ -1,7 +1,7 @@
 import { PassThrough } from 'node:stream';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Sql } from '../db/client.ts';
-import { parseCliArgs, readPasswordFromStream, run, type CliIo } from './cli.ts';
+import { parseCliArgs, readPasswordFromStream, readPasswordInteractive, run, type CliIo } from './cli.ts';
 
 describe('parseCliArgs', () => {
   it('acepta el separador -- que pnpm deja pasar', () => {
@@ -64,5 +64,50 @@ describe('run', () => {
     expect(code).toBe(1);
     expect(err.join('')).toMatch(/entre 10 y 128/);
     expect(err.join('') + out.join('')).not.toContain('corta');
+  });
+});
+
+describe('readPasswordInteractive en una terminal (CA-83: sin eco)', () => {
+  const original = Object.getOwnPropertyDescriptor(process, 'stdin')!;
+  afterEach(() => {
+    Object.defineProperty(process, 'stdin', original);
+    vi.restoreAllMocks();
+  });
+
+  /** Una TTY falsa que teclea `first` ante el primer aviso y `second` ante el segundo. */
+  function typeAt(first: string, second: string) {
+    const raw: boolean[] = [];
+    const tty = Object.assign(new PassThrough(), { isTTY: true, setRawMode: (on: boolean) => void raw.push(on) });
+    Object.defineProperty(process, 'stdin', { value: tty, configurable: true });
+    const written: string[] = [];
+    const answers = [first, second];
+    vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
+      written.push(String(chunk));
+      if (String(chunk).endsWith(': ')) {
+        const keys = answers.shift()!;
+        setImmediate(() => tty.write(keys));
+      }
+      return true;
+    });
+    return { raw, written };
+  }
+
+  it('no muestra lo tecleado, respeta el borrado y restaura la terminal', async () => {
+    const { raw, written } = typeAt('clave-secretaX\u007f-1\r', 'clave-secreta-1\r');
+    expect(await readPasswordInteractive()).toBe('clave-secreta-1');
+    expect(written.join('')).not.toContain('secreta');
+    expect(raw).toEqual([true, false, true, false]);
+  });
+
+  it('si las dos no coinciden lo marca', async () => {
+    typeAt('clave-secreta-1\r', 'clave-secreta-2\r');
+    expect(await readPasswordInteractive()).toBe('\u0000mismatch');
+  });
+
+  // BUG (menor): el borrado quita una unidad UTF-16; tras un emoji queda medio carácter en la clave guardada
+  // y no se puede volver a escribir en la web (`cli.ts`, `value.slice(0, -1)`). Quitar `.fails` al arreglarlo.
+  it.fails('borrar un emoji lo quita entero', async () => {
+    typeAt('clave-secreta-🦬\u007f\r', 'clave-secreta-🦬\u007f\r');
+    expect(await readPasswordInteractive()).toBe('clave-secreta-');
   });
 });
