@@ -1,6 +1,6 @@
 # Buffalo Gym
 
-Repositorio de Buffalo Gym. El propósito, el stack y los comandos aún no están definidos: ver [observaciones pendientes](docs/pending.md).
+Buffalo Gym: PWA offline-first para registrar entrenamientos (monorepo pnpm: `apps/api` Express + Postgres, `apps/web` React + Vite + Dexie, `packages/shared` esquemas zod). Comandos y puesta en marcha en el [README](README.md) y en [la guía de desarrollo](docs/development-guide.md); decisiones abiertas en [observaciones pendientes](docs/pending.md).
 
 - Lee los secretos del entorno; en el repositorio solo van valores de ejemplo documentados.
 - Para el vocabulario y las reglas del dominio, lee [el glosario](GLOSSARY.md) y [las reglas del producto](docs/domain.md).

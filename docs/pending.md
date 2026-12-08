@@ -2,76 +2,56 @@
 
 Preguntas y decisiones por confirmar. Que un punto esté aquí no prueba el estado real: contrástalo con el código y el entorno antes de darlo por resuelto. Al resolverlo, pásalo al documento que corresponda y bórralo de aquí.
 
-## Producto
-- Propósito de Buffalo Gym en una o dos frases (usuario). Actualizar AGENTS.md, GLOSSARY.md y product.md.
-- Confirmar el nombre visible «Buffalo Gym» (derivado del nombre del repositorio).
-- Actores, flujos principales y límites del producto (usuario / `pm`).
-- Términos del dominio para el glosario e invariantes para domain.md (usuario / `pm`).
+Revisado el 2026-12-08 contra `develop` (dfabfb8). Las preguntas Q-xx resueltas se quitaron; las que siguen abiertas están en la sección siguiente.
 
-## Técnica
-- Stack y gestor de paquetes (usuario / `arquitecto`). Al definirlo, añadir a AGENTS.md la línea de stack con los comandos de test y typecheck.
-- ¿Tiene interfaz? Si sí, crear DESIGN.md y enlazarlo en AGENTS.md, development-guide.md y la skill de verificación.
-- ¿Usa React? Si sí, añadir React Doctor a AGENTS.md y a la skill de verificación.
-- ¿Usa GitHub Actions? Si sí, crear `.github/paths-filter.yml`.
-- Regla invariante crítica (aislamiento de datos, autorización) y regla de validación de entradas, errores y logs para AGENTS.md.
-- Confirmar o ajustar la propuesta de CODING_STANDARDS.md y las herramientas de prueba de integración.
-- Componentes, límites y restricciones de la arquitectura (`arquitecto`).
-- No hay pruebas todavía: completar el mapa de cobertura de verify-buffalo-gym y el comando para ejecutar un archivo de prueba.
+## Abiertas: bloquean invitar a personas reales o publicar
 
-## Operación
-- Comandos de instalación, arranque y pruebas.
-- Destino de despliegue, comprobaciones previas, respaldos y restauración.
+- **Revisión humana de textos legales (CA-85).** Los textos de `legal` son borradores (`1.0-borrador` en `/auth/status`). Pasan por revisión humana antes de invitar a nadie. Ver [revisión humana](legal/revision-humana.md).
+- **Pruebas manuales en dispositivos reales (CA-01 Android, CA-02 iPhone).** Solo hay pruebas automáticas. Preguntas abiertas: qué teléfonos usan las personas del grupo (Q-18) y si basta el Chrome de escritorio con `chrome://inspect` para Android.
+- **Cuota de Cloudflare Workers.** Confirmar que el plan gratuito cubre el tráfico previsto antes del despliegue. El despliegue exige ✅producción.
+- **Cifrado de respaldos.** `pnpm db:backup` deja los archivos sin cifrar (`pg_dump` no cifra). Cifrarlos de forma automática o fijar el procedimiento obligatorio fuera de este equipo. Ver [operación](operations.md#respaldo-nf-11).
+- **Activar el escaneo de secretos en GitHub** (configuración del repositorio público, no de este código). Pendiente de hacerlo en la configuración de GitHub.
 
-## Dudas consolidadas (2026-12-05, parada ✅requisitos)
-Cada una tiene un valor por defecto, que se asume mientras no haya respuesta. El detalle está en [requisitos](requisitos/buffalo-gym-mvp.md), [arquitectura](architecture.md), [UX](ux/buffalo-gym-mvp.md), [logo](marketing/marca/logo.md) y [RepDB](investigacion/catalogo-repdb.md).
+## Abiertas: deuda técnica y seguridad
 
-### Deciden el avance
-| ID | Pregunta | Por defecto |
-|---|---|---|
-| Q-01 | ¿Se aprueban los requisitos del MVP? | Sin defecto: requiere ✅requisitos |
-| Q-02 | Dirección visual: A Brasa, B Libreta o C Pradera | A, con la tabla de series de B |
-| Q-03 | Logo: A Embiste, B Monograma, C Cuernos-barra o D Emblema | A |
-| Q-04 | Fuente del catálogo (P-01) | RepDB free, sin publicar los datos en el repo; plan B contenido propio |
-| Q-05 | ¿Escribir a support@repdb.co (API propia, offline, corrección de textos, IA)? | Sí, lo envía el usuario; mientras, prototipo local |
-| Q-06 | ¿El repo será público? | Sí |
-| Q-07 | ¿Comparar con el amigo entra en el MVP? | No, va justo después |
-| Q-08 | ¿Registro sin conexión obligatorio? | Sí |
-| Q-09 | ¿Quién puede registrarse? | Dueño e invitado, máximo 2 cuentas |
-| Q-10 | ¿Subir arquitecto a xhigh para la arquitectura final? | No, high |
-| Q-11 | ¿Dependencias dexie, dexie-react-hooks y vite-plugin-pwa? | Sí |
-| Q-12 | ¿Sin Electron en el repo? (usar Responsively App y React DevTools aparte) | Sí |
-| Q-13 | Hosting: Cloudflare + Render Free + Neon Free (EE. UU.), sin tarjeta | Sí; cerca de 1 min de arranque en frío |
-| Q-14 | ¿Commits locales, para tener puntos de retorno y usar worktrees? | No |
+- **Lápidas sin tope.** Las bajas de sincronización (lápidas) no tienen tope de cantidad. Decidir si se limitan o se purgan y con qué plazo.
+- **Cuatro vulnerabilidades moderadas en dependencias de desarrollo.** `pnpm audit` (2026-12-08) las reporta en `minimatch` (GHSA-c859-jr93-m5j4) y `glob` (GHSA-c6wh-w8c3-cv3g), por `workbox-build` en `apps/web` y por `archiver` dentro de `testcontainers` en `apps/api`. La versión parcheada de `glob` es `>=14.0.6`. Propuesta: `overrides` en el `package.json` raíz para fijar ambos paquetes a versiones parcheadas. Requiere aprobación antes de cambiar dependencias.
 
-### No urgentes
-| ID | Pregunta | Por defecto |
-|---|---|---|
-| Q-15 | ¿Uso no comercial, sin tiendas ni dominio propio? | Sí |
-| Q-16 | ¿Bastan imágenes fijas? ¿Cuántos ejercicios? | Sí; mínimo 300 |
-| Q-17 | ¿Quién revisa la lista núcleo (unos 60) con vocabulario de Chile? | El usuario |
-| Q-18 | ¿Qué teléfonos usan tú y tu amigo? ¿Reloj? | Android o iPhone, sin reloj |
-| Q-19 | ¿Hay historial que importar (Hevy, Strong, etc.)? | No |
-| Q-20 | ¿Peso corporal o medidas en el MVP? | No; revisar con legal |
-| Q-21 | ¿Recuperación de contraseña sin correo? ¿Solo kg? | La restablece el dueño; solo kg |
-| Q-22 | ¿El búfalo es un bisonte americano? | Sí |
-| Q-23 | ¿Revisión legal de licencias del catálogo y datos personales? | Recomendada antes de publicar o invitar al amigo |
+## Abiertas: producto y catálogo
 
-## Catálogo propio (2026-12-06)
-- [catalog/own/nombres-ejercicios.csv](../catalog/own/nombres-ejercicios.csv): 285 nombres escritos por Claude, sin copiar de ninguna base. Falta mapear músculos y equipamiento a la taxonomía (`taxonomy.ts`), añadir instrucciones (mínimo 3 pasos) e imágenes, y la revisión del usuario de los nombres y alias chilenos (Q-17).
+- **Tope de cuentas.** `DEFAULT_MAX_ACCOUNTS` vale 10 en el código (`apps/api/src/config/env.ts`). La pregunta original (Q-09) suponía 2 cuentas. Confirmar el valor antes de invitar.
+- **Tamaño del catálogo.** Q-16 pedía al menos 300 ejercicios; `catalog/own/nombres-ejercicios.csv` tiene 285. Confirmar si basta o se añaden ejercicios.
+- **Revisión de la lista núcleo (Q-17)** y de los nombres en vocabulario chileno. `catalog:check` lista 33 posibles ejercicios de tiempo o distancia para revisar en `overrides.csv`.
+- **Revisión legal de licencias del catálogo y de datos personales (Q-23).** Hasta cerrarla, el catálogo es solo `own`.
+- **Logo (Q-03).** Confirmar la variante final (por defecto A, Embiste) en [marca](marketing/marca/logo.md).
+- **Nombre visible (Q-22).** Confirmar que «Buffalo Gym» es el nombre definitivo.
+- **Correo a RepDB (Q-05).** Decisión del usuario; ya no bloquea porque el catálogo es propio, pero sigue abierta si se quiere usar RepDB.
 
-## Decisiones del usuario para la construcción (2026-12-06)
-Sustituyen a las dudas Q-01 a Q-23 de arriba cuando se contradicen. Detalle del plan: el orquestador (olas 0 a 9, hitos M0, M1, M2).
+## Fuera de este repositorio (decisión de otro agente o del usuario)
 
-| ID | Decisión |
-|---|---|
-| D-1 | ✅arquitectura dada, incluido el esquema inicial solo en la base local, con AQ-01 a AQ-25 por defecto |
-| D-1b | Permiso para construir la primera versión completa del producto (MVP) |
-| D-E | Electron: mejora inmediatamente posterior al MVP; se deja en la planificación como Must de la fase siguiente (paso 24) para empezar la conversión al terminar M2 |
-| D-F | Tipografías Barlow servidas desde la propia app (`@fontsource`, licencia OFL) |
-| D-2 | `legal` entra ahora (paso 11c); sus textos pasan por revisión humana antes de invitar a una persona real |
-| D-3 | Dependencias complementarias aprobadas (Tailwind, Base UI, Testcontainers, jsdom, etc.) |
-| D-4 | Auditorías 18, 20 y 21 en paralelo |
-| D-5 | Paso 19 (hosting preparado, sin desplegar) adelantado, con esfuerzo high por la regla de producción |
-| D-6 | No se difiere nada: tema oscuro, claro y «seguir al sistema» desde el inicio (`user_settings.theme` admite `dark`, `light` y `system`); la CLI de restablecer contraseña del dueño entra para poder probarla |
-| D-7 | `reviewer` revisa cada PR de 14, 15a, 15b y 15e, además de la revisión final |
-| D-8 | Los agentes pueden hacer commits en su propia rama `feature/*`; push, PR y merge los hace la sesión principal |
+- **`AGENTS.md` y `GLOSSARY.md`** siguen diciendo que el propósito, el stack, los comandos y el glosario no están definidos. Están desactualizados: el stack está en [ADR 0001](adr/0001-stack-recortado.md) y los comandos en la [guía de desarrollo](development-guide.md). Propietario: `arquitecto` y `pm` (zona de la sesión principal).
+- **`CODING_STANDARDS.md`** sigue marcado como «propuesta inicial, pendiente de confirmar». Propietario: `reviewer` con la aprobación del usuario.
+- **`.agents/skills/verify-buffalo-gym/`**: `coverage.md` dice «sin pruebas todavía» y el `SKILL.md` aún remite a este archivo para los comandos. Ya existen pruebas unitarias, de integración y E2E (ver [guía de desarrollo](development-guide.md#comandos-de-desarrollo-y-prueba)). Esta carpeta no es zona de `documentador`; el cambio debe hacerlo el agente que la mantiene.
+- **`.github/paths-filter.yml`**: el CI no lo usa todavía; la decisión sigue abierta.
+- **ADR 0006** (línea 145) habla de `setval` de `change_seq` como procedimiento de restauración. Lo sustituye el ADR 0013 desde `0003`. No se edita aquí porque los ADR son de `arquitecto`.
+- **Capturas del README** (`docs/img/`). Vienen del entregable y no se volvieron a tomar en esta revisión. Repetirlas contra la versión desplegada, o contra `develop`, antes de publicar.
+
+## Decisiones tomadas (2026-12-06 y 2026-12-08)
+
+Las decisiones D-1 a D-8 del usuario quedan en el [requisitos](requisitos/buffalo-gym-mvp.md) y la [arquitectura](architecture.md). Las preguntas Q-xx que contradecían estas decisiones, o que ya se resolvieron en el código, se dan por cerradas:
+
+- Q-01 (requisitos): aprobados el 2026-12-06 (✅requisitos).
+- Q-02 (dirección visual): Brasa, documentada en [sistema de diseño](ux/sistema-diseno.md).
+- Q-04 (fuente del catálogo): datos propios en `catalog/own/`, sin datos de RepDB en el repositorio.
+- Q-06 (repositorio público): sí, [ADR 0012](adr/0012-repo-publico-gitflow-y-ci.md).
+- Q-07 (comparar en el MVP): incluido.
+- Q-08 (registro sin conexión): sí.
+- Q-10 (arquitectura en high, no xhigh): sí.
+- Q-11 (dexie y vite-plugin-pwa): sí, en `apps/web/package.json`.
+- Q-12 (sin Electron en el repositorio): sí; no hay `apps/desktop`.
+- Q-13 (hosting Cloudflare, Render, Neon): preparado, sin desplegar.
+- Q-14 (commits locales): sí en ramas `feature/*` (D-8).
+- Q-15 (uso no comercial): sí.
+- Q-19 (importar historial): no.
+- Q-20 (peso corporal): no en el MVP.
+- Q-21 (recuperación del dueño, unidades): la restablece el dueño por la app o por la CLI; kg y lb (ADR 0010).
