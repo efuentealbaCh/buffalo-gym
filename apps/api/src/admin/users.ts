@@ -73,8 +73,9 @@ async function assertOwnerPassword(deps: AccountDeps, ownerId: string, password:
   );
 }
 
-/** CA-47: clave temporal de 16 caracteres, una sola vez; cierra las sesiones y obliga a cambiarla. */
-export async function resetMemberPassword(deps: AccountDeps, ownerId: string, targetId: string): Promise<string> {
+/** CA-47: clave temporal de 16 caracteres, una sola vez; cierra las sesiones y obliga a cambiarla. Exige la clave del dueno (S-07). */
+export async function resetMemberPassword(deps: AccountDeps, ownerId: string, targetId: string, password: string, ip: string | null): Promise<string> {
+  await assertOwnerPassword(deps, ownerId, password, ip, 'reset_member_password');
   const temporaryPassword = generateTemporaryPassword();
   const passwordHash = await hashPassword(temporaryPassword);
   const now = deps.now();
@@ -85,7 +86,7 @@ export async function resetMemberPassword(deps: AccountDeps, ownerId: string, ta
       WHERE id = ${targetId}`;
     await deleteSessionsOfUser(tx, targetId);
   });
-  logSecurityEvent(deps.logger, 'admin.member_password_reset', { userId: ownerId, targetId });
+  logSecurityEvent(deps.logger, 'admin.member_password_reset', { userId: ownerId, targetId, ip });
   return temporaryPassword;
 }
 

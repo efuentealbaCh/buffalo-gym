@@ -50,7 +50,7 @@ describe('matriz de miembro contra rutas de dueno (CA-45)', () => {
       ['GET', '/admin/users'],
       ['GET', '/admin/settings'],
       ['PATCH', '/admin/settings', { maxAccounts: 20 }],
-      ['POST', `/admin/users/${ownerId}/reset-password`],
+      ['POST', `/admin/users/${ownerId}/reset-password`, { password: PASSWORD }],
       ['POST', `/admin/users/${ownerId}/deactivate`],
       ['POST', `/admin/users/${ownerId}/reactivate`],
       ['DELETE', `/admin/users/${ownerId}`, { password: PASSWORD }],
@@ -134,7 +134,7 @@ describe('restablecer contrasena (CA-47)', () => {
   it('devuelve una clave temporal de 16 caracteres, cierra las sesiones de la persona y le exige cambiarla', async () => {
     const phone = new Client(app);
     await phone.login('ana');
-    const res = await owner.post(`/admin/users/${anaId}/reset-password`);
+    const res = await owner.post(`/admin/users/${anaId}/reset-password`, { password: PASSWORD });
     expect(res.status).toBe(200);
     expect(res.body.temporaryPassword).toMatch(/^[A-Za-z0-9]{16}$/);
     expect(res.headers.get('cache-control')).toBe('no-store');
@@ -149,19 +149,62 @@ describe('restablecer contrasena (CA-47)', () => {
   });
 
   it('la clave temporal no queda en claro en la base y cada restablecimiento da una distinta', async () => {
-    const a = (await owner.post(`/admin/users/${anaId}/reset-password`)).body.temporaryPassword;
-    const b = (await owner.post(`/admin/users/${anaId}/reset-password`)).body.temporaryPassword;
+    const a = (await owner.post(`/admin/users/${anaId}/reset-password`, { password: PASSWORD })).body.temporaryPassword;
+    const b = (await owner.post(`/admin/users/${anaId}/reset-password`, { password: PASSWORD })).body.temporaryPassword;
     expect(a).not.toBe(b);
     const [u] = await app.sql`SELECT password_hash FROM users WHERE id = ${anaId}`;
     expect(u?.password_hash).toMatch(/^\$argon2id\$/);
     expect(u?.password_hash).not.toContain(b);
   });
 
-  it('sobre si mismo es 403 FORBIDDEN y sobre un id inexistente 404 NOT_FOUND', async () => {
-    const self = await owner.post(`/admin/users/${ownerId}/reset-password`);
+  it('exige la clave del dueno (S-07): sin clave es 400, incorrecta es 401 INVALID_CREDENTIALS, y no cambia nada', async () => {
+    const before = await snapshot();
+    const missing = await owner.post(`/admin/users/${anaId}/reset-password`, {});
+    expect(missing.status).toBe(400);
+    expect(missing.body.error.code).toBe('VALIDATION_FAILED');
+    const empty = await owner.post(`/admin/users/${anaId}/reset-password`, { password: '' });
+    expect(empty.status).toBe(400);
+    const bad = await owner.post(`/admin/users/${anaId}/reset-password`, { password: 'clave-equivocada' });
+    expect(bad.status).toBe(401);
+    expect(bad.body.error.code).toBe('INVALID_CREDENTIALS');
+    expect(bad.body.temporaryPassword).toBeUndefined();
+    expect(await snapshot()).toBe(before);
+    expect((await ana.get('/me')).status).toBe(200); // su sesion sigue viva
+    expect((await new Client(app).login('ana', PASSWORD)).status).toBe(200);
+  });
+
+  it('con la clave correcta restablece; sobre si mismo con clave correcta sigue siendo 403 FORBIDDEN', async () => {
+    const self = await owner.post(`/admin/users/${ownerId}/reset-password`, { password: PASSWORD });
     expect(self.status).toBe(403);
     expect(self.body.error.code).toBe('FORBIDDEN');
-    expect((await owner.post('/admin/users/00000000-0000-4000-8000-000000000000/reset-password')).status).toBe(404);
+    expect((await owner.post(`/admin/users/${anaId}/reset-password`, { password: PASSWORD })).status).toBe(200);
+  });
+
+  it('el freno de intentos es el compartido: tras 10 fallos responde 429 aunque la clave sea correcta y no restablece', async () => {
+    for (let i = 0; i < 10; i++) {
+      expect((await owner.post(`/admin/users/${anaId}/reset-password`, { password: 'clave-equivocada' })).status).toBe(401);
+    }
+    const before = await snapshot();
+    const blocked = await owner.post(`/admin/users/${anaId}/reset-password`, { password: PASSWORD });
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe('RATE_LIMITED');
+    expect(await snapshot()).toBe(before);
+    // los mismos fallos bloquean tambien el traspaso (mismo contador)
+    expect((await owner.post(`/admin/users/${anaId}/transfer-ownership`, { password: PASSWORD })).status).toBe(429);
+  });
+
+  it('un dueno recien traspasado ya no puede restablecer (rol revalidado) ni al nuevo dueno', async () => {
+    expect((await owner.post(`/admin/users/${anaId}/transfer-ownership`, { password: PASSWORD })).status).toBe(204);
+    const res = await owner.post(`/admin/users/${anaId}/reset-password`, { password: PASSWORD });
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('FORBIDDEN');
+  });
+
+  it('sobre si mismo es 403 FORBIDDEN y sobre un id inexistente 404 NOT_FOUND', async () => {
+    const self = await owner.post(`/admin/users/${ownerId}/reset-password`, { password: PASSWORD });
+    expect(self.status).toBe(403);
+    expect(self.body.error.code).toBe('FORBIDDEN');
+    expect((await owner.post('/admin/users/00000000-0000-4000-8000-000000000000/reset-password', { password: PASSWORD })).status).toBe(404);
     expect((await new Client(app).login('dueno', PASSWORD)).status).toBe(200);
   });
 });

@@ -668,7 +668,7 @@ Detalle en el [ADR 0006](adr/0006-offline-first-y-sincronizacion.md).
 | `GET /admin/users` | | 200 `[{id, username, displayName, role, status, createdAt, deviceCount}]`. Sin datos de entrenamiento (CA-46) | |
 | `GET /admin/settings` | | 200 `{maxAccounts, activeAccounts, pendingInvitations, limits}` | |
 | `PATCH /admin/settings` | `{maxAccounts}` (1..50) | 200 `{maxAccounts}` | `VALIDATION_FAILED` |
-| `POST /admin/users/:id/reset-password` | | 200 `{temporaryPassword}`, que se muestra una sola vez. Borra las sesiones de esa persona (CA-47) | `NOT_FOUND`, `FORBIDDEN` (sobre sí mismo) |
+| `POST /admin/users/:id/reset-password` | `{password}` (la clave actual del dueño) | 200 `{temporaryPassword}`, que se muestra una sola vez. Borra las sesiones de esa persona (CA-47). Con el mismo freno de intentos que el ingreso (S-01, S-07) | `NOT_FOUND`, `FORBIDDEN` (sobre sí mismo), `INVALID_CREDENTIALS` 401, `RATE_LIMITED` 429 |
 | `POST /admin/users/:id/deactivate` | | 204. Borra sus sesiones y conexiones y conserva los datos | `NOT_FOUND`, `FORBIDDEN` (sobre sí mismo) |
 | `POST /admin/users/:id/reactivate` | | 204 | `NOT_FOUND`, `ACCOUNT_LIMIT_REACHED` 409 |
 | `DELETE /admin/users/:id` | `{password}` | 204. Solo sobre cuentas desactivadas | `ACCOUNT_NOT_DISABLED` 409, `INVALID_CREDENTIALS` 401 |

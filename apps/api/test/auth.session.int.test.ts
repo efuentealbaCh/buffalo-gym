@@ -420,7 +420,7 @@ describe('must_change_password (CA-47)', () => {
     const owner = await ownerClient(app);
     const ana = await memberClient(app, owner);
     const anaId = (await app.sql`SELECT id FROM users WHERE username = 'ana'`)[0]?.id as string;
-    const res = await owner.post(`/admin/users/${anaId}/reset-password`);
+    const res = await owner.post(`/admin/users/${anaId}/reset-password`, { password: PASSWORD });
     return { owner, ana, temp: res.body.temporaryPassword };
   }
 

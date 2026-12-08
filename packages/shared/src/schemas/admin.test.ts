@@ -42,6 +42,8 @@ describe('administración (dueño)', () => {
     expect(resetPasswordResponseSchema.safeParse({}).success).toBe(false);
     expect(confirmPasswordRequestSchema.safeParse({ password: 'x' }).success).toBe(true);
     expect(confirmPasswordRequestSchema.safeParse({ password: '' }).success).toBe(false);
+    // POST /admin/users/:id/reset-password (S-07) reutiliza la reconfirmacion: sin `password` no hay restablecimiento
+    expect(confirmPasswordRequestSchema.safeParse({}).success).toBe(false);
   });
 
   it('invitaciones: crear con {}, código una sola vez y estados', () => {
