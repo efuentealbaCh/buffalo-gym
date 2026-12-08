@@ -2,7 +2,7 @@ import type { RequestHandler, Response } from 'express';
 import type { AccountDeps } from './deps.ts';
 import { ApiError } from './errors.ts';
 import { clientIpOf } from './guards.ts';
-import type { RateLimiter } from './rate-limit.ts';
+import { rateLimitKeyOfIp, type RateLimiter } from './rate-limit.ts';
 import { resolveSession, type SessionContext } from './sessions.ts';
 
 export const SESSION_COOKIE = 'bg_session';
@@ -39,7 +39,7 @@ export const noStore: RequestHandler = (_req, res, next) => {
 /** Limite de peticiones por IP en toda la API (RATE_LIMIT_IP_PER_MIN). */
 export function ipRateLimit(deps: AccountDeps, limiter: RateLimiter): RequestHandler {
   return (_req, res, next) => {
-    const result = limiter.hit(`ip:${clientIpOf(res) ?? 'unknown'}`, deps.config.rateLimit.ipPerMin);
+    const result = limiter.hit(`ip:${rateLimitKeyOfIp(clientIpOf(res))}`, deps.config.rateLimit.ipPerMin);
     next(result.allowed ? undefined : new ApiError('RATE_LIMITED', { retryAfterSeconds: result.retryAfterSeconds }));
   };
 }
@@ -47,7 +47,7 @@ export function ipRateLimit(deps: AccountDeps, limiter: RateLimiter): RequestHan
 /** Limite por IP de las rutas publicas de `/auth/*` (RATE_LIMIT_AUTH_IP_PER_MIN). */
 export function authIpRateLimit(deps: AccountDeps, limiter: RateLimiter): RequestHandler {
   return (_req, res, next) => {
-    const result = limiter.hit(`auth-ip:${clientIpOf(res) ?? 'unknown'}`, deps.config.rateLimit.authIpPerMin);
+    const result = limiter.hit(`auth-ip:${rateLimitKeyOfIp(clientIpOf(res))}`, deps.config.rateLimit.authIpPerMin);
     next(result.allowed ? undefined : new ApiError('RATE_LIMITED', { retryAfterSeconds: result.retryAfterSeconds }));
   };
 }
