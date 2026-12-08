@@ -104,9 +104,7 @@ describe('readPasswordInteractive en una terminal (CA-83: sin eco)', () => {
     expect(await readPasswordInteractive()).toBe('\u0000mismatch');
   });
 
-  // BUG (menor): el borrado quita una unidad UTF-16; tras un emoji queda medio carácter en la clave guardada
-  // y no se puede volver a escribir en la web (`cli.ts`, `value.slice(0, -1)`). Quitar `.fails` al arreglarlo.
-  it.fails('borrar un emoji lo quita entero', async () => {
+  it('borrar un emoji lo quita entero', async () => {
     typeAt('clave-secreta-🦬\u007f\r', 'clave-secreta-🦬\u007f\r');
     expect(await readPasswordInteractive()).toBe('clave-secreta-');
   });
