@@ -1,12 +1,12 @@
 /** Dispositivos (ADR 0011). */
 import { z } from 'zod';
-import { isoDateTimeSchema, uuidSchema } from './common.ts';
+import { isoDateTimeSchema, textSchema, uuidSchema } from './common.ts';
 
 export const formFactorSchema = z.enum(['phone', 'tablet', 'desktop', 'unknown']);
 export const deviceOsSchema = z.enum(['android', 'ios', 'ipados', 'windows', 'macos', 'linux', 'chromeos', 'other']);
 export const appModeSchema = z.enum(['browser', 'installed_pwa', 'desktop_app']);
 
-const deviceNameSchema = z.string().min(1).max(40);
+const deviceNameSchema = textSchema.min(1).max(40);
 const osMajorSchema = z.number().int().min(0).max(999);
 
 /** `deviceInput` del contrato: lo que declara el cliente al ingresar o registrarse. */
