@@ -104,10 +104,13 @@ const READERS: Reader[] = [
   },
 ];
 
-/** Un cursor mayor que la secuencia global no puede ser legitimo (p. ej. se restauro un respaldo): se lee desde 0. */
-async function effectiveCursor(tx: Queryable, cursor: number): Promise<string> {
-  const [seq] = await tx<{ last_value: string; is_called: boolean }[]>`SELECT last_value::text, is_called FROM change_seq`;
-  const issued = seq && seq.is_called ? Number(seq.last_value) : 0;
+/**
+ * Un cursor mayor que el contador de la propia persona no puede ser legitimo (p. ej. se restauro un respaldo):
+ * se lee desde 0. Solo informa de su propio contador (`user_sync_state`, ADR 0013), nunca del de los demas.
+ */
+async function effectiveCursor(tx: Queryable, userId: string, cursor: number): Promise<string> {
+  const [state] = await tx<{ last_seq: string }[]>`SELECT last_seq::text FROM user_sync_state WHERE user_id = ${userId}`;
+  const issued = state ? Number(state.last_seq) : 0;
   return String(cursor > issued ? 0 : cursor);
 }
 
@@ -120,7 +123,7 @@ export async function pullChanges(deps: AccountDeps, session: SessionContext, qu
   const { userId } = session;
   const take = query.limit + 1;
   const { merged, from } = await deps.sql.begin('isolation level repeatable read read only', async (tx) => {
-    const from = await effectiveCursor(tx, query.cursor);
+    const from = await effectiveCursor(tx, userId, query.cursor);
     const perTable = await Promise.all(
       READERS.map(async (reader) => (await reader.read(tx, userId, from, take)).map((row) => ({ reader, row }))),
     );

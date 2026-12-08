@@ -11,7 +11,7 @@ const EXPECTED_TABLES = [
   'app_settings', 'applied_mutations', 'auth_sessions', 'catalog_exercises', 'catalog_sources',
   'catalog_versions', 'connections', 'custom_exercises', 'devices', 'exercise_prefs', 'invitations',
   'legal_acceptances', 'login_attempts', 'routines', 'share_events', 'share_grants',
-  'share_hidden_exercises', 'user_settings', 'users', 'workout_exercises', 'workout_sets', 'workouts',
+  'share_hidden_exercises', 'user_settings', 'user_sync_state', 'users', 'workout_exercises', 'workout_sets', 'workouts',
 ];
 const SYNC_TABLES = [
   'custom_exercises', 'exercise_prefs', 'user_settings', 'routines', 'workouts', 'workout_exercises', 'workout_sets',
@@ -57,6 +57,7 @@ const EXPECTED_INDEXES = [
   'CREATE UNIQUE INDEX share_hidden_exercises_pkey ON public.share_hidden_exercises USING btree (connection_id, owner_id, exercise_id)',
   'CREATE UNIQUE INDEX user_settings_pkey ON public.user_settings USING btree (user_id)',
   'CREATE INDEX user_settings_user_seq ON public.user_settings USING btree (user_id, seq)',
+  'CREATE UNIQUE INDEX user_sync_state_pkey ON public.user_sync_state USING btree (user_id)',
   'CREATE UNIQUE INDEX users_one_owner ON public.users USING btree ((true)) WHERE (role = \'owner\'::text)',
   'CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)',
   'CREATE UNIQUE INDEX users_username_key ON public.users USING btree (username)',
@@ -203,20 +204,21 @@ async function count(tx: Tx, table: string, column: string, value: string): Prom
 
 // --- base vacia --------------------------------------------------------------
 
-describe('0001_init y 0002 sobre una base vacia', () => {
-  it('crea las 22 tablas del esquema inicial y registra las migraciones', async () => {
+describe('0001_init, 0002 y 0003 sobre una base vacia', () => {
+  it('crea las 23 tablas del esquema y registra las migraciones', async () => {
     const tables = await sql<{ table_name: string }[]>`
       SELECT table_name FROM information_schema.tables
       WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'schema_migrations'
       ORDER BY table_name`;
     expect(tables.map((t) => t.table_name)).toEqual([...EXPECTED_TABLES].sort());
-    expect(EXPECTED_TABLES).toHaveLength(22);
+    expect(EXPECTED_TABLES).toHaveLength(23);
 
     const applied = await sql<{ version: string; name: string }[]>`
       SELECT version, name FROM schema_migrations ORDER BY version`;
     expect(applied).toEqual([
       { version: '0001', name: 'init' },
       { version: '0002', name: 'invitation_code_hint' },
+      { version: '0003', name: 'user_sync_seq' },
     ]);
   });
 
@@ -244,7 +246,7 @@ describe('I-1: todo dato personal tiene dueno y se borra con su cuenta', () => {
       WHERE c.relkind = 'r' ORDER BY c.relname`;
     expect(withUserId.map((r) => r.relname)).toEqual([
       'applied_mutations', 'auth_sessions', 'custom_exercises', 'devices', 'exercise_prefs', 'legal_acceptances',
-      'routines', 'share_events', 'user_settings', 'workout_exercises', 'workout_sets', 'workouts',
+      'routines', 'share_events', 'user_settings', 'user_sync_state', 'workout_exercises', 'workout_sets', 'workouts',
     ]);
 
     const offenders = await sql<{ relname: string }[]>`
@@ -301,7 +303,7 @@ describe('I-1: todo dato personal tiene dueno y se borra con su cuenta', () => {
         ['applied_mutations', 'user_id'], ['share_events', 'user_id'], ['user_settings', 'user_id'],
         ['exercise_prefs', 'user_id'], ['custom_exercises', 'user_id'], ['routines', 'user_id'],
         ['workouts', 'user_id'], ['workout_exercises', 'user_id'], ['workout_sets', 'user_id'],
-        ['invitations', 'created_by'], ['connections', 'user_a'], ['connections', 'user_b'],
+        ['user_sync_state', 'user_id'], ['invitations', 'created_by'], ['connections', 'user_a'], ['connections', 'user_b'],
         ['share_grants', 'owner_id'],
       ];
       for (const [table, column] of owned) {
@@ -520,13 +522,15 @@ describe('trigger de sincronizacion (seq y updated_at)', () => {
     expect(indexes.map((i) => i.indexname)).toEqual(SYNC_TABLES.map((t) => `${t}_user_seq`).sort());
   });
 
-  it('asigna seq creciente desde change_seq, comun a todas las tablas, e ignora el que envie el cliente', async () => {
+  it('asigna seq creciente del contador del usuario, comun a sus 7 tablas, e ignora el que envie el cliente', async () => {
     await inTx(async (tx) => {
       const user = await newUser(tx);
-      const base = BigInt(first(await tx<{ n: string }[]>`SELECT nextval('change_seq') AS n`).n);
-      const workoutId = randomUUID();
+      const lastSeq = async (): Promise<bigint> =>
+        BigInt(first(await tx<{ last_seq: string }[]>`SELECT last_seq::text FROM user_sync_state WHERE user_id = ${user}`).last_seq);
+      // Un usuario sin cambios no tiene fila: su primer cambio la crea con 1 (ADR 0013).
+      expect(await tx`SELECT 1 FROM user_sync_state WHERE user_id = ${user}`).toHaveLength(0);
       const insert = async (): Promise<bigint> => {
-        // -1 es un valor imposible para la secuencia: si el trigger lo respetara, se veria.
+        // -1 es un valor imposible para el contador: si el trigger lo respetara, se veria.
         const row = first(await tx<{ seq: string }[]>`
           INSERT INTO routines (id, user_id, name, client_updated_at, seq)
           VALUES (${randomUUID()}, ${user}, 'R', now(), -1) RETURNING seq`);
@@ -534,14 +538,119 @@ describe('trigger de sincronizacion (seq y updated_at)', () => {
       };
       const s1 = await insert();
       const s2 = await insert();
-      expect(s1).not.toBe(-1n);
-      expect(s1).toBeGreaterThan(base);
-      expect(s2).toBeGreaterThan(s1);
+      expect(s1).toBe(1n);
+      expect(s2).toBe(2n);
 
-      // Otra tabla comparte la secuencia.
-      await tx`INSERT INTO workouts (id, user_id, started_at, status, client_updated_at) VALUES (${workoutId}, ${user}, now(), 'active', now())`;
+      // Las demas tablas del mismo usuario comparten su contador.
+      const workoutId = await newWorkout(tx, user);
       const w = BigInt(first(await tx<{ seq: string }[]>`SELECT seq FROM workouts WHERE id = ${workoutId}`).seq);
-      expect(w).toBeGreaterThan(s2);
+      expect(w).toBe(3n);
+      const we = await newWorkoutExercise(tx, user, workoutId);
+      const wset = await newSet(tx, user, we, '100', 'kg');
+      const seqs = await tx<{ seq: string }[]>`
+        SELECT seq::text FROM workout_exercises WHERE id = ${we}
+        UNION ALL SELECT seq::text FROM workout_sets WHERE id = ${wset}`;
+      expect(seqs.map((r) => BigInt(r.seq)).sort()).toEqual([4n, 5n]);
+      expect(await lastSeq()).toBe(5n);
+    });
+  });
+
+  it('el contador es por usuario: lo que escribe B no cambia el seq ni el contador de A', async () => {
+    await inTx(async (tx) => {
+      const a = await newUser(tx);
+      const b = await newUser(tx);
+      const insert = async (user: string): Promise<bigint> =>
+        BigInt(first(await tx<{ seq: string }[]>`
+          INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${randomUUID()}, ${user}, 'R', now()) RETURNING seq`).seq);
+      expect(await insert(a)).toBe(1n);
+      for (let i = 0; i < 5; i += 1) await insert(b);
+      // Sin huecos: B escribio 5 veces entre medias y A recibe el siguiente.
+      expect(await insert(a)).toBe(2n);
+      const states = await tx<{ user_id: string; last_seq: string }[]>`
+        SELECT user_id, last_seq::text FROM user_sync_state WHERE user_id IN ${tx([a, b])}`;
+      expect(Object.fromEntries(states.map((s) => [s.user_id, s.last_seq]))).toEqual({ [a]: '2', [b]: '5' });
+    });
+  });
+
+  it('un upsert que actualiza consume 2 del contador propio; uno que no escribe (stale), 1', async () => {
+    await inTx(async (tx) => {
+      const user = await newUser(tx);
+      const id = randomUUID();
+      const upsert = async (clientUpdatedAt: string): Promise<void> => {
+        await tx`
+          INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${id}, ${user}, 'R', ${clientUpdatedAt})
+          ON CONFLICT (id) DO UPDATE SET name = excluded.name, client_updated_at = excluded.client_updated_at
+          WHERE routines.user_id = ${user} AND routines.client_updated_at < excluded.client_updated_at`;
+      };
+      const last = async (): Promise<number> =>
+        Number(first(await tx<{ last_seq: string }[]>`SELECT last_seq::text FROM user_sync_state WHERE user_id = ${user}`).last_seq);
+      await upsert('2026-01-01T00:00:00Z');
+      expect(await last()).toBe(1);
+      await upsert('2026-01-02T00:00:00Z'); // actualiza: BEFORE INSERT y luego BEFORE UPDATE
+      expect(await last()).toBe(3);
+      await upsert('2026-01-01T00:00:00Z'); // stale: solo el BEFORE INSERT
+      expect(await last()).toBe(4);
+      // La fila guarda el ultimo seq que se le asigno, no el del intento.
+      expect(first(await tx<{ seq: string }[]>`SELECT seq::text FROM routines WHERE id = ${id}`).seq).toBe('3');
+    });
+  });
+
+  it('un savepoint revertido devuelve su incremento al contador', async () => {
+    await inTx(async (tx) => {
+      const user = await newUser(tx);
+      await tx`INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${randomUUID()}, ${user}, 'R', now())`;
+      const rolledBack = await tx
+        .savepoint(async (sp) => {
+          await sp`INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${randomUUID()}, ${user}, 'R', now())`;
+          await sp`INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${randomUUID()}, ${user}, 'R', now())`;
+          throw new Rollback();
+        })
+        .then(() => false, (e: unknown) => e instanceof Rollback);
+      expect(rolledBack).toBe(true);
+      expect(first(await tx<{ last_seq: string }[]>`SELECT last_seq::text FROM user_sync_state WHERE user_id = ${user}`).last_seq).toBe('1');
+      const next = first(await tx<{ seq: string }[]>`
+        INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${randomUUID()}, ${user}, 'R', now()) RETURNING seq`);
+      expect(next.seq).toBe('2');
+    });
+  });
+
+  it('una fila sincronizable no cambia de usuario (check_violation) y no consume contador', async () => {
+    await inTx(async (tx) => {
+      const a = await newUser(tx);
+      const b = await newUser(tx);
+      const id = randomUUID();
+      await tx`INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${id}, ${a}, 'R', now())`;
+      const before = await tx<{ user_id: string; last_seq: string }[]>`
+        SELECT user_id, last_seq::text FROM user_sync_state ORDER BY user_id`;
+      await violation(tx, CHECK, async (sp) => {
+        await sp`UPDATE routines SET user_id = ${b} WHERE id = ${id}`;
+      });
+      expect(first(await tx<{ user_id: string }[]>`SELECT user_id FROM routines WHERE id = ${id}`).user_id).toBe(a);
+      expect(await tx<{ user_id: string; last_seq: string }[]>`SELECT user_id, last_seq::text FROM user_sync_state ORDER BY user_id`).toEqual(before);
+      // Actualizar otras columnas sigue permitido.
+      await tx`UPDATE routines SET name = 'R2' WHERE id = ${id}`;
+    });
+  });
+
+  it('borrar la cuenta borra su fila de user_sync_state y no toca la de otros', async () => {
+    await inTx(async (tx) => {
+      const a = await newUser(tx);
+      const b = await newUser(tx);
+      await tx`INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${randomUUID()}, ${a}, 'R', now())`;
+      await tx`INSERT INTO routines (id, user_id, name, client_updated_at) VALUES (${randomUUID()}, ${b}, 'R', now())`;
+      expect(await count(tx, 'user_sync_state', 'user_id', a)).toBe(1);
+      await tx`DELETE FROM users WHERE id = ${a}`;
+      expect(await count(tx, 'user_sync_state', 'user_id', a)).toBe(0);
+      expect(await count(tx, 'user_sync_state', 'user_id', b)).toBe(1);
+    });
+  });
+
+  it('user_sync_state rechaza un contador negativo', async () => {
+    await inTx(async (tx) => {
+      const user = await newUser(tx);
+      await violation(tx, CHECK, async (sp) => {
+        await sp`INSERT INTO user_sync_state (user_id, last_seq) VALUES (${user}, -1)`;
+      });
     });
   });
 
