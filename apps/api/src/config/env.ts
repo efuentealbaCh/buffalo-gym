@@ -39,6 +39,8 @@ const envSchema = z
     RATE_LIMIT_USER_PER_MIN: positiveInt(60),
     RATE_LIMIT_IP_PER_MIN: positiveInt(300),
     RATE_LIMIT_AUTH_IP_PER_MIN: positiveInt(20),
+    /** Solicitudes de conexion por usuario y minuto (S-15): frena el sondeo de nombres de usuario. */
+    RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN: positiveInt(10),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && (!env.PROXY_SECRET || env.PROXY_SECRET.length < 32)) {
@@ -85,6 +87,8 @@ export interface AppConfig {
   volume: { workouts: number; exercisesPerWorkout: number; setsPerExercise: number; shareEvents: number };
   deviceLimit: number;
   rateLimit: { userPerMin: number; ipPerMin: number; authIpPerMin: number };
+  /** `POST /connections` por usuario y minuto (S-15). Aparte de `rateLimit`: es un tope de una sola ruta. */
+  connectionRequestsPerMin: number;
 }
 
 export function buildAppConfig(env: Env): AppConfig {
@@ -115,5 +119,6 @@ export function buildAppConfig(env: Env): AppConfig {
       ipPerMin: env.RATE_LIMIT_IP_PER_MIN,
       authIpPerMin: env.RATE_LIMIT_AUTH_IP_PER_MIN,
     },
+    connectionRequestsPerMin: env.RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN,
   };
 }

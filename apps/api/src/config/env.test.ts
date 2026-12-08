@@ -17,6 +17,7 @@ describe('loadEnv (autenticacion)', () => {
       RATE_LIMIT_USER_PER_MIN: 60,
       RATE_LIMIT_IP_PER_MIN: 300,
       RATE_LIMIT_AUTH_IP_PER_MIN: 20,
+      RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN: 10,
     });
   });
 
@@ -80,5 +81,11 @@ describe('buildAppConfig', () => {
     expect(
       buildAppConfig(loadEnv({ LIMIT_WORKOUTS: '7', LIMIT_EXERCISES_PER_WORKOUT: '8', LIMIT_SETS_PER_EXERCISE: '9', LIMIT_SHARE_EVENTS: '10' })).volume,
     ).toEqual({ workouts: 7, exercisesPerWorkout: 8, setsPerExercise: 9, shareEvents: 10 });
+  });
+
+  it('el tope de solicitudes de conexion por minuto es 10 y se lee de RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN (S-15)', () => {
+    expect(buildAppConfig(loadEnv({})).connectionRequestsPerMin).toBe(10);
+    expect(buildAppConfig(loadEnv({ RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN: '3' })).connectionRequestsPerMin).toBe(3);
+    expect(() => loadEnv({ RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN: '0' })).toThrow(/RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN/);
   });
 });
