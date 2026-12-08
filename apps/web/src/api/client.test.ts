@@ -49,12 +49,22 @@ describe('cliente de API', () => {
     await api.auth.logout();
     await api.admin.deactivate('u1');
     await api.invitations.revoke('i1');
-    await api.admin.resetPassword('u1').catch(() => undefined);
+    await api.admin.resetPassword('u1', { password: 'clave-larga-1' }).catch(() => undefined);
     for (const [, init] of fetchMock.mock.calls as unknown as [string, RequestInit][]) {
       expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json');
     }
     const [, logout] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(logout.body).toBeUndefined();
+  });
+
+  it('restablecer la clave de otra persona envía la clave del dueño en el cuerpo', async () => {
+    const fetchMock = vi.fn(async () => Response.json({ temporaryPassword: 'tmp-abc12345' }));
+    const api = createApiClient({ fetch: fetchMock });
+    await api.admin.resetPassword('u1', { password: 'clave-larga-1' });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain('/admin/users/u1/reset-password');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({ password: 'clave-larga-1' });
   });
 
   it('una petición GET no declara Content-Type', async () => {

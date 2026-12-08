@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { ApiError } from '../../api/client.ts';
 import { apiErrorMessage } from '../../api/errors.ts';
 import { Button } from '../../components/ui/Button.tsx';
@@ -36,20 +36,32 @@ function useAction() {
   return { busy, error, run, reset: () => setError(null) };
 }
 
+/** Restablecer la clave de otra persona: el contrato exige la contraseña del dueño (`confirmPasswordRequest`). */
 export function ResetPasswordSheet({ user, onClose, onChanged }: SheetProps) {
   const api = useApi();
-  const { busy, error, run } = useAction();
+  const { busy, error, run, reset } = useAction();
   const [temporary, setTemporary] = useState<string | null>(null);
-  useEffect(() => setTemporary(null), [user]);
+  const [password, setPassword] = useState('');
+  useEffect(() => {
+    setTemporary(null);
+    setPassword('');
+    reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir otra persona
+  }, [user]);
 
-  async function reset() {
-    if (!user) return;
-    const result = await run(() => api.admin.resetPassword(user.id));
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!user || busy) return;
+    if (password.length === 0) return void run(() => Promise.reject(new ApiError('INVALID_CREDENTIALS', 401)));
+    const result = await run(() => api.admin.resetPassword(user.id, { password }));
     if (result) {
+      setPassword('');
       setTemporary(result.temporaryPassword);
       onChanged();
     }
   }
+
+  const passwordError = error instanceof ApiError && error.code === 'INVALID_CREDENTIALS' ? t('account.error.password') : undefined;
 
   return (
     <Sheet open={user !== null} onOpenChange={(open) => !open && onClose()} title={t('admin.reset.title')}>
@@ -59,15 +71,23 @@ export function ResetPasswordSheet({ user, onClose, onChanged }: SheetProps) {
           <CopyBox text={temporary} testId="temp-password" />
         </>
       ) : (
-        <>
+        <form onSubmit={submit} noValidate>
           <p className="muted">{t('admin.reset.body')}</p>
-          {error ? <Notice tone="danger">{apiErrorMessage(error)}</Notice> : null}
+          <PasswordField
+            label={t('auth.field.password')}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={passwordError}
+            hint={t('account.delete.password.hint')}
+            autoComplete="current-password"
+          />
+          {error && !passwordError ? <Notice tone="danger">{apiErrorMessage(error)}</Notice> : null}
           <div style={{ marginTop: 'var(--s4)' }}>
-            <Button busy={busy} onClick={reset}>
+            <Button type="submit" busy={busy}>
               {t('admin.reset.cta')}
             </Button>
           </div>
-        </>
+        </form>
       )}
       <div style={{ marginTop: 'var(--s3)' }}>
         <Button variant="secondary" size="m" onClick={onClose}>

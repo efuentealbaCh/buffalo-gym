@@ -440,8 +440,10 @@ export function createMockApi(options: MockOptions = {}) {
       state.maxAccounts = parse(patchAdminSettingsRequestSchema, raw).maxAccounts;
       return ok({ maxAccounts: state.maxAccounts });
     }],
-    ['POST', /^\/admin\/users\/([^/]+)\/reset-password$/, (_b, [id]) => {
+    ['POST', /^\/admin\/users\/([^/]+)\/reset-password$/, (raw, [id]) => {
       const me = owner();
+      const body = parse(confirmPasswordRequestSchema, raw);
+      if (me.password !== body.password) throw new Reply('INVALID_CREDENTIALS');
       const user = targetUser(id ?? '');
       if (user.id === me.id) throw new Reply('FORBIDDEN');
       user.password = `tmp-${crypto.randomUUID().slice(0, 8)}`;
