@@ -21,4 +21,19 @@ describe('cabeceras de seguridad', () => {
     expect(csp).toContain("default-src 'self'");
     expect(csp).not.toMatch(/unsafe-|\*|https?:/);
   });
+
+  it('la CSP restringe los envíos de formularios al propio origen', () => {
+    const csp = previewSecurityHeaders()['Content-Security-Policy'] ?? '';
+    expect(csp).toContain("form-action 'self'");
+  });
+
+  it('desactiva las funciones del navegador que la app no usa (Permissions-Policy)', () => {
+    const policy = previewSecurityHeaders()['Permissions-Policy'] ?? '';
+    for (const feature of ['camera', 'microphone', 'geolocation', 'payment', 'usb']) expect(policy).toContain(`${feature}=()`);
+    expect(policy).not.toMatch(/=\*|=\(\*\)/);
+  });
+
+  it('aísla el contexto de navegación (Cross-Origin-Opener-Policy: same-origin)', () => {
+    expect(previewSecurityHeaders()['Cross-Origin-Opener-Policy']).toBe('same-origin');
+  });
 });
