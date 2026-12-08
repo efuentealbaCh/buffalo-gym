@@ -120,16 +120,51 @@ describe('Administración (solo dueño)', () => {
     expect(screen.getByText('Ves quién tiene cuenta, no sus entrenamientos.')).toBeTruthy();
   });
 
-  it('restablecer contraseña muestra la clave temporal una sola vez', async () => {
+  it('restablecer contraseña pide la clave del dueño (con foco, etiqueta y error asociado) y muestra la clave temporal una sola vez', async () => {
     const { mock } = await seed({ members: 1 });
     await renderApp('/admin', mock.fetch);
     await openTab('Usuarios');
     fireEvent.click(await screen.findByRole('button', { name: 'Restablecer contraseña' }));
     const dialog = await screen.findByRole('dialog', { name: 'Restablecer contraseña' });
     expect(within(dialog).getByText('Se cerrarán las sesiones de esta persona y deberá cambiar la clave al ingresar.')).toBeTruthy();
+    const input = within(dialog).getByLabelText('Contraseña') as HTMLInputElement;
+    expect(input.getAttribute('autocomplete')).toBe('current-password');
+    await waitFor(() => expect(document.activeElement).toBe(input));
+
+    // Vacía: no se llama al servidor y el error queda asociado al campo.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Restablecer' }));
+    const empty = await within(dialog).findByText('La contraseña no es correcta.');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toContain(empty.id);
+    expect(within(dialog).queryByTestId('temp-password')).toBeNull();
+
+    // Incorrecta: 401, la hoja sigue abierta.
+    fireEvent.change(input, { target: { value: 'mal' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Restablecer' }));
+    expect(await within(dialog).findByText('La contraseña no es correcta.')).toBeTruthy();
+    expect(within(dialog).queryByTestId('temp-password')).toBeNull();
+
+    fireEvent.change(input, { target: { value: 'clave-larga-1' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Restablecer' }));
     expect(await within(dialog).findByText('Clave temporal. Se muestra una sola vez.')).toBeTruthy();
     expect(within(dialog).getByTestId('temp-password').textContent).toMatch(/^tmp-/);
+  });
+
+  it('restablecer contraseña con freno 429 muestra el tiempo de espera dentro de la hoja', async () => {
+    const { mock } = await seed({ members: 1 });
+    const limited: typeof mock.fetch = async (input, init) => {
+      if (String(input).includes('/reset-password')) {
+        return Response.json({ error: { code: 'RATE_LIMITED', message: 'Too many requests' } }, { status: 429, headers: { 'Retry-After': '120' } });
+      }
+      return mock.fetch(input, init);
+    };
+    await renderApp('/admin', limited);
+    await openTab('Usuarios');
+    fireEvent.click(await screen.findByRole('button', { name: 'Restablecer contraseña' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Restablecer contraseña' });
+    fireEvent.change(within(dialog).getByLabelText('Contraseña'), { target: { value: 'clave-larga-1' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Restablecer' }));
+    expect((await within(dialog).findByRole('alert')).textContent).toMatch(/Espera 120 segundos/);
   });
 
   it('desactivar pide confirmación y luego se puede reactivar', async () => {

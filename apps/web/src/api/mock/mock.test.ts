@@ -135,6 +135,19 @@ describe('API simulada (contrato de docs/architecture.md)', () => {
     expect((await api.admin.settings()).activeAccounts).toBe(1);
   });
 
+  it('restablecer contraseña exige la clave del dueño: sin ella 400, incorrecta 401, y no cambia nada', async () => {
+    const { api } = await ownerSession();
+    const inv = await api.invitations.create();
+    await api.auth.logout();
+    const ana = await api.auth.register({ invitationCode: inv.code, username: 'ana', displayName: 'Ana', password: 'otra-clave-1', legal: LEGAL, device: DEVICE });
+    await api.auth.logout();
+    await api.auth.login({ username: 'dueno', password: 'clave-larga-1', device: DEVICE });
+    expect(await codeError(api.admin.resetPassword(ana.user.id, {} as { password: string }))).toBe('VALIDATION_FAILED');
+    expect(await codeError(api.admin.resetPassword(ana.user.id, { password: 'mal' }))).toBe('INVALID_CREDENTIALS');
+    await api.auth.logout();
+    await api.auth.login({ username: 'ana', password: 'otra-clave-1', device: DEVICE });
+  });
+
   it('restablecer contraseña exige cambiarla: el resto de rutas da PASSWORD_CHANGE_REQUIRED hasta cambiarla', async () => {
     const { api } = await ownerSession();
     const inv = await api.invitations.create();
@@ -142,7 +155,7 @@ describe('API simulada (contrato de docs/architecture.md)', () => {
     const ana = await api.auth.register({ invitationCode: inv.code, username: 'ana', displayName: 'Ana', password: 'otra-clave-1', legal: LEGAL, device: DEVICE });
     await api.auth.logout();
     await api.auth.login({ username: 'dueno', password: 'clave-larga-1', device: DEVICE });
-    const { temporaryPassword } = await api.admin.resetPassword(ana.user.id);
+    const { temporaryPassword } = await api.admin.resetPassword(ana.user.id, { password: 'clave-larga-1' });
     await api.auth.logout();
     const session = await api.auth.login({ username: 'ana', password: temporaryPassword, device: DEVICE });
     expect(session.user.mustChangePassword).toBe(true);
