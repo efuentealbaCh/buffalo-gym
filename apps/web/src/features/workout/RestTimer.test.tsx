@@ -32,9 +32,9 @@ describe('RestTimer (CA-24, CA-25)', () => {
   it('+15 s y −15 s ajustan la hora de término; al terminar avisa una vez con role=status y se cierra', async () => {
     await setRestEnd(db, clock + 30_000);
     render(<RestTimer db={db} now={() => clock} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Sumar 15 segundos' }));
+    fireEvent.click(await screen.findByRole('button', { name: '+15 s: sumar 15 segundos' }));
     await waitFor(async () => expect(await getRestEnd(db)).toBe(clock + 45_000));
-    fireEvent.click(screen.getByRole('button', { name: 'Quitar 15 segundos' }));
+    fireEvent.click(screen.getByRole('button', { name: '−15 s: quitar 15 segundos' }));
     await waitFor(async () => expect(await getRestEnd(db)).toBe(clock + 30_000));
     clock += 31_000;
     act(() => void document.dispatchEvent(new Event('visibilitychange')));

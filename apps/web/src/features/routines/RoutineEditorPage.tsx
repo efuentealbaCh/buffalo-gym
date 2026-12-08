@@ -2,7 +2,8 @@ import type { RoutineItem } from '@app/shared';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowDown, ArrowLeft, ArrowUp, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { focusById } from '../../app/focus.ts';
 import { PageTitle } from '../../app/PageTitle.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
@@ -22,26 +23,55 @@ function toInt(text: string, max: number): number | undefined {
   return n <= max ? n : undefined;
 }
 
-function NumberField({ label, value, max, min = 0, onChange }: { label: string; value: number | undefined; max: number; min?: number; onChange: (value: number | undefined) => void }) {
+/**
+ * Campo numérico de la rutina. Un valor que no es entero en el rango NO se descarta en silencio: se queda escrito,
+ * el campo se marca inválido con su mensaje y el padre sabe que hay que corregirlo antes de guardar (A4).
+ */
+function NumberField({
+  label,
+  value,
+  max,
+  min = 0,
+  onChange,
+  onValidity,
+}: {
+  label: string;
+  value: number | undefined;
+  max: number;
+  min?: number;
+  onChange: (value: number | undefined) => void;
+  onValidity: (id: string, invalid: boolean) => void;
+}) {
+  const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? (value === undefined ? '' : String(value));
+  const invalid = draft !== null && draft.trim() !== '' && (() => {
+    const n = toInt(draft, max);
+    return n === undefined || n < min;
+  })();
+  useEffect(() => {
+    onValidity(id, invalid);
+    return () => onValidity(id, false);
+  }, [id, invalid, onValidity]);
   return (
     <div className="field">
-      <label>
-        {label}
-        <input
-          className="in num-in"
-          inputMode="numeric"
-          value={shown}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            const n = toInt(e.target.value, max);
-            if (e.target.value.trim() === '') onChange(undefined);
-            else if (n !== undefined && n >= min) onChange(n);
-          }}
-          onBlur={() => setDraft(null)}
-        />
-      </label>
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        className="in num-in"
+        inputMode="numeric"
+        value={shown}
+        aria-invalid={invalid ? true : undefined}
+        aria-describedby={invalid ? `${id}-err` : undefined}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const n = toInt(e.target.value, max);
+          if (e.target.value.trim() === '') onChange(undefined);
+          else if (n !== undefined && n >= min) onChange(n);
+        }}
+        onBlur={() => !invalid && setDraft(null)}
+      />
+      {invalid ? <ErrorText id={`${id}-err`}>{t('routines.error.number', { min, max })}</ErrorText> : null}
     </div>
   );
 }
@@ -59,6 +89,27 @@ export function RoutineEditorPage({ routineId }: { routineId: string | null }) {
   const [picking, setPicking] = useState(false);
   const [errors, setErrors] = useState<{ name?: true; exercises?: true; limit?: true; save?: true }>({});
   const [busy, setBusy] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  /** Campos numéricos con un valor que no vale: bloquean el guardado hasta corregirlos (A4). */
+  const [invalidFields, setInvalidFields] = useState<ReadonlySet<string>>(new Set());
+  const [attempt, setAttempt] = useState(0);
+  const markInvalid = useCallback((id: string, invalid: boolean) => {
+    setInvalidFields((cur) => {
+      if (cur.has(id) === invalid) return cur;
+      const next = new Set(cur);
+      if (invalid) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+
+  // Tras un intento de guardar con errores, el foco va al primer campo inválido (o al botón que resuelve el error).
+  useEffect(() => {
+    if (attempt === 0) return;
+    const first = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    (first ?? addButton.current)?.focus();
+  }, [attempt]);
 
   useEffect(() => {
     if (routineId !== null && stored !== undefined && !ready) {
@@ -79,6 +130,7 @@ export function RoutineEditorPage({ routineId }: { routineId: string | null }) {
     );
   }
 
+  const full = items.length >= MAX_ROUTINE_ITEMS;
   const update = (index: number, patch: Partial<RoutineItem>) => setItems((cur) => cur.map((it, i) => (i === index ? { ...it, ...patch } : it)));
   const updateTarget = (index: number, patch: Record<string, number | undefined>) =>
     setItems((cur) =>
@@ -93,7 +145,10 @@ export function RoutineEditorPage({ routineId }: { routineId: string | null }) {
   async function save() {
     const found = validateRoutine({ name, items }, { count: count ?? 0, max: limits.routines, creating: routineId === null });
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(found).length > 0 || invalidFields.size > 0) {
+      setAttempt((n) => n + 1);
+      return;
+    }
     setBusy(true);
     try {
       const position = stored?.position ?? Math.max(-1, ...(await db.routines.toArray()).map((r) => r.position)) + 1;
@@ -107,6 +162,7 @@ export function RoutineEditorPage({ routineId }: { routineId: string | null }) {
 
   return (
     <form
+      ref={form}
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -124,7 +180,7 @@ export function RoutineEditorPage({ routineId }: { routineId: string | null }) {
       <TextField label={t('routines.field.name')} value={name} maxLength={ROUTINE_NAME_MAX} error={errors.name ? t('routines.error.name') : undefined} onChange={(e) => setName(e.target.value)} />
 
       <section className="section" aria-labelledby="rt-ex">
-        <h2 className="h-s" id="rt-ex">
+        <h2 className="h-s" id="rt-ex" tabIndex={-1}>
           {t('routines.exercises')}
         </h2>
         {items.length === 0 ? <p className="muted">{t('routines.noExercises')}</p> : null}
@@ -134,34 +190,53 @@ export function RoutineEditorPage({ routineId }: { routineId: string | null }) {
             const tracking = view?.trackingType ?? 'weight_reps';
             return (
               <li key={`${item.exerciseId}-${index}`} className="item-card">
-                <b>{view?.name ?? t('routines.exercise.unavailable')}</b>
-                <div className="item-fields">
-                  <NumberField label={t('routines.field.sets')} value={item.target?.sets} min={1} max={99} onChange={(v) => updateTarget(index, { sets: v })} />
-                  {tracking === 'weight_reps' || tracking === 'reps' ? (
-                    <NumberField label={t('routines.field.reps')} value={item.target?.reps} max={1000} onChange={(v) => updateTarget(index, { reps: v })} />
-                  ) : (
-                    <NumberField label={t('routines.field.duration')} value={item.target?.durationS} max={86400} onChange={(v) => updateTarget(index, { durationS: v })} />
-                  )}
-                  {tracking === 'distance_time' ? <NumberField label={t('routines.field.distance')} value={item.target?.distanceM} max={1000000} onChange={(v) => updateTarget(index, { distanceM: v })} /> : null}
-                  <NumberField label={t('routines.field.rest')} value={item.restS ?? undefined} max={900} onChange={(v) => update(index, { restS: v ?? null })} />
-                </div>
-                <div className="item-actions">
-                  <button type="button" className="ib" aria-label={t('routines.item.up')} aria-disabled={index === 0} onClick={() => index > 0 && setItems((cur) => moveItem(cur, index, index - 1))}>
-                    <ArrowUp aria-hidden="true" />
-                  </button>
-                  <button type="button" className="ib" aria-label={t('routines.item.down')} aria-disabled={index === items.length - 1} onClick={() => index < items.length - 1 && setItems((cur) => moveItem(cur, index, index + 1))}>
-                    <ArrowDown aria-hidden="true" />
-                  </button>
-                  <button type="button" className="ib" aria-label={t('routines.item.remove')} onClick={() => setItems((cur) => cur.filter((_, i) => i !== index))}>
-                    <Trash2 aria-hidden="true" />
-                  </button>
+                <div role="group" aria-labelledby={`rt-item-${index}`}>
+                  <b id={`rt-item-${index}`}>{view?.name ?? t('routines.exercise.unavailable')}</b>
+                  <div className="item-fields">
+                    <NumberField label={t('routines.field.sets')} value={item.target?.sets} min={1} max={99} onChange={(v) => updateTarget(index, { sets: v })} onValidity={markInvalid} />
+                    {tracking === 'weight_reps' || tracking === 'reps' ? (
+                      <NumberField label={t('routines.field.reps')} value={item.target?.reps} max={1000} onChange={(v) => updateTarget(index, { reps: v })} onValidity={markInvalid} />
+                    ) : (
+                      <NumberField label={t('routines.field.duration')} value={item.target?.durationS} max={86400} onChange={(v) => updateTarget(index, { durationS: v })} onValidity={markInvalid} />
+                    )}
+                    {tracking === 'distance_time' ? <NumberField label={t('routines.field.distance')} value={item.target?.distanceM} max={1000000} onChange={(v) => updateTarget(index, { distanceM: v })} onValidity={markInvalid} /> : null}
+                    <NumberField label={t('routines.field.rest')} value={item.restS ?? undefined} max={900} onChange={(v) => update(index, { restS: v ?? null })} onValidity={markInvalid} />
+                  </div>
+                  <div className="item-actions">
+                    <button type="button" className="ib" aria-label={t('routines.item.up')} aria-disabled={index === 0} onClick={() => index > 0 && setItems((cur) => moveItem(cur, index, index - 1))}>
+                      <ArrowUp aria-hidden="true" />
+                    </button>
+                    <button type="button" className="ib" aria-label={t('routines.item.down')} aria-disabled={index === items.length - 1} onClick={() => index < items.length - 1 && setItems((cur) => moveItem(cur, index, index + 1))}>
+                      <ArrowDown aria-hidden="true" />
+                    </button>
+                    <button type="button" className="ib" aria-label={t('routines.item.remove')} onClick={() => {
+                        // El botón desaparece con el ejercicio: el foco pasa al título de la sección antes de quitarlo (A2).
+                        focusById('rt-ex');
+                        setItems((cur) => cur.filter((_, i) => i !== index));
+                      }}>
+                      <Trash2 aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </li>
             );
           })}
         </ol>
-        {errors.exercises ? <ErrorText>{t('routines.error.exercises')}</ErrorText> : null}
-        <Button variant="secondary" size="m" style={{ marginTop: 'var(--s3)' }} aria-disabled={items.length >= MAX_ROUTINE_ITEMS} onClick={() => setPicking(true)}>
+        {errors.exercises ? <ErrorText id="rt-ex-err">{t('routines.error.exercises')}</ErrorText> : null}
+        {full ? (
+          <p className="hint" id="rt-ex-full">
+            {t('routines.error.maxItems', { n: MAX_ROUTINE_ITEMS })}
+          </p>
+        ) : null}
+        <Button
+          ref={addButton}
+          variant="secondary"
+          size="m"
+          style={{ marginTop: 'var(--s3)' }}
+          disabled={full}
+          aria-describedby={[errors.exercises ? 'rt-ex-err' : null, full ? 'rt-ex-full' : null].filter(Boolean).join(' ') || undefined}
+          onClick={() => setPicking(true)}
+        >
           {t('routines.addExercise')}
         </Button>
       </section>

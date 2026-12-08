@@ -2,7 +2,7 @@ import { formatWeight, summarizeRecords, toNanoKg } from '@app/shared';
 import { Link } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, Star } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PageTitle } from '../../app/PageTitle.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
@@ -38,6 +38,9 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
   const [note, setNote] = useState('');
   const [alias, setAlias] = useState('');
   const [picking, setPicking] = useState(false);
+  const [aliasError, setAliasError] = useState<string | null>(null);
+  const [routineFull, setRoutineFull] = useState(false);
+  const aliasForm = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -134,7 +137,12 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
             {exercise.userAliases.map((a) => (
               <li key={a} className="tag">
                 {a}
-                <button type="button" className="ib" style={{ width: 44, height: 44, background: 'transparent' }} aria-label={t('exercise.alias.remove', { alias: a })} disabled={prefsLocked} onClick={() => void run(() => savePref(db, deps, ref, { aliases: exercise.userAliases.filter((x) => x !== a) }))}>
+                <button type="button" className="ib" style={{ width: 44, height: 44, background: 'transparent' }} aria-label={t('exercise.alias.remove', { alias: a })} disabled={prefsLocked} onClick={() => {
+                  // El botón desaparece con el alias: el foco pasa al campo de nuevo alias (A2).
+                  aliasForm.current?.querySelector('input')?.focus();
+                  setAliasError(null);
+                  void run(() => savePref(db, deps, ref, { aliases: exercise.userAliases.filter((x) => x !== a) }));
+                }}>
                   ×
                 </button>
               </li>
@@ -142,18 +150,23 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
           </ul>
         ) : null}
         <form
+          ref={aliasForm}
           className="row"
           style={{ alignItems: 'flex-end' }}
           onSubmit={(e) => {
             e.preventDefault();
             const value = alias.trim();
-            if (value === '' || exercise.userAliases.includes(value) || exercise.userAliases.length >= ALIAS_MAX) return;
+            if (value === '') return;
+            // Nada se ignora en silencio: el motivo queda escrito junto al campo (M8).
+            if (exercise.userAliases.includes(value)) return void setAliasError(t('exercise.alias.error.duplicate'));
+            if (exercise.userAliases.length >= ALIAS_MAX) return void setAliasError(t('exercise.alias.error.limit', { n: ALIAS_MAX }));
+            setAliasError(null);
             setAlias('');
             void run(() => savePref(db, deps, ref, { aliases: [...exercise.userAliases, value] }));
           }}
         >
           <div style={{ flex: 1 }}>
-            <TextField label={t('exercise.alias.new')} hint={t('exercise.field.alias.hint')} value={alias} maxLength={40} disabled={prefsLocked} onChange={(e) => setAlias(e.target.value)} />
+            <TextField label={t('exercise.alias.new')} hint={t('exercise.field.alias.hint')} value={alias} maxLength={40} disabled={prefsLocked} error={aliasError ?? undefined} onChange={(e) => { setAlias(e.target.value); setAliasError(null); }} />
           </div>
           <Button type="submit" variant="secondary" size="s" disabled={prefsLocked} style={{ marginBottom: 24 }}>
             {t('exercise.alias.add')}
@@ -201,7 +214,8 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
         <p className="hint">{t('exercise.attribution', { fuente: source.name, licencia: source.licenseName })}</p>
       ) : null}
 
-      <Sheet open={picking} onOpenChange={setPicking} title={t('exercise.addToRoutine.title')}>
+      <Sheet open={picking} onOpenChange={(open) => { setPicking(open); if (!open) setRoutineFull(false); }} title={t('exercise.addToRoutine.title')}>
+        {routineFull ? <ErrorText>{t('routines.error.maxItems', { n: MAX_ROUTINE_ITEMS })}</ErrorText> : null}
         {routines === undefined || routines.length === 0 ? (
           <>
             <p className="muted">{t('exercise.addToRoutine.none')}</p>
@@ -218,7 +232,8 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
                   className="menu-row"
                   style={{ gridTemplateColumns: '1fr' }}
                   onClick={() => {
-                    if (routine.items.length >= MAX_ROUTINE_ITEMS) return;
+                    if (routine.items.length >= MAX_ROUTINE_ITEMS) return void setRoutineFull(true);
+                    setRoutineFull(false);
                     setPicking(false);
                     void run(async () => {
                       await applyWrites(db, deps, [{ entity: 'routine', op: 'upsert', data: { ...routine, items: [...routine.items, defaultItem({ id: exercise.id, source: exercise.source, trackingType: exercise.trackingType })] } }]);

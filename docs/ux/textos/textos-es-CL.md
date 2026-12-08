@@ -574,8 +574,8 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `session.offline` | Sin conexión: tus series se guardan aquí y se envían después. | Sesión sin conexión | |
 | `session.record.tag` | Récord | Serie que marca récord | |
 | `session.rest.done` | Descanso terminado | Descanso, aviso (lector de pantalla) | |
-| `session.rest.minus` | Quitar 15 segundos | Descanso, botón (etiqueta accesible) | |
-| `session.rest.plus` | Sumar 15 segundos | Descanso, botón (etiqueta accesible) | |
+| `session.rest.minus` | −15 s: quitar 15 segundos | Descanso, botón (etiqueta accesible) | |
+| `session.rest.plus` | +15 s: sumar 15 segundos | Descanso, botón (etiqueta accesible) | |
 | `session.set.remove` | Quitar serie | Serie, botón (etiqueta accesible) | |
 | `session.set.undo` | Hecha | Serie marcada, botón para deshacer | |
 | `summary.notes` | Notas de la sesión | Resumen, campo | Solo lo ve quien entrena |
@@ -731,6 +731,12 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | Clave | Texto | Dónde aparece | Notas |
 |---|---|---|---|
 | `sync.first.locked` | Podrás cambiar esto cuando termine la primera sincronización de este dispositivo. | Cuenta, Mi gimnasio y ficha de ejercicio, bajo los controles desactivados | B1: aún no se bajan los ajustes del servidor; editar ahora los pisaría |
+| `routines.error.number` | Escribe un número entero entre {min} y {max}. | Editor de rutina, error bajo un campo numérico | A4: con «abc» o un valor fuera de rango; `{min}` y `{max}` son los límites del campo |
+| `routines.error.maxItems` | Una rutina puede tener hasta {n} ejercicios. | Editor de rutina, al tocar «Agregar ejercicio» con la rutina llena | M8 |
+| `exercise.alias.error.duplicate` | Ya tienes ese alias. | Ficha de ejercicio, bajo «Nuevo alias» | M8 |
+| `exercise.alias.error.limit` | Puedes tener hasta {n} alias por ejercicio. | Ficha de ejercicio, bajo «Nuevo alias» | M8 |
+| `common.copyFailed` | No se pudo copiar el enlace. Cópialo desde la barra de direcciones. | Guía de instalación, tras fallar «Copiar enlace» | M6: sin permiso de portapapeles |
+| `session.set.group` | {ejercicio}: serie {n} de {total} | Sesión, nombre accesible del grupo de cada serie | M3: no se ve; agrupa peso, repeticiones y «Serie hecha» con su ejercicio |
 
 ## Pendientes
 

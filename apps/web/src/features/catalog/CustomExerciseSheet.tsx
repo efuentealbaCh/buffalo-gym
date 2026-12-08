@@ -106,14 +106,14 @@ export function CustomExerciseSheet({ open, onOpenChange, currentCount, onCreate
             </option>
           ))}
         </SelectField>
-        <fieldset className="field">
+        <fieldset className="field" aria-describedby={errors.equipment ? 'ce-equipment-err' : undefined}>
           <legend className="lbl">{t('exercise.field.equipment')}</legend>
           {EQUIPMENT.map((e) => (
             <Checkbox key={e.code} checked={equipment.includes(e.code)} onChange={() => setEquipment((cur) => (cur.includes(e.code) ? cur.filter((c) => c !== e.code) : [...cur, e.code]))}>
               {e.label}
             </Checkbox>
           ))}
-          {errors.equipment ? <ErrorText>{errors.equipment}</ErrorText> : null}
+          {errors.equipment ? <ErrorText id="ce-equipment-err">{errors.equipment}</ErrorText> : null}
         </fieldset>
         <TextField label={t('exercise.field.alias')} hint={t('exercise.field.alias.hint')} value={alias} maxLength={40} onChange={(e) => setAlias(e.target.value)} />
         {errors.limit ? <ErrorText>{errors.limit}</ErrorText> : null}

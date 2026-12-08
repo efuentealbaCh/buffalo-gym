@@ -54,7 +54,7 @@ export function ExportSheet({ open, onOpenChange }: { open: boolean; onOpenChang
       {error ? <Notice tone="danger">{t('export.error')}</Notice> : null}
       {pending > 0 ? <Notice tone="warn">{t('export.pending', { n: pending })}</Notice> : null}
       {online ? null : <Notice tone="warn">{t('export.offline')}</Notice>}
-      {ready ? <p role="status" className="hint">{t('export.ready')}</p> : null}
+      <p role="status" className="hint">{ready ? t('export.ready') : null}</p>
       <div className="stack" style={{ marginTop: 'var(--s4)' }}>
         <Button busy={busy === 'json'} onClick={() => void generate('json')}>
           {t('export.json')}

@@ -35,9 +35,14 @@
 .item-fields .field { margin-top: var(--s2); }
 .item-actions { display: flex; gap: var(--s2); margin-top: var(--s3); flex-wrap: wrap; }
 .undo-bar { position: fixed; z-index: 55; left: var(--s4); right: var(--s4); bottom: calc(72px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); background: var(--text); color: var(--bg); border-radius: var(--r-m); padding: 6px 8px 6px 16px; box-shadow: var(--shadow-pop); font-weight: 600; }
+.undo-bar:empty { padding: 0; height: 0; overflow: hidden; box-shadow: none; }
+.hint[role='status']:empty { margin: 0; }
 .undo-bar .btn { color: var(--bg); width: auto; }
+/* La barra es del color del texto (clara en oscuro): el anillo azul de foco no se vería; usa el fondo de la app (M2). */
+.undo-bar :focus-visible { outline-color: var(--bg); }
 
-.session { padding-bottom: 140px; }
+/* La barra de descanso es fija: RestTimer publica su alto en --rest-h para reservar espacio (A1). */
+.session { padding-bottom: max(140px, calc(var(--rest-h, 0px) + 32px)); }
 .s-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
 .s-ex { background: var(--surface); border-radius: var(--r-xl); padding: 16px; margin-top: var(--s4); }
 .s-ex h2 { font: 700 24px/1.05 var(--display); text-transform: uppercase; }
@@ -58,6 +63,18 @@
 .rest-in { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
 .rest .time { font: 800 40px/1 var(--display); font-variant-numeric: tabular-nums; }
 .rest .row .btn { width: auto; }
+/* «Saltar descanso» (botón de texto) sobre --raised: el naranja primario queda en 4,49:1 en oscuro; el acento da 8,7:1 (M1). */
+.rest .btn.txt { color: var(--accent-text); text-decoration: underline; }
+/* Teléfono horizontal o ventana baja: una sola línea compacta para no comerse la pantalla (M7). */
+@media (max-height: 480px) {
+  .rest { padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); }
+  .rest-in { flex-wrap: nowrap; gap: var(--s2); }
+  .rest-in > div:first-child { display: flex; align-items: baseline; gap: var(--s2); }
+  .rest .time { font-size: 28px; }
+  .rest .row { flex-wrap: nowrap; gap: var(--s1); }
+  .rest .btn.s { padding: 0 10px; font-size: 15px; }
+  .rest .kicker { display: none; } /* la sección ya se llama «Descanso» (aria-label) */
+}
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-top: var(--s3); }
 .stat b { display: block; font: 800 34px/1 var(--display); font-variant-numeric: tabular-nums; }
 .stat span { color: var(--muted); font-size: 13px; }

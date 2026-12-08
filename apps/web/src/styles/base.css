@@ -21,6 +21,11 @@ a {
   color: var(--primary);
   font-weight: 700;
 }
+:root {
+  /* Barras fijas (estado arriba; pestañas y descanso abajo) no deben tapar el elemento enfocado (WCAG 2.4.11). */
+  scroll-padding-top: 88px;
+  scroll-padding-bottom: calc(var(--rest-h, 0px) + 96px);
+}
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;

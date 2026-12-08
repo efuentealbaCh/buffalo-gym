@@ -136,11 +136,9 @@ export function ConnectionPage({ connectionId }: { connectionId: string }) {
                 </small>
               </Checkbox>
             ))}
-            {changed ? (
-              <p className="hint" role="status">
-                {t('share.delay', { nombre: name })}
-              </p>
-            ) : null}
+            <p className="hint" role="status">
+              {changed ? t('share.delay', { nombre: name }) : null}
+            </p>
           </section>
 
           <section className="card compare-block" aria-labelledby="share-hidden">

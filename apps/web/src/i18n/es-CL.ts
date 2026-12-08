@@ -520,8 +520,8 @@ export const docsMessages = {
   'session.offline': "Sin conexión: tus series se guardan aquí y se envían después.",
   'session.record.tag': "Récord",
   'session.rest.done': "Descanso terminado",
-  'session.rest.minus': "Quitar 15 segundos",
-  'session.rest.plus': "Sumar 15 segundos",
+  'session.rest.minus': "−15 s: quitar 15 segundos",
+  'session.rest.plus': "+15 s: sumar 15 segundos",
   'session.set.remove': "Quitar serie",
   'session.set.undo': "Hecha",
   'summary.notes': "Notas de la sesión",
@@ -667,6 +667,12 @@ export const docsMessages = {
   'sharingLog.exercise_hidden': "Ocultaste {ejercicio} a {nombre}",
   'sharingLog.exercise_shown': "Volviste a mostrar {ejercicio} a {nombre}",
   'sync.first.locked': "Podrás cambiar esto cuando termine la primera sincronización de este dispositivo.",
+  'routines.error.number': "Escribe un número entero entre {min} y {max}.",
+  'routines.error.maxItems': "Una rutina puede tener hasta {n} ejercicios.",
+  'exercise.alias.error.duplicate': "Ya tienes ese alias.",
+  'exercise.alias.error.limit': "Puedes tener hasta {n} alias por ejercicio.",
+  'common.copyFailed': "No se pudo copiar el enlace. Cópialo desde la barra de direcciones.",
+  'session.set.group': "{ejercicio}: serie {n} de {total}",
 } as const;
 
 /** Vacío: los textos de 16b ya están en `docsMessages` y en docs/ux/textos/textos-es-CL.md. */
