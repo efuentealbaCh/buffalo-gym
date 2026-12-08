@@ -91,7 +91,7 @@ export function createAuthRouter(deps: AccountDeps, limiter: RateLimiter): Route
 
   router.post('/me/password', meAlways, async (req, res) => {
     const body = parseBody(changePasswordRequestSchema, req.body);
-    await changePassword(deps, currentSession(res), body);
+    await changePassword(deps, currentSession(res), body, clientIpOf(res));
     res.status(204).end();
   });
 
@@ -103,7 +103,7 @@ export function createAuthRouter(deps: AccountDeps, limiter: RateLimiter): Route
 
   router.delete('/me', me, async (req, res) => {
     const { password } = parseBody(deleteAccountRequestSchema, req.body);
-    await deleteOwnAccount(deps, currentSession(res), password);
+    await deleteOwnAccount(deps, currentSession(res), password, clientIpOf(res));
     clearSessionCookie(res, deps);
     res.status(204).end();
   });

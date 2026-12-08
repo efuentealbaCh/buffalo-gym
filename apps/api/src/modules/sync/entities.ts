@@ -88,6 +88,13 @@ async function assertUnderLimit(ctx: SyncContext, table: string, limit: 'customE
   if ((row?.n ?? 0) >= max) throw new SyncReject('LIMIT_EXCEEDED', { limit, max });
 }
 
+/** Tope de volumen (S-03): cuenta lo vigente del padre y rechaza el hijo nuevo que lo pasaria. */
+async function assertUnderVolume(ctx: SyncContext, count: Promise<{ n: number }[]>, limit: 'workouts' | 'exercisesPerWorkout' | 'setsPerExercise'): Promise<void> {
+  const max = ctx.volume[limit];
+  const [row] = await count;
+  if ((row?.n ?? 0) >= max) throw new SyncReject('LIMIT_EXCEEDED', { limit, max });
+}
+
 /** I-8: un ejercicio del catalogo existente (publicado o retirado) o uno propio de la misma persona. */
 async function assertExercisesExist(ctx: SyncContext, refs: { exerciseId: string; exerciseSource: 'catalog' | 'custom' }[]): Promise<void> {
   const idsOf = (source: 'catalog' | 'custom') => [...new Set(refs.filter((r) => r.exerciseSource === source).map((r) => r.exerciseId))];
@@ -196,6 +203,12 @@ function applyWorkout(ctx: SyncContext, m: UpsertMutation): Promise<ApplyOutcome
   const d = m.data as unknown as WorkoutData;
   const { tx, userId } = ctx;
   return upsertFlow(ctx, m, {
+    check: async (existing) => {
+      if (!existing) {
+        await assertUnderVolume(ctx, tx<{ n: number }[]>`SELECT count(*)::int AS n FROM workouts WHERE user_id = ${userId} AND deleted_at IS NULL`, 'workouts');
+      }
+      return undefined;
+    },
     write: async (at) =>
       (
         await tx`
@@ -234,6 +247,13 @@ function applyWorkoutExercise(ctx: SyncContext, m: UpsertMutation): Promise<Appl
       if (existing) await assertSameParent(ctx, 'workout_exercises', 'workout_id', d.id, d.workoutId);
       if ((await checkParent(ctx, 'workouts', d.workoutId)) === 'stale') return 'stale';
       await assertExercisesExist(ctx, [d]);
+      if (!existing) {
+        await assertUnderVolume(
+          ctx,
+          tx<{ n: number }[]>`SELECT count(*)::int AS n FROM workout_exercises WHERE user_id = ${userId} AND workout_id = ${d.workoutId} AND deleted_at IS NULL`,
+          'exercisesPerWorkout',
+        );
+      }
       return undefined;
     },
     write: async (at) =>
@@ -259,7 +279,15 @@ function applyWorkoutSet(ctx: SyncContext, m: UpsertMutation): Promise<ApplyOutc
   return upsertFlow(ctx, m, {
     check: async (existing) => {
       if (existing) await assertSameParent(ctx, 'workout_sets', 'workout_exercise_id', d.id, d.workoutExerciseId);
-      return checkParent(ctx, 'workout_exercises', d.workoutExerciseId);
+      if ((await checkParent(ctx, 'workout_exercises', d.workoutExerciseId)) === 'stale') return 'stale';
+      if (!existing) {
+        await assertUnderVolume(
+          ctx,
+          tx<{ n: number }[]>`SELECT count(*)::int AS n FROM workout_sets WHERE user_id = ${userId} AND workout_exercise_id = ${d.workoutExerciseId} AND deleted_at IS NULL`,
+          'setsPerExercise',
+        );
+      }
+      return undefined;
     },
     // El peso viaja como {amount, unit}; el kg canonico lo calcula la base (columna generada, ADR 0010).
     write: async (at) =>
