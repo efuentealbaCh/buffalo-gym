@@ -58,7 +58,7 @@ services:
         value: "5"
       - key: LIMIT_DEVICES
         value: "10"
-      # Limites de la rama fix/api-audit: la API sin esa rama los ignora (valores por omision del codigo).
+      # Topes de volumen por persona (S-03).
       - key: LIMIT_WORKOUTS
         value: "20000"
       - key: LIMIT_EXERCISES_PER_WORKOUT
@@ -73,3 +73,6 @@ services:
         value: "300"
       - key: RATE_LIMIT_AUTH_IP_PER_MIN
         value: "20"
+      # Solicitudes de conexion por usuario y minuto (S-15).
+      - key: RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN
+        value: "10"

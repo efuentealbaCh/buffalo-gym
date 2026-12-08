@@ -774,7 +774,7 @@ Comportamiento implementado en `apps/api/src/modules/sharing` (15e):
 - **Orden de candados:** la regla única (terminar o traspasar cuentas con candado advisory, luego `users` por id, luego `connections` y `share_*`) está en el comentario central de `apps/api/src/admin/connections.ts`.
 - **`GET /me/sharing-log`:** `share_events` propios, del más antiguo al más reciente. `counterpart` es `null` si esa persona borró su cuenta. Aceptar registra `connection_accepted` en ambas personas; rechazar, `connection_declined`; cancelar, `connection_cancelled`; revocar, `connection_revoked` (quien revoca) y `connection_ended` (la otra).
 - **`GET /compare/.../consistency`:** cuenta sesiones con `status = 'finished'` y sin borrar, por `started_at`, en las últimas 4 semanas de lunes a domingo (America/Santiago). Una sesión sin terminar no cuenta.
-- **Límites:** `/connections`, `/compare` y `/me/sharing-log` cuentan en el límite por usuario existente (`RATE_LIMIT_USER_PER_MIN`, 429 `RATE_LIMITED`). El tope de conexiones por usuario es implícito: un par solo admite una conexión, y el máximo de cuentas acota los pares posibles.
+- **Límites:** `/connections`, `/compare` y `/me/sharing-log` cuentan en el límite por usuario existente (`RATE_LIMIT_USER_PER_MIN`, 429 `RATE_LIMITED`). El tope de conexiones por usuario es implícito: un par solo admite una conexión, y el máximo de cuentas acota los pares posibles. `POST /connections` tiene además su propio tope por usuario y minuto, `RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN` (10 por defecto; S-15, frena el sondeo de nombres de usuario).
 
 ## Seguridad
 
@@ -793,8 +793,11 @@ Comportamiento implementado en `apps/api/src/modules/sharing` (15e):
   - La IP del cliente se toma solo de `X-Client-IP`, que pone el Worker.
   - La conexión a Neon es directa y con TLS.
 - **Cabeceras** (`public/_headers`):
-  - CSP: `default-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'`.
+  - CSP: `default-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'`.
   - `Referrer-Policy: no-referrer` y `X-Content-Type-Options: nosniff`.
+  - `Permissions-Policy` desactiva accelerómetro, cámara, geolocalización, giroscopio, magnetómetro, micrófono, pagos, serie y USB.
+  - `Cross-Origin-Opener-Policy: same-origin`.
+- **Sesión entre pestañas:** la pestaña que entra, sale o cambia de cuenta avisa por `BroadcastChannel` (`bg-session`). Las demás pestañas cierran su base local de esa cuenta (IndexedDB) sin reabrirla. Si la base se borra en otra pestaña, la sesión se resincroniza.
 - **Escritorio (Should):** `contextIsolation`, `sandbox`, sin `nodeIntegration`, sin preload ni IPC, navegación limitada al origen, permisos denegados y fuses (ADR 0008).
 - **Repositorio público:** reglas de higiene, escaneo de secretos y datos ficticios en las pruebas (ADR 0012).
 - **Privacidad:** sin analítica ni rastreadores (NF-12). Las fuentes se sirven desde la app.
@@ -812,7 +815,7 @@ Comportamiento implementado en `apps/api/src/modules/sharing` (15e):
 
 | Dónde | Variables |
 |---|---|
-| API | `DATABASE_URL`, `PORT`, `PUBLIC_ORIGIN`, `SETUP_CODE`, `PROXY_SECRET` (solo producción), `DEFAULT_MAX_ACCOUNTS=10`, `INVITATION_TTL_DAYS=7`, `SESSION_TTL_DAYS=180`, `LIMIT_CUSTOM_EXERCISES=200`, `LIMIT_ROUTINES=100`, `LIMIT_NOTE_CHARS=1000`, `LIMIT_PENDING_INVITATIONS=5`, `LIMIT_DEVICES=10`, `RATE_LIMIT_USER_PER_MIN=60`, `RATE_LIMIT_IP_PER_MIN=300`, `RATE_LIMIT_AUTH_IP_PER_MIN=20`, `LOG_LEVEL`, `NODE_ENV` |
+| API | `DATABASE_URL`, `PORT`, `PUBLIC_ORIGIN`, `SETUP_CODE`, `PROXY_SECRET` (solo producción), `DEFAULT_MAX_ACCOUNTS=10`, `INVITATION_TTL_DAYS=7`, `SESSION_TTL_DAYS=180`, `LIMIT_CUSTOM_EXERCISES=200`, `LIMIT_ROUTINES=100`, `LIMIT_NOTE_CHARS=1000`, `LIMIT_PENDING_INVITATIONS=5`, `LIMIT_DEVICES=10`, `LIMIT_WORKOUTS=20000`, `LIMIT_EXERCISES_PER_WORKOUT=100`, `LIMIT_SETS_PER_EXERCISE=100`, `LIMIT_SHARE_EVENTS=5000` (topes de volumen por persona, S-03), `RATE_LIMIT_USER_PER_MIN=60`, `RATE_LIMIT_IP_PER_MIN=300`, `RATE_LIMIT_AUTH_IP_PER_MIN=20`, `RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN=10` (S-15), `LOG_LEVEL`, `NODE_ENV` |
 | Worker | `API_ORIGIN` y el secreto `PROXY_SECRET` (en local, en `.dev.vars`, ignorado) |
 | Escritorio (al construir) | `BG_DESKTOP_START_URL` |
 
@@ -821,7 +824,7 @@ Comportamiento implementado en `apps/api/src/modules/sharing` (15e):
 **Respaldo (NF-11):**
 
 - `pnpm db:backup` corre `pg_dump -Fc` desde la imagen de Postgres 18 y deja el archivo en `backups/`, que está ignorado.
-- `pnpm db:restore <archivo>` corre `pg_restore --clean --no-owner`.
+- `pnpm db:restore <archivo>` corre `pg_restore --clean --if-exists --single-transaction --no-owner --no-acl`.
 - **Tras restaurar, el contador de ningún usuario debe retroceder** (hallazgo 6 de la revisión de 15b; desde `0003` el contador es por usuario, ADR 0013). El respaldo trae el `last_seq` que tenía cada usuario al respaldar, que puede ser menor que los cursores que ya tienen sus dispositivos. Si nuevas escrituras lo hacen pasar de nuevo por esos valores, un dispositivo con un cursor alto se salta esos cambios para siempre. `restore.sh` lo hace así (detalle en el ADR 0013):
   0. Detener la API mientras dura todo el procedimiento: estos pasos escriben sin el candado por usuario.
   1. Antes de restaurar, anotar `user_id, last_seq` de `user_sync_state` (si el destino es anterior a `0003`, `max(seq)` por usuario en las 7 tablas).

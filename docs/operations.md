@@ -31,7 +31,7 @@ Los secretos nunca van al repositorio ni a `.env.example` (solo marcadores).
 | `DATABASE_URL` (Neon, conexión **directa**, `?sslmode=verify-full`; ver «TLS hacia la base») | Render (pedida al crear el Blueprint) | Sí |
 | `SETUP_CODE` (≥ 16 caracteres), `PROXY_SECRET` (≥ 32 caracteres) | Render (pedidas al crear el Blueprint). `PROXY_SECRET` también en el Worker con `wrangler secret put` y con **el mismo valor**. La API los exige así en producción; `openssl rand -hex 32` da 64 | Sí |
 | `PUBLIC_ORIGIN` (`https://<app>.<subdominio>.workers.dev`; en producción debe ser **https**) | Render | No |
-| `NODE_ENV`, `NODE_VERSION`, `LOG_LEVEL`, `LIMIT_*` (incluidos `LIMIT_WORKOUTS`, `LIMIT_EXERCISES_PER_WORKOUT`, `LIMIT_SETS_PER_EXERCISE` y `LIMIT_SHARE_EVENTS`, que solo tienen efecto con la rama `fix/api-audit` integrada), `RATE_LIMIT_*`, `DEFAULT_MAX_ACCOUNTS`, `INVITATION_TTL_DAYS`, `SESSION_TTL_DAYS` | `render.yaml` | No |
+| `NODE_ENV`, `NODE_VERSION`, `LOG_LEVEL`, `LIMIT_*` (incluidos `LIMIT_WORKOUTS`, `LIMIT_EXERCISES_PER_WORKOUT`, `LIMIT_SETS_PER_EXERCISE` y `LIMIT_SHARE_EVENTS`, topes de volumen de S-03), `RATE_LIMIT_*` (incluida `RATE_LIMIT_CONNECTION_REQUESTS_PER_MIN`, 10 por defecto, S-15), `DEFAULT_MAX_ACCOUNTS`, `INVITATION_TTL_DAYS`, `SESSION_TTL_DAYS` | `render.yaml` | No |
 | `API_ORIGIN` | `apps/web/wrangler.jsonc` (`vars`) | No |
 
 ### Comprobaciones previas (locales, sin credenciales)
