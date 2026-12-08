@@ -18,6 +18,9 @@ import type { Queryable } from '../auth/queryable.ts';
  *    es seguro porque, fuera de las del punto 1, quien tiene una fila de `users` en un modo que choca
  *    con `FOR KEY SHARE` (`FOR UPDATE`: restablecer clave, reactivar, dispositivos, invitaciones) bloquea
  *    una sola cuenta y no espera nada mas de `users`, `connections` ni `share_*`.
+ *    `POST /sync/push` toma, tras su advisory por usuario, la propia fila `FOR KEY SHARE` antes de tocar
+ *    ninguna otra: terminar la cuenta espera a que el push confirme (y un push posterior ve que ya no
+ *    existe). Pedida recien por la FK, con filas de sincronizacion ya bloqueadas, daba deadlock.
  * 3. Recien entonces `connections` (leer de nuevo tras el candado; `FOR NO KEY UPDATE`, `UPDATE` o
  *    `DELETE`) y al final `share_grants`, `share_hidden_exercises` y `share_events`, cuyas FK piden
  *    candados que la transaccion ya tiene por los pasos 2 y 3: no agregan esperas nuevas.
