@@ -26,6 +26,7 @@ import {
 } from '@app/shared';
 import type { z } from 'zod';
 import { MOCK_CATALOG } from './catalog-fixture.ts';
+import { type MockSharing, emptySharing, sharingRoutes } from './sharing.ts';
 
 export const MOCK_SETUP_CODE = 'dev-setup-code';
 const STORAGE_KEY = 'bg.mock.db';
@@ -95,6 +96,7 @@ interface MockState {
   maxAccounts: number;
   session: { userId: string; deviceId: string } | null;
   failures: Record<string, number>;
+  sharing: MockSharing;
 }
 
 export interface MockOptions {
@@ -116,7 +118,7 @@ class Reply extends Error {
   }
 }
 
-const newState = (): MockState => ({ seq: 0, rows: [], applied: [], devices: [], users: [], invitations: [], maxAccounts: 10, session: null, failures: {} });
+const newState = (): MockState => ({ seq: 0, rows: [], applied: [], devices: [], users: [], invitations: [], maxAccounts: 10, session: null, failures: {}, sharing: emptySharing() });
 
 function randomCode(): string {
   const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -335,15 +337,13 @@ export function createMockApi(options: MockOptions = {}) {
       if (me.password !== body.password) throw new Reply('INVALID_CREDENTIALS');
       if (me.role === 'owner' && state.users.some((u) => u.id !== me.id)) throw new Reply('OWNER_TRANSFER_REQUIRED');
       state.users = state.users.filter((u) => u.id !== me.id);
+      state.sharing.connections = state.sharing.connections.filter((c) => c.a !== me.id && c.b !== me.id);
       state.rows = state.rows.filter((r) => r.userId !== me.id);
       state.devices = state.devices.filter((d) => d.userId !== me.id);
       state.session = null;
       return noContent();
     }],
-    ['GET', /^\/me\/sharing-log$/, () => {
-      currentUser();
-      return ok([]);
-    }],
+    ...sharingRoutes({ state: () => state, currentUser: () => currentUser(), parse, fail: (code) => new Reply(code), now }),
     ['GET', /^\/devices$/, () => {
       const me = currentUser();
       return ok(state.devices.filter((d) => d.userId === me.id).map((d) => publicDevice(d)));

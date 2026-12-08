@@ -8,6 +8,12 @@ import {
   adminSettingsResponseSchema,
   adminUserListResponseSchema,
   authSessionResponseSchema,
+  type PutSharingRequest,
+  compareConsistencyResponseSchema,
+  compareExerciseResponseSchema,
+  connectionListResponseSchema,
+  connectionResponseSchema,
+  putSharingResponseSchema,
   catalogResponseSchema,
   authStatusResponseSchema,
   deleteAccountRequestSchema,
@@ -139,6 +145,21 @@ export function createApiClient(options: ApiClientOptions = {}) {
         if (query.pending !== undefined) params.set('pending', String(query.pending));
         return request('GET', `/sync/pull?${params}`, pullResponseSchema, undefined, { signal });
       },
+    },
+    connections: {
+      list: () => request('GET', '/connections', connectionListResponseSchema),
+      create: (username: string) => request('POST', '/connections', connectionResponseSchema, { username }),
+      accept: (id: string) => request('POST', `/connections/${validId(id)}/accept`, connectionResponseSchema),
+      /** Rechazar, cancelar o revocar. */
+      remove: (id: string) => request('DELETE', `/connections/${validId(id)}`, null),
+      putSharing: (id: string, req: PutSharingRequest) => request('PUT', `/connections/${validId(id)}/sharing`, putSharingResponseSchema, req),
+      ackNotices: (ids: number[]) => request('POST', '/connections/notices/ack', null, { ids }),
+    },
+    /** Datos de otra persona: solo en línea y nunca se guardan en el dispositivo (ADR 0009). */
+    compare: {
+      exercise: (connectionId: string, exerciseId: string) =>
+        request('GET', `/compare/${validId(connectionId)}/exercises/${validId(exerciseId)}`, compareExerciseResponseSchema),
+      consistency: (connectionId: string) => request('GET', `/compare/${validId(connectionId)}/consistency`, compareConsistencyResponseSchema),
     },
     devices: {
       list: () => request('GET', '/devices', deviceListResponseSchema),
