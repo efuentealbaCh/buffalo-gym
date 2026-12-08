@@ -21,7 +21,9 @@ export const usernameSchema = z
   .max(30)
   .regex(/^[A-Za-z0-9._-]+$/) // sin /iu: el plegado de mayúsculas aceptaba ſ y K (signo Kelvin)
   .transform((value) => value.toLowerCase());
-export const displayNameSchema = z.string().min(1).max(40);
+/** Texto libre que llega a la base: Postgres no admite el byte nulo (daría 500 en vez de 400). */
+export const textSchema = z.string().refine((value) => !value.includes('\u0000'), { message: 'Carácter no permitido' });
+export const displayNameSchema = textSchema.min(1).max(40);
 /** Contraseña nueva: 10 a 128 caracteres. */
 export const passwordSchema = z.string().min(10).max(128);
 /** Contraseña que se verifica contra la guardada: sin largo mínimo, para no revelar reglas. */

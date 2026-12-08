@@ -70,7 +70,7 @@ export async function readPasswordInteractive(): Promise<string> {
             process.stderr.write('\n');
             process.exit(130);
           }
-          if (ch === '\u007f') value = value.slice(0, -1);
+          if (ch === '\u007f') value = Array.from(value).slice(0, -1).join(''); // por punto de codigo: no parte un emoji
           else value += ch;
         }
       };

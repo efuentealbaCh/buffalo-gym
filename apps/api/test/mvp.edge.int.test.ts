@@ -131,23 +131,24 @@ describe('entradas hostiles: se rechazan sin 500 y sin arrastrar el resto', () =
     expect((await pullAll(owner))[0]?.data.name).toBe('Remo 🦬 búfalo ñ');
   });
 
-  // BUG: el texto con byte nulo pasa zod y revienta en Postgres (22021) como 500; fuera del sync nadie lo traduce.
-  // Quitar `.fails` cuando los esquemas de nombre (`packages/shared/src/schemas`) lo rechacen.
-  it.fails('PATCH /me con byte nulo en el nombre no es un 500', async () => {
+  it('PATCH /me con byte nulo en el nombre responde 400', async () => {
     const res = await owner.patch('/me', { displayName: 'a\u0000b' });
-    expect(res.status).toBeLessThan(500);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_FAILED');
   });
 
-  it.fails('PATCH /devices/:id con byte nulo en el nombre no es un 500', async () => {
+  it('PATCH /devices/:id con byte nulo en el nombre responde 400', async () => {
     const [device] = (await owner.get('/devices')).body as { id: string }[];
     const res = await owner.patch(`/devices/${device!.id}`, { name: 'a\u0000b' });
-    expect(res.status).toBeLessThan(500);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_FAILED');
   });
 
-  it.fails('registrarse con byte nulo en el nombre visible no es un 500', async () => {
+  it('registrarse con byte nulo en el nombre visible responde 400', async () => {
     const { code } = (await owner.post('/invitations')).body as { code: string };
     const res = await new Client(app).register(code, { displayName: 'a\u0000b' });
-    expect(res.status).toBeLessThan(500);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_FAILED');
   });
 
   it('ingresar con byte nulo en el usuario no es un 500', async () => {
