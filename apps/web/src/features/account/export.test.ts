@@ -36,12 +36,12 @@ describe('exportar mis datos (CA-36, ADR 0010)', () => {
 
   it('incluye rutinas, ajustes y los cambios pendientes y rechazados que siguen en el teléfono', async () => {
     await db.outbox.add({ mutationId: uid(900), entity: 'routine', op: 'upsert', id: uid(5), clientUpdatedAt: NOW.toISOString(), data: {} });
-    await db.rejected.put({ mutationId: uid(901), entity: 'routine', id: uid(6), code: 'LIMIT_EXCEEDED', at: NOW.toISOString() });
+    await db.rejected.put({ mutationId: uid(901), entity: 'routine', id: uid(6), code: 'LIMIT_EXCEEDED', data: { id: uid(6), name: 'Rutina rechazada' }, at: NOW.toISOString() });
     const data = JSON.parse((await buildExport({ db, user: person, now: NOW, remote: { sharingLog: [], devices: [] } })).json);
     expect(data.routines[0].name).toBe('Pecho, "pesado"');
     expect(data.settings.weightUnit).toBe('lb');
     expect(data.pendingChanges).toBe(1);
-    expect(data.rejectedChanges).toMatchObject([{ code: 'LIMIT_EXCEEDED' }]);
+    expect(data.rejectedChanges).toMatchObject([{ code: 'LIMIT_EXCEEDED', data: { name: 'Rutina rechazada' } }]);
   });
 
   it('con conexión suma el registro de compartidos y los dispositivos; sin ella lo dice en el archivo', async () => {

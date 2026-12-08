@@ -666,6 +666,7 @@ export const docsMessages = {
   'sharingLog.grant_removed': "Dejaste de compartir {categoria} con {nombre}",
   'sharingLog.exercise_hidden': "Ocultaste {ejercicio} a {nombre}",
   'sharingLog.exercise_shown': "Volviste a mostrar {ejercicio} a {nombre}",
+  'sync.first.locked': "Podrás cambiar esto cuando termine la primera sincronización de este dispositivo.",
 } as const;
 
 /** Vacío: los textos de 16b ya están en `docsMessages` y en docs/ux/textos/textos-es-CL.md. */

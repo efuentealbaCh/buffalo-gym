@@ -16,7 +16,7 @@ import { LogoutSheet } from './LogoutSheet.tsx';
 /** Cuenta y ajustes: apariencia, unidad, «Mi gimnasio», instalación, dispositivos, mis datos, sesión y borrar la cuenta. */
 export function AccountPage() {
   const { user } = useSession();
-  const { update } = useSettings();
+  const { update, locked } = useSettings();
   const online = useOnline();
   const [exporting, setExporting] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -47,7 +47,7 @@ export function AccountPage() {
       </section>
 
       <section className="card" style={{ marginTop: 'var(--s4)' }}>
-        <ThemeSelector onSelect={(theme) => void update({ theme })} />
+        <ThemeSelector disabled={locked} onSelect={(theme) => void update({ theme })} />
       </section>
 
       <section className="card" style={{ marginTop: 'var(--s4)' }}>

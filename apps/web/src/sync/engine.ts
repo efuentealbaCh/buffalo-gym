@@ -7,8 +7,8 @@
  * - Se adopta siempre el cursor que devuelve el servidor, aunque sea menor (cursor mayor que la secuencia → 0).
  * - `pending` se recorta a `MAX_PENDING_COUNT`.
  * - Lo rechazado nunca se pierde: pasa a `rejected` con su código.
- * - Tras un `stale` (o un `duplicate`, que puede repetir un `stale` cuya respuesta se perdió) el cursor vuelve
- *   a 0: la versión que manda el servidor puede estar ya detrás del cursor y el pull no la repetiría.
+ * - Tras un `stale` (o un `duplicate`, que puede repetir un `stale` cuya respuesta se perdió) de un upsert el cursor
+ *   vuelve a 0 (el de un delete no: no hay versión que recuperar y descartar una sesión mandaría decenas): la versión que manda el servidor puede estar ya detrás del cursor y el pull no la repetiría.
  */
 import {
   MAX_PENDING_COUNT,
@@ -20,7 +20,7 @@ import {
   type PushResponse,
 } from '@app/shared';
 import { SYNC_CONFIG } from './config.ts';
-import type { OutboxRow, UserDb } from '../local-db/user-db.ts';
+import type { OutboxRow, RejectedRow, UserDb } from '../local-db/user-db.ts';
 import { ackOutbox, countPending, listOutbox } from '../local-db/outbox.ts';
 
 /** Lo que el motor necesita de la API (el cliente tipado lo cumple). */
@@ -101,12 +101,13 @@ async function pushAll(deps: CycleDeps): Promise<{ pushed: number; rejected: num
     const sent = new Map(batch.map((row) => [row.mutationId, row]));
     const confirmed: string[] = [];
     let repull = false;
-    const rejectedRows: { mutationId: string; entity: OutboxRow['entity']; id: string; code: string; details?: Record<string, unknown>; at: string }[] = [];
+    const rejectedRows: RejectedRow[] = [];
     for (const result of response.results) {
       const row = sent.get(result.mutationId);
       if (!row) continue;
       confirmed.push(result.mutationId);
-      if (result.status === 'stale' || result.status === 'duplicate') repull = true;
+      // Un delete «stale» o «duplicate» no justifica volver a bajar todo (descartar una sesión manda decenas).
+      if ((result.status === 'stale' || result.status === 'duplicate') && row.op === 'upsert') repull = true;
       if (result.status === 'rejected') {
         rejectedRows.push({
           mutationId: row.mutationId,
@@ -114,6 +115,7 @@ async function pushAll(deps: CycleDeps): Promise<{ pushed: number; rejected: num
           id: row.id,
           code: result.code ?? 'VALIDATION_FAILED',
           ...(result.details ? { details: result.details } : {}),
+          ...(row.op === 'upsert' && row.data ? { data: row.data } : {}),
           at: now().toISOString(),
         });
       }
@@ -188,17 +190,20 @@ async function pullAll(deps: CycleDeps): Promise<number> {
   const { api, db, signal } = deps;
   let pulled = 0;
   let { cursor } = await readSyncState(db);
+  let catalogVersion = 0;
   for (let page = 0; page < SYNC_CONFIG.maxPages; page++) {
     const pending = pendingForServer(await countPending(db));
     const response = await api.sync.pull({ cursor, pending }, signal);
     // Siempre el cursor del servidor: puede ser menor si el que enviamos superaba su secuencia.
     await applyPage(db, response.changes, response.cursor);
     pulled += response.changes.length;
-    if (response.catalogVersion > 0) await deps.onCatalogVersion?.(response.catalogVersion);
+    catalogVersion = Math.max(catalogVersion, response.catalogVersion);
     const advanced = response.cursor !== cursor;
     cursor = response.cursor;
     if (!response.hasMore || !advanced) break;
   }
+  // Una vez por ciclo: con varias páginas, cada aviso lanzaba otra descarga del catálogo completo.
+  if (catalogVersion > 0) await deps.onCatalogVersion?.(catalogVersion);
   return pulled;
 }
 

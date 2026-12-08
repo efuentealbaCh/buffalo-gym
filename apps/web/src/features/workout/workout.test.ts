@@ -96,6 +96,13 @@ describe('startWorkout (CA-18, CA-21, CA-22)', () => {
     ]);
   });
 
+  it('dos inicios a la vez (doble toque) crean una sola sesión activa (M2)', async () => {
+    const [a, b] = await Promise.all([startWorkout(db, deps, { routine, resolve }), startWorkout(db, deps, { routine, resolve })]);
+    expect(a).toBe(b);
+    expect(await db.workouts.where('status').equals('active').count()).toBe(1);
+    expect(await db.workoutExercises.count()).toBe(routine.items.length);
+  });
+
   it('el entreno libre empieza sin ejercicios', async () => {
     const id = await startWorkout(db, deps, { routine: null, resolve });
     const detail = await loadWorkout(db, id);

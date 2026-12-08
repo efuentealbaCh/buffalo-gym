@@ -51,7 +51,7 @@ function upsertId(op: Extract<WriteOp, { op: 'upsert' }>): string {
 export function withWriteTx<T>(db: UserDb, work: () => Promise<T>): Promise<T> {
   return db.transaction(
     'rw',
-    [db.customExercises, db.exercisePrefs, db.userSettings, db.routines, db.workouts, db.workoutExercises, db.workoutSets, db.outbox],
+    [db.customExercises, db.exercisePrefs, db.userSettings, db.routines, db.workouts, db.workoutExercises, db.workoutSets, db.outbox, db.syncState],
     work,
   );
 }

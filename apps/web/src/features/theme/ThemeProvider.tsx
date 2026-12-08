@@ -12,6 +12,8 @@ import {
 interface ThemeContextValue {
   pref: ThemePref;
   setPref: (pref: ThemePref) => void;
+  /** Vuelve al tema por defecto y borra la preferencia guardada en el dispositivo (al cerrar sesión). */
+  resetPref: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -37,8 +39,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setPrefState(next);
   }, []);
 
-  const value = useMemo(() => ({ pref, setPref }), [pref, setPref]);
+  const resetPref = useCallback(() => {
+    try {
+      localStorage.removeItem(THEME_STORAGE_KEY);
+    } catch {
+      // Sin almacenamiento no hay nada que borrar.
+    }
+    setPrefState('dark');
+  }, []);
+
+  const value = useMemo(() => ({ pref, setPref, resetPref }), [pref, setPref, resetPref]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+/** Para quien puede montarse sin `ThemeProvider` (pruebas de la sesión). */
+export function useOptionalTheme(): ThemeContextValue | null {
+  return useContext(ThemeContext);
 }
 
 export function useTheme(): ThemeContextValue {
@@ -50,7 +66,7 @@ export function useTheme(): ThemeContextValue {
 const LABELS = { dark: 'account.theme.dark', light: 'account.theme.light', system: 'account.theme.system' } as const;
 
 /** Selector de tres opciones: radios nativos (flechas y Tab gratis) con aspecto de segmentado. */
-export function ThemeSelector({ onSelect }: { onSelect?: (pref: ThemePref) => void } = {}) {
+export function ThemeSelector({ onSelect, disabled = false }: { onSelect?: (pref: ThemePref) => void; disabled?: boolean } = {}) {
   const { pref, setPref } = useTheme();
   return (
     <fieldset className="seg-group">
@@ -63,6 +79,7 @@ export function ThemeSelector({ onSelect }: { onSelect?: (pref: ThemePref) => vo
               name="theme"
               value={value}
               checked={pref === value}
+              disabled={disabled}
               onChange={() => {
                 setPref(value);
                 onSelect?.(value);

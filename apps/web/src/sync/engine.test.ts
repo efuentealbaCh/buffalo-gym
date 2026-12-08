@@ -17,8 +17,9 @@ let db: UserDb;
 let deps: WriteDeps;
 let n: number;
 
-beforeEach(() => {
+beforeEach(async () => {
   db = new UserDb(`e-${Math.random()}`);
+  await db.syncState.put({ key: 'lastSuccessAt', value: '2026-12-07T11:00:00.000Z' });
   n = 1;
   deps = { now: () => NOW, uuid: () => uid(9000 + n++) };
 });
@@ -86,7 +87,7 @@ describe('push', () => {
     const result = await run(server);
     expect(await listOutbox(db)).toEqual([]);
     expect(await db.rejected.toArray()).toEqual([
-      { mutationId: mutation!.mutationId, entity: 'exercisePref', id: EX.id, code: 'LIMIT_EXCEEDED', details: { limit: 'customExercises', max: 200 }, at: NOW.toISOString() },
+      { mutationId: mutation!.mutationId, entity: 'exercisePref', id: EX.id, code: 'LIMIT_EXCEEDED', details: { limit: 'customExercises', max: 200 }, data: mutation!.data, at: NOW.toISOString() },
     ]);
     expect(result.rejected).toBe(1);
   });
@@ -273,10 +274,38 @@ describe('pull', () => {
     expect((await readSyncState(db)).lastSuccessAt).toBe(NOW.toISOString());
   });
 
+  it('con varias páginas avisa la versión de catálogo una sola vez por ciclo (B6)', async () => {
+    const seen: number[] = [];
+    const server = fakeServer({ pull: ({ cursor }) => ({ changes: [], cursor: cursor + 1, hasMore: cursor < 2, catalogVersion: 4 }) });
+    await runSyncCycle({ api: server.api, db, now: () => NOW, onCatalogVersion: (v) => void seen.push(v) });
+    expect(server.pulls).toHaveLength(3);
+    expect(seen).toEqual([4]);
+  });
+
   it('un fallo a mitad no mueve el cursor ni marca éxito', async () => {
+    await db.syncState.clear(); // dispositivo sin ningún ciclo previo
     const server = fakeServer({ pull: () => Promise.reject(new ApiError('INTERNAL', 500)) });
     await expect(run(server)).rejects.toMatchObject({ code: 'INTERNAL' });
     expect(await readSyncState(db)).toEqual({ cursor: 0, lastSuccessAt: null });
+  });
+});
+
+describe('rechazos', () => {
+  it('guarda los datos de la mutación rechazada para poder exportarlos (B3)', async () => {
+    await savePref(db, deps, EX, { note: 'nota que el servidor rechaza' });
+    const server = fakeServer({
+      push: (req) => ({ results: req.mutations.map((m) => ({ mutationId: m.mutationId, status: 'rejected' as const, code: 'VALIDATION_FAILED' })) }),
+    });
+    await run(server);
+    const [row] = await db.rejected.toArray();
+    expect(row?.data).toMatchObject({ exerciseId: EX.id, note: 'nota que el servidor rechaza' });
+  });
+
+  it('un delete rechazado no tiene datos', async () => {
+    await db.outbox.add({ mutationId: uid(1), entity: 'routine', op: 'delete', id: uid(2), clientUpdatedAt: NOW.toISOString() });
+    const server = fakeServer({ push: (req) => ({ results: req.mutations.map((m) => ({ mutationId: m.mutationId, status: 'rejected' as const, code: 'NOT_FOUND' })) }) });
+    await run(server);
+    expect((await db.rejected.toArray())[0]).not.toHaveProperty('data');
   });
 });
 
@@ -306,6 +335,18 @@ describe('convergencia cuando el servidor responde «stale» (CA-30, CA-72)', ()
     const server = fakeServer({ push: (req) => ({ results: req.mutations.map((m) => ({ mutationId: m.mutationId, status: 'duplicate' as const })) }) });
     await run(server);
     expect(server.pulls[0]!.cursor).toBe(0);
+  });
+
+  it('un «stale» o «duplicate» de un delete no reinicia el cursor (descartar una sesión no baja todo de nuevo)', async () => {
+    await db.syncState.put({ key: 'cursor', value: 5 });
+    await db.outbox.add({ mutationId: uid(1), entity: 'workoutSet', op: 'delete', id: uid(2), clientUpdatedAt: NOW.toISOString() });
+    await db.outbox.add({ mutationId: uid(3), entity: 'workoutSet', op: 'delete', id: uid(4), clientUpdatedAt: NOW.toISOString() });
+    const server = fakeServer({
+      push: (req) => ({ results: req.mutations.map((m, i) => ({ mutationId: m.mutationId, status: i === 0 ? ('stale' as const) : ('duplicate' as const) })) }),
+    });
+    await run(server);
+    expect(server.pulls[0]!.cursor).toBe(5);
+    expect(await listOutbox(db)).toEqual([]);
   });
 
   it('con todo aplicado no se vuelve a bajar nada: se conserva el cursor', async () => {

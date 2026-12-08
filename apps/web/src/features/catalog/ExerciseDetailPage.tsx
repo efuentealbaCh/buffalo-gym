@@ -18,7 +18,7 @@ import { MAX_ROUTINE_ITEMS, defaultItem } from '../routines/routines.ts';
 import { formatSet } from '../workout/format.ts';
 import { exerciseHistory } from '../workout/history.ts';
 import { useUserData } from '../user-data/UserData.tsx';
-import { savePref } from '../user-data/settings.ts';
+import { NotSyncedError, savePref } from '../user-data/settings.ts';
 import { useSettings } from '../user-data/useSettings.ts';
 import { BodyArt } from './BodyArt.tsx';
 import { bodyPartLabel, equipmentLabel, muscleLabel, trackingLabel } from './labels.ts';
@@ -30,7 +30,7 @@ const ALIAS_MAX = 10;
 export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
   const { db, deps, limits } = useUserData();
   const { byId, loading, catalog } = useExercises();
-  const { settings } = useSettings();
+  const { settings, locked } = useSettings();
   const toast = useToast();
   const exercise = byId.get(exerciseId);
   const history = useLiveQuery(() => exerciseHistory(db, exerciseId), [db, exerciseId]);
@@ -59,12 +59,14 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
   }
 
   const ref = { id: exercise.id, source: exercise.source };
+  // Un ejercicio propio nace aquí; el del catálogo espera al primer pull para no pisar lo que ya guardó el servidor (B1).
+  const prefsLocked = locked && exercise.source === 'catalog';
   async function run(action: () => Promise<void>) {
     setError(null);
     try {
       await action();
-    } catch {
-      setError(t('session.error.storage'));
+    } catch (failure) {
+      setError(failure instanceof NotSyncedError ? t('sync.first.locked') : t('session.error.storage'));
     }
   }
   const source = catalog.sources.find((s) => s.id === 'own') ?? catalog.sources[0];
@@ -77,7 +79,7 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
           <ArrowLeft aria-hidden="true" />
         </Link>
         <PageTitle className="h-s">{exercise.name}</PageTitle>
-        <button type="button" className="ib" aria-pressed={exercise.favorite} aria-label={t('exercise.favorite')} onClick={() => void run(() => savePref(db, deps, ref, { favorite: !exercise.favorite }))}>
+        <button type="button" className="ib" aria-pressed={exercise.favorite} aria-label={t('exercise.favorite')} disabled={prefsLocked} onClick={() => void run(() => savePref(db, deps, ref, { favorite: !exercise.favorite }))}>
           <Star className={exercise.favorite ? 'fav' : ''} fill={exercise.favorite ? 'currentColor' : 'none'} aria-hidden="true" />
         </button>
       </div>
@@ -108,6 +110,7 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
       <Button onClick={() => setPicking(true)}>{t('exercise.addToRoutine')}</Button>
 
       {error ? <ErrorText>{error}</ErrorText> : null}
+      {prefsLocked ? <p className="hint">{t('sync.first.locked')}</p> : null}
 
       <section className="card">
         <h2 className="h-s">{t('exercise.note')}</h2>
@@ -116,6 +119,7 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
           hint={t('exercise.field.note.hint')}
           value={note}
           maxLength={limits.noteChars}
+          disabled={prefsLocked}
           onChange={(e) => setNote(e.target.value)}
           onBlur={() => {
             const next = note.trim() === '' ? null : note.trim();
@@ -130,7 +134,7 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
             {exercise.userAliases.map((a) => (
               <li key={a} className="tag">
                 {a}
-                <button type="button" className="ib" style={{ width: 44, height: 44, background: 'transparent' }} aria-label={t('exercise.alias.remove', { alias: a })} onClick={() => void run(() => savePref(db, deps, ref, { aliases: exercise.userAliases.filter((x) => x !== a) }))}>
+                <button type="button" className="ib" style={{ width: 44, height: 44, background: 'transparent' }} aria-label={t('exercise.alias.remove', { alias: a })} disabled={prefsLocked} onClick={() => void run(() => savePref(db, deps, ref, { aliases: exercise.userAliases.filter((x) => x !== a) }))}>
                   ×
                 </button>
               </li>
@@ -149,9 +153,9 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
           }}
         >
           <div style={{ flex: 1 }}>
-            <TextField label={t('exercise.alias.new')} hint={t('exercise.field.alias.hint')} value={alias} maxLength={40} onChange={(e) => setAlias(e.target.value)} />
+            <TextField label={t('exercise.alias.new')} hint={t('exercise.field.alias.hint')} value={alias} maxLength={40} disabled={prefsLocked} onChange={(e) => setAlias(e.target.value)} />
           </div>
-          <Button type="submit" variant="secondary" size="s" style={{ marginBottom: 24 }}>
+          <Button type="submit" variant="secondary" size="s" disabled={prefsLocked} style={{ marginBottom: 24 }}>
             {t('exercise.alias.add')}
           </Button>
         </form>

@@ -144,33 +144,36 @@ export async function startWorkout(
   deps: WriteDeps,
   input: { routine: RoutineData | null; resolve: (exerciseId: string) => ExerciseRef | undefined },
 ): Promise<string> {
-  const active = await findActiveWorkout(db);
-  if (active) return active.id;
-  const id = deps.uuid();
-  const entries = await loadLastTimeEntries(db);
-  const ops: WriteOp[] = [
-    {
-      entity: 'workout',
-      op: 'upsert',
-      data: {
-        id,
-        routineId: input.routine?.id ?? null,
-        routineName: input.routine?.name ?? null,
-        startedAt: deps.now().toISOString(),
-        endedAt: null,
-        status: 'active',
-        notes: null,
+  // Comprobar y escribir en una misma transacción: un doble toque no puede crear dos sesiones activas.
+  return withWriteTx(db, async () => {
+    const active = await findActiveWorkout(db);
+    if (active) return active.id;
+    const id = deps.uuid();
+    const entries = await loadLastTimeEntries(db);
+    const ops: WriteOp[] = [
+      {
+        entity: 'workout',
+        op: 'upsert',
+        data: {
+          id,
+          routineId: input.routine?.id ?? null,
+          routineName: input.routine?.name ?? null,
+          startedAt: deps.now().toISOString(),
+          endedAt: null,
+          status: 'active',
+          notes: null,
+        },
       },
-    },
-  ];
-  let position = 0;
-  for (const item of input.routine?.items ?? []) {
-    const ref = input.resolve(item.exerciseId);
-    if (!ref) throw new MissingExercisesError();
-    ops.push(...exerciseOps(deps, id, position++, ref, item.restS ?? null, item.target ?? null, findLastTime(ref.id, entries)));
-  }
-  await applyWrites(db, deps, ops);
-  return id;
+    ];
+    let position = 0;
+    for (const item of input.routine?.items ?? []) {
+      const ref = input.resolve(item.exerciseId);
+      if (!ref) throw new MissingExercisesError();
+      ops.push(...exerciseOps(deps, id, position++, ref, item.restS ?? null, item.target ?? null, findLastTime(ref.id, entries)));
+    }
+    await applyWrites(db, deps, ops);
+    return id;
+  });
 }
 
 export async function addExercise(db: UserDb, deps: WriteDeps, workoutId: string, ref: ExerciseRef): Promise<void> {

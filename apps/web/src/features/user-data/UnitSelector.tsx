@@ -6,7 +6,7 @@ const UNITS = ['kg', 'lb'] as const;
 
 /** Unidad de peso (CA-60): solo cambia cómo se ve; lo guardado no se toca (CA-61). Se guarda en los ajustes propios. */
 export function UnitSelector() {
-  const { settings, update } = useSettings();
+  const { settings, update, locked } = useSettings();
   const name = useId();
   return (
     <fieldset className="seg-group">
@@ -14,12 +14,12 @@ export function UnitSelector() {
       <div className="seg">
         {UNITS.map((unit) => (
           <label key={unit} className="seg-option">
-            <input type="radio" name={name} value={unit} checked={settings.weightUnit === unit} onChange={() => void update({ weightUnit: unit })} />
+            <input type="radio" name={name} value={unit} checked={settings.weightUnit === unit} disabled={locked} onChange={() => void update({ weightUnit: unit })} />
             <span>{unit}</span>
           </label>
         ))}
       </div>
-      <p className="hint">{t('account.units.hint')}</p>
+      <p className="hint">{locked ? t('sync.first.locked') : t('account.units.hint')}</p>
     </fieldset>
   );
 }

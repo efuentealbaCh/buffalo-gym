@@ -17,6 +17,7 @@ import { ApiError, type ApiClient, createApiClient } from '../../api/client.ts';
 import { detectDevice, readEnv } from '../../device/detect.ts';
 import { DEFAULT_LIMITS, type Meta, type StoredUser, clearMeta, readMeta, writeMeta } from '../../local-db/meta.ts';
 import { deleteUserDb, onUserDbClosed } from '../../local-db/user-db.ts';
+import { useOptionalTheme } from '../theme/ThemeProvider.tsx';
 
 export type SessionStatus = 'loading' | 'authenticated' | 'anonymous';
 
@@ -198,12 +199,15 @@ export function SessionProvider({ children, fetch: fetchImpl }: { children: Reac
     void deleteUserDb(userId).catch(() => undefined);
   }, [state.status]);
 
+  const resetTheme = useOptionalTheme()?.resetPref;
   const endSession = useCallback(async () => {
     purge.current = stateRef.current.user?.id ?? null;
     await clearMeta().catch(() => undefined);
+    // El tema es del dispositivo (`bg.theme`): quien ingrese después no debe heredar el de la persona anterior.
+    resetTheme?.();
     announce();
     setState(ANONYMOUS);
-  }, [announce]);
+  }, [announce, resetTheme]);
   const logout = useCallback(async () => {
     await api.auth.logout();
     await endSession();

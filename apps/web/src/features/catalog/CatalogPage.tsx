@@ -22,7 +22,7 @@ import { useExercises } from './useExercises.ts';
 export function CatalogPage({ openGym = false }: { openGym?: boolean } = {}) {
   const navigate = useNavigate();
   const { views, lastUsed, loading, catalog } = useExercises();
-  const { settings, update } = useSettings();
+  const { settings, update, locked } = useSettings();
   const [filters, setFilters] = useState<ExerciseFilters>(NO_FILTERS);
   const [creating, setCreating] = useState(false);
   const [gymOpen, setGymOpen] = useState(openGym);
@@ -60,7 +60,7 @@ export function CatalogPage({ openGym = false }: { openGym?: boolean } = {}) {
       </div>
 
       <div className="chips" role="group" aria-label={t('catalog.filter.bodyPart')}>
-        <Chip pressed={settings.myGymEnabled} onClick={() => void update({ myGymEnabled: !settings.myGymEnabled })}>
+        <Chip pressed={settings.myGymEnabled} disabled={locked} onClick={() => void update({ myGymEnabled: !settings.myGymEnabled })}>
           {t('catalog.myGym')}
         </Chip>
         {BODY_PARTS.map((b) => (

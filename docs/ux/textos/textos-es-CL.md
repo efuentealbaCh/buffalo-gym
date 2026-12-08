@@ -726,6 +726,12 @@ Fuente: `docs/ux/prototipos/buffalo-gym-prototipo.html` (`data-key`), [sistema-d
 | `credits.source.link` | Ver la fuente | Créditos, enlace |  |
 | `credits.license.link` | Ver la licencia | Créditos, enlace |  |
 
+## Auditoría web (2026-12)
+
+| Clave | Texto | Dónde aparece | Notas |
+|---|---|---|---|
+| `sync.first.locked` | Podrás cambiar esto cuando termine la primera sincronización de este dispositivo. | Cuenta, Mi gimnasio y ficha de ejercicio, bajo los controles desactivados | B1: aún no se bajan los ajustes del servidor; editar ahora los pisaría |
+
 ## Pendientes
 
 - `exercise.steps.*` (pasos de ejecución): es contenido del catálogo, no texto de interfaz. No se traduce aquí; decidir su origen con `pm` y `datos-ia`.

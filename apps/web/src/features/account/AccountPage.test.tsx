@@ -6,7 +6,7 @@ import { clearMeta } from '../../local-db/meta.ts';
 import { openUserDb, userDbName } from '../../local-db/user-db.ts';
 import { defaultWriteDeps } from '../../local-db/writes.ts';
 import { renderApp } from '../../test/render.tsx';
-import { resetCatalogDb, seedOwner } from '../../test/seed.ts';
+import { resetCatalogDb, seedOwner, withoutSync } from '../../test/seed.ts';
 
 const LEGAL = { acceptTerms: true, acceptPrivacy: true, adult: true, termsVersion: '1.0-borrador', privacyVersion: '1.0-borrador' } as const;
 const offline = () => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
@@ -31,6 +31,16 @@ async function addPending(userId: string) {
 }
 
 describe('Cuenta y ajustes', () => {
+  it('antes del primer pull exitoso no deja cambiar tema ni unidad, y lo explica (B1)', async () => {
+    const { mock, userId } = await seedOwner({ synced: false });
+    await renderApp('/cuenta', withoutSync(mock.fetch));
+    const kg = await screen.findByRole('radio', { name: 'kg' });
+    expect((kg as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole('radio', { name: 'Claro' }) as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getAllByText(/cuando termine la primera sincronización/u).length).toBeGreaterThan(0);
+    expect(await openUserDb(userId).outbox.count()).toBe(0);
+  });
+
   it('ofrece mi gimnasio, instalar, dispositivos, exportar, cerrar sesión y borrar la cuenta', async () => {
     const { mock } = await seedOwner();
     await renderApp('/cuenta', mock.fetch);

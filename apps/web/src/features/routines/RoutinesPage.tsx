@@ -38,6 +38,8 @@ export function RoutinesPage() {
   const [confirm, setConfirm] = useState<RoutineData | null>(null);
   const [pending, setPending] = useState<RoutineData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
   const pendingRef = useRef<RoutineData | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -75,6 +77,9 @@ export function RoutinesPage() {
   );
 
   async function start(routine: RoutineData) {
+    if (startingRef.current) return;
+    startingRef.current = true;
+    setStarting(true);
     setError(null);
     try {
       await startWorkout(db, deps, { routine, resolve: (id) => exerciseRefOf(byId.get(id)) });
@@ -84,6 +89,9 @@ export function RoutinesPage() {
         setError(t('catalog.pending'));
         catalog.retry();
       } else setError(t('session.error.storage'));
+    } finally {
+      startingRef.current = false;
+      setStarting(false);
     }
   }
 
@@ -146,7 +154,7 @@ export function RoutinesPage() {
                 </button>
               </div>
               {active ? null : (
-                <Button size="m" onClick={() => void start(routine)}>
+                <Button size="m" disabled={starting} onClick={() => void start(routine)}>
                   {t('home.start')}
                 </Button>
               )}

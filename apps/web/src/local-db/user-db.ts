@@ -36,6 +36,8 @@ export interface RejectedRow {
   code: string;
   /** Por ejemplo `{limit: 'customExercises', max: 200}` con `LIMIT_EXCEEDED`. */
   details?: Record<string, unknown>;
+  /** Lo que se intentó guardar (un upsert); sin él el rechazo no se podría exportar ni recuperar a mano. */
+  data?: Record<string, unknown>;
   at: string;
 }
 

@@ -6,6 +6,8 @@ import { createApiClient } from '../../api/client.ts';
 import { MOCK_SETUP_CODE, createMockApi } from '../../api/mock/index.ts';
 import { clearMeta, readMeta } from '../../local-db/meta.ts';
 import { openUserDb, userDbName } from '../../local-db/user-db.ts';
+import { THEME_STORAGE_KEY } from '../theme/theme.ts';
+import { ThemeProvider } from '../theme/ThemeProvider.tsx';
 import { type SessionValue, SessionProvider, useApi, useSession } from './session.tsx';
 
 const LEGAL = { acceptTerms: true, acceptPrivacy: true, adult: true, termsVersion: '1.0-borrador', privacyVersion: '1.0-borrador' } as const;
@@ -168,6 +170,23 @@ describe('sesión', () => {
     expect(latest.status).toBe('anonymous');
     await waitFor(async () => expect(await databaseNames()).not.toContain(userDbName(userId)));
     expect(await readMeta()).toBeNull();
+  });
+
+  it('al cerrar sesión se restablece el tema del dispositivo: la persona siguiente no hereda el de la anterior (B2)', async () => {
+    const mock = await seededOwner();
+    localStorage.setItem(THEME_STORAGE_KEY, 'light');
+    render(
+      <ThemeProvider>
+        <SessionProvider fetch={mock.fetch}>
+          <Probe />
+        </SessionProvider>
+      </ThemeProvider>,
+    );
+    await waitFor(() => expect(latest.status).toBe('authenticated'));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    await act(async () => latest.logout());
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
   it('cerrar sesión sin conexión falla y no borra nada: la cuenta sigue abierta en el servidor', async () => {

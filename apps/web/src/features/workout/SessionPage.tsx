@@ -2,7 +2,7 @@ import { WEIGHT_STEPS, findLastTime, formatWeight, toNanoKg, type WeightUnit, ty
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, Check, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PageTitle } from '../../app/PageTitle.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -76,6 +76,11 @@ export function SessionPage() {
   const [menuFor, setMenuFor] = useState<WorkoutExerciseData | null>(null);
   const [storageError, setStorageError] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Borrador de las notas: el campo no depende de IndexedDB mientras se teclea (M3). `null` = sin cambios. */
+  const [notesDraft, setNotesDraft] = useState<string | null>(null);
+  const flushNotes = useRef<() => Promise<boolean>>(async () => true);
+  // Al salir de la pantalla (atrás del sistema, otra pestaña de la app) lo escrito se guarda.
+  useEffect(() => () => void flushNotes.current(), []);
 
   async function guard(action: () => Promise<unknown>): Promise<boolean> {
     try {
@@ -104,6 +109,18 @@ export function SessionPage() {
   const activeStep = step ?? DEFAULT_STEP[unit];
   const title = detail.workout.routineName ?? t('home.freeSession');
   const doneCount = detail.exercises.reduce((n, e) => n + e.sets.filter((s) => s.doneAt !== null).length, 0);
+
+  flushNotes.current = async () => {
+    if (notesDraft === null) return true;
+    const next = notesDraft === '' ? null : notesDraft;
+    if (next === detail.workout.notes) {
+      setNotesDraft(null);
+      return true;
+    }
+    const ok = await guard(() => setWorkoutNotes(db, deps, detail.workout, next));
+    if (ok) setNotesDraft(null);
+    return ok;
+  };
 
   const patchSet = (set: WorkoutSetData, patch: SetPatch) => guard(() => updateSet(db, deps, set, patch));
 
@@ -190,13 +207,13 @@ export function SessionPage() {
                 ))}
               </ul>
             </section>
-            <TextAreaField label={t('summary.notes')} value={detail.workout.notes ?? ''} maxLength={1000} onChange={(e) => void guard(() => setWorkoutNotes(db, deps, detail.workout, e.target.value === '' ? null : e.target.value))} />
+            <TextAreaField label={t('summary.notes')} value={notesDraft ?? detail.workout.notes ?? ''} maxLength={1000} onChange={(e) => setNotesDraft(e.target.value)} onBlur={() => void flushNotes.current()} />
             {storageError ? <Notice tone="danger" title={t('summary.error.title')} /> : null}
             <Button
               busy={saving}
               onClick={async () => {
                 setSaving(true);
-                const ok = await guard(() => finishWorkout(db, deps, detail.workout.id));
+                const ok = (await flushNotes.current()) && (await guard(() => finishWorkout(db, deps, detail.workout.id)));
                 setSaving(false);
                 if (!ok) return;
                 toast(online ? t('summary.saved') : t('summary.saved.offline'));
@@ -205,7 +222,7 @@ export function SessionPage() {
             >
               {t('summary.save')}
             </Button>
-            <Button variant="secondary" size="m" onClick={() => setMode('session')}>{t('summary.edit')}</Button>
+            <Button variant="secondary" size="m" onClick={() => { void flushNotes.current(); setMode('session'); }}>{t('summary.edit')}</Button>
             <Button variant="dangerOutline" size="m" onClick={() => setDiscarding(true)}>{t('session.discard')}</Button>
           </>
         )}
