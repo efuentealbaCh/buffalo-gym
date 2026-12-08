@@ -133,6 +133,38 @@ describe('Sesión desde una rutina (CA-18, CA-19, CA-20, CA-22, CA-23)', () => {
     expect(done?.weight).toEqual({ amount: 60, unit: 'kg' });
   });
 
+  it('las notas de la sesión conservan lo escrito mientras se guarda y quedan guardadas al salir del campo (M3)', async () => {
+    const { mock, db } = await withRoutine();
+    await renderApp('/', withoutSync(mock.fetch));
+    await screen.findByRole('heading', { name: 'Empuje A' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Serie hecha' }))[0] as HTMLElement);
+    await screen.findByRole('button', { name: 'Hecha' });
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
+    const notes = (await screen.findByLabelText('Notas de la sesión')) as HTMLTextAreaElement;
+    fireEvent.change(notes, { target: { value: 'Buen' } });
+    // Sin esperar a IndexedDB: lo tecleado no puede volver al valor anterior.
+    expect(notes.value).toBe('Buen');
+    fireEvent.change(notes, { target: { value: 'Buen día' } });
+    expect(notes.value).toBe('Buen día');
+    fireEvent.blur(notes);
+    await waitFor(async () => expect((await db.workouts.toArray())[0]?.notes).toBe('Buen día'));
+  });
+
+  it('guardar la sesión incluye las notas aunque el campo no haya perdido el foco (M3)', async () => {
+    const { mock, db } = await withRoutine();
+    await renderApp('/', withoutSync(mock.fetch));
+    await screen.findByRole('heading', { name: 'Empuje A' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Empezar sesión' }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Serie hecha' }))[0] as HTMLElement);
+    await screen.findByRole('button', { name: 'Hecha' });
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
+    fireEvent.change(await screen.findByLabelText('Notas de la sesión'), { target: { value: 'Rodilla bien' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar sesión' }));
+    await screen.findByRole('heading', { level: 1, name: /Hola/u });
+    expect((await db.workouts.toArray())[0]).toMatchObject({ status: 'finished', notes: 'Rodilla bien' });
+  });
+
   it('terminar muestra el resumen; guardar pasa la sesión al historial y vuelve a Hoy', async () => {
     const { mock, db } = await withRoutine();
     await renderApp('/', withoutSync(mock.fetch));

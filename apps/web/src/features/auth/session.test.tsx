@@ -1,10 +1,13 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApiClient } from '../../api/client.ts';
 import { MOCK_SETUP_CODE, createMockApi } from '../../api/mock/index.ts';
 import { clearMeta, readMeta } from '../../local-db/meta.ts';
 import { openUserDb, userDbName } from '../../local-db/user-db.ts';
+import { THEME_STORAGE_KEY } from '../theme/theme.ts';
+import { ThemeProvider } from '../theme/ThemeProvider.tsx';
 import { type SessionValue, SessionProvider, useApi, useSession } from './session.tsx';
 
 const LEGAL = { acceptTerms: true, acceptPrivacy: true, adult: true, termsVersion: '1.0-borrador', privacyVersion: '1.0-borrador' } as const;
@@ -169,6 +172,23 @@ describe('sesión', () => {
     expect(await readMeta()).toBeNull();
   });
 
+  it('al cerrar sesión se restablece el tema del dispositivo: la persona siguiente no hereda el de la anterior (B2)', async () => {
+    const mock = await seededOwner();
+    localStorage.setItem(THEME_STORAGE_KEY, 'light');
+    render(
+      <ThemeProvider>
+        <SessionProvider fetch={mock.fetch}>
+          <Probe />
+        </SessionProvider>
+      </ThemeProvider>,
+    );
+    await waitFor(() => expect(latest.status).toBe('authenticated'));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    await act(async () => latest.logout());
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
   it('cerrar sesión sin conexión falla y no borra nada: la cuenta sigue abierta en el servidor', async () => {
     const mock = await seededOwner();
     let down = false;
@@ -197,5 +217,47 @@ describe('sesión', () => {
     expect(latest.status).toBe('anonymous');
     await waitFor(async () => expect(await databaseNames()).not.toContain(userDbName(userId)));
     expect(await readMeta()).toBeNull();
+  });
+
+  it('si GET /me falla tras ingresar como otra persona, la app abre como esa persona y no con el respaldo de la anterior (A2)', async () => {
+    const mock = await seededOwner();
+    const api = createApiClient({ fetch: mock.fetch });
+    const inv = await api.invitations.create();
+    await api.auth.logout();
+    await api.auth.register({ invitationCode: inv.code, username: 'ana', displayName: 'Ana', password: 'otra-clave-1', legal: LEGAL, device: DEVICE });
+    await api.auth.logout();
+    // El respaldo local es del dueño (su sesión caducó) y ahora ingresa Ana con /me caído.
+    await api.auth.login({ username: 'dueno', password: 'clave-larga-1', device: DEVICE });
+    mount(mock.fetch);
+    await waitFor(() => expect(latest.status).toBe('authenticated'));
+    cleanup();
+    expect((await readMeta())?.currentUser.username).toBe('dueno');
+    await api.auth.logout();
+    let meDown = false;
+    mount(async (input, init) => {
+      if (meDown && String(input).endsWith('/me')) throw new TypeError('offline');
+      return mock.fetch(input, init);
+    });
+    await waitFor(() => expect(latest.status).toBe('anonymous'));
+    meDown = true;
+    await act(async () => latest.login('ana', 'otra-clave-1'));
+    expect(latest.status).toBe('authenticated');
+    expect(latest.user?.username).toBe('ana');
+    expect((await readMeta())?.currentUser.username).toBe('ana');
+  });
+
+  it('otra pestaña que termina la sesión hace que esta suelte al usuario y vuelva a preguntar al servidor (A1)', async () => {
+    const mock = await seededOwner();
+    mount(mock.fetch);
+    await waitFor(() => expect(latest.status).toBe('authenticated'));
+    const userId = latest.user!.id;
+    const db = openUserDb(userId);
+    await db.routines.toArray();
+    await createApiClient({ fetch: mock.fetch }).auth.logout();
+    await act(async () => {
+      await Dexie.delete(userDbName(userId)); // lo que hace OTRA pestaña (otra conexión) al cerrar sesión
+    });
+    await waitFor(() => expect(latest.status).toBe('anonymous'));
+    expect(await databaseNames()).not.toContain(userDbName(userId));
   });
 });

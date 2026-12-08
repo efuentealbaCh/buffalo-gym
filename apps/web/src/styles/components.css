@@ -23,6 +23,7 @@
 
 .ib { width: 44px; height: 44px; border-radius: var(--r-m); background: var(--surface); border: 0; color: var(--text); display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; text-decoration: none; }
 .ib[aria-current='page'] { color: var(--primary); }
+.ib[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
 
 .card { background: var(--surface); border-radius: var(--r-l); padding: 14px 16px; }
 .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: var(--r-xs); background: var(--raised); color: var(--accent-text); white-space: nowrap; }

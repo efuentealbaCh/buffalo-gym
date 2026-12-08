@@ -31,7 +31,7 @@ export function InstallGuidePage() {
       await navigator.clipboard.writeText(window.location.href);
       toast(t('common.copied'));
     } catch {
-      toast(t('common.copied'));
+      toast(t('common.copyFailed'));
     }
   }
 
@@ -140,7 +140,7 @@ export function InstallGuidePage() {
           >
             {t('install.dismiss')}
           </Button>
-          {dismissed ? <p className="hint" role="status">{t('install.dismissed')}</p> : null}
+          <p className="hint" role="status">{dismissed ? t('install.dismissed') : null}</p>
         </div>
       )}
     </div>

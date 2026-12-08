@@ -14,6 +14,9 @@ export interface StoredLimits {
   noteChars: number;
 }
 
+/** Límites por defecto cuando el servidor aún no los ha informado (primer ingreso sin `GET /me`). */
+export const DEFAULT_LIMITS: StoredLimits = { customExercises: 200, routines: 100, noteChars: 1000 };
+
 export interface Meta {
   currentUser: StoredUser;
   deviceId: string;

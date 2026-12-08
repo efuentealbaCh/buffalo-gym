@@ -36,6 +36,8 @@ export interface RejectedRow {
   code: string;
   /** Por ejemplo `{limit: 'customExercises', max: 200}` con `LIMIT_EXCEEDED`. */
   details?: Record<string, unknown>;
+  /** Lo que se intentó guardar (un upsert); sin él el rechazo no se podría exportar ni recuperar a mano. */
+  data?: Record<string, unknown>;
   at: string;
 }
 
@@ -43,6 +45,8 @@ export interface KeyValueRow {
   key: string;
   value: unknown;
 }
+
+const open = new Map<string, UserDb>();
 
 export class UserDb extends Dexie {
   customExercises!: Table<CustomExerciseData, string>;
@@ -72,14 +76,31 @@ export class UserDb extends Dexie {
       syncState: 'key',
       ui: 'key',
     });
+    // Otra pestaña borra o actualiza esta base (cerró sesión, cambió de cuenta): se cierra y NO se reabre sola.
+    // Dexie por defecto la reabriría en la siguiente consulta y crearía una base vacía de la cuenta anterior.
+    // Este suscriptor corre antes que el de Dexie; `false` corta la cadena.
+    this.on('versionchange', () => {
+      this.close({ disableAutoOpen: true });
+      if (open.get(name) === this) open.delete(name);
+      for (const listener of closedListeners) listener(name);
+      return false;
+    });
   }
+}
+
+type ClosedListener = (dbName: string) => void;
+const closedListeners = new Set<ClosedListener>();
+
+/** Avisa cuando otra pestaña obliga a cerrar una base de usuario (sin reapertura automática). */
+export function onUserDbClosed(listener: ClosedListener): () => void {
+  closedListeners.add(listener);
+  return () => closedListeners.delete(listener);
 }
 
 export function userDbName(userId: string): string {
   return `bg-user-${userId}`;
 }
 
-const open = new Map<string, UserDb>();
 
 /** Una sola conexión por usuario en la pestaña. */
 export function openUserDb(userId: string): UserDb {
@@ -95,7 +116,7 @@ export function openUserDb(userId: string): UserDb {
 /** Borra la base del usuario (cerrar sesión o borrar la cuenta; lo usa 16c). */
 export async function deleteUserDb(userId: string): Promise<void> {
   const name = userDbName(userId);
-  open.get(name)?.close();
+  open.get(name)?.close({ disableAutoOpen: true });
   open.delete(name);
   await Dexie.delete(name);
 }

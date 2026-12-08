@@ -30,6 +30,13 @@ export interface ControllerDeps {
   isOnline?: () => boolean;
   isVisible?: () => boolean;
   config?: Partial<typeof SYNC_CONFIG>;
+  /**
+   * Usuario de la sesión del navegador (cookie), leído antes de cada ciclo, y el dueño de esta base. Si no
+   * coinciden (otra pestaña cambió de cuenta) no se sincroniza: la cookie de B nunca se usa con la base de A.
+   */
+  currentUserId?: () => Promise<string | null>;
+  expectedUserId?: string;
+  onUserMismatch?: () => void;
 }
 
 export interface SyncController {
@@ -127,6 +134,17 @@ export function createSyncController(deps: ControllerDeps): SyncController {
     }
     lastCycleAt = now().getTime();
     running = (async () => {
+      if (deps.currentUserId && deps.expectedUserId !== undefined) {
+        const current = await deps.currentUserId().catch(() => deps.expectedUserId ?? null);
+        if (current !== deps.expectedUserId) {
+          error = 'UNAUTHENTICATED';
+          deps.onUserMismatch?.();
+          running = null;
+          settled = true;
+          emit();
+          return;
+        }
+      }
       // Lo escrito después de este punto no va en este ciclo: necesita otro.
       const lastSeq = (await db.outbox.orderBy('seq').last().catch(() => undefined))?.seq ?? 0;
       try {

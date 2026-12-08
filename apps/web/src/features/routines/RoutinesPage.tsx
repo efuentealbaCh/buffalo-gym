@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { MoreVertical, Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { focusPageTitle } from '../../app/focus.ts';
 import { PageTitle } from '../../app/PageTitle.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
@@ -38,6 +39,8 @@ export function RoutinesPage() {
   const [confirm, setConfirm] = useState<RoutineData | null>(null);
   const [pending, setPending] = useState<RoutineData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
   const pendingRef = useRef<RoutineData | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -75,6 +78,9 @@ export function RoutinesPage() {
   );
 
   async function start(routine: RoutineData) {
+    if (startingRef.current) return;
+    startingRef.current = true;
+    setStarting(true);
     setError(null);
     try {
       await startWorkout(db, deps, { routine, resolve: (id) => exerciseRefOf(byId.get(id)) });
@@ -84,6 +90,9 @@ export function RoutinesPage() {
         setError(t('catalog.pending'));
         catalog.retry();
       } else setError(t('session.error.storage'));
+    } finally {
+      startingRef.current = false;
+      setStarting(false);
     }
   }
 
@@ -134,22 +143,24 @@ export function RoutinesPage() {
         <ul style={{ marginTop: 'var(--s3)' }}>
           {visible.map((routine) => (
             <li key={routine.id} className="card rt-card">
-              <div className="rt-head">
-                <Link to="/rutinas/$routineId" params={{ routineId: routine.id }} style={{ textDecoration: 'none', color: 'var(--text)' }}>
-                  <b>{routine.name}</b>
-                  <span className="muted sm" style={{ display: 'block', fontWeight: 500 }}>
-                    {routineMeta(routine)}
-                  </span>
-                </Link>
-                <button type="button" className="ib" aria-label={`${t('routines.menu.title')}: ${routine.name}`} onClick={() => setMenu(routine)}>
-                  <MoreVertical aria-hidden="true" />
-                </button>
+              <div role="group" aria-labelledby={`rt-${routine.id}`}>
+                <div className="rt-head">
+                  <Link to="/rutinas/$routineId" params={{ routineId: routine.id }} style={{ textDecoration: 'none', color: 'var(--text)' }}>
+                    <b id={`rt-${routine.id}`}>{routine.name}</b>
+                    <span className="muted sm" style={{ display: 'block', fontWeight: 500 }}>
+                      {routineMeta(routine)}
+                    </span>
+                  </Link>
+                  <button type="button" className="ib" aria-label={`${t('routines.menu.title')}: ${routine.name}`} onClick={() => setMenu(routine)}>
+                    <MoreVertical aria-hidden="true" />
+                  </button>
+                </div>
+                {active ? null : (
+                  <Button size="m" disabled={starting} onClick={() => void start(routine)}>
+                    {t('home.start')}
+                  </Button>
+                )}
               </div>
-              {active ? null : (
-                <Button size="m" onClick={() => void start(routine)}>
-                  {t('home.start')}
-                </Button>
-              )}
             </li>
           ))}
         </ul>
@@ -178,13 +189,15 @@ export function RoutinesPage() {
         ) : null}
       </Sheet>
 
-      <Sheet open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)} title={t('routines.delete.title')} description={t('routines.delete.body')}>
+      <Sheet open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)} title={t('routines.delete.title')} description={t('routines.delete.body')} finalFocus={() => document.querySelector<HTMLElement>('h1')}>
         <Button
           variant="danger"
           size="m"
           onClick={() => {
             if (confirm) requestDelete(confirm);
             setConfirm(null);
+            // La tarjeta eliminada se oculta con quien tenía el foco: pasa al título (A2).
+            focusPageTitle();
           }}
         >
           {t('routines.delete.cta')}
@@ -194,14 +207,17 @@ export function RoutinesPage() {
         </Button>
       </Sheet>
 
-      {pending ? (
-        <div className="undo-bar" role="status">
-          <span>{t('routines.deleted')}</span>
-          <Button variant="text" size="s" onClick={clearPending}>
-            {t('routines.undo')}
-          </Button>
-        </div>
-      ) : null}
+      {/* Región siempre montada (vacía se oculta con :empty): el aviso se anuncia al aparecer (M5). */}
+      <div className="undo-bar" role="status" data-region="undo">
+        {pending ? (
+          <>
+            <span>{t('routines.deleted')}</span>
+            <Button variant="text" size="s" onClick={clearPending}>
+              {t('routines.undo')}
+            </Button>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }

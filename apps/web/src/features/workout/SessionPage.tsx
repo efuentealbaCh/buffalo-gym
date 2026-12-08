@@ -2,7 +2,8 @@ import { WEIGHT_STEPS, findLastTime, formatWeight, toNanoKg, type WeightUnit, ty
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, Check, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { focusById } from '../../app/focus.ts';
 import { PageTitle } from '../../app/PageTitle.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
@@ -76,6 +77,13 @@ export function SessionPage() {
   const [menuFor, setMenuFor] = useState<WorkoutExerciseData | null>(null);
   const [storageError, setStorageError] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Borrador de las notas: el campo no depende de IndexedDB mientras se teclea (M3). `null` = sin cambios. */
+  const [notesDraft, setNotesDraft] = useState<string | null>(null);
+  /** A dónde vuelve el foco al cerrar el menú de un ejercicio: su título (el botón del menú puede desaparecer con él). */
+  const lastMenuFocus = useRef('');
+  const flushNotes = useRef<() => Promise<boolean>>(async () => true);
+  // Al salir de la pantalla (atrás del sistema, otra pestaña de la app) lo escrito se guarda.
+  useEffect(() => () => void flushNotes.current(), []);
 
   async function guard(action: () => Promise<unknown>): Promise<boolean> {
     try {
@@ -105,6 +113,18 @@ export function SessionPage() {
   const title = detail.workout.routineName ?? t('home.freeSession');
   const doneCount = detail.exercises.reduce((n, e) => n + e.sets.filter((s) => s.doneAt !== null).length, 0);
 
+  flushNotes.current = async () => {
+    if (notesDraft === null) return true;
+    const next = notesDraft === '' ? null : notesDraft;
+    if (next === detail.workout.notes) {
+      setNotesDraft(null);
+      return true;
+    }
+    const ok = await guard(() => setWorkoutNotes(db, deps, detail.workout, next));
+    if (ok) setNotesDraft(null);
+    return ok;
+  };
+
   const patchSet = (set: WorkoutSetData, patch: SetPatch) => guard(() => updateSet(db, deps, set, patch));
 
   async function toggleDone(exercise: WorkoutExerciseData, set: WorkoutSetData) {
@@ -126,7 +146,7 @@ export function SessionPage() {
           <button type="button" className="ib" aria-label={t('summary.edit')} onClick={() => setMode('session')}>
             <ArrowLeft aria-hidden="true" />
           </button>
-          <PageTitle className="h-s">{t('summary.title')}</PageTitle>
+          <PageTitle key="summary" className="h-s">{t('summary.title')}</PageTitle>
           <span />
         </div>
         {doneCount === 0 ? (
@@ -190,13 +210,13 @@ export function SessionPage() {
                 ))}
               </ul>
             </section>
-            <TextAreaField label={t('summary.notes')} value={detail.workout.notes ?? ''} maxLength={1000} onChange={(e) => void guard(() => setWorkoutNotes(db, deps, detail.workout, e.target.value === '' ? null : e.target.value))} />
+            <TextAreaField label={t('summary.notes')} value={notesDraft ?? detail.workout.notes ?? ''} maxLength={1000} onChange={(e) => setNotesDraft(e.target.value)} onBlur={() => void flushNotes.current()} />
             {storageError ? <Notice tone="danger" title={t('summary.error.title')} /> : null}
             <Button
               busy={saving}
               onClick={async () => {
                 setSaving(true);
-                const ok = await guard(() => finishWorkout(db, deps, detail.workout.id));
+                const ok = (await flushNotes.current()) && (await guard(() => finishWorkout(db, deps, detail.workout.id)));
                 setSaving(false);
                 if (!ok) return;
                 toast(online ? t('summary.saved') : t('summary.saved.offline'));
@@ -205,7 +225,7 @@ export function SessionPage() {
             >
               {t('summary.save')}
             </Button>
-            <Button variant="secondary" size="m" onClick={() => setMode('session')}>{t('summary.edit')}</Button>
+            <Button variant="secondary" size="m" onClick={() => { void flushNotes.current(); setMode('session'); }}>{t('summary.edit')}</Button>
             <Button variant="dangerOutline" size="m" onClick={() => setDiscarding(true)}>{t('session.discard')}</Button>
           </>
         )}
@@ -220,7 +240,7 @@ export function SessionPage() {
         <Link to="/" className="ib" aria-label={t('common.back.home')}>
           <ArrowLeft aria-hidden="true" />
         </Link>
-        <PageTitle className="h-s">{title}</PageTitle>
+        <PageTitle key="session" className="h-s">{title}</PageTitle>
         <Button variant="secondary" size="s" onClick={() => setMode('summary')}>
           {t('session.finish')}
         </Button>
@@ -253,11 +273,13 @@ export function SessionPage() {
             <section key={exercise.id} className="s-ex" aria-labelledby={`ex-${exercise.id}`}>
               <div className="between">
                 <span className="kicker">{t('session.exercise.pos', { n: index + 1, total: detail.exercises.length })}</span>
-                <Button variant="text" size="s" onClick={() => setMenuFor(exercise)}>
+                <Button variant="text" size="s" onClick={() => { lastMenuFocus.current = `ex-${exercise.id}`; setMenuFor(exercise); }}>
                   {t('session.exercise.menu')}
                 </Button>
               </div>
-              <h2 id={`ex-${exercise.id}`}>{exercise.exerciseName}</h2>
+              <h2 id={`ex-${exercise.id}`} tabIndex={-1}>
+                {exercise.exerciseName}
+              </h2>
               {view?.note ? <p className="muted sm">{t('session.note', { nota: view.note })}</p> : null}
               {lastSet && lastSet.reps !== null ? (
                 <p className="muted sm">{t('session.last', { peso: lastSet.weight ? `${formatWeight(toNanoKg(lastSet.weight), unit)} ${unit}` : '—', reps: lastSet.reps })}</p>
@@ -268,23 +290,29 @@ export function SessionPage() {
                   const record = records.get(set.id);
                   return (
                     <li key={set.id} className={done ? 's-set done' : 's-set'}>
-                      <div className="s-set-top">
-                        <b>{t('session.set.label', { n: i + 1, total: sets.length })}</b>
-                        {record ? <span className="tag pr">{t('session.record.tag')}</span> : null}
-                        <button type="button" className="ib" aria-label={`${t('session.set.remove')} ${i + 1}`} onClick={() => void guard(() => removeSet(db, deps, set))}>
-                          <Trash2 aria-hidden="true" />
-                        </button>
+                      <div role="group" aria-label={t('session.set.group', { ejercicio: exercise.exerciseName, n: i + 1, total: sets.length })}>
+                        <div className="s-set-top">
+                          <b>{t('session.set.label', { n: i + 1, total: sets.length })}</b>
+                          {record ? <span className="tag pr">{t('session.record.tag')}</span> : null}
+                          <button type="button" className="ib" aria-label={`${t('session.set.remove')} ${i + 1}`} onClick={() => {
+                              // El botón desaparece con la serie: el foco pasa al ejercicio antes de quitarla.
+                              focusById(`ex-${exercise.id}`);
+                              void guard(() => removeSet(db, deps, set));
+                            }}>
+                            <Trash2 aria-hidden="true" />
+                          </button>
+                        </div>
+                        <SetValueFields type={exercise.trackingType} set={set} unit={unit} step={activeStep} onPatch={(patch) => void patchSet(set, patch)} />
+                        {exercise.trackingType === 'weight_reps' || exercise.trackingType === 'reps' ? (
+                          <Checkbox checked={set.isWarmup} onChange={(e) => void patchSet(set, { isWarmup: e.target.checked })}>
+                            {t('session.set.warmup')}
+                          </Checkbox>
+                        ) : null}
+                        <Button variant={done ? 'secondary' : 'primary'} onClick={() => void toggleDone(exercise, set)}>
+                          {done ? <Check aria-hidden="true" /> : null}
+                          {done ? t('session.set.undo') : t('session.set.done')}
+                        </Button>
                       </div>
-                      <SetValueFields type={exercise.trackingType} set={set} unit={unit} step={activeStep} onPatch={(patch) => void patchSet(set, patch)} />
-                      {exercise.trackingType === 'weight_reps' || exercise.trackingType === 'reps' ? (
-                        <Checkbox checked={set.isWarmup} onChange={(e) => void patchSet(set, { isWarmup: e.target.checked })}>
-                          {t('session.set.warmup')}
-                        </Checkbox>
-                      ) : null}
-                      <Button variant={done ? 'secondary' : 'primary'} aria-pressed={done} onClick={() => void toggleDone(exercise, set)}>
-                        {done ? <Check aria-hidden="true" /> : null}
-                        {done ? t('session.set.undo') : t('session.set.done')}
-                      </Button>
                     </li>
                   );
                 })}
@@ -319,7 +347,7 @@ export function SessionPage() {
         }}
       />
 
-      <Sheet open={menuFor !== null} onOpenChange={(open) => !open && setMenuFor(null)} title={menuFor?.exerciseName ?? ''}>
+      <Sheet open={menuFor !== null} onOpenChange={(open) => !open && setMenuFor(null)} title={menuFor?.exerciseName ?? ''} finalFocus={() => document.getElementById(lastMenuFocus.current) ?? document.querySelector<HTMLElement>('h1')}>
         {menuFor ? (
           <>
             <Button

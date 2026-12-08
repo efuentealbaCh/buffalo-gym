@@ -2,15 +2,20 @@ import Dexie from 'dexie';
 import { createApiClient } from '../api/client.ts';
 import { MOCK_SETUP_CODE, createMockApi } from '../api/mock/index.ts';
 import { openCatalogDb } from '../local-db/catalog-db.ts';
+import { openUserDb } from '../local-db/user-db.ts';
 
 const DEVICE = { name: 'Android', formFactor: 'phone', os: 'android', appMode: 'browser' } as const;
 const LEGAL = { acceptTerms: true, acceptPrivacy: true, adult: true, termsVersion: '1.0-borrador', privacyVersion: '1.0-borrador' } as const;
 
-/** Dueño con sesión sobre la API simulada (con o sin catálogo importado). */
-export async function seedOwner(options: { catalog?: 'seed' | 'none' } = {}) {
-  const mock = createMockApi(options);
+/**
+ * Dueño con sesión sobre la API simulada (con o sin catálogo importado). Por defecto el dispositivo ya
+ * sincronizó una vez (se puede editar ajustes); `synced: false` simula un dispositivo recién ingresado (B1).
+ */
+export async function seedOwner(options: { catalog?: 'seed' | 'none'; synced?: boolean } = {}) {
+  const mock = createMockApi({ ...(options.catalog ? { catalog: options.catalog } : {}) });
   const api = createApiClient({ fetch: mock.fetch });
   const auth = await api.auth.setup({ setupCode: MOCK_SETUP_CODE, username: 'dueno', displayName: 'Dueña', password: 'clave-larga-1', legal: LEGAL, device: DEVICE });
+  if (options.synced !== false) await openUserDb(auth.user.id).syncState.put({ key: 'lastSuccessAt', value: new Date().toISOString() });
   return { mock, api, userId: auth.user.id };
 }
 

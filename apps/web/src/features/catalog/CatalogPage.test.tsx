@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MOCK_CATALOG } from '../../api/mock/catalog-fixture.ts';
 import { clearMeta } from '../../local-db/meta.ts';
 import { renderApp } from '../../test/render.tsx';
-import { resetCatalogDb, seedOwner } from '../../test/seed.ts';
+import { resetCatalogDb, seedOwner, withoutSync } from '../../test/seed.ts';
 
 beforeEach(async () => {
   await clearMeta();
@@ -135,5 +135,17 @@ describe('Ejercicio propio y ficha (CA-10, CA-12, CA-13, CA-14)', () => {
     await renderApp('/ejercicios/00000000-0000-4000-8000-0000000000aa', mock.fetch);
     expect(await screen.findByRole('heading', { name: 'No encontramos este ejercicio' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Ir a Ejercicios' })).toBeTruthy();
+  });
+});
+
+describe('ficha de ejercicio antes del primer pull exitoso (B1)', () => {
+  it('no deja marcar favorito ni escribir nota o alias hasta que el dispositivo sincronice', async () => {
+    const { mock } = await seedOwner({ synced: false });
+    const exercise = MOCK_CATALOG.exercises[0];
+    await renderApp(`/ejercicios/${exercise?.id}`, withoutSync(mock.fetch));
+    const star = await screen.findByRole('button', { name: 'Favorito' });
+    expect((star as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByLabelText('Nota (opcional)') as HTMLTextAreaElement).disabled).toBe(true);
+    expect(screen.getAllByText(/cuando termine la primera sincronización/u).length).toBeGreaterThan(0);
   });
 });

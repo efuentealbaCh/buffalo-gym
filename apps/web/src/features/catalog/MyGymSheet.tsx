@@ -7,7 +7,7 @@ import { useSettings } from '../user-data/useSettings.ts';
 
 /** Equipamiento propio para «Mi gimnasio» (CA-15). Cada cambio se guarda al instante, también sin conexión. */
 export function MyGymSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { settings, update } = useSettings();
+  const { settings, update, locked } = useSettings();
   const toggle = (code: Equipment) => {
     const next = settings.equipment.includes(code) ? settings.equipment.filter((c) => c !== code) : [...settings.equipment, code];
     void update({ equipment: next });
@@ -17,11 +17,12 @@ export function MyGymSheet({ open, onOpenChange }: { open: boolean; onOpenChange
       <fieldset>
         <legend className="sr-only">{t('catalog.myGym')}</legend>
         {EQUIPMENT.filter((e) => e.group !== 'none').map((e) => (
-          <Checkbox key={e.code} checked={settings.equipment.includes(e.code)} onChange={() => toggle(e.code)}>
+          <Checkbox key={e.code} checked={settings.equipment.includes(e.code)} disabled={locked} onChange={() => toggle(e.code)}>
             {e.label}
           </Checkbox>
         ))}
       </fieldset>
+      {locked ? <p className="hint">{t('sync.first.locked')}</p> : null}
       <Button variant="secondary" size="m" onClick={() => onOpenChange(false)} style={{ marginTop: 'var(--s4)' }}>
         {t('common.close')}
       </Button>

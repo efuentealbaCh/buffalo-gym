@@ -1,7 +1,7 @@
 import type { RoutineData } from '@app/shared';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '../components/ui/Button.tsx';
 import { EmptyState } from '../components/ui/EmptyState.tsx';
 import { Notice } from '../components/ui/Notice.tsx';
@@ -30,8 +30,14 @@ export function HomePage() {
   }, [db]);
   const [error, setError] = useState(false);
   const [pendingCatalog, setPendingCatalog] = useState(false);
+  /** Un solo inicio a la vez: el segundo toque se ignora mientras el primero escribe (M2). */
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
 
   async function start(routine: RoutineData | null) {
+    if (startingRef.current) return;
+    startingRef.current = true;
+    setStarting(true);
     setError(false);
     setPendingCatalog(false);
     try {
@@ -42,6 +48,9 @@ export function HomePage() {
         setPendingCatalog(true);
         catalog.retry();
       } else setError(true);
+    } finally {
+      startingRef.current = false;
+      setStarting(false);
     }
   }
 
@@ -70,7 +79,7 @@ export function HomePage() {
               </h2>
               <p className="muted">{routineMeta(data.next)}</p>
               {data.active ? null : (
-                <Button style={{ marginTop: 'var(--s3)' }} onClick={() => void start(data.next)}>
+                <Button style={{ marginTop: 'var(--s3)' }} disabled={starting} onClick={() => void start(data.next)}>
                   {t('home.start')}
                 </Button>
               )}
@@ -88,7 +97,7 @@ export function HomePage() {
             </EmptyState>
           )}
           {data.active ? null : (
-            <Button variant="secondary" size="m" onClick={() => void start(null)}>
+            <Button variant="secondary" size="m" disabled={starting} onClick={() => void start(null)}>
               {t('home.freeSession')}
             </Button>
           )}
