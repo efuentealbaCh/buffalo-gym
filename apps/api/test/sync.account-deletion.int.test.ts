@@ -1,5 +1,6 @@
 /** Carreras entre `POST /sync/push` y terminar la cuenta de quien empuja (orden de candados: admin/connections.ts). */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { lockUserSync } from '../src/modules/sync/push.ts';
 import { freshDb, memberClient, ownerClient, PASSWORD, startApp, startPostgres, stopPostgres, type Client, type PgHarness, type TestApp } from './auth.helpers.ts';
 import { NOW, RATE_OFF, userIdOf } from './sharing.helpers.ts';
 import { at, customExerciseData, push, pushOk, upsert, uuid, workoutData } from './sync.helpers.ts';
@@ -52,6 +53,21 @@ async function waitForBlockedQueries(n: number): Promise<void> {
   throw new Error(`no quedaron ${n} peticiones esperando un candado`);
 }
 
+/** Retiene el candado de sincronizacion: un push ya autenticado espera antes de leer su cuenta. */
+async function holdUserSync() {
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  let locked!: () => void;
+  const hasLock = new Promise<void>((r) => (locked = r));
+  const tx = app.sql.begin(async (t) => {
+    await lockUserSync(t, memberId);
+    locked();
+    await gate;
+  });
+  await hasLock;
+  return { release: async () => { release(); await tx; } };
+}
+
 const editWorkout = () => upsert('workout', workoutId, workoutData(workoutId, { notes: 'editado' }), at(3600));
 
 describe('push concurrente con terminar la cuenta', () => {
@@ -79,6 +95,19 @@ describe('push concurrente con terminar la cuenta', () => {
     const res = await pushing;
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('si la cuenta se desactiva antes de que el push la lea, responde 401 y no escribe', async () => {
+    const hold = await holdUserSync();
+    const id = uuid();
+    const pushing = push(member, [upsert('customExercise', id, customExerciseData(id))]);
+    await waitForBlockedQueries(1);
+    expect((await owner.post(`/admin/users/${memberId}/deactivate`)).status).toBe(204);
+    await hold.release();
+    const res = await pushing;
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('UNAUTHENTICATED');
+    expect(await app.sql`SELECT 1 FROM custom_exercises WHERE id = ${id}`).toHaveLength(0);
   });
 
   it('el dueno desactiva y borra la cuenta con un push en curso: sin deadlock', async () => {
