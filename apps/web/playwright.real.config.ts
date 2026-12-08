@@ -4,8 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
 // (Postgres migrado y VACÍO de usuarios, SETUP_CODE en el .env) y la web servida en E2E_REAL_URL (por defecto
 // http://localhost:$WEB_PORT), de preferencia con `vite build` + `vite preview` para probar la CSP de producción
 // (el proxy de /api se hereda de `server.proxy`). Para no chocar con el límite por IP/usuario de la API local,
-// sube RATE_LIMIT_AUTH_IP_PER_MIN y RATE_LIMIT_USER_PER_MIN en el .env de desarrollo. Uso:
-// `pnpm --filter @app/web test:e2e:real`.
+// sube RATE_LIMIT_AUTH_IP_PER_MIN, RATE_LIMIT_USER_PER_MIN y RATE_LIMIT_IP_PER_MIN (toda la suite sale de una IP)
+// en el .env de desarrollo. `z-mvp-journey` necesita además el catálogo: `pnpm catalog:import -- --source own`.
+// Uso: `pnpm --filter @app/web test:e2e:real`.
 const baseURL = process.env.E2E_REAL_URL ?? `http://localhost:${process.env.WEB_PORT ?? 5173}`;
 
 export default defineConfig({
