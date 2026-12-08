@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import { CURRENT_LEGAL_VERSIONS } from '@app/shared';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
-import { pino } from 'pino';
+import { pino, type Logger } from 'pino';
 import { createApp } from '../src/app.ts';
 import { ensureAppSettings } from '../src/auth/accounts.ts';
 import { buildAppConfig, loadEnv, type AppConfig } from '../src/config/env.ts';
@@ -65,11 +65,11 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-export async function startApp(sql: Sql, overrides: Partial<AppConfig> = {}): Promise<TestApp> {
+export async function startApp(sql: Sql, overrides: Partial<AppConfig> = {}, options: { logger?: Logger } = {}): Promise<TestApp> {
   const config = testConfig(overrides);
   await ensureAppSettings(sql, config.defaultMaxAccounts);
   const clock = { now: new Date() };
-  const app = createApp({ logger: pino({ level: 'silent' }), db: sql, config, now: () => clock.now });
+  const app = createApp({ logger: options.logger ?? pino({ level: 'silent' }), db: sql, config, now: () => clock.now });
   const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });

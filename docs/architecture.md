@@ -12,6 +12,7 @@
   - migración `0002_invitation_code_hint.sql`: columna `invitations.code_hint`, autorizada por el usuario;
   - `exercisePref` y `userSettings` no admiten `delete` (ADR 0006);
   - contrato completado según el código: `POST /auth/invitations/validate`, `codeHint`, `catalogVersion` 0 y 404 del catálogo, cursor que vuelve a 0, tope de `pending`, purga de `applied_mutations` y `setval` tras restaurar (hallazgos 3 y 6 de la revisión de 15b).
+- **Cambio propuesto del 2026-12-08** (hallazgo S-04; el usuario autorizó la migración `0003` solo en local; diseño aprobado el 2026-12-08): `seq` pasa de la secuencia global `change_seq` a un **contador por usuario** (`user_sync_state`), para que nadie deduzca la actividad ajena por los huecos de su cursor ni por el reinicio del cursor ([ADR 0013](adr/0013-cursor-de-sincronizacion-por-usuario.md)). Contrato de API sin cambios.
 
 ## Decisiones
 
@@ -29,6 +30,7 @@
 | [0010](adr/0010-unidades-kg-lb.md) | kg/lb: se guarda lo ingresado y el kg canónico exacto | Propuesto |
 | [0011](adr/0011-dispositivos.md) | Dispositivos por usuario ligados a la sesión, sin huellas | Propuesto |
 | [0012](adr/0012-repo-publico-gitflow-y-ci.md) | Repositorio público, gitflow, conventional commits y CI | Propuesto |
+| [0013](adr/0013-cursor-de-sincronizacion-por-usuario.md) | Cursor de sincronización por usuario: contador `user_sync_state` en lugar de `change_seq` (S-04). Revisa el pull y la restauración del 0006 | Aprobado |
 
 ## Resumen
 
@@ -169,7 +171,7 @@ buffalo-gym/
 ├─ apps/api/
 │  ├─ src/main.ts  app.ts  config/env.ts
 │  ├─ src/http/                       # errors, routes, middleware/ (session, require-owner, password-change, origin, proxy, rate-limit)
-│  ├─ src/db/                         # client.ts, migrate.ts, migrations/{0001_init,0002_invitation_code_hint}.sql
+│  ├─ src/db/                         # client.ts, migrate.ts, migrations/{0001_init,0002_invitation_code_hint,0003_user_sync_seq}.sql
 │  ├─ src/modules/                    # auth, invitations, account, admin, devices, catalog, sync, sharing (access.ts, connections.ts, compare.ts), health
 │  ├─ src/catalog-import/             # cli.ts, core/ (validate, plan, apply, report), sources/ (own.ts, own.mapping.ts)
 │  ├─ src/admin/cli.ts                # reset-password del dueño (recuperación de emergencia)
@@ -201,6 +203,7 @@ Esta es la referencia de `0001_init.sql`, que escribe `dba` para **PostgreSQL 18
   | Migración | Cambio | Autorización |
   |---|---|---|
   | `0002_invitation_code_hint.sql` | `ALTER TABLE invitations ADD COLUMN code_hint ...` (nullable, sin valor por defecto: no reescribe la tabla) | Usuario, 2026-12-06 (solo local; Neon requiere ✅producción) |
+  | `0003_user_sync_seq.sql` | Tabla `user_sync_state`, nuevo cuerpo de `bg_touch_sync_row` (contador por usuario) y renumeración determinista de `seq` en las 7 tablas; `change_seq` queda sin uso. Borrador en el [ADR 0013](adr/0013-cursor-de-sincronizacion-por-usuario.md#borrador-sql-de-0003_user_sync_seqsql-lo-escribe-dba) | Usuario, 2026-12-08, S-04 (solo local; Neon requiere ✅producción) |
 - No hace falta ninguna extensión: `gen_random_uuid()` es nativa.
 - Se aplica **solo en local** con la ✅arquitectura. Neon requiere ✅producción.
 
@@ -353,19 +356,35 @@ client_updated_at timestamptz NOT NULL,     -- decide la última escritura (reco
 created_at        timestamptz NOT NULL DEFAULT now(),
 updated_at        timestamptz NOT NULL DEFAULT now(),
 deleted_at        timestamptz,              -- lápida; no se purga en el MVP
-seq               bigint NOT NULL           -- lo asigna el trigger desde change_seq
+seq               bigint NOT NULL           -- lo asigna el trigger desde el contador del usuario (0003)
 ```
 
-**Secuencia y trigger** de esas 7 tablas:
+**Contador por usuario y trigger** de esas 7 tablas (desde `0003`, [ADR 0013](adr/0013-cursor-de-sincronizacion-por-usuario.md)). En `0001`, `seq` salía de la secuencia global `change_seq`; los huecos dejaban ver la actividad ajena (S-04). `change_seq` sigue existiendo, sin uso, para poder revertir con una migración correctiva.
 
 ```sql
-CREATE SEQUENCE change_seq;
-CREATE FUNCTION bg_touch_sync_row() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN NEW.seq := nextval('change_seq'); NEW.updated_at := now(); RETURN NEW; END $$;
--- Para cada tabla T:
+CREATE TABLE user_sync_state (                     -- 0003: un contador de cambios por usuario
+  user_id  uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  last_seq bigint NOT NULL CHECK (last_seq >= 0)   -- último seq emitido; sin fila = 0
+);
+CREATE OR REPLACE FUNCTION bg_touch_sync_row() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.user_id IS DISTINCT FROM OLD.user_id THEN
+    RAISE EXCEPTION 'una fila sincronizable no cambia de usuario' USING ERRCODE = 'check_violation';
+  END IF;
+  INSERT INTO user_sync_state AS s (user_id, last_seq) VALUES (NEW.user_id, 1)
+  ON CONFLICT (user_id) DO UPDATE SET last_seq = s.last_seq + 1
+  RETURNING s.last_seq INTO NEW.seq;
+  NEW.updated_at := now();
+  RETURN NEW;
+END $$;
+-- Para cada tabla T (desde 0001, sin cambios):
 --   CREATE TRIGGER T_touch BEFORE INSERT OR UPDATE ON T FOR EACH ROW EXECUTE FUNCTION bg_touch_sync_row();
 --   CREATE INDEX T_user_seq ON T (user_id, seq);
 ```
+
+- **Invariante:** los `seq` de un usuario crecen en las 7 tablas y no dependen de lo que escriban otras personas. No son densos: un upsert que actualiza consume 2 valores y uno `stale`, 1, siempre del propio usuario.
+- La fila del contador queda bloqueada hasta el COMMIT: serializa las escrituras de un mismo usuario además del candado advisory, y un savepoint revertido devuelve su incremento.
+- `0003` renumera las filas existentes de forma determinista (`M + 1..N` por usuario, en el orden del `seq` global anterior, con `M` el mayor `seq` que ya tenía): todo cursor anterior queda por debajo y cada dispositivo vuelve a descargar sus filas una vez, sin saltarse ninguna.
 
 **Tablas:**
 
@@ -560,6 +579,7 @@ CREATE INDEX share_events_user ON share_events (user_id, created_at);
 | I-6 | Un solo dueño | Índice único parcial `users_one_owner` | Un segundo `owner` falla |
 | I-7 | El tope de cuentas no se supera | Transacción con candado advisory al registrar o reactivar (no es un CHECK, porque compara filas) | Dos registros concurrentes con el tope a 1 de distancia: solo uno entra |
 | I-8 | Referencias a ejercicios válidas y visibles | La API valida `exercise_id`: un ejercicio del catálogo existente, o uno propio del mismo usuario. Sin FK, porque es polimórfico | Prueba con un ejercicio propio de otra persona: `EXERCISE_NOT_FOUND` |
+| I-9 | La sincronización no revela la actividad ajena (S-04) | `seq` sale del contador del propio usuario (`user_sync_state`), y el reinicio del cursor compara con ese contador, no con una secuencia global (ADR 0013) | El mismo guion de A con y sin escrituras de B da respuestas de pull idénticas |
 
 ## Modelo de datos (dispositivo)
 
@@ -718,8 +738,9 @@ Response 200:
 - **`exercisePref` y `userSettings` no se borran:** un `delete` sobre ellas se rechaza con `VALIDATION_FAILED`. «Quitar» una preferencia (o restablecer los ajustes) es un `upsert` con los valores por defecto: `{favorite:false, note:null, aliases:[]}` para `exercisePref`; `{weightUnit:"kg", theme:"dark", equipment:[], myGymEnabled:false}` para `userSettings` (ADR 0006).
 - Si se reintenta una mutación ya rechazada, se repite su `rejected` con el mismo código. Con `LIMIT_EXCEEDED`, `details` se recalcula desde la mutación reenviada.
 - Idempotencia: al empezar cada push se borran las filas de `applied_mutations` de **todos los usuarios** con más de 30 días (purga global con el índice `applied_mutations_age` y `FOR UPDATE SKIP LOCKED`).
-- El pull lee las 7 tablas en una sola transacción `REPEATABLE READ` de solo lectura (una sola instantánea) y devuelve los cambios ordenados por `seq`.
-- **Cursor mayor que la secuencia:** si `cursor` supera el último valor emitido por `change_seq` (por ejemplo, tras restaurar un respaldo), el pull lee desde 0 y devuelve el cursor correspondiente, que puede ser **menor** que el enviado. El cliente adopta siempre el `cursor` de la respuesta.
+- `seq` y `cursor` son posiciones en el **contador del propio usuario** (`user_sync_state`, ADR 0013), no en una secuencia global: no se pueden comparar entre personas ni revelan la actividad ajena.
+- El pull lee las 7 tablas y `user_sync_state` en una sola transacción `REPEATABLE READ` de solo lectura (una sola instantánea) y devuelve los cambios ordenados por `seq`.
+- **Cursor mayor que el contador:** si `cursor` supera el `last_seq` del usuario de la sesión (0 si aún no tiene cambios; por ejemplo, tras restaurar un respaldo), el pull lee desde 0 y devuelve el cursor correspondiente, que puede ser **menor** que el enviado. El cliente adopta siempre el `cursor` de la respuesta. El pull no lee `change_seq`.
 - Sin cambios, `cursor` vuelve igual al enviado (o 0 si se reinició).
 - `catalogVersion` es el mayor id de `catalog_versions`, y **vale 0 si aún no hay catálogo**: en ese caso el cliente no descarga nada, y `GET /catalog` respondería 404.
 - El pull actualiza `last_pull_at` del dispositivo, y `pending_count` solo si llega `pending`.
@@ -801,12 +822,14 @@ Comportamiento implementado en `apps/api/src/modules/sharing` (15e):
 
 - `pnpm db:backup` corre `pg_dump -Fc` desde la imagen de Postgres 18 y deja el archivo en `backups/`, que está ignorado.
 - `pnpm db:restore <archivo>` corre `pg_restore --clean --no-owner`.
-- **Tras restaurar, la secuencia `change_seq` no debe retroceder** (hallazgo 6 de la revisión de 15b). El respaldo trae el valor que tenía la secuencia al respaldar, que puede ser menor que los cursores que ya tienen los dispositivos. Si nuevas escrituras la hacen pasar de nuevo por esos valores, un dispositivo con un cursor alto se salta esos cambios para siempre.
+- **Tras restaurar, el contador de ningún usuario debe retroceder** (hallazgo 6 de la revisión de 15b; desde `0003` el contador es por usuario, ADR 0013). El respaldo trae el `last_seq` que tenía cada usuario al respaldar, que puede ser menor que los cursores que ya tienen sus dispositivos. Si nuevas escrituras lo hacen pasar de nuevo por esos valores, un dispositivo con un cursor alto se salta esos cambios para siempre. `restore.sh` lo hace así (detalle en el ADR 0013):
   0. Detener la API mientras dura todo el procedimiento: estos pasos escriben sin el candado por usuario.
-  1. Antes de restaurar, anotar `SELECT last_value FROM change_seq;`.
-  2. Después de restaurar, `SELECT setval('change_seq', GREATEST(<valor anotado>, (SELECT last_value FROM change_seq)));`.
-  - El reinicio automático del pull (cursor mayor que la secuencia → lee desde 0) es solo una red de seguridad si se olvida el paso 2: deja de proteger en cuanto la secuencia alcanza el cursor del dispositivo.
-  - Con la secuencia hacia adelante, los dispositivos no vuelven a descargar el estado restaurado, y las filas que se perdieron con la restauración no se reenvían (ya salieron del outbox). Para que todos reciban el estado restaurado, tras el `setval` se puede tocar cada fila de las 7 tablas (`UPDATE <tabla> SET client_updated_at = client_updated_at;`) para que el trigger les dé un `seq` nuevo.
+  1. Antes de restaurar, anotar `user_id, last_seq` de `user_sync_state` (si el destino es anterior a `0003`, `max(seq)` por usuario en las 7 tablas).
+  2. Restaurar y aplicar las migraciones pendientes (`pnpm db:migrate`), para que el ajuste siempre encuentre `user_sync_state`.
+  3. En una transacción: dejar cada usuario en `GREATEST(valor restaurado, valor anotado) + margen` y vaciar `auth_sessions`. El margen (`--seq-margin`) es obligatorio si no hay valores anotados (destino vacío) y 0 por defecto si los hay.
+  - Un respaldo anterior a `0003` no se puede restaurar con `--clean` sobre una base que ya tiene `0003`: `pg_restore` falla sin cambiar nada (la FK de `user_sync_state` impide borrar `users`). Se restaura en una base vacía.
+  - El reinicio automático del pull (cursor mayor que el contador → lee desde 0) es solo una red de seguridad si se olvida el paso 3: deja de proteger en cuanto el contador alcanza el cursor del dispositivo.
+  - Con el contador hacia adelante, los dispositivos no vuelven a descargar el estado restaurado, y las filas que se perdieron con la restauración no se reenvían (ya salieron del outbox). Para que todos reciban el estado restaurado, tras el paso 3 se puede tocar cada fila de las 7 tablas (`UPDATE <tabla> SET client_updated_at = client_updated_at;`) para que el trigger les dé un `seq` nuevo del contador de su dueño.
 - Se prueba una vez en local. Los respaldos contienen datos personales de terceros: nunca se versionan ni se suben a lugares públicos.
 
 ## Flujo git y CI
@@ -910,7 +933,7 @@ Los crea `devops`; hasta entonces no existe ninguno.
 ### Puntos de control humano
 
 1. **✅arquitectura** (este documento y los ADR 0001 y 0003 a 0012), que incluye el OK al esquema inicial **solo en local**.
-2. Cualquier cambio de esquema posterior al paso 14 vuelve al usuario. Autorizados hasta ahora: `0002_invitation_code_hint.sql` (2026-12-06).
+2. Cualquier cambio de esquema posterior al paso 14 vuelve al usuario. Autorizados hasta ahora: `0002_invitation_code_hint.sql` (2026-12-06) y `0003_user_sync_seq.sql` (2026-12-08, S-04, solo local; su diseño, el ADR 0013, espera ✅arquitectura).
 3. Antes de invitar a una persona real: textos de `legal` aprobados por una persona (11c).
 4. **✅producción** antes de cualquier despliegue (fuera del alcance del MVP), de la carga en Neon o de publicar instaladores.
 5. Commit, push, merge, tag y release: siempre con la confirmación del usuario.
