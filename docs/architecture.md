@@ -12,7 +12,7 @@
   - migración `0002_invitation_code_hint.sql`: columna `invitations.code_hint`, autorizada por el usuario;
   - `exercisePref` y `userSettings` no admiten `delete` (ADR 0006);
   - contrato completado según el código: `POST /auth/invitations/validate`, `codeHint`, `catalogVersion` 0 y 404 del catálogo, cursor que vuelve a 0, tope de `pending`, purga de `applied_mutations` y `setval` tras restaurar (hallazgos 3 y 6 de la revisión de 15b).
-- **Cambio propuesto del 2026-12-08** (hallazgo S-04; el usuario autorizó la migración `0003` solo en local; el diseño espera ✅arquitectura): `seq` pasa de la secuencia global `change_seq` a un **contador por usuario** (`user_sync_state`), para que nadie deduzca la actividad ajena por los huecos de su cursor ni por el reinicio del cursor ([ADR 0013](adr/0013-cursor-de-sincronizacion-por-usuario.md)). Contrato de API sin cambios.
+- **Cambio propuesto del 2026-12-08** (hallazgo S-04; el usuario autorizó la migración `0003` solo en local; diseño aprobado el 2026-12-08): `seq` pasa de la secuencia global `change_seq` a un **contador por usuario** (`user_sync_state`), para que nadie deduzca la actividad ajena por los huecos de su cursor ni por el reinicio del cursor ([ADR 0013](adr/0013-cursor-de-sincronizacion-por-usuario.md)). Contrato de API sin cambios.
 
 ## Decisiones
 
@@ -30,7 +30,7 @@
 | [0010](adr/0010-unidades-kg-lb.md) | kg/lb: se guarda lo ingresado y el kg canónico exacto | Propuesto |
 | [0011](adr/0011-dispositivos.md) | Dispositivos por usuario ligados a la sesión, sin huellas | Propuesto |
 | [0012](adr/0012-repo-publico-gitflow-y-ci.md) | Repositorio público, gitflow, conventional commits y CI | Propuesto |
-| [0013](adr/0013-cursor-de-sincronizacion-por-usuario.md) | Cursor de sincronización por usuario: contador `user_sync_state` en lugar de `change_seq` (S-04). Revisa el pull y la restauración del 0006 | Propuesto |
+| [0013](adr/0013-cursor-de-sincronizacion-por-usuario.md) | Cursor de sincronización por usuario: contador `user_sync_state` en lugar de `change_seq` (S-04). Revisa el pull y la restauración del 0006 | Aprobado |
 
 ## Resumen
 

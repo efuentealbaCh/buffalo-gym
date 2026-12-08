@@ -1,6 +1,6 @@
 # 0013. Cursor de sincronización por usuario (hallazgo S-04)
 
-- Estado: **Propuesto.** El usuario autorizó el 2026-12-08 corregir S-04 con la migración aditiva `0003`, **solo en la base local** (nada se despliega). Este diseño necesita ✅arquitectura antes de implementarse.
+- Estado: **Aprobado** (✅arquitectura del usuario, 2026-12-08). El usuario autorizó la migración aditiva `0003` solo en la base local (nada se despliega; aplicarla en Neon requiere ✅producción).
 - Fecha: 2026-12-08
 - Revisa: [ADR 0006](0006-offline-first-y-sincronizacion.md) (pull, cursor y restauración). El resto del ADR 0006 sigue vigente.
 - Entradas: hallazgo S-04 de la auditoría de seguridad; `apps/api/src/db/migrations/0001_init.sql`; `apps/api/src/modules/sync/{pull,push,entities}.ts`; `infra/scripts/restore.sh` (versión de `fix/infra-audit`, ya en `origin/develop`); `apps/web/src/sync/engine.ts`.
