@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { pino } from 'pino';
@@ -70,7 +70,7 @@ async function main(argv: string[]): Promise<number> {
       mkdirSync(dir, { recursive: true });
       const file = join(dir, `${new Date().toISOString().slice(0, 10)}-${sourceId}.json`);
       writeFileSync(file, `${JSON.stringify(outcome.report, null, 2)}\n`);
-      console.log(`Informe: data/reports/${file.split('/').pop()}`);
+      console.log(`Informe: data/reports/${basename(file)}`);
       return result.ok ? 0 : 1;
     } finally {
       await sql.end({ timeout: 5 });

@@ -1,4 +1,4 @@
-import { isAbsolute, relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { coverageByBodyPart, englishOnlyWarnings, findSuspects, type CoverageRow, type Suspect } from './analysis.ts';
 import {
   applyOverrides, checkReplacements, OVERRIDES_FILE, OVERRIDES_HEADER, readOptionalCsv, REPLACEMENTS_FILE,
@@ -46,7 +46,7 @@ export function assertReadablePath(adapter: SourceAdapter, path: string, repoRoo
   if (adapter.meta.redistributable) return;
   const rel = relative(resolve(repoRoot), resolve(path));
   const outside = rel.startsWith('..') || isAbsolute(rel);
-  const underData = rel === 'data' || rel.startsWith('data/');
+  const underData = rel.split(sep)[0] === 'data';
   if (!outside && !underData) {
     throw new CatalogFileError(`La fuente "${adapter.id}" no es redistribuible: solo se lee desde data/ o fuera del repositorio`);
   }

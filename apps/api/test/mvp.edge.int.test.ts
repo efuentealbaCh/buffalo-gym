@@ -30,7 +30,8 @@ const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 /** `pnpm admin -- ...` tal como lo documenta la guía, con la clave por stdin. */
 function admin(args: string[], stdin: string): Promise<{ code: number | null; output: string }> {
   return new Promise((resolve, reject) => {
-    const child = spawn('pnpm', ['admin', '--', ...args], { cwd: ROOT, env: { ...process.env, DATABASE_URL: dbUrl } });
+    // Con shell porque en Windows `pnpm` es un .cmd; los argumentos son constantes de este archivo.
+    const child = spawn(['pnpm', 'admin', '--', ...args].join(' '), { cwd: ROOT, env: { ...process.env, DATABASE_URL: dbUrl }, shell: true });
     let output = '';
     child.stdout.on('data', (d) => (output += d));
     child.stderr.on('data', (d) => (output += d));

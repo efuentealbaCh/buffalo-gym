@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const CLI = new URL('./cli.ts', import.meta.url).pathname;
+const CLI = fileURLToPath(new URL('./cli.ts', import.meta.url));
 function run(...args: string[]) {
   const { DATABASE_URL: _omitted, ...env } = process.env;
   return spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env });
