@@ -26,6 +26,7 @@ import {
 } from '@app/shared';
 import type { z } from 'zod';
 import { MOCK_CATALOG } from './catalog-fixture.ts';
+import { buildDemoSeed } from './demo.ts';
 import { type MockSharing, emptySharing, sharingRoutes } from './sharing.ts';
 
 export const MOCK_SETUP_CODE = 'dev-setup-code';
@@ -36,7 +37,7 @@ const INVITATION_TTL_MS = 7 * 24 * 3600 * 1000;
 const LOGIN_FAILURES_BEFORE_THROTTLE = 10;
 const THROTTLE_SECONDS = 900;
 
-interface MockUser {
+export interface MockUser {
   id: string;
   username: string;
   displayName: string;
@@ -59,7 +60,7 @@ interface MockInvitation {
   usedBy: string | null;
 }
 
-interface MockRow {
+export interface MockRow {
   userId: string;
   entity: string;
   id: string;
@@ -106,6 +107,11 @@ export interface MockOptions {
   now?: () => number;
   /** Con el navegador sin conexión (`navigator.onLine`), el fetch falla como una red caída. Para E2E con `context.setOffline`. */
   networkAware?: boolean;
+  /**
+   * Datos de demostración (`./demo.ts`): dos cuentas con ~12 semanas de historial y una conexión activa.
+   * Explícito y apagado por defecto para no alterar las fixtures de las pruebas. Solo siembra un estado vacío.
+   */
+  demo?: boolean;
 }
 
 class Reply extends Error {
@@ -129,12 +135,16 @@ function randomCode(): string {
 export function createMockApi(options: MockOptions = {}) {
   const now = options.now ?? Date.now;
   const storage = options.storage;
+  const fresh = (): MockState => (options.demo ? { ...newState(), ...buildDemoSeed(now()) } : newState());
   const load = (): MockState => {
     try {
       const raw = storage?.getItem(STORAGE_KEY);
-      return raw ? { ...newState(), ...(JSON.parse(raw) as MockState) } : newState();
+      if (!raw) return fresh();
+      const saved = { ...newState(), ...(JSON.parse(raw) as MockState) };
+      // Un estado guardado sin usuarios (visita previa sin demo) se siembra; con usuarios no se toca.
+      return options.demo && saved.users.length === 0 ? fresh() : saved;
     } catch {
-      return newState();
+      return fresh();
     }
   };
   let state: MockState = load();
@@ -559,7 +569,7 @@ export function createMockApi(options: MockOptions = {}) {
   return {
     fetch: mockFetch,
     reset() {
-      state = newState();
+      state = fresh();
       storage?.removeItem(STORAGE_KEY);
     },
   };
