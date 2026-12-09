@@ -14,6 +14,7 @@
     "catalog:check": "node --env-file-if-exists=../../.env src/catalog-import/cli.ts check",
     "catalog:import": "node --env-file-if-exists=../../.env src/catalog-import/cli.ts import",
     "catalog:validate": "node --env-file-if-exists=../../.env src/catalog-import/cli.ts validate",
+    "seed:demo": "node --env-file-if-exists=../../.env src/seed/cli.ts",
     "admin": "bash ../../infra/scripts/pending.sh 15a src/admin/cli.ts node --env-file-if-exists=../../.env src/admin/cli.ts"
   },
   "dependencies": {

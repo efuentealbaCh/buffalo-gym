@@ -197,7 +197,17 @@ En el primer acceso abre `/primer-acceso` y usa el `SETUP_CODE` de tu archivo `.
 | `pnpm test:int` / `pnpm test:e2e` | Integración y recorrido en navegador |
 | `pnpm build` | Compilación de producción |
 | `pnpm admin -- reset-password <usuario>` | Recuperar la clave del dueño |
+| `pnpm seed:demo` | Cuentas demo con ~16 semanas de entrenamientos (solo base local; ver abajo) |
 | `pnpm db:backup` / `pnpm db:restore` | Respaldo y restauración |
+
+### Datos de demostración
+
+`pnpm seed:demo` crea tres cuentas ficticias (`demo.ana`, `demo.bruno`, `demo.carla`) con 16 semanas de entrenamientos (3 o 4 por semana, calentamientos, notas, una semana de descarga), tres rutinas, favoritos, alias, un ejercicio propio, y una conexión entre Ana y Bruno con récords y constancia compartidos (Ana oculta un ejercicio).
+
+- Necesita el catálogo (`pnpm catalog:import`), el dueño ya creado y `SEED_DEMO_PASSWORD` en `.env` (10 a 128 caracteres; no tiene valor por defecto).
+- Es idempotente: los ids son fijos, así que repetirlo no duplica nada. Respeta el tope de cuentas y no toca al dueño ni a otras cuentas; si `demo.*` ya es de otra persona, se detiene sin escribir.
+- Se niega con `NODE_ENV=production` o si el host de `DATABASE_URL` no es `localhost`, `127.0.0.1` o `::1`.
+- Las 16 semanas terminan el domingo anterior: al repetirlo otra semana no mueve las fechas ya sembradas. Repetirlo también restablece los permisos de compartir de Ana y Bruno.
 
 ## Hoja de ruta
 

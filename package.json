@@ -19,6 +19,7 @@
     "catalog:check": "pnpm --filter @app/api catalog:check",
     "catalog:import": "pnpm --filter @app/api catalog:import",
     "catalog:validate": "pnpm --filter @app/api catalog:validate",
+    "seed:demo": "pnpm --filter @app/api seed:demo",
     "admin": "pnpm --filter @app/api admin",
     "dev": "pnpm --filter @app/shared build && pnpm --parallel --filter @app/shared --filter @app/api --filter @app/web dev",
     "typecheck": "pnpm --filter @app/shared build && pnpm --filter \"./packages/*\" --filter \"./apps/*\" typecheck && pnpm --filter @app/web exec tsc --noEmit -p worker/tsconfig.json",
