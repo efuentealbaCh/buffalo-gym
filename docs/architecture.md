@@ -157,7 +157,10 @@ Afecta solo a `apps/web` y al ícono de `apps/desktop`. La fuente de verdad es e
   - Se exportan una vez y se versionan; no se agrega un generador como dependencia.
   - `theme_color` y `background_color`: `#1A1412`.
 - **Ilustraciones genéricas:** 8 SVG propios, uno por parte del cuerpo, en `apps/web/src/assets/illustrations/` (ADR 0007). Con el ADR 0014 (propuesto), en la ficha las reemplaza el mapa muscular y en las listas se mantienen (D-FV-07).
-- **Mapa muscular (ADR 0014, propuesto):** `apps/web/src/assets/muscle-map/{front,back}.svg`. Son de solo geometría (con lista blanca de elementos y atributos y regiones con `data-region`), pesan 40 960 bytes o menos entre las dos y se importan con `?raw`. Se convierten en elementos React sin `innerHTML`. Los colores, contornos y patrones salen de los tokens.
+- **Mapa muscular (ADR 0014, propuesto):** `apps/web/src/assets/muscle-map/{front,back}.svg` son copias exactas de `docs/ux/mapa-muscular/mapa-{frontal,posterior}.svg`.
+  - Tienen 16 regiones frontales y 14 posteriores, cada una un `<g class="r" data-region="<id>">` con los ids de `regiones.md` de `ux`.
+  - Pesan 40 960 bytes o menos entre los dos (hoy 10 347) y se importan con `?raw`.
+  - Se convierten en elementos React con lista blanca y sin `innerHTML`. Su `<style>` en línea no se aplica, porque la CSP lo bloquea: las reglas se copian a `apps/web/src/styles/` con tokens `--mm-*` por `data-theme`.
 
 ## Estructura de archivos prevista
 

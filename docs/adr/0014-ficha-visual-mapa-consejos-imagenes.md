@@ -31,7 +31,8 @@ Hechos del código que condicionan el diseño:
 | El precache de Workbox toma `**/*.{js,css,html,svg,png,woff2}` y no tiene caché en tiempo de ejecución | `vite.config.ts:59` |
 | La CSP es `img-src 'self' data: blob:` y `default-src 'self'`, sin `unsafe-inline` | `public/_headers` |
 | La higiene del repositorio solo admite en `catalog/` los archivos `own/*.csv` y `README.md` | `check-repo-hygiene.sh` |
-| Primarios del CSV: 15 «sistema cardiovascular», 1 «columna torácica» y 1 «tobillo» (17 no dibujables); 3 «core» y 1 «cuerpo completo» se resaltan según D-FV-08; 9 primarios profundos según CA-88 (manguito rotador 3, braquial 3, psoas 1, sóleo 1, tibial anterior 1) | conteo propio sobre `catalog/own/nombres-ejercicios.csv`, 2026-12-12 |
+| Primarios del CSV: 15 «sistema cardiovascular», 1 «columna torácica» y 1 «tobillo» (17 no dibujables); 3 «core» y 1 «cuerpo completo» se resaltan según D-FV-08; 8 primarios profundos según `regiones.md` de `ux` (manguito rotador 3, braquial 3, psoas 1, sóleo 1). `ux` clasifica el tibial anterior (1) como directo, aunque CA-88 lo nombraba entre los profundos | conteo propio sobre `catalog/own/nombres-ejercicios.csv`, 2026-12-12 |
+| `ux` entregó el mapa: `docs/ux/mapa-muscular/{mapa-frontal.svg,mapa-posterior.svg,regiones.md}` (commit 316167f), con 16 regiones frontales y 14 posteriores (10 347 bytes entre los dos SVG). Cada región es un `<g data-region>`; el lado derecho es un espejo hecho con `<use href="#…">` interno. El dibujo trae `<style>` con clases, `<defs>`/`<pattern>` para el rayado del secundario, `<title>` e `id` con prefijo `f-` o `b-` | `.worktrees/ux-5/docs/ux/mapa-muscular/` |
 
 El requisito decía «21 sin región evidente». Con D-FV-08, el core y el cuerpo completo sí se resaltan, así que **quedan 17 no dibujables y 268 con mapa resaltado**.
 
@@ -142,16 +143,16 @@ export const MAP_VIEWS = ['front', 'back'] as const;
 export type MapView = (typeof MAP_VIEWS)[number];
 
 /**
- * Regiones dibujadas en cada vista. En el SVG, cada forma resaltable lleva data-region="<id>".
- * Un mismo id puede repetirse en varias formas (izquierda y derecha).
- * Los ids los fija `ux` en docs/ux/mapa-muscular/regiones.md (formato ^[a-z]+(-[a-z]+)*$).
+ * Regiones dibujadas en cada vista: copia literal de docs/ux/mapa-muscular/regiones.md (16 frontales, 14 posteriores).
+ * En el SVG, cada región es un <g data-region="<id>"> que contiene los dos lados (el derecho como espejo).
+ * Formato de id: ^[a-z]+(-[a-z]+)*$. Los ids son estables: no se renombran sin versionar la tabla.
  */
 export const MAP_REGIONS = {
   front: ['trapezius-upper', 'deltoid-front', 'deltoid-side', 'pectoral-upper', 'pectoral-lower', 'biceps',
-          'brachialis', 'brachioradialis', 'forearm', 'abs-upper', 'abs-lower', 'obliques', 'hip-flexors',
-          'quadriceps', 'adductors', 'tibialis-anterior'],
-  back:  ['trapezius-upper', 'trapezius-mid', 'deltoid-side', 'deltoid-rear', 'scapula', 'lats', 'lower-back',
-          'triceps', 'forearm', 'glutes', 'glute-medius', 'hamstrings', 'adductors', 'calves', 'soleus'],
+          'brachialis', 'brachioradialis', 'forearm-front', 'abs-upper', 'abs-lower', 'obliques', 'hip-front',
+          'adductors', 'quadriceps', 'tibialis'],
+  back:  ['trapezius-upper', 'trapezius-mid', 'deltoid-side', 'deltoid-rear', 'scapular-zone', 'triceps',
+          'forearm-back', 'lats', 'lower-back', 'glute-medius', 'glutes', 'hamstrings', 'calves', 'soleus'],
 } as const;
 export type FrontRegion = (typeof MAP_REGIONS.front)[number];
 export type BackRegion = (typeof MAP_REGIONS.back)[number];
@@ -217,21 +218,21 @@ export function exerciseMap(primary: Muscle, secondary: readonly Muscle[]): Exer
 | 10 | `front_delts` | regions | deltoid-front | | surface |
 | 11 | `side_delts` | regions | deltoid-side | deltoid-side | surface |
 | 12 | `rear_delts` | regions | | deltoid-rear | surface |
-| 13 | `rotator_cuff` | regions | | scapula | deep |
+| 13 | `rotator_cuff` | regions | | scapular-zone | deep |
 | 14 | `biceps` | regions | biceps | | surface |
 | 15 | `triceps` | regions | | triceps | surface |
 | 16 | `brachialis` | regions | brachialis | | deep |
 | 17 | `brachioradialis` | regions | brachioradialis | | surface |
-| 18 | `forearms` | regions | forearm, brachioradialis | forearm | surface |
+| 18 | `forearms` | regions | forearm-front, brachioradialis | forearm-back | surface |
 | 19 | `quadriceps` | regions | quadriceps | | surface |
 | 20 | `hamstrings` | regions | | hamstrings | surface |
-| 21 | `glutes` | regions | | glutes | surface |
+| 21 | `glutes` | regions | | glutes, glute-medius | surface |
 | 22 | `glute_medius` | regions | | glute-medius | surface |
-| 23 | `adductors` | regions | adductors | adductors | surface |
-| 24 | `hip_flexors` | regions | hip-flexors | | deep |
+| 23 | `adductors` | regions | adductors | | surface |
+| 24 | `hip_flexors` | regions | hip-front | | deep |
 | 25 | `calves` | regions | | calves | surface |
 | 26 | `soleus` | regions | | soleus | deep |
-| 27 | `tibialis_anterior` | regions | tibialis-anterior | | deep (lo pide CA-88; si `ux` lo considera superficial, se cambia el dato sin tocar código) |
+| 27 | `tibialis_anterior` | regions | tibialis | | surface (`ux`: «directo». CA-88 lo nombraba entre los profundos; manda `regiones.md`) |
 | 28 | `ankle` | not_drawable | | | mobility |
 | 29 | `rectus_abdominis` | regions | abs-upper, abs-lower | | surface |
 | 30 | `lower_abs` | regions | abs-lower | | surface |
@@ -242,8 +243,12 @@ export function exerciseMap(primary: Muscle, secondary: readonly Muscle[]): Exer
 
 **Quién manda en qué:**
 
-- En los **ids de región y la vista de cada uno**, manda `docs/ux/mapa-muscular/regiones.md` (paso 5, en paralelo). Si `ux` renombra o agrega regiones, el paso 11 copia sus ids a `MAP_REGIONS` y a esta tabla.
-- En la **forma del contrato** (tipos, `exerciseMap` y sus reglas) y en **qué es `not_drawable`, `whole_figure` o `deep`**, mandan este ADR y D-FV-08 y CA-88/89. Un cambio en eso vuelve al `arquitecto`.
+- En los **ids de región, la vista de cada uno, las regiones de cada código y su tipo** (`directo` → `surface`, `profundo` → `deep`, `cuerpo completo` → `whole_figure`, `no dibujable` → `not_drawable`), manda `docs/ux/mapa-muscular/regiones.md` (commit 316167f). Esta tabla es copia literal de esa: 26 directos, 4 profundos, 1 cuerpo completo y 3 no dibujables. Si `ux` cambia la suya, el paso 11 copia el cambio a `MAP_REGIONS` y a `MUSCLE_MAP`. `docs/ux/verificacion/mapa.mjs` ya cruza la tabla de `ux` con la taxonomía y con los SVG.
+- En la **forma del contrato** (tipos, `exerciseMap` y sus reglas 1 a 4), mandan este ADR y CA-89. Un cambio en eso vuelve al `arquitecto`.
+- **Diferencia con `regiones.md` que decide el usuario:**
+  - la regla 5 de `ux` oculta las figuras solo si **la unión** de regiones queda vacía, así que con un principal no dibujable y secundarios dibujables mostraría esos secundarios;
+  - CA-89 dice que, con un principal no dibujable, no se resalta ningún músculo; la regla 1 de este ADR sigue CA-89.
+  - Mientras el usuario no decida otra cosa, manda CA-89. Con `mode = 'not_drawable'` no se dibujan las figuras: solo el texto y la lista. Coincide con la regla 5 de `ux` en el caso sin secundarios.
 
 **Pruebas (paso 11, `muscle-map.test.ts`):**
 
@@ -258,22 +263,44 @@ export function exerciseMap(primary: Muscle, secondary: readonly Muscle[]): Exer
 
 | Opción | A favor | En contra |
 |---|---|---|
-| **A. Dos archivos SVG de solo geometría, importados con `?raw` (Vite, sin dependencias) y convertidos en elementos React por un recorrido con lista blanca (elegida)** | El SVG de `ux` es la única fuente y se puede retocar sin tocar componentes. Va dentro del JS del chunk de la ficha, así que **lo precachea** el patrón `**/*.js` actual (CA-96) sin cambiar `vite.config.ts`. Sin `innerHTML` ni `dangerouslySetInnerHTML`. Cada región se colorea con CSS por `data-state` | Unas 60 líneas propias de recorrido y validación, con pruebas |
+| **A. Los dos SVG de `ux`, importados con `?raw` (Vite, sin dependencias) y convertidos en elementos React por un recorrido con lista blanca (elegida)** | El SVG de `ux` es la única fuente de la geometría y se puede retocar sin tocar componentes. Va dentro del JS del chunk de la ficha, así que **lo precachea** el patrón `**/*.js` actual (CA-96) sin cambiar `vite.config.ts`. Sin `innerHTML` ni `dangerouslySetInnerHTML`. Cada región se colorea con CSS por `data-state` | Unas 60 líneas propias de recorrido y validación, con pruebas |
 | B. Pasar a mano cada vista a un componente TSX | Cero código de recorrido | El SVG de `ux` y el TSX se separan con el tiempo. Cada retoque del dibujo es un cambio de código hecho a mano |
 
 **Por qué A:** cumple a la vez que haya una sola fuente, que funcione sin conexión, el tope de 40 KB y la ausencia de `innerHTML`, sin dependencias ni configuración nueva.
 
 **Cómo se revierte:** se convierte cada SVG a TSX una vez, con los mismos `data-region`. `MUSCLE_MAP` y la CSS no cambian.
 
-#### Contrato del SVG (lo cumple `ux`; lo comprueba una prueba del paso 12)
+#### Contrato del SVG (ajustado al dibujo real de `ux`, commit 316167f; lo comprueba una prueba del paso 12)
 
-- **Archivos de la app:** `apps/web/src/assets/muscle-map/front.svg` y `back.svg`. Son copias exactas de los que entrega `ux` en `docs/ux/mapa-muscular/`. Si `ux` usa otros nombres, la ruta de origen se ajusta, pero el destino es fijo. Una prueba compara los bytes de las dos copias, así que si se separan, la CI falla.
-- **Peso:** `front.svg` + `back.svg` ≤ 40 960 bytes sin comprimir (NF-17), comprobado por una prueba.
-- **Raíz:** `<svg xmlns="http://www.w3.org/2000/svg" viewBox="…">`, sin `width` ni `height` fijos.
-- **Elementos permitidos:** `svg`, `g`, `path`, `circle`, `ellipse`, `rect`, `polygon`, `polyline` y `line`.
-- **Atributos permitidos:** `xmlns`, `viewBox`, `d`, `points`, `cx`, `cy`, `r`, `rx`, `ry`, `x`, `y`, `width`, `height`, `x1`, `y1`, `x2`, `y2`, `transform` y `data-region`.
-- **Prohibido:** `style`, `class`, `id`, `fill`, `stroke`, `href`/`xlink:href`, `on*`, `script`, `foreignObject`, `image`, `use`, `defs`, `text`, `title` y `desc`. El color, el contorno y los patrones (el rasgo no cromático de CA-94) los pone el componente con tokens CSS. Si hace falta un `<pattern>`, se define en el TSX con `useId()`, nunca en el SVG.
-- Una forma con `data-region` es resaltable. Una forma sin él es silueta o detalle y nunca se resalta.
+- **Archivos de la app:** copias exactas de los de `ux`.
+
+  | Origen (`ux`) | Destino en la app |
+  |---|---|
+  | `docs/ux/mapa-muscular/mapa-frontal.svg` | `apps/web/src/assets/muscle-map/front.svg` |
+  | `docs/ux/mapa-muscular/mapa-posterior.svg` | `apps/web/src/assets/muscle-map/back.svg` |
+
+  Una prueba compara los bytes de cada par: si se separan, la CI falla.
+- **Peso:** `front.svg` + `back.svg` ≤ 40 960 bytes sin comprimir (NF-17), comprobado por una prueba. Hoy pesan 10 347 bytes.
+- **Elementos permitidos:** `svg`, `title`, `style`, `defs`, `pattern`, `g`, `path`, `ellipse`, `circle`, `rect`, `polygon`, `polyline`, `line` y `use`.
+- **`<style>` y `<title>` se leen, pero no se renderizan:**
+  - un `<style>` en línea dentro del DOM lo bloquea la CSP actual (`default-src 'self'` sin `style-src 'unsafe-inline'`), y además usa `prefers-color-scheme` en lugar del tema elegido en la app (`data-theme`);
+  - el paso 12 pasa sus reglas a `apps/web/src/styles/` con las mismas clases de `ux` (`mm`, `mm-f`, `mm-p`, `sf`, `so`, `b`, `r`, `ph`, `pl`), los mismos selectores `[data-state=primary|secondary]` y la regla `forced-colors`;
+  - los valores `--mm-*` se fijan en `:root` y `[data-theme="light"]`. El `<style>` del archivo queda como referencia de diseño, y para ver el SVG suelto;
+  - el `<title>` sobra, porque el SVG va con `aria-hidden`.
+- **Atributos permitidos:**
+  - `xmlns`, `viewBox`, `width`, `height` (en la raíz, el tamaño lo controla la CSS);
+  - `class`;
+  - `id`, que debe empezar por `f-` en `front.svg` y por `p-` en `back.svg` y ser único: las dos vistas conviven en el mismo documento;
+  - `d`, `cx`, `cy`, `r`, `rx`, `ry`, `x`, `y`, `x1`, `y1`, `x2`, `y2`, `points` y `transform`;
+  - `patternUnits` y `patternTransform`;
+  - `href`, solo de la forma `#<id>` y apuntando a un `id` del mismo archivo;
+  - `data-region`, `aria-hidden` y `focusable`.
+- **Prohibido** (el recorrido lanza un error):
+  - `script`, `foreignObject`, `image` y `text`;
+  - todo atributo `on*`, el atributo `style`, `xlink:href` y un `href` que no sea `#id` local;
+  - `fill` y `stroke` como atributos (el color va por clase);
+  - cualquier otro elemento o atributo que no esté en la lista.
+- **Regiones:** cada región es un `<g class="r" data-region="<id>">`, que ya incluye los dos lados (el derecho como espejo con `<use>`). El componente pone `data-state` en ese `<g>`. Lo que no lleva `data-region` (silueta y contorno: `sf`, `so`, `b`) nunca se resalta.
 - **Validación cruzada (prueba):** el conjunto de `data-region` de `front.svg` es igual a `MAP_REGIONS.front`, y lo mismo con `back`. No sobran ni faltan regiones.
 
 #### Componente (paso 12)
@@ -281,12 +308,12 @@ export function exerciseMap(primary: Muscle, secondary: readonly Muscle[]): Exer
 - `features/catalog/muscle-map/svg-tree.ts`:
   - `parseSvgTree(raw)` usa `DOMParser` con `image/svg+xml`, una sola vez por vista (memoizado);
   - devuelve `{ tag, attrs, children }` y **lanza** si encuentra un elemento o atributo fuera de la lista blanca, lo que en la práctica es un fallo en la prueba y en el desarrollo;
-  - `renderSvgTree(tree, levelOf)` crea elementos con `createElement` y agrega `data-state="primary|secondary"` a las formas cuya región está resaltada.
+  - `renderSvgTree(tree, levelOf)` crea elementos con `createElement` (React traduce `class` a `className`), omite `style` y `title`, y agrega `data-state="primary|secondary"` a los `<g data-region>` resaltados.
 - `MuscleMap.tsx` recibe `{ primary, secondary }`, llama a `exerciseMap()` y muestra:
   - las dos vistas con su título visible (CA-86);
   - la leyenda;
   - la nota de zona aproximada para `deepMuscles` (CA-88);
-  - el texto de no dibujable (CA-89).
+  - el texto de no dibujable (CA-89). Con `mode = 'not_drawable'` no dibuja las figuras.
 - **Accesibilidad:** los `<svg>` llevan `aria-hidden="true"` y `focusable="false"`. La fuente accesible única es la lista visible «Principal: …; Secundarios: …» con las etiquetas de `taxonomy.ts`. El patrón exacto (`figure`/`figcaption` o `aria-labelledby`) lo fijan `ux` y `accesibilidad` para cumplir CA-93.
 - En la ficha, `MuscleMap` reemplaza a `<BodyArt size="large">` (D-FV-07). `BodyArt` sigue en las listas.
 - `TechniqueTips.tsx` usa `techniqueTipsOf()`:
@@ -353,14 +380,14 @@ export function buildMuscleMapReport(candidates: readonly CatalogCandidate[]): M
 **Consola** (las listas, con el mismo `list()` y tope de 60):
 
 ```text
-Mapa muscular (CA-92): 285 ejercicios | con mapa resaltado 268 | no dibujables 17 | sin secundarios 285 | principal profundo 9
+Mapa muscular (CA-92): 285 ejercicios | con mapa resaltado 268 | no dibujables 17 | sin secundarios 285 | principal profundo 8
 Revisar mapa (n):
   fila <n>: <nombre> (primary_group_mismatch)
 Consejos (CA-102): publicados 0 | por revisar 0 | núcleo 0/0 | cobertura 0,0 % | procedencia: propia
 Aviso: consejos sin revisar que no cumplen CA-98 (n): tecnica.csv fila <n> campo <columna>: <motivo>
 ```
 
-Valores esperados con los datos del 2026-12-12 (sin `tecnica.csv` y con `overrides.csv` vacío): 268, 17, 285 y 9. Son la línea base de la prueba del paso 11.
+Valores esperados con los datos del 2026-12-12 (sin `tecnica.csv` y con `overrides.csv` vacío): 268, 17, 285 y 8. Se recalcularon con la tabla de `regiones.md`: 4 códigos profundos; el tibial anterior es directo. Son la línea base de la prueba del paso 11.
 
 ### D5. Fase 2 (provisional, sujeta a `legal`): imágenes de Everkinetic como estáticos del mismo origen
 
@@ -495,7 +522,7 @@ Validaciones adicionales del script, que rechazan la carga (CA-106):
 | Paso | Terminado cuando | Comando |
 |---|---|---|
 | 11a | Pruebas de `muscle-map` y `technique` en verde; `catalogExerciseSchema` acepta `[]` y 4 textos y rechaza 3 | `pnpm --filter @app/shared test && pnpm typecheck` |
-| 11b | `catalog:check` muestra la línea base (268, 17, 285, 9) y las reglas CA-91, CA-92 y CA-102. Una fila de `tecnica.csv` con `revisado=si` válida llega a `instructions` y crea una versión nueva; repetir la carga no la cambia; una fila inválida rechaza el ejercicio; los datos de usuarios no cambian (CA-103, CAT-07) | `pnpm catalog:check && pnpm --filter @app/api test && pnpm --filter @app/api test:int -- catalog` |
+| 11b | `catalog:check` muestra la línea base (268, 17, 285, 8) y las reglas CA-91, CA-92 y CA-102. Una fila de `tecnica.csv` con `revisado=si` válida llega a `instructions` y crea una versión nueva; repetir la carga no la cambia; una fila inválida rechaza el ejercicio; los datos de usuarios no cambian (CA-103, CAT-07) | `pnpm catalog:check && pnpm --filter @app/api test && pnpm --filter @app/api test:int -- catalog` |
 | 12 | El SVG cumple la lista blanca, pesa 40 960 bytes o menos y sus regiones coinciden con `MAP_REGIONS`; las dos copias son iguales; la ficha muestra el mapa, la lista y los consejos o su estado vacío; no hay `dangerouslySetInnerHTML` | `pnpm --filter @app/web test && pnpm --filter @app/web build` y `grep -rn dangerouslySetInnerHTML apps/web/src` (sin resultados) |
 
 ## Consecuencias
@@ -510,7 +537,8 @@ Validaciones adicionales del script, que rechazan la carga (CA-106):
 
 | Riesgo | Mitigación |
 |---|---|
-| `ux` usa otros ids o vistas de región | `regiones.md` manda en los ids. El paso 11 los copia. Una prueba de la web compara el SVG con `MAP_REGIONS` en los dos sentidos |
+| `ux` cambia ids o vistas de región después del 316167f | `regiones.md` manda. El paso 11 copia el cambio a `MAP_REGIONS`. Una prueba de la web compara el SVG con `MAP_REGIONS` en los dos sentidos |
+| Las reglas CSS del `<style>` del SVG y su copia en `apps/web/src/styles/` se separan | El SVG de la app no aplica su `<style>` (la CSP lo bloquea), así que solo vale la copia. `ux` cambia los estilos en la copia de la app a través del paso de `frontend` |
 | El SVG supera los 40 KB | La prueba falla; `ux` simplifica la geometría |
 | CA-98 se recalibra después de publicar | La red tolera hasta 1000 caracteres, así que los clientes viejos no rechazan el catálogo. El importador aplica el valor nuevo |
 | Un error en un consejo revisado deja de actualizar ese ejercicio y frena el retiro general | Es intencional, como en los overrides. `catalog:check` falla en la CI antes de fusionar |
