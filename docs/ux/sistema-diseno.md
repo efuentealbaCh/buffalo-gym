@@ -230,7 +230,7 @@ Logo C «Cuernos-barra». Punto débil conocido: a 16 px se empasta.
 
 - Ilustración genérica por grupo muscular (CA-73): **dibujadas** (2026-12-06), ocho SVG propios en [ilustraciones/](ilustraciones/README.md), uno por `body_part` (`chest`, `back`, `shoulders`, `arms`, `legs`, `abs`, `full_body`, `cardio`). Trazo de hueso con el grupo en brasa y detalle en arena, sobre un fondo propio `#362B25` con disco `#2A211D`, por eso se leen igual en tema claro y oscuro (como el logo con su cuadrado carbón). 56 × 42 en listas y 236 × 177 en la ficha. Texto alternativo en el README de esa carpeta. Galería de prueba: [galeria.html](ilustraciones/galeria.html). Revisión visual y peso (<10 KB) pendientes de ejecutar.
 - Favicon C-16 (CA-75): [ilustraciones/favicon-c16.svg](ilustraciones/favicon-c16.svg).
-- Mapa muscular y gráficos: posteriores al MVP. Tonos por auditar ([UX §6](buffalo-gym-mvp.md)).
+- Mapa muscular: diseñado para la ficha visual (2026-12-12), dos SVG propios y tokens `--mm-*` en [mapa-muscular/](mapa-muscular/ficha.md); contraste en `contraste.mjs`. Gráficos: posteriores al MVP.
 
 ## 11. Pantallas y estados
 

@@ -53,8 +53,8 @@ Todas se siguen con la opción por defecto; no detienen el trabajo.
 
 | ID | Pregunta | Por defecto |
 |---|---|---|
-| P-24 | ¿Las fichas del MVP llevan instrucciones? La lista propia solo trae nombre, nombre en inglés, parte del cuerpo, músculo principal, equipamiento y alias | No en el MVP; las instrucciones propias van en la fase 2, primero la lista núcleo |
-| P-25 | ¿Cómo se resuelven las imágenes (fase 2)? | Decidir antes de empezar la fase 2: RepDB, si el usuario consulta a support@repdb.co y la licencia permite servirlo en una PWA y guardarlo offline sin publicar el dataset; si no, SVG propios. Mientras tanto, ilustración genérica por grupo muscular |
+| P-24 [cambio propuesto por ficha visual, vigente con ✅requisitos: las instrucciones de la fase 2 son los cuatro bloques de técnica del núcleo] | ¿Las fichas del MVP llevan instrucciones? La lista propia solo trae nombre, nombre en inglés, parte del cuerpo, músculo principal, equipamiento y alias | No en el MVP; las instrucciones propias van en la fase 2, primero la lista núcleo |
+| P-25 [cambio propuesto por ficha visual, vigente con ✅requisitos: fase 2 solo con Everkinetic y caché en tiempo de ejecución; el mapa propio cubre el resto] | ¿Cómo se resuelven las imágenes (fase 2)? | Decidir antes de empezar la fase 2: RepDB, si el usuario consulta a support@repdb.co y la licencia permite servirlo en una PWA y guardarlo offline sin publicar el dataset; si no, SVG propios. Mientras tanto, ilustración genérica por grupo muscular |
 | P-26 | ¿Prioridad de la app de escritorio con Electron? | [Cambio: D-07] Resuelta: **Must de la fase 2**, primer paquete tras M2; fuera del MVP y sin bloquear M2 (antes: Should) |
 | P-27 | ¿Qué se compara entre personas? | Dos categorías: «récords» (mayor peso y más repeticiones por peso, por ejercicio) y «constancia» (sesiones por semana en las últimas 4 semanas). Sin peso corporal ni notas |
 | P-28 | ¿Hay menores entre los invitados? | No: la invitación declara que la persona es mayor de 18 años. Revisar con legal (Ley 21.719) |
@@ -257,9 +257,9 @@ Se parte del 3 con la comparación mínima de P-27; el resto de funciones entre 
 
 - CA-08 (HU-04) Given el catálogo cargado, When escribo «biceps», «Bíceps» o parte de un nombre o alias, Then aparecen los ejercicios correspondientes, sin distinguir mayúsculas ni tildes.
 - CA-09 (HU-04) Given el catálogo, When filtro por parte del cuerpo, músculo y equipamiento, solos o combinados con texto, Then solo veo los que cumplen todo; si no hay, un estado vacío permite limpiar filtros o crear un ejercicio.
-- CA-10 (HU-05) [Cambio: P-01] Given un ejercicio del catálogo, When abro su ficha, Then veo nombre, nombre en inglés, parte del cuerpo, músculo principal (y secundarios si los hay), equipamiento, tipo de registro, mis notas y alias, la ilustración (CA-73) y, si existen, instrucciones en español. Las instrucciones y la imagen propia del ejercicio no son obligatorias en la fase 1.
+- CA-10 (HU-05) [Cambio: P-01] [cambio propuesto por ficha visual, vigente con ✅requisitos: las instrucciones pasan a ser los cuatro bloques de técnica revisados y la ilustración de la ficha pasa a ser el mapa] Given un ejercicio del catálogo, When abro su ficha, Then veo nombre, nombre en inglés, parte del cuerpo, músculo principal (y secundarios si los hay), equipamiento, tipo de registro, mis notas y alias, la ilustración (CA-73) y, si existen, instrucciones en español. Las instrucciones y la imagen propia del ejercicio no son obligatorias en la fase 1.
 - CA-11 (HU-05) [Cambio: P-01] Given contenido de terceros (por ejemplo, imágenes de RepDB en la fase 2), When consulto la ficha o la sección de créditos, Then veo la atribución y licencia que exige su fuente. En la fase 1 los nombres son propios y la sección de créditos lo indica.
-- CA-73 (HU-05) [Cambio: P-01] Given un ejercicio sin imagen propia, When veo la lista o la ficha, Then aparece la ilustración genérica de su parte del cuerpo o grupo muscular, con texto alternativo, y ninguna imagen rota ni marcador de error.
+- CA-73 (HU-05) [Cambio: P-01] [cambio propuesto por ficha visual, vigente con ✅requisitos: en la ficha el mapa reemplaza la ilustración genérica; en las listas se mantiene] Given un ejercicio sin imagen propia, When veo la lista o la ficha, Then aparece la ilustración genérica de su parte del cuerpo o grupo muscular, con texto alternativo, y ninguna imagen rota ni marcador de error.
 - CA-74 (HU-04) [Cambio: P-01] Given `catalog/own/nombres-ejercicios.csv` (separador `;`, listas con `|`), When se ejecuta la carga, Then se importan las 285 filas válidas o se informan las rechazadas y su motivo, sin duplicados al repetirla, y cada ejercicio queda con nombre, nombre en inglés, parte del cuerpo, músculo principal, equipamiento (uno o más) y alias.
 
 ### Personalización
@@ -355,7 +355,7 @@ El contenido es la prioridad del producto. [Cambio: P-01] Fase 1 (MVP): nombres 
 
 - CAT-01 Cantidad: los 285 ejercicios de `catalog/own/nombres-ejercicios.csv` publicables (campos obligatorios completos). Ampliar después si el uso lo pide. [Cambio: P-01; antes 300]
 - CAT-02 Lista núcleo: unos 60 ejercicios habituales, acordados con el usuario, presentes al 100 % con nombre y alias revisados por una persona. En la fase 2 se suman imagen e instrucciones revisadas. [Cambio: P-01]
-- CAT-03 Imágenes (**fase 2**): al menos 90 % del catálogo con una imagen fija propia del ejercicio. Sin animación ni video. En el MVP basta la ilustración genérica por grupo (CA-73). [Cambio: P-01]
+- CAT-03 [cambio propuesto por ficha visual, vigente con ✅requisitos: pasa a «100 % con mapa de músculos o texto de no dibujable; imágenes informativas», ver [ficha-visual-ejercicios](ficha-visual-ejercicios.md)] Imágenes (**fase 2**): al menos 90 % del catálogo con una imagen fija propia del ejercicio. Sin animación ni video. En el MVP basta la ilustración genérica por grupo (CA-73). [Cambio: P-01]
 - CAT-04 Cobertura: cada grupo muscular tiene al menos un ejercicio con peso corporal y uno con mancuernas, salvo excepciones listadas.
 - CAT-05 Idioma: 100 % de nombres en español; en la lista núcleo, vocabulario usado en Chile.
 - CAT-06 Licencia: ningún registro o imagen sin fuente y licencia identificadas; la lista propia se declara de autoría propia, sin copiar de ninguna base; se excluyen código, textos y traducciones de openGym, medios de Gym visual y fuentes de procedencia desconocida. Un dataset de terceros (RepDB) no se publica en el repositorio.
@@ -404,7 +404,7 @@ Todo lo marcado Must (la app de escritorio con Electron no entra: es el Must de 
 - Fase 2, primer paquete tras M2 (**Must**): app de escritorio con Electron (RE-01, P-26, CA-77 a CA-82). No bloquea M2. [Cambio: D-07]
 - Siguiente iteración (Should): comparación relativa (RC-02), cerrar sesión a distancia de un dispositivo (RD-02), rutinas de inicio, calendario o rotación, progresión simple, gráficos, peso corporal.
 - Fase 2 del catálogo: imágenes por ejercicio (CAT-03, decisión P-25) e instrucciones (P-24).
-- Sin compromiso (Could): RC-03, RC-04, RC-08 a RC-11, RC-13, RP-07, RP-08, RI-01 (calculadora de discos), mapa muscular, medidas y fotos, sesiones pasadas, superseries, importación CSV.
+- Sin compromiso (Could): RC-03, RC-04, RC-08 a RC-11, RC-13, RP-07, RP-08, RI-01 (calculadora de discos), mapa muscular [cambio propuesto por ficha visual, vigente con ✅requisitos: pasa a la fase 2 del catálogo, ver [ficha-visual-ejercicios](ficha-visual-ejercicios.md)], medidas y fotos, sesiones pasadas, superseries, importación CSV.
 - Ideas de funciones de apps fitness en general (no solo gym): [funciones-app-fitness](../investigacion/funciones-app-fitness.md), elaborada por `investigador`. No se copia aquí; las que se elijan entran como requisitos nuevos con su propia aprobación.
 
 ### Fuera de alcance

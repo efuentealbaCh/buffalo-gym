@@ -13,6 +13,7 @@ Estados: `pendiente`, `listo para iniciar`, `en curso`, `bloqueada`, `hecha`. Ta
 - Paso 22 (documentación y README): #37.
 - En curso: nada. Bloqueado: nada.
 - Siguiente fase (post-M2): paso 24 Electron (`apps/desktop`, ADR 0008) y los paquetes de `docs/investigacion/funciones-app-fitness.md`, primero «Esencial de gimnasio» y «Constancia», cada uno con `pm` y su ✅requisitos propio.
+- La ficha visual de ejercicios va antes de Electron (D-FV-13): ver [tablero ficha-visual-ejercicios](ficha-visual-ejercicios.md).
 
 ### Pendientes (usuario o fase siguiente)
 

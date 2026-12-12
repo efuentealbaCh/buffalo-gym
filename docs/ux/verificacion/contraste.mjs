@@ -1,6 +1,7 @@
 // Verifica los pares de contraste de docs/ux/sistema-diseno.md con la fórmula WCAG 2.x.
 // Uso: node docs/ux/verificacion/contraste.mjs   (sale con código 1 si algún par no llega a su mínimo)
 // Sin dependencias. Mínimos: 4.5 texto normal, 3 texto grande y componentes de interfaz.
+import { readFileSync } from 'node:fs';
 
 const T = {
   dark: {
@@ -70,6 +71,40 @@ for (const [nombre, fg, bg] of FIJOS) {
   if (!ok) fallos++;
   console.log(`${ok ? 'OK   ' : 'FALLA'} ${r.toFixed(2).padStart(6)}  (mín 3)  ${nombre} ${fg} sobre ${bg}`);
 }
+// Mapa muscular (CA-94, WCAG 1.4.11): contorno y regiones resaltadas contra su fondo, mínimo 3, en claro y oscuro.
+// Tokens del mapa -> tokens de la app: contorno = border, sin resaltar = raised, principal (relleno sólido) = primary,
+// secundario (trama y borde discontinuo) = accentText. El rasgo no cromático (sólido frente a trama) lo verifica la revisión visual.
+const MAPA = [
+  ['contorno / superficie (fondo de la tarjeta)', 'border', 'surface'], ['contorno / fondo de pantalla', 'border', 'bg'],
+  ['contorno / región sin resaltar', 'border', 'raised'],
+  ['principal / superficie', 'primary', 'surface'], ['principal / fondo de pantalla', 'primary', 'bg'],
+  ['principal / región sin resaltar', 'primary', 'raised'],
+  ['secundario (trama y borde) / superficie', 'accentText', 'surface'], ['secundario (trama y borde) / fondo de pantalla', 'accentText', 'bg'],
+  ['secundario (trama) / región sin resaltar', 'accentText', 'raised'],
+];
+console.log('\n== Mapa muscular (regiones y contorno, mínimo 3) ==');
+for (const tema of Object.keys(T)) {
+  for (const [nombre, fg, bg] of MAPA) {
+    const r = ratio(T[tema][fg], T[tema][bg]);
+    const ok = r >= 3;
+    if (!ok) fallos++;
+    console.log(`${ok ? 'OK   ' : 'FALLA'} ${r.toFixed(2).padStart(6)}  (mín 3)  ${tema}: ${nombre}  ${T[tema][fg]} sobre ${T[tema][bg]}`);
+  }
+}
+// Los SVG llevan los mismos colores como respaldo (fuera de la app); si cambian los tokens, deben cambiar ellos.
+const RESPALDOS = [['line', 'border'], ['base', 'raised'], ['primary', 'primary'], ['secondary', 'accentText']];
+for (const archivo of ['mapa-frontal.svg', 'mapa-posterior.svg']) {
+  const texto = readFileSync(new URL(`../mapa-muscular/${archivo}`, import.meta.url), 'utf8');
+  for (const tema of Object.keys(T)) {
+    for (const [variable, token] of RESPALDOS) {
+      const esperado = `var(--mm-${variable},${T[tema][token]})`;
+      const ok = texto.includes(esperado);
+      if (!ok) fallos++;
+      console.log(`${ok ? 'OK   ' : 'FALLA'} respaldo ${archivo} ${tema}: ${esperado}`);
+    }
+  }
+}
+
 const extra = ratio(T.dark.primary, T.dark.raised);
 console.log(`\nInformativo: primary sobre raised (oscuro) = ${extra.toFixed(2)}; solo texto grande en negrita (>= 18,66 px) o iconos.`);
 if (CONOCIDOS_BAJOS.size) console.log('Excluido de los pares de texto normal por regla de uso:', [...CONOCIDOS_BAJOS].join(', '));

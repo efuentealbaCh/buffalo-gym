@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400" width="200" height="400" class="mm mm-f" aria-hidden="true" focusable="false">
+<title>Mapa muscular, vista frontal</title>
+<style>
+.mm{--_line:var(--mm-line,#857568);--_base:var(--mm-base,#EDE5D8);--_pri:var(--mm-primary,#A63D0F);--_sec:var(--mm-secondary,#A63D0F)}
+@media (prefers-color-scheme:dark){.mm{--_line:var(--mm-line,#8A7A6E);--_base:var(--mm-base,#362B25);--_pri:var(--mm-primary,#F26A21);--_sec:var(--mm-secondary,#E9C9A0)}}
+.mm-f .sf{fill:var(--_base);stroke:none}
+.mm-f .so{fill:none;stroke:var(--_line);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.mm-f .b{fill:var(--_base);stroke:var(--_line);stroke-width:2}
+.mm-f .r{fill:var(--_base);stroke:var(--_line);stroke-width:1;stroke-linejoin:round}
+.mm-f .r[data-state=primary]{fill:var(--_pri)}
+.mm-f .r[data-state=secondary]{fill:url(#f-hatch);stroke:var(--_sec);stroke-width:1.6;stroke-dasharray:4 2}
+.mm-f .ph{fill:var(--_base)}
+.mm-f .pl{fill:var(--_sec)}
+@media (forced-colors:active){.mm-f .sf,.mm-f .b,.mm-f .r,.mm-f .ph{fill:Canvas}.mm-f .so,.mm-f .b,.mm-f .r{stroke:CanvasText}.mm-f .r[data-state=primary]{fill:Highlight}.mm-f .r[data-state=secondary]{stroke:Highlight}.mm-f .pl{fill:Highlight}}
+</style>
+<defs>
+<pattern id="f-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="ph" width="6" height="6"/><rect class="pl" width="2.4" height="6"/></pattern>
+<path id="f-sil" d="M100 46H91V57L62 64Q46 66 40 78Q31 96 28 128L25 152Q21 176 20 202Q15 216 15 232Q15 244 21 246L30 246Q33 236 32 222Q33 212 33 200Q38 178 42 156Q45 134 47 112L50 104Q56 130 66 166Q70 186 64 200Q60 232 60 262Q60 282 63 292Q58 320 62 344L66 372L58 394H84L82 372Q84 344 86 326Q88 306 89 292Q94 262 94 240L96 222L100 206Z"/>
+<path id="f-out" d="M91 46V57L62 64Q46 66 40 78Q31 96 28 128L25 152Q21 176 20 202Q15 216 15 232Q15 244 21 246L30 246Q33 236 32 222Q33 212 33 200Q38 178 42 156Q45 134 47 112L50 104Q56 130 66 166Q70 186 64 200Q60 232 60 262Q60 282 63 292Q58 320 62 344L66 372L58 394H84L82 372Q84 344 86 326Q88 306 89 292Q94 262 94 240L96 222L100 206"/>
+</defs>
+<use href="#f-sil" class="sf"/>
+<use href="#f-sil" class="sf" transform="matrix(-1 0 0 1 200 0)"/>
+<use href="#f-out" class="so"/>
+<use href="#f-out" class="so" transform="matrix(-1 0 0 1 200 0)"/>
+<ellipse class="b" cx="100" cy="27" rx="15" ry="19"/>
+<g class="r" data-region="trapezius-upper"><path id="f-trapezius-upper" d="M91 57L62 64L74 75L91 71Z"/><use href="#f-trapezius-upper" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="deltoid-side"><path id="f-deltoid-side" d="M53 66L45 72L34 95L32 102L42 105Q43 84 53 66Z"/><use href="#f-deltoid-side" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="deltoid-front"><path id="f-deltoid-front" d="M53 66L62 64L74 75L66 82Q56 92 50 105L42 105Q43 84 53 66Z"/><use href="#f-deltoid-front" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="pectoral-upper"><path id="f-pectoral-upper" d="M91 71L74 75L66 82Q61 90 61 96L97 94L97 73Z"/><use href="#f-pectoral-upper" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="pectoral-lower"><path id="f-pectoral-lower" d="M61 96L97 94L97 116L80 119Q68 114 62 106Z"/><use href="#f-pectoral-lower" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="abs-upper"><path id="f-abs-upper" d="M97 120L82 121L81 142L97 144Z"/><use href="#f-abs-upper" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="abs-lower"><path id="f-abs-lower" d="M97 147L81 145L80 168Q82 182 97 194Z"/><use href="#f-abs-lower" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="obliques"><path id="f-obliques" d="M58 124Q68 120 78 123L78 170Q76 182 72 188Q66 176 64 160Q60 140 58 124Z"/><use href="#f-obliques" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="hip-front"><path id="f-hip-front" d="M68 192L90 200L97 208L86 216L66 208Z"/><use href="#f-hip-front" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="quadriceps"><path id="f-quadriceps" d="M64 218L86 218L88 240L87 266L89 288L66 290Q61 276 61 256L61 232Z"/><use href="#f-quadriceps" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="adductors"><path id="f-adductors" d="M86 218L95 222L93 244Q93 266 89 288L87 266L88 240Z"/><use href="#f-adductors" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="tibialis"><path id="f-tibialis" d="M71 304L80 304L79 336L77 366L72 366L71 336Z"/><use href="#f-tibialis" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="biceps"><path id="f-biceps" d="M36 108L47 108Q46 124 44 138L31 138Q29 122 36 108Z"/><use href="#f-biceps" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="brachialis"><path id="f-brachialis" d="M31 140L44 140L42 156L27 156Z"/><use href="#f-brachialis" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="brachioradialis"><path id="f-brachioradialis" d="M27 160L36 160L33 182L23 182Z"/><use href="#f-brachioradialis" transform="matrix(-1 0 0 1 200 0)"/></g>
+<g class="r" data-region="forearm-front"><path id="f-forearm-front" d="M36 160L41 160Q38 178 33 200L21 200L23 182L33 182Z"/><use href="#f-forearm-front" transform="matrix(-1 0 0 1 200 0)"/></g>
+</svg>
