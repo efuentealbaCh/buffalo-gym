@@ -1,6 +1,7 @@
 /** Catálogo común (ADR 0007). */
 import { z } from 'zod';
 import { bodyPartSchema, equipmentSchema, muscleSchema, trackingTypeSchema } from '../taxonomy.ts';
+import { catalogInstructionsSchema } from '../technique.ts';
 import { uuidSchema } from './common.ts';
 
 export const catalogSourceSchema = z.object({
@@ -23,10 +24,8 @@ export const catalogExerciseSchema = z.object({
   secondaryMuscles: z.array(muscleSchema),
   equipment: z.array(equipmentSchema).min(1),
   trackingType: trackingTypeSchema,
-  /** Ninguna (fase 1) o al menos 3 pasos. */
-  instructions: z.array(z.string()).refine((steps) => steps.length === 0 || steps.length >= 3, {
-    message: 'Las instrucciones son ninguna o al menos 3',
-  }),
+  /** `[]` o los 4 consejos de técnica en el orden de `TECHNIQUE_SECTIONS` (ADR 0014). */
+  instructions: catalogInstructionsSchema,
   isCore: z.boolean(),
   status: z.enum(['published', 'retired']),
   replacedBy: uuidSchema.optional(),

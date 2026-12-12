@@ -83,6 +83,7 @@ function mapOwnRecord(raw: RawRecord): CatalogCandidate | MapError {
     equipment,
     trackingType: 'weight_reps',
     isCore: false,
+    instructions: [],
     textReviewed: false,
     trackingFromOverride: false,
   };

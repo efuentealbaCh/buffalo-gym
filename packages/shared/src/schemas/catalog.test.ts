@@ -46,10 +46,12 @@ describe('catálogo', () => {
     expect(catalogExerciseSchema.safeParse({ ...exercise, status: 'draft' }).success).toBe(false);
   });
 
-  it('instrucciones: ninguna o al menos 3 (CHECK de la base)', () => {
+  it('instrucciones: [] o la tupla de 4 consejos (ADR 0014)', () => {
+    expect(catalogExerciseSchema.safeParse({ ...exercise, instructions: [] }).success).toBe(true);
     expect(catalogExerciseSchema.safeParse({ ...exercise, instructions: ['a'] }).success).toBe(false);
-    expect(catalogExerciseSchema.safeParse({ ...exercise, instructions: ['a', 'b'] }).success).toBe(false);
-    expect(catalogExerciseSchema.safeParse({ ...exercise, instructions: ['a', 'b', 'c'] }).success).toBe(true);
+    expect(catalogExerciseSchema.safeParse({ ...exercise, instructions: ['a', 'b', 'c'] }).success).toBe(false);
+    expect(catalogExerciseSchema.safeParse({ ...exercise, instructions: ['a', 'b', 'c', 'd'] }).success).toBe(true);
+    expect(catalogExerciseSchema.safeParse({ ...exercise, instructions: ['a', 'b', 'c', 'd', 'e'] }).success).toBe(false);
   });
 
   it('GET /catalog lleva versión, fuentes y ejercicios', () => {

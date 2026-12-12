@@ -105,6 +105,67 @@ describe('runCheck con archivos de prueba', () => {
   });
 });
 
+describe('runCheck: mapa muscular y consejos (CA-91, CA-92, CA-102)', () => {
+  const TIPS = 'Apoya los pies.;Baja con control.;Evita rebotar.;Exhala al subir.';
+  const THEADER = 'nombre_en;posicion_inicial;ejecucion;errores_comunes;respiracion;revisado\n';
+  const OVR = 'nombre_en;tipo_registro;nucleo;musculos_secundarios;revisado\n';
+
+  it('agrega CA-91 (pass), CA-92 e CA-102 (info) con el informe del mapa', async () => {
+    const dir = tmp({ 'a.csv': `${HEADER}${ROW_A}${ROW_B}Trote;Jog;cardio;sistema cardiovascular;ninguno;\n` });
+    const result = await runCheck({ adapter: ownAdapter, sourcePath: join(dir, 'a.csv'), minPublishable: 1 });
+    expect(result.rules.find((r) => r.id === 'CA-91')).toMatchObject({ status: 'pass', detail: '34 de 34 codigos con region o no dibujables' });
+    expect(result.rules.find((r) => r.id === 'CA-92')).toMatchObject({ status: 'info', detail: expect.stringContaining('2 con mapa resaltado, 1 no dibujables') });
+    expect(result.rules.find((r) => r.id === 'CA-102')).toMatchObject({ status: 'info' });
+    expect(result.muscleMap).toMatchObject({ total: 3, highlighted: 2, notDrawable: 1 });
+  });
+
+  it('publica solo revisado=si y cuenta pendientes y cobertura', async () => {
+    const dir = tmp({
+      'a.csv': `${HEADER}${ROW_A}${ROW_B}`,
+      'overrides.csv': `${OVR}Push-up;;si;;\n`,
+      'tecnica.csv': `${THEADER}Barbell bench press;${TIPS};si\nPush-up;${TIPS};no\n`,
+    });
+    const result = await runCheck({
+      adapter: ownAdapter, sourcePath: join(dir, 'a.csv'), overridesPath: join(dir, 'overrides.csv'),
+      techniquePath: join(dir, 'tecnica.csv'), minPublishable: 2,
+    });
+    expect(result.rejected).toEqual([]);
+    expect(result.candidates.find((c) => c.sourceKey === 'barbell-bench-press')?.instructions).toHaveLength(4);
+    expect(result.candidates.find((c) => c.sourceKey === 'push-up')?.instructions).toEqual([]);
+    expect(result.technique).toMatchObject({
+      rowsRead: 2, published: 1, pendingReview: 1, coveragePct: 50, provenance: 'own',
+      core: { total: 1, withTips: 0, missing: ['Flexiones'] },
+    });
+    expect(result.rules.find((r) => r.id === 'CA-102')).toMatchObject({ status: 'info', detail: expect.stringContaining('50,0 %') });
+  });
+
+  it('CA-102 falla con techniqueRequiredForCore y nucleo sin consejos', async () => {
+    const dir = tmp({ 'a.csv': `${HEADER}${ROW_B}`, 'overrides.csv': `${OVR}Push-up;;si;;\n` });
+    const base = { adapter: ownAdapter, sourcePath: join(dir, 'a.csv'), overridesPath: join(dir, 'overrides.csv'), minPublishable: 1 };
+    const off = await runCheck(base);
+    expect(off.rules.find((r) => r.id === 'CA-102')?.status).toBe('info');
+    expect(off.ok).toBe(true);
+    const on = await runCheck({ ...base, techniqueRequiredForCore: true });
+    expect(on.rules.find((r) => r.id === 'CA-102')?.status).toBe('fail');
+    expect(on.ok).toBe(false);
+  });
+
+  it('un consejo revisado=si invalido rechaza el ejercicio y falla CAT-08', async () => {
+    const dir = tmp({ 'a.csv': `${HEADER}${ROW_A}`, 'tecnica.csv': `${THEADER}Barbell bench press;sin punto;b.;c.;d.;si\n` });
+    const result = await runCheck({ adapter: ownAdapter, sourcePath: join(dir, 'a.csv'), techniquePath: join(dir, 'tecnica.csv'), minPublishable: 1 });
+    expect(result.ok).toBe(false);
+    expect(result.candidates).toEqual([]);
+    expect(result.rejected.map((r) => `${r.file}:${r.row}:${r.field}`)).toContain('tecnica.csv:2:posicion_inicial');
+  });
+
+  it('revisado=no invalido solo advierte y no falla', async () => {
+    const dir = tmp({ 'a.csv': `${HEADER}${ROW_A}`, 'tecnica.csv': `${THEADER}Barbell bench press;sin punto;b.;c.;d.;no\n` });
+    const result = await runCheck({ adapter: ownAdapter, sourcePath: join(dir, 'a.csv'), techniquePath: join(dir, 'tecnica.csv'), minPublishable: 1 });
+    expect(result.ok).toBe(true);
+    expect(result.technique.draftWarnings).toEqual([expect.objectContaining({ file: 'tecnica.csv', row: 2, field: 'posicion_inicial' })]);
+  });
+});
+
 describe('assertReadablePath (fuente no redistribuible)', () => {
   const restricted = { ...ownAdapter, meta: { ...ownAdapter.meta, redistributable: false } } as SourceAdapter;
   it('rechaza una ruta dentro del repo fuera de data/', () => {

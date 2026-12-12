@@ -27,7 +27,7 @@ export async function readOptionalCsv(path: string, header: readonly string[], l
   return existsSync(path) ? readDelimitedFile(path, header, label) : [];
 }
 
-function yesNo(value: string): boolean | undefined {
+export function yesNo(value: string): boolean | undefined {
   const v = normalizeText(value);
   if (v === 'si') return true;
   if (v === 'no') return false;

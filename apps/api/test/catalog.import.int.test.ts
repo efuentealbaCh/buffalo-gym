@@ -14,6 +14,9 @@ const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 const HEADER = 'nombre;nombre_en;parte_cuerpo;musculo_principal;equipamiento;alias\n';
 const OV_HEADER = 'nombre_en;tipo_registro;nucleo;musculos_secundarios;revisado\n';
 const RP_HEADER = 'clave_vieja;clave_nueva\n';
+const TC_HEADER = 'nombre_en;posicion_inicial;ejecucion;errores_comunes;respiracion;revisado\n';
+const TIPS = ['Apoya los pies.', 'Baja con control.', 'Evita rebotar.', 'Exhala al subir.'];
+const tipsRow = (nameEn: string, reviewed: string, parts: string[] = TIPS) => `${nameEn};${parts.join(';')};${reviewed}\n`;
 const ROWS = {
   bench: 'Press de banca con barra;Barbell bench press;pecho;pectoral;barra|banco;banca\n',
   pushup: 'Flexiones;Push-up;pecho;pectoral;peso corporal;\n',
@@ -50,15 +53,16 @@ async function freshDb(max = 4): Promise<Sql> {
 }
 
 /** Corre `read -> validate` sobre archivos de prueba (minimo de publicables en 1). */
-async function check(csv: string, extra: { overrides?: string; replacements?: string } = {}): Promise<CheckResult> {
+async function check(csv: string, extra: { overrides?: string; replacements?: string; technique?: string } = {}): Promise<CheckResult> {
   const dir = mkdtempSync(join(tmpdir(), 'bg-catalog-int-'));
   dirs.push(dir);
   writeFileSync(join(dir, 'a.csv'), csv);
   writeFileSync(join(dir, 'o.csv'), extra.overrides ?? OV_HEADER);
   writeFileSync(join(dir, 'r.csv'), extra.replacements ?? RP_HEADER);
+  writeFileSync(join(dir, 't.csv'), extra.technique ?? TC_HEADER);
   return runCheck({
     adapter: ownAdapter, sourcePath: join(dir, 'a.csv'), overridesPath: join(dir, 'o.csv'),
-    replacementsPath: join(dir, 'r.csv'), minPublishable: 1,
+    replacementsPath: join(dir, 'r.csv'), techniquePath: join(dir, 't.csv'), minPublishable: 1,
   });
 }
 
@@ -68,6 +72,7 @@ function realCheck(): Promise<CheckResult> {
     sourcePath: join(REPO_ROOT, 'catalog/own/nombres-ejercicios.csv'),
     overridesPath: join(REPO_ROOT, 'catalog/own/overrides.csv'),
     replacementsPath: join(REPO_ROOT, 'catalog/own/reemplazos.csv'),
+    techniquePath: join(REPO_ROOT, 'catalog/own/tecnica.csv'),
   });
 }
 
@@ -98,8 +103,11 @@ describe('importacion de la lista propia real (CA-74, CA-38)', () => {
     expect(bench).toMatchObject({
       name: 'Press de banca con barra', name_en: 'Barbell bench press', body_part: 'chest', primary_muscle: 'pectorals',
       equipment: ['barbell', 'bench'], aliases: ['banca', 'press plano', 'bench'], tracking_type: 'weight_reps',
-      instructions: [], is_core: false, status: 'published',
+      instructions: [], is_core: true, secondary_muscles: ['front_delts', 'triceps'], status: 'published',
     });
+    // Los 10 consejos del repositorio estan sin revisar: ninguno se publica.
+    const [withTips] = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM catalog_exercises WHERE cardinality(instructions) > 0`;
+    expect(withTips?.n).toBe(0);
 
     const validation = await validateCatalogInDb(sql);
     expect(validation.ok).toBe(true);
@@ -268,5 +276,72 @@ describe('validateCatalogInDb', () => {
     await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench));
     const result = await validateCatalogInDb(sql, 1);
     expect(result).toMatchObject({ published: 1, retired: 1 });
+  });
+});
+
+describe('consejos de tecnica (CA-103, D1 del ADR 0014)', () => {
+  it('revisado=si llega a instructions con version nueva; repetir la carga no cambia nada', async () => {
+    const sql = await freshDb();
+    await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench));
+    const technique = TC_HEADER + tipsRow('Barbell bench press', 'si');
+    const second = await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench, { technique }));
+    expect(second.summary).toMatchObject({ inserted: 0, updated: 1, versionId: 2 });
+    const [row] = await sql`SELECT instructions FROM catalog_exercises WHERE source_key = 'barbell-bench-press'`;
+    expect(row?.instructions).toEqual(TIPS);
+    const before = await snapshot(sql);
+    const third = await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench, { technique }));
+    expect(third.summary).toMatchObject({ updated: 0, unchanged: 1, versionId: null });
+    expect(await snapshot(sql)).toEqual(before);
+    expect(third.report.technique).toMatchObject({ published: 1, pendingReview: 0 });
+  });
+
+  it('revisado=no no publica y marcar revisado=no despues retira los consejos', async () => {
+    const sql = await freshDb();
+    const draft = await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench, { technique: TC_HEADER + tipsRow('Barbell bench press', 'no') }));
+    expect(draft.summary.versionId).toBe(1);
+    const [none] = await sql`SELECT instructions FROM catalog_exercises`;
+    expect(none?.instructions).toEqual([]);
+    await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench, { technique: TC_HEADER + tipsRow('Barbell bench press', 'si') }));
+    const withdrawn = await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench, { technique: TC_HEADER + tipsRow('Barbell bench press', 'no') }));
+    expect(withdrawn.summary).toMatchObject({ updated: 1, versionId: 3 });
+    const [after] = await sql`SELECT instructions FROM catalog_exercises`;
+    expect(after?.instructions).toEqual([]);
+  });
+
+  it('una fila revisada invalida rechaza el ejercicio: conserva lo que tenia y no retira nada', async () => {
+    const sql = await freshDb();
+    await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench + ROWS.pushup, { technique: TC_HEADER + tipsRow('Barbell bench press', 'si') }));
+    const bad = TC_HEADER + tipsRow('Barbell bench press', 'si', ['Sin punto final', TIPS[1]!, TIPS[2]!, TIPS[3]!]);
+    const checked = await check(HEADER + ROWS.bench.replace(';banca\n', ';banca2\n') + ROWS.pushup, { technique: bad });
+    expect(checked.ok).toBe(false);
+    expect(checked.rejected).toEqual(expect.arrayContaining([expect.objectContaining({ file: 'tecnica.csv', row: 2, field: 'posicion_inicial' })]));
+    const result = await importCatalog(sql, ownAdapter, checked);
+    expect(result.summary.retirementSkipped).toBe(true);
+    const [bench] = await sql`SELECT instructions, aliases FROM catalog_exercises WHERE source_key = 'barbell-bench-press'`;
+    expect(bench?.instructions).toEqual(TIPS);
+    expect(bench?.aliases).toEqual(['banca']);
+  });
+
+  it('cargar consejos no altera nada del usuario (CAT-07)', async () => {
+    const sql = await freshDb();
+    await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench));
+    const [bench] = await sql<{ id: string }[]>`SELECT id FROM catalog_exercises WHERE source_key = 'barbell-bench-press'`;
+    const [user] = await sql<{ id: string }[]>`
+      INSERT INTO users (username, display_name, password_hash, role, adult_declared_at)
+      VALUES ('dueno', 'Dueno', 'x', 'owner', now()) RETURNING id`;
+    await sql`
+      INSERT INTO exercise_prefs (user_id, exercise_id, exercise_source, favorite, note, aliases, client_updated_at, seq)
+      VALUES (${user!.id}, ${bench!.id}, 'catalog', true, 'mi nota', ${['mi alias']}, now(), 0)`;
+    const userTables = async () => ({
+      users: await sql`SELECT * FROM users ORDER BY id`,
+      prefs: await sql`SELECT user_id, exercise_id, favorite, note, aliases, seq, updated_at FROM exercise_prefs`,
+    });
+    const before = await userTables();
+    const technique = TC_HEADER + tipsRow('Barbell bench press', 'si');
+    await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench, { technique }));
+    await importCatalog(sql, ownAdapter, await check(HEADER + ROWS.bench, { technique }));
+    expect(await userTables()).toEqual(before);
+    const [same] = await sql<{ id: string }[]>`SELECT id FROM catalog_exercises WHERE source_key = 'barbell-bench-press'`;
+    expect(same?.id).toBe(bench!.id);
   });
 });

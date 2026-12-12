@@ -41,6 +41,7 @@ describe('adaptador own: map', () => {
       equipment: ['barbell', 'bench'],
       trackingType: 'weight_reps',
       isCore: false,
+      instructions: [],
       textReviewed: false,
       trackingFromOverride: false,
     });

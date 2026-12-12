@@ -15,6 +15,10 @@ describe('cli del catalogo', { timeout: 30_000 }, () => {
     expect(result.stdout).toContain('filas leidas: 285 | validas: 285 | rechazadas: 0');
     expect(result.stdout).toContain('CAT-01 [OK]');
     expect(result.stdout).toContain('CAT-03 [fase 2]');
+    expect(result.stdout).toContain('CA-91 [OK] 34 de 34 codigos con region o no dibujables');
+    expect(result.stdout).toContain('Mapa muscular (CA-92): 285 ejercicios | con mapa resaltado 268 | no dibujables 17 | sin secundarios 23 |');
+    expect(result.stdout).toContain('principal profundo 8');
+    expect(result.stdout).toContain('Consejos (CA-102): publicados 0 | por revisar 10 | nucleo 0/60 | cobertura 0,0 % | procedencia: propia');
   });
   it('acepta el separador -- que agrega pnpm', () => {
     expect(run('--', 'check', '--source', 'own').status).toBe(0);

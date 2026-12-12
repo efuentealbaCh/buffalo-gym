@@ -24,6 +24,15 @@ interface ExerciseRow {
   replaced_by: string | null;
 }
 
+/**
+ * `[]` o los 4 consejos de tecnica (ADR 0014). La base admite tambien 3 o mas pasos (CHECK historico);
+ * esas filas no cumplen el contrato de red, asi que se exponen sin consejos.
+ */
+export function instructionsOf(stored: readonly string[]): CatalogExercise['instructions'] {
+  const [a, b, c, d] = stored;
+  return stored.length === 4 && a !== undefined && b !== undefined && c !== undefined && d !== undefined ? [a, b, c, d] : [];
+}
+
 function toExercise(row: ExerciseRow): CatalogExercise {
   return {
     id: row.id,
@@ -36,7 +45,7 @@ function toExercise(row: ExerciseRow): CatalogExercise {
     secondaryMuscles: row.secondary_muscles,
     equipment: row.equipment,
     trackingType: row.tracking_type,
-    instructions: row.instructions,
+    instructions: instructionsOf(row.instructions),
     isCore: row.is_core,
     status: row.status,
     ...(row.replaced_by === null ? {} : { replacedBy: row.replaced_by }),

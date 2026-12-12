@@ -14,6 +14,7 @@ export interface ExistingExercise {
   equipment: Equipment[];
   trackingType: TrackingType;
   isCore: boolean;
+  instructions: string[];
   textReviewed: boolean;
   status: 'published' | 'retired';
   replacedBy: string | null;
@@ -55,6 +56,7 @@ function diff(existing: ExistingExercise, c: CatalogCandidate): string[] {
   if (!sameList(existing.equipment, c.equipment)) changed.push('equipment');
   if (existing.trackingType !== c.trackingType) changed.push('trackingType');
   if (existing.isCore !== c.isCore) changed.push('isCore');
+  if (!sameList(existing.instructions, c.instructions)) changed.push('instructions');
   if (existing.textReviewed !== c.textReviewed) changed.push('textReviewed');
   if (existing.status !== 'published') changed.push('status');
   if (existing.replacedBy !== null) changed.push('replacedBy');
