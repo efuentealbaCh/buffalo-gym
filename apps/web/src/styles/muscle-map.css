@@ -1,0 +1,48 @@
+/* Mapa muscular de la ficha (ADR 0014, D3; docs/ux/mapa-muscular/ficha.md §3).
+   Copia de las reglas del <style> de los SVG de ux, que la CSP no deja aplicar en línea: aquí el color sale
+   del tema elegido en la app (data-theme) y no de prefers-color-scheme. Si ux cambia el <style> de un SVG, se copia aquí. */
+:root {
+  --mm-line: var(--border);
+  --mm-base: var(--raised);
+  --mm-primary: var(--primary);
+  --mm-secondary: var(--accent-text);
+}
+.mm, .mm-sw { --_line: var(--mm-line); --_base: var(--mm-base); --_pri: var(--mm-primary); --_sec: var(--mm-secondary); }
+
+/* Dibujo: principal = relleno sólido; secundario = trama diagonal y borde discontinuo (rasgo no cromático, CA-94). */
+.mm { display: block; width: 100%; height: auto; }
+.mm .sf { fill: var(--_base); stroke: none; }
+.mm .so { fill: none; stroke: var(--_line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.mm .b { fill: var(--_base); stroke: var(--_line); stroke-width: 2; }
+.mm .d { fill: none; stroke: var(--_line); stroke-width: 1; stroke-dasharray: 2 3; }
+.mm .r { fill: var(--_base); stroke: var(--_line); stroke-width: 1; stroke-linejoin: round; }
+.mm .r[data-state='primary'] { fill: var(--_pri); }
+.mm .r[data-state='secondary'] { stroke: var(--_sec); stroke-width: 1.6; stroke-dasharray: 4 2; }
+.mm-f .r[data-state='secondary'] { fill: url(#f-hatch); }
+.mm-p .r[data-state='secondary'] { fill: url(#p-hatch); }
+.mm .ph, .mm-sw .ph { fill: var(--_base); }
+.mm .pl, .mm-sw .pl { fill: var(--_sec); }
+@media (forced-colors: active) {
+  .mm .sf, .mm .b, .mm .r, .mm .ph, .mm-sw .ph { fill: Canvas; }
+  .mm .so, .mm .b, .mm .d, .mm .r, .mm-sw rect { stroke: CanvasText; }
+  .mm .r[data-state='primary'], .mm-sw .sw-p { fill: Highlight; }
+  .mm .r[data-state='secondary'], .mm-sw .sw-s { stroke: Highlight; }
+  .mm .pl, .mm-sw .pl { fill: Highlight; }
+}
+
+/* Composición de la tarjeta: las vistas se envuelven (360 px y zoom 200 % apilan una sobre otra, CA-95). */
+.mm-views { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s4); margin-top: var(--s3); }
+.mm-view { flex: 1 1 140px; max-width: 200px; min-width: 0; margin: 0; }
+.mm-view figcaption { font-size: 13px; font-weight: 600; text-align: center; margin-bottom: var(--s2); }
+.mm-legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: 13px; margin: 0; padding: 0; list-style: none; }
+.mm-legend li { display: inline-flex; align-items: center; gap: var(--s2); }
+.mm-sw { flex: none; width: 28px; height: 16px; }
+.sw-p { fill: var(--_pri); stroke: var(--_line); stroke-width: 1; }
+.sw-s { fill: url(#mm-sw-hatch); stroke: var(--_sec); stroke-width: 1.6; stroke-dasharray: 4 2; }
+.mm-list { margin-top: var(--s3); display: grid; gap: var(--s1); overflow-wrap: anywhere; }
+.mm-list p { margin: 0; }
+.mm-notes { margin-top: var(--s2); display: grid; gap: var(--s1); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.mm-notes p { margin: 0; }
+.tips > * + * { margin-top: var(--s4); }
+.tips h3 { font: 700 16px/1.2 var(--ui); margin-bottom: var(--s1); }
+.tips p { margin: 0; overflow-wrap: anywhere; }
