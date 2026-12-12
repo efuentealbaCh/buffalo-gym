@@ -39,6 +39,7 @@ while IFS= read -r -d '' entry; do
   case "$lower" in
     apps/desktop/release/*) report "$path" "instaladores de escritorio" ;;
     data/* | backups/*) report "$path" "datos o respaldos locales (data/, backups/)" ;;
+    apps/web/public/exercise-media/*) report "$path" "medios de ejecucion (ADR 0015 D2): se descargan con pnpm media:fetch, no se versionan" ;;
   esac
   case "$lower" in
     catalog/*)
