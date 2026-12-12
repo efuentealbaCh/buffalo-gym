@@ -4,6 +4,14 @@
 - Fecha: 2026-12-12
 - Revisa: [ADR 0007](0007-catalogo-e-importador.md), en tres puntos: «Instrucciones (P-24)», «Fase 2 (P-25)» y la regla CAT-03. El resto del ADR 0007 sigue vigente.
 - **Sin migración.** No cambia el esquema de PostgreSQL ni la versión de Dexie. No agrega dependencias.
+- **Revisado por el [ADR 0015](0015-ver-ejecucion.md)** («Ver ejecución», propuesto el 2026-12-12), solo en la D5 (fase 2). Si se aprueba el 0015, cambian cinco cosas:
+  - el manifiesto pasa a tener varios archivos por ejercicio y varias fuentes;
+  - la ruta `/exercise-images/` pasa a ser `/exercise-media/`;
+  - el esquema zod pasa a `packages/shared`;
+  - el script se llama `fetch-exercise-media.ts` (`media:fetch`);
+  - la imagen de la ficha (CA-105) pasa a ser el póster del botón.
+
+  Los pasos 20 a 23 del tablero quedan absorbidos por los pasos EJ-* del 0015. El resto de este ADR no cambia.
 - Entradas:
   - [requisitos de la ficha visual](../requisitos/ficha-visual-ejercicios.md), con las decisiones D-FV-01 a D-FV-16, HU-22 a HU-29, CA-86 a CA-110 y NF-17 a NF-24;
   - [investigación de licencias de imágenes](../investigacion/imagenes-ejercicios-licencias.md);
@@ -390,6 +398,8 @@ Aviso: consejos sin revisar que no cumplen CA-98 (n): tecnica.csv fila <n> campo
 Valores esperados con los datos del 2026-12-12 (sin `tecnica.csv` y con `overrides.csv` vacío): 268, 17, 285 y 8. Se recalcularon con la tabla de `regiones.md`: 4 códigos profundos; el tibial anterior es directo. Son la línea base de la prueba del paso 11.
 
 ### D5. Fase 2 (provisional, sujeta a `legal`): imágenes de Everkinetic como estáticos del mismo origen
+
+> Nota (2026-12-12): el [ADR 0015](0015-ver-ejecucion.md), propuesto, revisa esta sección. Mantiene el principio (estáticos del mismo origen, commit fijo, sha256, aprobación de `legal`, sin tablas ni endpoint). Cambia el manifiesto, la ruta, las cachés y el lugar de la imagen en la ficha. Mientras no haya ✅arquitectura del 0015, este texto sigue siendo la referencia.
 
 | Opción | A favor | En contra |
 |---|---|---|
