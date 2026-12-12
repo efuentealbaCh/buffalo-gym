@@ -180,13 +180,13 @@
 .exec-note { font-size: 14px; color: var(--muted); margin-top: var(--s3); }
 .exec-credit { display: flex; align-items: flex-start; gap: var(--s2); font-size: 13px; color: var(--muted); margin-top: 10px; }
 .exec-credit svg { flex: none; margin-top: 1px; }
-.exec-credit a { color: var(--accent-text); font-weight: 700; padding: 10px 6px; margin: -10px 0; display: inline-block; min-height: 24px; }
+.exec-credit a { color: var(--accent-text); font-weight: 700; padding: 2px 6px; display: inline-block; min-height: 24px; }
 .exec-credit-links { white-space: nowrap; }
 .exec-saved { display: flex; align-items: center; gap: var(--s2); color: var(--ok); font-size: 14px; font-weight: 600; margin-top: 6px; min-height: 44px; }
 .exec-saved .btn { margin-left: auto; }
 .exec-circ { width: 72px; height: 72px; border-radius: 50%; background: var(--raised); display: flex; align-items: center; justify-content: center; color: var(--accent-text); }
-.exec-tips h3 { margin-top: var(--s4); }
-.exec-tips h3:first-child, .exec-tips .notice + h3 { margin-top: var(--s4); }
+.exec-tips h3 { font: 700 18px/1.1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--accent-text); margin: var(--s4) 0 2px; }
+.exec-sheet .notice:not(.warn):not(.danger):not(.ok) { background: var(--raised); }
 .exec-tips p { overflow-wrap: anywhere; }
 
 /* Ajustes: Demostraciones. */
