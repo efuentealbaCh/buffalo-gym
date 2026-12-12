@@ -24,6 +24,12 @@
   - manifiesto de medios versionado en la web, con su contrato en `packages/shared/src/exercise-media.ts`. Los archivos se descargan al compilar desde commits fijos con sha256 (`pnpm media:fetch`); los clips procesados viven en un repo público aparte (punto de control);
   - cachés `exercise-media-img-v1` (Workbox, 300 entradas) y `exercise-media-clip-v1` (la escribe solo la app, tope de 30 MB, la SW la sirve con rangos), y ajuste «Guardar demostraciones» en `localStorage`;
   - **sin migración, sin cambio de API, de Dexie ni de CSP, y sin dependencias nuevas.**
+- **Cambio propuesto del 2026-12-12, animaciones propias** (decisión del usuario del 2026-12-12; **✅arquitectura pendiente**; [ADR 0016](adr/0016-animaciones-propias-por-patron.md)). Revisa en parte el 0015:
+  - figura vectorial propia con un esqueleto 2D (ángulos anatómicos por fotograma clave), organizada en 30 patrones de movimiento con montajes de equipo; cubre 261 de los 264 elegibles;
+  - contrato y motor puros en `packages/shared/src/exercise-animation{,-engine}.ts`; datos en `apps/web/src/assets/exercise-animation/patterns/*.json`, precacheados dentro del JS;
+  - reproductor SVG con `requestAnimationFrame`, pausa, movimiento reducido y mapa muscular compacto sincronizado por fase;
+  - en la hoja «Cómo se hace», la animación propia es la fuente principal y las poses y clips del 0015 quedan de reserva;
+  - **sin migración, sin cambio de API, Dexie, CSP, service worker ni dependencias.**
 
 ## Decisiones
 
@@ -44,6 +50,7 @@
 | [0013](adr/0013-cursor-de-sincronizacion-por-usuario.md) | Cursor de sincronización por usuario: contador `user_sync_state` en lugar de `change_seq` (S-04). Revisa el pull y la restauración del 0006 | Aprobado |
 | [0014](adr/0014-ficha-visual-mapa-consejos-imagenes.md) | Ficha visual: mapa muscular propio (`muscle-map.ts` y SVG con `data-region`), consejos en `instructions` desde `tecnica.csv` sin migración, informe CA-92 y (fase 2, provisional) imágenes Everkinetic como estáticos con caché limitada. Revisa el 0007 | Propuesto |
 | [0015](adr/0015-ver-ejecucion.md) | «Ver ejecución»: poses de Everkinetic y clips abiertos recomprimidos como estáticos del mismo origen; manifiesto de medios con contrato en `shared`; caché de clips escrita por la app con tope en bytes y servida con rangos; sin migración ni cambio de CSP. Revisa la D5 del 0014 | Propuesto |
+| [0016](adr/0016-animaciones-propias-por-patron.md) | Animaciones de ejecución propias por patrón: rig 2D con ángulos por fotograma clave, contrato y motor en `shared`, JSON por patrón en la web (precache), SVG con `requestAnimationFrame` y mapa sincronizado por fase; fuente principal de la hoja, con poses y clips del 0015 de reserva. Revisa en parte el 0015 | Propuesto |
 
 ## Resumen
 
@@ -92,6 +99,10 @@ Medios de «Ver ejecución» (propuesto, ADR 0015; reemplaza el bloque anterior;
 └─ apps/web/src/assets/exercise-media/exercise-media.manifest.json (versionado; contrato en packages/shared/src/exercise-media.ts)
    -> pnpm media:fetch (commit fijo + sha256) desde everkinetic/data (poses sin modificar) y buffalo-gym-media (clips procesados, repo público aparte)
    -> apps/web/public/exercise-media/ (ignorado por git) -> estáticos del mismo origen
+
+Animaciones propias de «Ver ejecución» (propuesto, ADR 0016; fuente principal de la hoja; sin tablas, API ni red)
+└─ apps/web/src/assets/exercise-animation/patterns/*.json (versionado; contrato y motor en packages/shared/src/exercise-animation*.ts)
+   -> chunk JS diferido (precacheado por **/*.js) -> SVG animado en el cliente
 ```
 
 | Componente | Responsabilidad | No hace |
@@ -100,7 +111,7 @@ Medios de «Ver ejecución» (propuesto, ADR 0015; reemplaza el bloque anterior;
 | `apps/web/worker` | Servir estáticos y reenviar `/api/*` | Lógica de negocio; guardar estado |
 | `apps/api` | Autenticación, roles, validación autoritativa de escrituras, aislamiento, idempotencia, límites, catálogo, permisos de compartir y cálculo de la comparación | Vistas de la UI; tiempo real |
 | `apps/desktop` (Should) | Ventana, políticas de navegación y permisos, empaquetado | Pantallas, lógica de negocio, IPC |
-| `packages/shared` | Esquemas zod de contratos, taxonomía, versiones legales, códigos de error y funciones puras del dominio (también `records.ts` y `units.ts`, que usa la API). Desde el ADR 0014, también la tabla músculo → región (`muscle-map.ts`, con `exerciseMap()`) y los límites de los consejos (`technique.ts`). Con el ADR 0015 (propuesto), también el contrato del manifiesto de medios y la regla de alcance (`exercise-media.ts`) | Red o base de datos; geometría del dibujo (vive en `apps/web/src/assets/muscle-map/`) |
+| `packages/shared` | Esquemas zod de contratos, taxonomía, versiones legales, códigos de error y funciones puras del dominio (también `records.ts` y `units.ts`, que usa la API). Desde el ADR 0014, también la tabla músculo → región (`muscle-map.ts`, con `exerciseMap()`) y los límites de los consejos (`technique.ts`). Con el ADR 0015 (propuesto), también el contrato del manifiesto de medios y la regla de alcance (`exercise-media.ts`). Con el ADR 0016 (propuesto), también el contrato de las animaciones propias, los largos del esqueleto (`ANIMATION_RIG`) y su motor puro (`exercise-animation*.ts`) | Red o base de datos; geometría del dibujo (vive en `apps/web/src/assets/muscle-map/`) |
 | Importador | Leer una fuente, mapear a la taxonomía, validar (CAT-01 a CAT-09), aplicar e informar. Desde el ADR 0014, también los consejos de `tecnica.csv` (CA-97, CA-98) y el informe de mapa y consejos (CA-91, CA-92, CA-102) | Tocar datos de usuarios |
 | PostgreSQL | Fuente de verdad del servidor | Lógica de negocio. Solo tiene restricciones, FK compuestas y un trigger de `seq` |
 
