@@ -1,0 +1,627 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {"id":"everkinetic","name":"Everkinetic (everkinetic/data)","repoUrl":"https://github.com/everkinetic/data","commit":"446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6","licenseFiles":[{"path":"LICENSE.md","sha256":"5049f48bb0fecbaa7974ac5d5f38ade23e829df637fa2f65c5fb3c74ec086a52"}],"consultedAt":"2026-12-12","legalApproval":{"ref":"docs/legal/ejecucion.md","approvedAt":"1970-01-01","humanReviewer":"PENDIENTE"}}
+  ],
+  "credits": [
+    {"id":"everkinetic","author":"Everkinetic","title":"Everkinetic: ilustraciones de ejercicios (relaxation y tension)","licenseName":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","originUrl":"https://github.com/everkinetic/data","changes":"Sin cambios en las imágenes; se muestran alternadas (posición 1 y 2)."}
+  ],
+  "items": [
+    {
+      "nameEn": "Back extension", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0103-relaxation.png","file":"back-extension-pose1.8adf49924b4e.png","mime":"image/png","sha256":"8adf49924b4eaab713372bbb0f586963756cfa61b06ded771776a3949d646cc3","bytes":31160,"width":828,"height":636},
+        {"role":"pose2","upstreamPath":"dist/png/0103-tension.png","file":"back-extension-pose2.d6de3eb53b92.png","mime":"image/png","sha256":"d6de3eb53b92dc01ab05ad9b693205baa6bd5a42f874ddd6c746f72804ce2f69","bytes":39139,"width":704,"height":954}
+      ]
+    },
+    {
+      "nameEn": "Banded squat", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0155-relaxation.png","file":"banded-squat-pose1.3d48acefe685.png","mime":"image/png","sha256":"3d48acefe6858f73df9141df33f220de5cdb4330afaefa4a424c363b4f464103","bytes":24439,"width":511,"height":491},
+        {"role":"pose2","upstreamPath":"dist/png/0155-tension.png","file":"banded-squat-pose2.6a6662871b7a.png","mime":"image/png","sha256":"6a6662871b7a07609d5b9a00da059a03918e7cb2a8d26e3bc8d9363b97818a38","bytes":36396,"width":510,"height":855}
+      ]
+    },
+    {
+      "nameEn": "Barbell back squat", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0122-relaxation.png","file":"barbell-back-squat-pose1.df42eabde1f6.png","mime":"image/png","sha256":"df42eabde1f6f70ac3e2736ea655ec48c190efb6e7db8556ac3231c5d47614c2","bytes":33496,"width":989,"height":527},
+        {"role":"pose2","upstreamPath":"dist/png/0122-tension.png","file":"barbell-back-squat-pose2.feee7970c773.png","mime":"image/png","sha256":"feee7970c7731f1cc6a3d9625c9eeb543e5bfbd29d6ee5a85ca1af20c680db5c","bytes":42265,"width":996,"height":856}
+      ]
+    },
+    {
+      "nameEn": "Barbell bench press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0042-relaxation.png","file":"barbell-bench-press-pose1.cf20ad4c70d2.png","mime":"image/png","sha256":"cf20ad4c70d2137f64fc4023ead14e0785cb07465ebd5d602b78e5d12a8fac35","bytes":50958,"width":948,"height":860},
+        {"role":"pose2","upstreamPath":"dist/png/0042-tension.png","file":"barbell-bench-press-pose2.33f685fde6fd.png","mime":"image/png","sha256":"33f685fde6fd2dba006d4d73c34789ffb33252a3cd1d70d6659de517d223b2bf","bytes":55484,"width":947,"height":1064}
+      ]
+    },
+    {
+      "nameEn": "Barbell curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0211-relaxation.png","file":"barbell-curl-pose1.cc9360607952.png","mime":"image/png","sha256":"cc936060795260e249f0092fbd737d26dc117c758e129dc101a5a35c6012cfa1","bytes":53881,"width":1050,"height":968},
+        {"role":"pose2","upstreamPath":"dist/png/0211-tension.png","file":"barbell-curl-pose2.c5b0a5a51573.png","mime":"image/png","sha256":"c5b0a5a515735e4d0dbeecc31fbb21dc6565eddc61165bee47c5aeadaf2a703d","bytes":52241,"width":1039,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Barbell lunge", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0114-relaxation.png","file":"barbell-lunge-pose1.6d06182f2149.png","mime":"image/png","sha256":"6d06182f214942ac65bdafab07d827af78a8696c9939b2d40ea9f2c90a5fdcb8","bytes":50571,"width":864,"height":1021},
+        {"role":"pose2","upstreamPath":"dist/png/0114-tension.png","file":"barbell-lunge-pose2.cec3a9fccd51.png","mime":"image/png","sha256":"cec3a9fccd51c848ef97fc73e715d8a594afbe8b255100ca4780c868fee01f0a","bytes":50395,"width":908,"height":799}
+      ]
+    },
+    {
+      "nameEn": "Barbell shrug", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0030-relaxation.png","file":"barbell-shrug-pose1.a817a9ff482c.png","mime":"image/png","sha256":"a817a9ff482c54bc6ffef859704343cb0110e79258964be731887874d382af6a","bytes":49084,"width":1029,"height":968},
+        {"role":"pose2","upstreamPath":"dist/png/0030-tension.png","file":"barbell-shrug-pose2.8a8803963696.png","mime":"image/png","sha256":"8a8803963696c52173900e05be9ca37ca3952bb1eac21d691557e5d89bfca65e","bytes":49052,"width":1029,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Bench dip", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0162-relaxation.png","file":"bench-dip-pose1.fcaa05dde3b7.png","mime":"image/png","sha256":"fcaa05dde3b7ba4c0c30845f438fb4153baa57be7d7a7d274dbcbb86e19f97f5","bytes":30897,"width":920,"height":554},
+        {"role":"pose2","upstreamPath":"dist/png/0162-tension.png","file":"bench-dip-pose2.84ccec599502.png","mime":"image/png","sha256":"84ccec599502917eee8979d01fa7a63d68c04a35249370dffd2c1071c7605791","bytes":34685,"width":918,"height":685}
+      ]
+    },
+    {
+      "nameEn": "Box squat", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0133-relaxation.png","file":"box-squat-pose1.77820a7fec04.png","mime":"image/png","sha256":"77820a7fec042ff90a1d6936cbe2605fd19c8d77392a45de72c80cffb2641f2d","bytes":35189,"width":991,"height":527},
+        {"role":"pose2","upstreamPath":"dist/png/0133-tension.png","file":"box-squat-pose2.e75482671fb6.png","mime":"image/png","sha256":"e75482671fb6b946f0c05f10b2792126f014991cffab454ad69606269f3f4f60","bytes":44318,"width":995,"height":857}
+      ]
+    },
+    {
+      "nameEn": "Cable bar pushdown", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0205-relaxation.png","file":"cable-bar-pushdown-pose1.58e1fa7c48d3.png","mime":"image/png","sha256":"58e1fa7c48d3e42cb0b4ae0d7162b4cc7d0ae3b009688898263078548de47fd5","bytes":34909,"width":378,"height":1100},
+        {"role":"pose2","upstreamPath":"dist/png/0205-tension.png","file":"cable-bar-pushdown-pose2.1baec2f1b26a.png","mime":"image/png","sha256":"1baec2f1b26ac112986ba63834dd29f7addda1a80274f200e0cb8087a2ec2424","bytes":37882,"width":388,"height":1094}
+      ]
+    },
+    {
+      "nameEn": "Cable crunch", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0288-relaxation.png","file":"cable-crunch-pose1.a33afc9fb8aa.png","mime":"image/png","sha256":"a33afc9fb8aa21611041ed206c8626cc06c39024e09d11be4508be787004f733","bytes":37254,"width":457,"height":1099},
+        {"role":"pose2","upstreamPath":"dist/png/0288-tension.png","file":"cable-crunch-pose2.85dcac24d779.png","mime":"image/png","sha256":"85dcac24d779ce430908a5343ef6062fa14004abab747332f8059e3c6d442e81","bytes":32212,"width":512,"height":1099}
+      ]
+    },
+    {
+      "nameEn": "Cable curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0212-relaxation.png","file":"cable-curl-pose1.ba31060e9e20.png","mime":"image/png","sha256":"ba31060e9e20b42a7a8dcbb8489c7ca1ae54e4834ec860b6cc42c30015a283ec","bytes":37201,"width":438,"height":968},
+        {"role":"pose2","upstreamPath":"dist/png/0212-tension.png","file":"cable-curl-pose2.60b7b3740e8f.png","mime":"image/png","sha256":"60b7b3740e8f77dd6119c1666bd140a5134b91f857c48ee850da8dcccaed9c82","bytes":38908,"width":448,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Cable glute kickback", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0112-relaxation.png","file":"cable-glute-kickback-pose1.e20a9e191c66.png","mime":"image/png","sha256":"e20a9e191c662773dc79fea8057ffe1e3cf016aaafc8449a062f2ebd51e5e0eb","bytes":34293,"width":437,"height":991},
+        {"role":"pose2","upstreamPath":"dist/png/0112-tension.png","file":"cable-glute-kickback-pose2.5e3108fb3e7d.png","mime":"image/png","sha256":"5e3108fb3e7da2eeed684bb4a456600cfa16e7e915d79f6c33aa597f171ff37a","bytes":32801,"width":747,"height":951}
+      ]
+    },
+    {
+      "nameEn": "Cable rope hammer curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0216-relaxation.png","file":"cable-rope-hammer-curl-pose1.41428d65db2e.png","mime":"image/png","sha256":"41428d65db2e7508f0ff5f0c79bf062c9383f037d7146625761d1d361ee205a6","bytes":36550,"width":379,"height":968},
+        {"role":"pose2","upstreamPath":"dist/png/0216-tension.png","file":"cable-rope-hammer-curl-pose2.f77c8f1b62e8.png","mime":"image/png","sha256":"f77c8f1b62e885e3bb4edafba68043c0d12327439f49d45e7af63d6e2f0b9877","bytes":36428,"width":382,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Cable rope pushdown", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0206-relaxation.png","file":"cable-rope-pushdown-pose1.60b0de37e3a5.png","mime":"image/png","sha256":"60b0de37e3a51a50caf44f099834c49d33e9c07e369c2bc3bff4acec4836fc46","bytes":33585,"width":372,"height":1100},
+        {"role":"pose2","upstreamPath":"dist/png/0206-tension.png","file":"cable-rope-pushdown-pose2.5cd1ffd9fd01.png","mime":"image/png","sha256":"5cd1ffd9fd011592e8d58960b0b83531dd83c9acdfe132b39d2728c888bd235f","bytes":37888,"width":390,"height":1100}
+      ]
+    },
+    {
+      "nameEn": "Calf press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0273-relaxation.png","file":"calf-press-pose1.490c34a7702b.png","mime":"image/png","sha256":"490c34a7702b85a8e7937747320a865a34270ccc97fe6e0d6c8c7246a5521e7a","bytes":51715,"width":1075,"height":733},
+        {"role":"pose2","upstreamPath":"dist/png/0273-tension.png","file":"calf-press-pose2.20842bdf7972.png","mime":"image/png","sha256":"20842bdf79721742e78d8f04b0297bc1282138585acdaad8526312415b81eb07","bytes":52838,"width":1075,"height":732}
+      ]
+    },
+    {
+      "nameEn": "Chest dip", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0054-relaxation.png","file":"chest-dip-pose1.20825f506e66.png","mime":"image/png","sha256":"20825f506e66fa661be878248d0e503292df80530a0626523ef87a2899a8db48","bytes":33073,"width":570,"height":709},
+        {"role":"pose2","upstreamPath":"dist/png/0054-tension.png","file":"chest-dip-pose2.872fc4c4289e.png","mime":"image/png","sha256":"872fc4c4289e3c78d19cb7c1473db96fa52f970dde5f51478418d3f5637432d2","bytes":46076,"width":571,"height":1039}
+      ]
+    },
+    {
+      "nameEn": "Close-grip bench press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0049-relaxation.png","file":"close-grip-bench-press-pose1.fab983e08379.png","mime":"image/png","sha256":"fab983e083795d65eac1471d97a71e010e81ab487c8c32ebeacae902da9159ac","bytes":38850,"width":849,"height":720},
+        {"role":"pose2","upstreamPath":"dist/png/0049-tension.png","file":"close-grip-bench-press-pose2.10284833ad15.png","mime":"image/png","sha256":"10284833ad151d8315640fc80177b5c7244c6af58fa724317eb1b4f0a3099ea2","bytes":45717,"width":887,"height":852}
+      ]
+    },
+    {
+      "nameEn": "Concentration curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0220-relaxation.png","file":"concentration-curl-pose1.bcadd4a8f70d.png","mime":"image/png","sha256":"bcadd4a8f70d9e6b354634892ec47d828b5762fbb3c6a6e343356cb3530e1b60","bytes":42488,"width":572,"height":919},
+        {"role":"pose2","upstreamPath":"dist/png/0220-tension.png","file":"concentration-curl-pose2.a563accfe643.png","mime":"image/png","sha256":"a563accfe6430f1d5865847d0b508d1a0ef3cd83f440f6a9d6ed2a3e592d1d3f","bytes":40381,"width":572,"height":918}
+      ]
+    },
+    {
+      "nameEn": "Conventional deadlift", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0099-relaxation.png","file":"conventional-deadlift-pose1.07ffa6739917.png","mime":"image/png","sha256":"07ffa6739917dc9dad04dd86501c25ddda44562badaf6f9c7b254f77ff7ae8ff","bytes":30853,"width":681,"height":587},
+        {"role":"pose2","upstreamPath":"dist/png/0099-tension.png","file":"conventional-deadlift-pose2.1d64426b8cfe.png","mime":"image/png","sha256":"1d64426b8cfe859016466fba31a9196623df1df74d908a880ae1a760c71b0860","bytes":37581,"width":746,"height":965}
+      ]
+    },
+    {
+      "nameEn": "Cross-body hammer curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0221-relaxation.png","file":"cross-body-hammer-curl-pose1.ed7ac09b211a.png","mime":"image/png","sha256":"ed7ac09b211abda23b7bddcbf7c9354193ec249d25881554fe53c73063353ea0","bytes":36497,"width":464,"height":968},
+        {"role":"pose2","upstreamPath":"dist/png/0221-tension.png","file":"cross-body-hammer-curl-pose2.5ff778b235b6.png","mime":"image/png","sha256":"5ff778b235b6d4d2196dc3d7a55abdb67e58039682a0f34f4c02cb70e3ecbbdd","bytes":37292,"width":396,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Crunch", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0291-relaxation.png","file":"crunch-pose1.b80af42dccb6.png","mime":"image/png","sha256":"b80af42dccb6ff04a3339c52b5f63fff63ab28e801bd73bdb1167b7087b00cbc","bytes":30939,"width":1047,"height":464},
+        {"role":"pose2","upstreamPath":"dist/png/0291-tension.png","file":"crunch-pose2.9c3174a79f3d.png","mime":"image/png","sha256":"9c3174a79f3d528aa966bf9e00b551f20fe2c6734ec554c74e520d13059245e4","bytes":31433,"width":984,"height":463}
+      ]
+    },
+    {
+      "nameEn": "Decline barbell bench press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0051-relaxation.png","file":"decline-barbell-bench-press-pose1.bcac1342859b.png","mime":"image/png","sha256":"bcac1342859bbcad4c7157167844ce68bd4343d54ff984cf71614b2dbc08ee15","bytes":42560,"width":919,"height":612},
+        {"role":"pose2","upstreamPath":"dist/png/0051-tension.png","file":"decline-barbell-bench-press-pose2.f87d37391ef2.png","mime":"image/png","sha256":"f87d37391ef261c5f44b73793fe52c71246c40234f64d4cea21d4c3984135c78","bytes":44506,"width":918,"height":775}
+      ]
+    },
+    {
+      "nameEn": "Decline dumbbell press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0052-relaxation.png","file":"decline-dumbbell-press-pose1.40e7a4cabadb.png","mime":"image/png","sha256":"40e7a4cabadb253ec3dc47f95b7dadda5f7b755cddd33ea2b572cb4d7571e5af","bytes":38498,"width":805,"height":562},
+        {"role":"pose2","upstreamPath":"dist/png/0052-tension.png","file":"decline-dumbbell-press-pose2.3adbc29c7f33.png","mime":"image/png","sha256":"3adbc29c7f338b05ac1f8f8cead7ed635449c45b52cb73737a91f7c28bf268f7","bytes":43789,"width":659,"height":777}
+      ]
+    },
+    {
+      "nameEn": "Decline push-up", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0075-relaxation.png","file":"decline-push-up-pose1.89b82ef6659c.png","mime":"image/png","sha256":"89b82ef6659c297690c131bc9b4f21d54a09800c1d664bcd27e8bb31caed618c","bytes":39385,"width":983,"height":747},
+        {"role":"pose2","upstreamPath":"dist/png/0075-tension.png","file":"decline-push-up-pose2.ed00723716ef.png","mime":"image/png","sha256":"ed00723716efffb83d42fde15eefbcaaec7bbfec6a3b32515632e793d621b32a","bytes":41017,"width":1026,"height":757}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell bench press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0055-relaxation.png","file":"dumbbell-bench-press-pose1.8b01f7ad1f82.png","mime":"image/png","sha256":"8b01f7ad1f8201199921376e37324be81196803ca2fee34d9c1f446f7c535fb8","bytes":47587,"width":910,"height":786},
+        {"role":"pose2","upstreamPath":"dist/png/0055-tension.png","file":"dumbbell-bench-press-pose2.5503d157789f.png","mime":"image/png","sha256":"5503d157789f4952c7cadae16192ec40ac83ddd15e4d802fc6a7e5a77341de88","bytes":50059,"width":812,"height":1024}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0224-relaxation.png","file":"dumbbell-curl-pose1.78032bb7e68a.png","mime":"image/png","sha256":"78032bb7e68a5df81b397dc7d81027357bcc60a115a077a512f15e4a02ac89dc","bytes":42024,"width":523,"height":973},
+        {"role":"pose2","upstreamPath":"dist/png/0224-tension.png","file":"dumbbell-curl-pose2.06223444d1cf.png","mime":"image/png","sha256":"06223444d1cf84765b4a4accaf32647c2710c320d797a5e3c8c46283ab0cdc6c","bytes":37866,"width":471,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell fly", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0056-relaxation.png","file":"dumbbell-fly-pose1.76c36860b89b.png","mime":"image/png","sha256":"76c36860b89bc35feea04064ed43e6ab251ae73af6532db6c929c075d1e338be","bytes":43838,"width":888,"height":879},
+        {"role":"pose2","upstreamPath":"dist/png/0056-tension.png","file":"dumbbell-fly-pose2.443cd6be3deb.png","mime":"image/png","sha256":"443cd6be3deb5a848865b83e5b30c2744ab7cd3a2d2a63084f853de75f56d32f","bytes":46510,"width":653,"height":1091}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell front raise", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0033-relaxation.png","file":"dumbbell-front-raise-pose1.9496dec22ec9.png","mime":"image/png","sha256":"9496dec22ec93dd3ab8daeea5c68b17aa830d4264bb029ae0136ddb66d36b028","bytes":39780,"width":454,"height":968},
+        {"role":"pose2","upstreamPath":"dist/png/0033-tension.png","file":"dumbbell-front-raise-pose2.90fd4beb03e2.png","mime":"image/png","sha256":"90fd4beb03e232bf293b6d60bba2f7c7cf1f12981db9456be09f336f4080065d","bytes":38223,"width":439,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell lateral raise", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0018-relaxation.png","file":"dumbbell-lateral-raise-pose1.705da2080051.png","mime":"image/png","sha256":"705da2080051b9a894b411d22718bfbe613f835f9ead8dc8167cb7d3cd8814f4","bytes":41176,"width":479,"height":985},
+        {"role":"pose2","upstreamPath":"dist/png/0018-tension.png","file":"dumbbell-lateral-raise-pose2.bd070280e253.png","mime":"image/png","sha256":"bd070280e253625fd90eeae0dc059c1224df3fce9467899d439c13ef693da66a","bytes":43903,"width":944,"height":989}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell lunge", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0115-relaxation.png","file":"dumbbell-lunge-pose1.bc288cd3fbee.png","mime":"image/png","sha256":"bc288cd3fbee313efa8c7ddcc71315355d44b4dcf2aa9e64b1efd7b275f3201f","bytes":44034,"width":530,"height":1027},
+        {"role":"pose2","upstreamPath":"dist/png/0115-tension.png","file":"dumbbell-lunge-pose2.dc7d9f209313.png","mime":"image/png","sha256":"dc7d9f2093139882ac84098d90131c5f59658b1f9837fb75e50907771476086c","bytes":34666,"width":616,"height":708}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell preacher curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0237-relaxation.png","file":"dumbbell-preacher-curl-pose1.7b704f9d1481.png","mime":"image/png","sha256":"7b704f9d1481b4d36242038d12f42ca09377c285d421dffa77c71489a7ccce4c","bytes":38974,"width":615,"height":1006},
+        {"role":"pose2","upstreamPath":"dist/png/0237-tension.png","file":"dumbbell-preacher-curl-pose2.4718ac7bd464.png","mime":"image/png","sha256":"4718ac7bd4645f75df278ed39d1e51c7bbf31fca01b553218c6456a93cf30f70","bytes":40436,"width":620,"height":1006}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell shrug", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0005-relaxation.png","file":"dumbbell-shrug-pose1.979c06e8745e.png","mime":"image/png","sha256":"979c06e8745ed1a3cd530ae98894d75ffea9e81b31d4e5eb01ad54d825bac082","bytes":44214,"width":530,"height":1027},
+        {"role":"pose2","upstreamPath":"dist/png/0005-tension.png","file":"dumbbell-shrug-pose2.864c61dbf62b.png","mime":"image/png","sha256":"864c61dbf62b8da87fd9e84d1b32d6c4bb506ba846f13680f79e63fde386e0e7","bytes":44450,"width":523,"height":1027}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell side bend", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0294-relaxation.png","file":"dumbbell-side-bend-pose1.03aa240fd5de.png","mime":"image/png","sha256":"03aa240fd5de6ab681d9859226c9894b91298f74a9116ba33019cc9dfa1534e0","bytes":40650,"width":431,"height":944},
+        {"role":"pose2","upstreamPath":"dist/png/0294-tension.png","file":"dumbbell-side-bend-pose2.49ccb0ac0279.png","mime":"image/png","sha256":"49ccb0ac0279113297164f6bf433aaca39bbb05cf9a3ece0462c14ef3e649883","bytes":39587,"width":420,"height":973}
+      ]
+    },
+    {
+      "nameEn": "Dumbbell upright row", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0016-relaxation.png","file":"dumbbell-upright-row-pose1.908060bc663d.png","mime":"image/png","sha256":"908060bc663d867fe549e2597661d042581a01470f4618ffd92c840261a57a0b","bytes":35486,"width":390,"height":968},
+        {"role":"pose2","upstreamPath":"dist/png/0016-tension.png","file":"dumbbell-upright-row-pose2.d679ce6ba92c.png","mime":"image/png","sha256":"d679ce6ba92c07c14856a08db80165765203a95a091b3ea8a2457e49518cfd4c","bytes":37331,"width":499,"height":968}
+      ]
+    },
+    {
+      "nameEn": "EZ-bar curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0226-relaxation.png","file":"ez-bar-curl-pose1.50bfa36f8f56.png","mime":"image/png","sha256":"50bfa36f8f56ddfebae36661c82740687680aa609af69e6b54ac302b60491606","bytes":51584,"width":916,"height":968},
+        {"role":"pose2","upstreamPath":"dist/png/0226-tension.png","file":"ez-bar-curl-pose2.1b1b5efdb05e.png","mime":"image/png","sha256":"1b1b5efdb05eb6cb56636f716420247320dcac69f6d1d66db4be8f68f692bfb6","bytes":50112,"width":915,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Front squat", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0138-relaxation.png","file":"front-squat-pose1.6dc9160e0cd1.png","mime":"image/png","sha256":"6dc9160e0cd16a152d5516c40438c369880df919029539426173a50401069b49","bytes":33377,"width":948,"height":596},
+        {"role":"pose2","upstreamPath":"dist/png/0138-tension.png","file":"front-squat-pose2.119cfbb653d0.png","mime":"image/png","sha256":"119cfbb653d011a76588a9fb882d3d21eb85e1d593ce1aa2df2b751a684a2077","bytes":41524,"width":965,"height":898}
+      ]
+    },
+    {
+      "nameEn": "Glute bridge", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0109-relaxation.png","file":"glute-bridge-pose1.e1dfa5b6031e.png","mime":"image/png","sha256":"e1dfa5b6031ee23a37d71d2affe56dccd3111c86f3a3dec8d2424c94ee71b739","bytes":25041,"width":897,"height":420},
+        {"role":"pose2","upstreamPath":"dist/png/0109-tension.png","file":"glute-bridge-pose2.5eccf7de7a05.png","mime":"image/png","sha256":"5eccf7de7a05790595a4a926f3c00660f037543de7494769885cd608e3cbfae5","bytes":24506,"width":896,"height":431}
+      ]
+    },
+    {
+      "nameEn": "Good morning", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0101-relaxation.png","file":"good-morning-pose1.0c31dd4b99a0.png","mime":"image/png","sha256":"0c31dd4b99a0df9fa654ceca101262848b67075dd33a5474b3cd90503a03b807","bytes":41452,"width":895,"height":949},
+        {"role":"pose2","upstreamPath":"dist/png/0101-tension.png","file":"good-morning-pose2.404bf5aab1d8.png","mime":"image/png","sha256":"404bf5aab1d8066711f16ab3bd41a31b544ef1232cd7f88f2c1c131143b41e8e","bytes":32382,"width":898,"height":664}
+      ]
+    },
+    {
+      "nameEn": "Hack squat", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0123-relaxation.png","file":"hack-squat-pose1.43e03b6155eb.png","mime":"image/png","sha256":"43e03b6155eb77dc2fe269942dcb396b9b30ac2557ac4cc9f393015302afbecd","bytes":39836,"width":904,"height":613},
+        {"role":"pose2","upstreamPath":"dist/png/0123-tension.png","file":"hack-squat-pose2.be6409d7c5aa.png","mime":"image/png","sha256":"be6409d7c5aaf5defa26290c1e4fa86b28125c93a663f7ae4825718fad79bcea","bytes":40354,"width":1006,"height":697}
+      ]
+    },
+    {
+      "nameEn": "Hammer curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0227-relaxation.png","file":"hammer-curl-pose1.8c3eef252ce7.png","mime":"image/png","sha256":"8c3eef252ce76a00c6bcbd971b10df57d26d79c640694b83940f102688f6cf86","bytes":41882,"width":521,"height":970},
+        {"role":"pose2","upstreamPath":"dist/png/0227-tension.png","file":"hammer-curl-pose2.509892768101.png","mime":"image/png","sha256":"50989276810112f435b9fde71c86e7c01553fe48c2b2f10caeda361c339ae1e1","bytes":34370,"width":383,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Incline barbell bench press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0043-relaxation.png","file":"incline-barbell-bench-press-pose1.6dff28902378.png","mime":"image/png","sha256":"6dff28902378e1bb3a65472aa64e8db55406433ebe6f49bb1a8714da7a53093d","bytes":54563,"width":940,"height":965},
+        {"role":"pose2","upstreamPath":"dist/png/0043-tension.png","file":"incline-barbell-bench-press-pose2.7a3fd051682c.png","mime":"image/png","sha256":"7a3fd051682c7c4232d7bee69ce4241ea472d4751f15e76a5a75606135ac9280","bytes":57355,"width":960,"height":1096}
+      ]
+    },
+    {
+      "nameEn": "Incline dumbbell curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0214-relaxation.png","file":"incline-dumbbell-curl-pose1.a5b00c0a23ad.png","mime":"image/png","sha256":"a5b00c0a23ade9cb5ac6bc977aef548bdf3d119403ac4f8e0776a02a16abf43c","bytes":45278,"width":624,"height":906},
+        {"role":"pose2","upstreamPath":"dist/png/0214-tension.png","file":"incline-dumbbell-curl-pose2.baa1d825bd46.png","mime":"image/png","sha256":"baa1d825bd46de3f2ccd850c1a97c503f6a5b367c613bbe844850a6a3422fbd9","bytes":39364,"width":634,"height":906}
+      ]
+    },
+    {
+      "nameEn": "Incline dumbbell fly", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0062-relaxation.png","file":"incline-dumbbell-fly-pose1.02c8bb669477.png","mime":"image/png","sha256":"02c8bb66947785d9d080a3889184f88f172e685d40efe6f1a58623a8b10cbe28","bytes":46920,"width":888,"height":879},
+        {"role":"pose2","upstreamPath":"dist/png/0062-tension.png","file":"incline-dumbbell-fly-pose2.f5ef73508446.png","mime":"image/png","sha256":"f5ef7350844632cff81b484ec7038b8dd7ecda690eb0c770484716e84d029b33","bytes":47357,"width":673,"height":1096}
+      ]
+    },
+    {
+      "nameEn": "Incline dumbbell press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0080-relaxation.png","file":"incline-dumbbell-press-pose1.9414c8351b51.png","mime":"image/png","sha256":"9414c8351b51c86c1d84c877557ad998725317642fc05b913451ba703f0eef5d","bytes":49581,"width":839,"height":786},
+        {"role":"pose2","upstreamPath":"dist/png/0080-tension.png","file":"incline-dumbbell-press-pose2.7ce146d79d3f.png","mime":"image/png","sha256":"7ce146d79d3f4508ada9239a911ce6e586fff24c118ea174335218535804392b","bytes":52630,"width":740,"height":1024}
+      ]
+    },
+    {
+      "nameEn": "Inverted row", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0086-relaxation.png","file":"inverted-row-pose1.fdba440ff5bb.png","mime":"image/png","sha256":"fdba440ff5bbb448e5808f8a215f1c2e5e89b94582a87fc65d427758058ecddf","bytes":43653,"width":871,"height":985},
+        {"role":"pose2","upstreamPath":"dist/png/0086-tension.png","file":"inverted-row-pose2.32d867bd912b.png","mime":"image/png","sha256":"32d867bd912bfef245ddd94008bf6e5be33cb6eac57b9b589513fb722fd9db28","bytes":45973,"width":871,"height":970}
+      ]
+    },
+    {
+      "nameEn": "Leg extension", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0142-relaxation.png","file":"leg-extension-pose1.12f597b6ad73.png","mime":"image/png","sha256":"12f597b6ad73e5c224ddfd9ffac6dba0a9af45818420fc579490835a1b80203f","bytes":40850,"width":562,"height":922},
+        {"role":"pose2","upstreamPath":"dist/png/0142-tension.png","file":"leg-extension-pose2.af74e968597d.png","mime":"image/png","sha256":"af74e968597d5b36e08e2d3583c0c2af3cccfd215740d277e74e0b3f3ae0fe5c","bytes":42394,"width":596,"height":922}
+      ]
+    },
+    {
+      "nameEn": "Leg press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0127-relaxation.png","file":"leg-press-pose1.d2270aa075bb.png","mime":"image/png","sha256":"d2270aa075bb27db2d3bc9eeba3ad8acea7cfc2926c664d10d046c01619f2ed1","bytes":46712,"width":1055,"height":613},
+        {"role":"pose2","upstreamPath":"dist/png/0127-tension.png","file":"leg-press-pose2.078c7c902505.png","mime":"image/png","sha256":"078c7c902505de0fd5049774d92628f0c6e14c1a1979484e71e5d24abec84135","bytes":51737,"width":1074,"height":733}
+      ]
+    },
+    {
+      "nameEn": "Lying dumbbell triceps extension", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0181-relaxation.png","file":"lying-dumbbell-triceps-extension-pose1.353e605f70c8.png","mime":"image/png","sha256":"353e605f70c86187e9d91dba8424bb43b1085c89eb1df50756354df4c2cc2e3d","bytes":32411,"width":764,"height":616},
+        {"role":"pose2","upstreamPath":"dist/png/0181-tension.png","file":"lying-dumbbell-triceps-extension-pose2.fa47b674c284.png","mime":"image/png","sha256":"fa47b674c28480961af40f0f7cc076ff9e3830fdfb06755bb9a170af1d8601cc","bytes":35914,"width":675,"height":718}
+      ]
+    },
+    {
+      "nameEn": "Lying leg curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0117-relaxation.png","file":"lying-leg-curl-pose1.9b5e62cb3bb2.png","mime":"image/png","sha256":"9b5e62cb3bb244cf6408b421e7d1435a75ceb2f3bb348f0303b3a7f873a8e05b","bytes":36087,"width":1037,"height":588},
+        {"role":"pose2","upstreamPath":"dist/png/0117-tension.png","file":"lying-leg-curl-pose2.7ff4869ebb6e.png","mime":"image/png","sha256":"7ff4869ebb6e417a8c4f0da37e32bac80cae0f5923b332c08c68b6c83bede072","bytes":35234,"width":811,"height":529}
+      ]
+    },
+    {
+      "nameEn": "Lying leg raise", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0021-relaxation.png","file":"lying-leg-raise-pose1.610586b6af91.png","mime":"image/png","sha256":"610586b6af9105f858bc823478243d543ee5b9dfcbe4ac570729e5d042a53cea","bytes":28361,"width":1064,"height":481},
+        {"role":"pose2","upstreamPath":"dist/png/0021-tension.png","file":"lying-leg-raise-pose2.76fa0a4fed4b.png","mime":"image/png","sha256":"76fa0a4fed4b35f0907a1095f04ad5fd963db8df1fc674d4e855e9a4a2ac8c21","bytes":32873,"width":848,"height":729}
+      ]
+    },
+    {
+      "nameEn": "Machine chest press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0066-relaxation.png","file":"machine-chest-press-pose1.ff6dc2d5b1ad.png","mime":"image/png","sha256":"ff6dc2d5b1adbf7acd5e2e59e13518846a4058c2ccd5c1d615c97550780c525a","bytes":53576,"width":861,"height":1003},
+        {"role":"pose2","upstreamPath":"dist/png/0066-tension.png","file":"machine-chest-press-pose2.7e40d8c0b02d.png","mime":"image/png","sha256":"7e40d8c0b02dc182c5bdb6e88c0826d83cba09330bb0add50683d6ee5781cab4","bytes":53281,"width":729,"height":1003}
+      ]
+    },
+    {
+      "nameEn": "Machine dip", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0171-relaxation.png","file":"machine-dip-pose1.0581d3f3c8af.png","mime":"image/png","sha256":"0581d3f3c8af5de6caa9f44424f0ebc4f106c59881ec5ebb41a40dcb728008df","bytes":47096,"width":769,"height":1019},
+        {"role":"pose2","upstreamPath":"dist/png/0171-tension.png","file":"machine-dip-pose2.2583795054cd.png","mime":"image/png","sha256":"2583795054cd061bd1992ea5ea8f65d169249897077ba9248de6aa667e7e12de","bytes":49993,"width":745,"height":1019}
+      ]
+    },
+    {
+      "nameEn": "Machine hip abduction", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0156-relaxation.png","file":"machine-hip-abduction-pose1.548304530ccc.png","mime":"image/png","sha256":"548304530ccc4f33dbf7f1d77741b2e542ca40a18a518af6d871b24336056d7a","bytes":46180,"width":548,"height":987},
+        {"role":"pose2","upstreamPath":"dist/png/0156-tension.png","file":"machine-hip-abduction-pose2.4a13afc1ac21.png","mime":"image/png","sha256":"4a13afc1ac21cfcb5f85e06867604e769cadb3214e14008685b9257bb00567db","bytes":42154,"width":800,"height":927}
+      ]
+    },
+    {
+      "nameEn": "Machine hip adduction", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0157-relaxation.png","file":"machine-hip-adduction-pose1.65bdf74cf7ad.png","mime":"image/png","sha256":"65bdf74cf7ad8a92a02dc53d7757b866f4861b3365ad7e3016e8b1ff6b8f1e51","bytes":42947,"width":799,"height":927},
+        {"role":"pose2","upstreamPath":"dist/png/0157-tension.png","file":"machine-hip-adduction-pose2.0d1625da5654.png","mime":"image/png","sha256":"0d1625da565477602bd55eb4c268a1aaf49de1c3757ece4bbbec873aaaa9b317","bytes":42819,"width":548,"height":986}
+      ]
+    },
+    {
+      "nameEn": "Machine preacher curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0236-relaxation.png","file":"machine-preacher-curl-pose1.75b6db06bdc5.png","mime":"image/png","sha256":"75b6db06bdc55e0b5025cfca13fbc0aeea839922711afb4e42264f1d97bddff4","bytes":53708,"width":669,"height":1013},
+        {"role":"pose2","upstreamPath":"dist/png/0236-tension.png","file":"machine-preacher-curl-pose2.e3539e769c6f.png","mime":"image/png","sha256":"e3539e769c6fb32dc5f6189fce0a5c38501aeb55ef58b73ac56042509962bfc5","bytes":53062,"width":668,"height":1013}
+      ]
+    },
+    {
+      "nameEn": "Machine triceps extension", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0210-relaxation.png","file":"machine-triceps-extension-pose1.75e3143fb98d.png","mime":"image/png","sha256":"75e3143fb98dc1e57d56c0cfbf31f48606f4c7028b3f749241de2efd016ebf9c","bytes":50223,"width":534,"height":1030},
+        {"role":"pose2","upstreamPath":"dist/png/0210-tension.png","file":"machine-triceps-extension-pose2.6c61d6cef289.png","mime":"image/png","sha256":"6c61d6cef2897679228630f050d0635b59822f699440f525185e4d3de0be163d","bytes":49476,"width":646,"height":1029}
+      ]
+    },
+    {
+      "nameEn": "Neutral-grip lat pulldown", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0096-relaxation.png","file":"neutral-grip-lat-pulldown-pose1.0186e74ca5cf.png","mime":"image/png","sha256":"0186e74ca5cfa77c58b3a91283f7440e5050ea8e62104cf46ef599757d8623cf","bytes":43666,"width":427,"height":1100},
+        {"role":"pose2","upstreamPath":"dist/png/0096-tension.png","file":"neutral-grip-lat-pulldown-pose2.b06c244dc13d.png","mime":"image/png","sha256":"b06c244dc13d21b8706e5f88644c21213fbf64b3df7446b67a778f94b166a832","bytes":39957,"width":484,"height":1100}
+      ]
+    },
+    {
+      "nameEn": "Preacher curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0239-relaxation.png","file":"preacher-curl-pose1.13de70e7bc75.png","mime":"image/png","sha256":"13de70e7bc7595d55a78ffd08b06556508ef405a4ee6024e71f99f8d1f601033","bytes":46860,"width":701,"height":1013},
+        {"role":"pose2","upstreamPath":"dist/png/0239-tension.png","file":"preacher-curl-pose2.14a16da2b576.png","mime":"image/png","sha256":"14a16da2b576d5655586a59c6d30ccc6fb382343554a0e2701a39aef8ef40ebe","bytes":47459,"width":732,"height":1013}
+      ]
+    },
+    {
+      "nameEn": "Pull-up", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0087-relaxation.png","file":"pull-up-pose1.4ac7776b0f29.png","mime":"image/png","sha256":"4ac7776b0f29358f786234a06ae247a28ea13959b16da23bd229df6e1d2dae90","bytes":40692,"width":814,"height":1018},
+        {"role":"pose2","upstreamPath":"dist/png/0087-tension.png","file":"pull-up-pose2.493b28c0701f.png","mime":"image/png","sha256":"493b28c0701f888605e719576434fe39d87838620955109870082b2c01ec42ac","bytes":39982,"width":814,"height":980}
+      ]
+    },
+    {
+      "nameEn": "Push-up", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0077-relaxation.png","file":"push-up-pose1.a21683624cef.png","mime":"image/png","sha256":"a21683624cef6aba13405dbaa95d1586bf9953e96e0d060ec3e465e02590d348","bytes":28940,"width":928,"height":535},
+        {"role":"pose2","upstreamPath":"dist/png/0077-tension.png","file":"push-up-pose2.8d1e1b0b2364.png","mime":"image/png","sha256":"8d1e1b0b23647d2a2b93be32bdb5c1bf3217b80e91309c96100c5765633447ea","bytes":32738,"width":995,"height":580}
+      ]
+    },
+    {
+      "nameEn": "Reverse lunge", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0129-relaxation.png","file":"reverse-lunge-pose1.851796f4b948.png","mime":"image/png","sha256":"851796f4b948cac141761bd3e7da532fce28ac293296932be0d22fc970d276ee","bytes":44081,"width":530,"height":1027},
+        {"role":"pose2","upstreamPath":"dist/png/0129-tension.png","file":"reverse-lunge-pose2.4171509951de.png","mime":"image/png","sha256":"4171509951de7ce0c44672de2c5d9c76e57f5575cbaf3f5f6a6ae0ba0bc9d8ae","bytes":34715,"width":617,"height":708}
+      ]
+    },
+    {
+      "nameEn": "Reverse-grip pushdown", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0189-relaxation.png","file":"reverse-grip-pushdown-pose1.c148a556b714.png","mime":"image/png","sha256":"c148a556b714912b7b430ea49286365ae19b804beafb2573416e0b95709a220b","bytes":35716,"width":411,"height":1100},
+        {"role":"pose2","upstreamPath":"dist/png/0189-tension.png","file":"reverse-grip-pushdown-pose2.100ee8ac0285.png","mime":"image/png","sha256":"100ee8ac0285f12937e26748c7928cd5556632fc82e61befc5ea5ea61a6b5cf3","bytes":38300,"width":400,"height":1093}
+      ]
+    },
+    {
+      "nameEn": "Romanian deadlift", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0118-relaxation.png","file":"romanian-deadlift-pose1.23aaec8b1eb6.png","mime":"image/png","sha256":"23aaec8b1eb6c3d1c7f953ccdc2a207978e6bf68f688382065e381f3a96a3753","bytes":30905,"width":682,"height":587},
+        {"role":"pose2","upstreamPath":"dist/png/0118-tension.png","file":"romanian-deadlift-pose2.7fbb3416cad6.png","mime":"image/png","sha256":"7fbb3416cad6b695ceaa69840f1be8212ff3a2328834b73bde5e7b83060d589a","bytes":38819,"width":757,"height":949}
+      ]
+    },
+    {
+      "nameEn": "Seated barbell overhead press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0004-relaxation.png","file":"seated-barbell-overhead-press-pose1.d1533dcc4ead.png","mime":"image/png","sha256":"d1533dcc4ead2c2b36829dbff463f79007d9d6ad49b4ea066d94204824ae2cca","bytes":45645,"width":844,"height":775},
+        {"role":"pose2","upstreamPath":"dist/png/0004-tension.png","file":"seated-barbell-overhead-press-pose2.234b805f4345.png","mime":"image/png","sha256":"234b805f43452c59c9aec2e7ebd0f798d446944d3350f71aaf7c6eb738e19e72","bytes":51027,"width":843,"height":1025}
+      ]
+    },
+    {
+      "nameEn": "Seated cable row", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0025-relaxation.png","file":"seated-cable-row-pose1.70644697ee6c.png","mime":"image/png","sha256":"70644697ee6cea75c631eb9e752c34c8b608cf20d08f83a21b3f3bfe7796990a","bytes":35393,"width":925,"height":654},
+        {"role":"pose2","upstreamPath":"dist/png/0025-tension.png","file":"seated-cable-row-pose2.94a53a11577d.png","mime":"image/png","sha256":"94a53a11577d49da862800f151d767cd4d865af7e93eff337b9533c7afb23892","bytes":33054,"width":966,"height":650}
+      ]
+    },
+    {
+      "nameEn": "Seated calf raise", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0279-relaxation.png","file":"seated-calf-raise-pose1.8dd3daed18c5.png","mime":"image/png","sha256":"8dd3daed18c59afe74c0517cbbffb0a92822eef9124ae5b6520fa22dc02ec5f5","bytes":40259,"width":645,"height":938},
+        {"role":"pose2","upstreamPath":"dist/png/0279-tension.png","file":"seated-calf-raise-pose2.ddcbc8d89cf9.png","mime":"image/png","sha256":"ddcbc8d89cf97d6a8f19dad4f1f3c631027d7f2c8debdef7b11c00baab1064cd","bytes":41145,"width":646,"height":938}
+      ]
+    },
+    {
+      "nameEn": "Seated leg curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0119-relaxation.png","file":"seated-leg-curl-pose1.0c02505c1453.png","mime":"image/png","sha256":"0c02505c145335e111bf67ca421703f8143455b7aa96719d0902d2fc262dca68","bytes":43193,"width":631,"height":922},
+        {"role":"pose2","upstreamPath":"dist/png/0119-tension.png","file":"seated-leg-curl-pose2.c8b4ee4a044e.png","mime":"image/png","sha256":"c8b4ee4a044e9bb65335a08f26f9c09d4d49762139abc2098b8f8153a02dfdea","bytes":42772,"width":563,"height":921}
+      ]
+    },
+    {
+      "nameEn": "Side plank", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0113-relaxation.png","file":"side-plank-pose1.ebd4a785fb46.png","mime":"image/png","sha256":"ebd4a785fb46375921a46fa6798714414775bee536b08866aaf2a1adc5d39bb8","bytes":26367,"width":941,"height":415},
+        {"role":"pose2","upstreamPath":"dist/png/0113-tension.png","file":"side-plank-pose2.37a09c01d7e2.png","mime":"image/png","sha256":"37a09c01d7e27fc205804a79fe7136bea9154ea8340abf53ce405d1e5861828d","bytes":26537,"width":942,"height":434}
+      ]
+    },
+    {
+      "nameEn": "Sissy squat", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0158-relaxation.png","file":"sissy-squat-pose1.b8cde0b69c80.png","mime":"image/png","sha256":"b8cde0b69c80dd604c81bdf5d76821ecf30016cd945e7dd6cbc53bb1856e9bbe","bytes":36614,"width":566,"height":1016},
+        {"role":"pose2","upstreamPath":"dist/png/0158-tension.png","file":"sissy-squat-pose2.d06a34b6d8d4.png","mime":"image/png","sha256":"d06a34b6d8d468c8cc9131223cfe1e03b97bae6278f7d054c006b360a08b2e77","bytes":38984,"width":466,"height":1028}
+      ]
+    },
+    {
+      "nameEn": "Skull crusher", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0183-relaxation.png","file":"skull-crusher-pose1.3c52e9d80627.png","mime":"image/png","sha256":"3c52e9d80627d8ea1723ee6ca675fbdeafb034c9edea29bd48cb108aa5301f7c","bytes":42548,"width":975,"height":634},
+        {"role":"pose2","upstreamPath":"dist/png/0183-tension.png","file":"skull-crusher-pose2.5f601a8d41cd.png","mime":"image/png","sha256":"5f601a8d41cdce18f1aaf32e97bc5689129ea5ce01855fb0c2de0037b415e52a","bytes":45586,"width":886,"height":852}
+      ]
+    },
+    {
+      "nameEn": "Smith machine bench press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0078-relaxation.png","file":"smith-machine-bench-press-pose1.a23b7ca700a1.png","mime":"image/png","sha256":"a23b7ca700a1cc9dbccd2a3d41ebb9cad2f5841812e5dfc0b6a6eb25e62b4f89","bytes":62084,"width":845,"height":1100},
+        {"role":"pose2","upstreamPath":"dist/png/0078-tension.png","file":"smith-machine-bench-press-pose2.640f791901be.png","mime":"image/png","sha256":"640f791901be113761867900388e13b72e21af03e1c009a1773a9117fedc02a7","bytes":66594,"width":845,"height":1100}
+      ]
+    },
+    {
+      "nameEn": "Smith machine close-grip press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0195-relaxation.png","file":"smith-machine-close-grip-press-pose1.774b618eb8db.png","mime":"image/png","sha256":"774b618eb8db09078b39ad8b0fc427c1825b78175e86ba643d3232d32bd2cfed","bytes":51721,"width":849,"height":852},
+        {"role":"pose2","upstreamPath":"dist/png/0195-tension.png","file":"smith-machine-close-grip-press-pose2.44c306d5171f.png","mime":"image/png","sha256":"44c306d5171fc8993972d8bb9fd81523a2ff7ebc01de20adaf9de2d6a23eede7","bytes":55753,"width":843,"height":852}
+      ]
+    },
+    {
+      "nameEn": "Smith machine squat", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0124-relaxation.png","file":"smith-machine-squat-pose1.c8d86bbce1d1.png","mime":"image/png","sha256":"c8d86bbce1d18a36d160fd4db1815035eb3b2b4ecd3f5ab534257a4875853849","bytes":54269,"width":992,"height":964},
+        {"role":"pose2","upstreamPath":"dist/png/0124-tension.png","file":"smith-machine-squat-pose2.28ce37e4d2fc.png","mime":"image/png","sha256":"28ce37e4d2fcb1c3fb4b639f892f5142579942cdd6fac85dcb1ed96cfe1724d2","bytes":62019,"width":995,"height":967}
+      ]
+    },
+    {
+      "nameEn": "Spider curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0245-relaxation.png","file":"spider-curl-pose1.631115a23191.png","mime":"image/png","sha256":"631115a2319189b7544687f9314343d855cadb2a695a1f6ca1c3efafe68b8ba5","bytes":52801,"width":743,"height":1016},
+        {"role":"pose2","upstreamPath":"dist/png/0245-tension.png","file":"spider-curl-pose2.c78e3a9d50ed.png","mime":"image/png","sha256":"c78e3a9d50ed26f520916b88756dfa096ef9699b281d5f387668024f2a6e0c38","bytes":53816,"width":732,"height":1016}
+      ]
+    },
+    {
+      "nameEn": "Stability ball crunch", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0295-relaxation.png","file":"stability-ball-crunch-pose1.31a16d0e3492.png","mime":"image/png","sha256":"31a16d0e349201869117f6fe6805d4d4af7fcfc15bde69b69a522d9316f6aa2a","bytes":22692,"width":884,"height":381},
+        {"role":"pose2","upstreamPath":"dist/png/0295-tension.png","file":"stability-ball-crunch-pose2.6fee064dffca.png","mime":"image/png","sha256":"6fee064dffca81eb3222d56faa66fcc3f2d5ea43d837de7a12cb086c40c03e00","bytes":26165,"width":683,"height":689}
+      ]
+    },
+    {
+      "nameEn": "Standing calf raise", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0282-relaxation.png","file":"standing-calf-raise-pose1.a221ae99aa3c.png","mime":"image/png","sha256":"a221ae99aa3ca5b92b73cbb0fd88ecbe18514e1ed01727843c8196de38c9a9e8","bytes":40458,"width":798,"height":1008},
+        {"role":"pose2","upstreamPath":"dist/png/0282-tension.png","file":"standing-calf-raise-pose2.5e99e5ea9cb8.png","mime":"image/png","sha256":"5e99e5ea9cb89b8714c6ac93237fa08175224f8456f84f9b3b0634154f3634da","bytes":40593,"width":745,"height":1016}
+      ]
+    },
+    {
+      "nameEn": "Standing leg curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0120-relaxation.png","file":"standing-leg-curl-pose1.4902fc2cf1ed.png","mime":"image/png","sha256":"4902fc2cf1ed4375cc74729368d684c58bbfbe4afa8988219e099ad6f996b94e","bytes":50509,"width":618,"height":1019},
+        {"role":"pose2","upstreamPath":"dist/png/0120-tension.png","file":"standing-leg-curl-pose2.a9c8eec16d94.png","mime":"image/png","sha256":"a9c8eec16d9413334006cffee789d670c9802d389da80edef1c7d58a065e5301","bytes":58333,"width":813,"height":1019}
+      ]
+    },
+    {
+      "nameEn": "Step-up", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0137-relaxation.png","file":"step-up-pose1.596f7034b610.png","mime":"image/png","sha256":"596f7034b6103f4e751f84887d2be6e23b3c2f3e212c1a504139baddee26fb97","bytes":43787,"width":785,"height":918},
+        {"role":"pose2","upstreamPath":"dist/png/0137-tension.png","file":"step-up-pose2.14705bc49461.png","mime":"image/png","sha256":"14705bc494619888cc68e85852e33618cc50896393e00649100b6bc58591fc68","bytes":44070,"width":785,"height":910}
+      ]
+    },
+    {
+      "nameEn": "Straight-arm pulldown", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0092-relaxation.png","file":"straight-arm-pulldown-pose1.3c6a446b7c6f.png","mime":"image/png","sha256":"3c6a446b7c6f9604e17742bec9fae9309999b3c5c2039c45678c42b91d012065","bytes":35342,"width":536,"height":1100},
+        {"role":"pose2","upstreamPath":"dist/png/0092-tension.png","file":"straight-arm-pulldown-pose2.93187cc70b24.png","mime":"image/png","sha256":"93187cc70b242ef86c9599ae6f73a06559e2ad2b3e7159556fc713291a9be4fc","bytes":34264,"width":381,"height":1100}
+      ]
+    },
+    {
+      "nameEn": "Superman", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0105-relaxation.png","file":"superman-pose1.9d9911589e12.png","mime":"image/png","sha256":"9d9911589e12e3e4449ca9dd88a57bf1f7a336e9792fba6af48154e9841b74dc","bytes":15104,"width":873,"height":166},
+        {"role":"pose2","upstreamPath":"dist/png/0105-tension.png","file":"superman-pose2.0ef72fec354d.png","mime":"image/png","sha256":"0ef72fec354dceddb787e189858b464b5149e6bbc9a3567f166bdf14f4ec910f","bytes":16135,"width":862,"height":204}
+      ]
+    },
+    {
+      "nameEn": "T-bar row", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0029-relaxation.png","file":"t-bar-row-pose1.595233a45ef5.png","mime":"image/png","sha256":"595233a45ef57aa4bf0c5bea723d3d9c707afba6ed5f4d2f4568c76cd8d97ed0","bytes":62018,"width":1002,"height":1057},
+        {"role":"pose2","upstreamPath":"dist/png/0029-tension.png","file":"t-bar-row-pose2.33f6fab5217f.png","mime":"image/png","sha256":"33f6fab5217fefaf7e1e1c0eb7169fdff3c1d094fda80dd4c3f2bb196c869485","bytes":61602,"width":984,"height":1057}
+      ]
+    },
+    {
+      "nameEn": "Tate press", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0203-relaxation.png","file":"tate-press-pose1.0a8a78fac93f.png","mime":"image/png","sha256":"0a8a78fac93f61cfb985c82c1a442d12b57ab4016178234c2cbef6f00e57e25b","bytes":39444,"width":786,"height":772},
+        {"role":"pose2","upstreamPath":"dist/png/0203-tension.png","file":"tate-press-pose2.833d12ebc15b.png","mime":"image/png","sha256":"833d12ebc15b97b01f46a8d7545c889d8df68d661364a602b2dadaeb176b7749","bytes":47317,"width":838,"height":954}
+      ]
+    },
+    {
+      "nameEn": "Triceps dip", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0172-relaxation.png","file":"triceps-dip-pose1.3697a46e8baa.png","mime":"image/png","sha256":"3697a46e8baac0288c97d2b6e01fe085d7e4c6cc30413f0490a7a4e19d1743bb","bytes":32367,"width":569,"height":708},
+        {"role":"pose2","upstreamPath":"dist/png/0172-tension.png","file":"triceps-dip-pose2.3ef2c6a43913.png","mime":"image/png","sha256":"3ef2c6a4391336b73f0b904f613d8c9eb25092528069761d28004052ca554e40","bytes":45679,"width":569,"height":1039}
+      ]
+    },
+    {
+      "nameEn": "Triceps kickback", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0204-relaxation.png","file":"triceps-kickback-pose1.d835473fcd8c.png","mime":"image/png","sha256":"d835473fcd8cdb827a73f2943ab64450426440c951f97d78218fa04c06a3077f","bytes":44741,"width":851,"height":948},
+        {"role":"pose2","upstreamPath":"dist/png/0204-tension.png","file":"triceps-kickback-pose2.a3943c906882.png","mime":"image/png","sha256":"a3943c906882c66c854078d2c8421018052fe562e76b212f322c97acc60f18f2","bytes":47546,"width":851,"height":948}
+      ]
+    },
+    {
+      "nameEn": "Upright row", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0014-relaxation.png","file":"upright-row-pose1.a1d0c3f3874a.png","mime":"image/png","sha256":"a1d0c3f3874a86f7f89343821d6aeec93111897134e980137b781b624091c37b","bytes":49547,"width":1055,"height":968},
+        {"role":"pose2","upstreamPath":"dist/png/0014-tension.png","file":"upright-row-pose2.d9002385aeb8.png","mime":"image/png","sha256":"d9002385aeb86c65e84d92a613a6142d8c2a78ae3a00d5b860748797f2408442","bytes":50434,"width":1053,"height":968}
+      ]
+    },
+    {
+      "nameEn": "Walking lunge", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0121-relaxation.png","file":"walking-lunge-pose1.6b09ac684c9f.png","mime":"image/png","sha256":"6b09ac684c9f8ec81fce341d2fa22f9a012cbda0e5e2c29cb173d5689be9bcb7","bytes":39988,"width":485,"height":899},
+        {"role":"pose2","upstreamPath":"dist/png/0121-tension.png","file":"walking-lunge-pose2.1a862e47e130.png","mime":"image/png","sha256":"1a862e47e130029448d46e8ef4b50972870acc21f74f244ac2cd7e12d08d1176","bytes":41125,"width":621,"height":830}
+      ]
+    },
+    {
+      "nameEn": "Zottman curl", "sourceId": "everkinetic", "creditId": "everkinetic", "status": "active",
+      "files": [
+        {"role":"pose1","upstreamPath":"dist/png/0251-relaxation.png","file":"zottman-curl-pose1.af8a2201092e.png","mime":"image/png","sha256":"af8a2201092e09e5f56fae6dee779186c9ceea4be4e93c0fddc66de81b2d1312","bytes":42227,"width":523,"height":973},
+        {"role":"pose2","upstreamPath":"dist/png/0251-tension.png","file":"zottman-curl-pose2.b7f953d8a7de.png","mime":"image/png","sha256":"b7f953d8a7de0bb0cf2207e72ab534ae6c98ce7dc66eec2d1d9a4cd50d30bd18","bytes":37349,"width":453,"height":973}
+      ]
+    }
+  ]
+}

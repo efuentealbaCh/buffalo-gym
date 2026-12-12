@@ -24,3 +24,6 @@ apps/desktop/release/
 *.key
 *.p12
 *.pfx
+
+# ADR 0015 D2: medios de ejecucion descargados con `pnpm media:fetch`; nunca se versionan
+apps/web/public/exercise-media/
