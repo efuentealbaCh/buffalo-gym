@@ -70,7 +70,10 @@ function runCheck(manifestPath: string): ExerciseMediaManifest | undefined {
 }
 
 async function main(): Promise<void> {
+  // pnpm forwards a literal `--` (`pnpm media:fetch -- --check`); drop it.
+  const args = process.argv.slice(2).filter((arg) => arg !== '--');
   const { values } = parseArgs({
+    args,
     options: {
       check: { type: 'boolean', default: false },
       'build-manifest': { type: 'boolean', default: false },
