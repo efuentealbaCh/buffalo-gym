@@ -1,8 +1,8 @@
 # Ficha visual del ejercicio
 
-- Estado: Borrador pendiente de aprobación del usuario (sin ✅requisitos)
+- Estado: Borrador pendiente de ✅requisitos (el usuario no ha aprobado; las decisiones D-FV-01..16 son delegadas y quedan sin vigencia hasta ese ✅)
 - Fecha: 2026-12-12
-- Relación con el MVP: amplía [buffalo-gym-mvp](buffalo-gym-mvp.md) (HU-05, CA-10, CA-11, CA-73, CAT-02, CAT-03, P-24, P-25). El mapa muscular figuraba como «Could, fuera del MVP»; este documento propone pasarlo a la fase 2 del catálogo. El documento del MVP no se edita aquí: los cambios que pide están en [Cambios que pide al MVP](#cambios-que-pide-al-mvp-aprobado).
+- Relación con el MVP: amplía [buffalo-gym-mvp](buffalo-gym-mvp.md) (HU-05, CA-10, CA-11, CA-73, CAT-02, CAT-03, P-24, P-25). El mapa muscular figuraba como «Could, fuera del MVP»; este documento propone pasarlo a la fase 2 del catálogo. En el documento del MVP los puntos afectados están marcados como «cambio propuesto por ficha visual, vigente con ✅requisitos»; ver [Cambios que pide al MVP](#cambios-que-pide-al-mvp-aprobado).
 - Numeración: continúa la del MVP para no chocar al integrarse (HU-22 en adelante, CA-86, NF-17, P-32). Las preguntas usan el prefijo `P-` del documento de requisitos; `docs/pending.md` usa `Q-` con otra numeración.
 - Fuentes leídas: [MVP](buffalo-gym-mvp.md), [contenido de ejercicios](../investigacion/contenido-ejercicios.md), [funciones de apps fitness](../investigacion/funciones-app-fitness.md), [ADR 0007](../adr/0007-catalogo-e-importador.md), [UX del MVP](../ux/buffalo-gym-mvp.md), [ilustraciones genéricas](../ux/ilustraciones/README.md), `packages/shared/src/taxonomy.ts`, `packages/shared/src/schemas/catalog.ts`, `catalog/`, `apps/web/src/features/catalog/`.
 
@@ -51,13 +51,41 @@ Máximo 8, ordenadas por cuánto bloquean. Cada una con mi recomendación; si el
 | P-38 | El mapa debe ser dibujo propio. ¿Se acepta que no se genere con IA ni se trace desde ninguna imagen o librería (MuscleMap, react-native-body-highlighter, openGym, Hevy, RepCount, buscadores)? P-10 aceptaba ilustraciones con IA para las imágenes de la fase 2 | Sí: dibujo vectorial original hecho por `ux`, con registro de procedencia (CA-109). P-10 no aplica al mapa. La investigación ya anota que el origen del dibujo de MuscleMap no se declara |
 | P-39 | ¿Qué va primero en la fase 2: esta feature o la app de escritorio con Electron (D-07, primer paquete tras M2)? | Decide el usuario. Si no hay preferencia, el mapa primero: no tiene dependencias externas y es más pequeño; Electron necesita decisión del `arquitecto`. Los consejos y las imágenes pueden ir en paralelo |
 
+## Decisiones (delegadas, pendientes de ✅requisitos)
+
+El `orquestador` resolvió P-32 a P-39 con las decisiones D-FV-01..16. Son delegadas: no valen como aprobación del usuario y solo entran en vigor con su ✅requisitos (y ✅arquitectura donde toque). Donde el usuario ya respondió, se indica. Si una decisión choca con la tabla de preguntas de arriba, mandan estas.
+
+| ID | Decisión |
+|---|---|
+| D-FV-01 | Mapa: SVG propio dibujado para el proyecto (Apache-2.0, sin atribución), figura estilizada, 2 vistas, regiones para los 34 códigos de `taxonomy.ts`. Descartado: SVG de wger (BY-SA 3.0, solo 15 músculos) y librerías MIT sin autor claro. Reversible: las regiones son datos con ids estables (NF-24) |
+| D-FV-02 | «Sin IA»: nada de modelos generadores de imagen ni calco; el agente `ux` escribe el SVG a mano como geometría simple; se pueden consultar láminas de dominio público (Gray's) sin calcarlas; `PROCEDENCIA.md` declara con honestidad que lo escribió un agente. **El usuario dijo sí (2026-12-12).** Si no convence, lo dibuja una persona con los mismos ids |
+| D-FV-03 (P-32) | Secundarios de los 285 en `catalog/own/overrides.csv`, borrador de `pm`; el usuario revisa los del núcleo y los casos raros del informe CA-92; el resto se publica |
+| D-FV-04 (Q-17) | `pm` propone la lista núcleo (~60) y el usuario la aprueba junto con ✅requisitos (ver [anexo](#anexo-lista-núcleo-propuesta-q-17)) |
+| D-FV-05 (P-33) | Consejos solo del núcleo: muestra de 10 para calibrar CA-98, luego ~50; los 225 restantes después, por lotes |
+| D-FV-06 | Consejos en `catalog/own/tecnica.csv` (`nombre_en;posicion_inicial;ejecucion;errores_comunes;respiracion;revisado`), cargado en la columna existente `instructions text[]` como tupla fija de 4; solo se publican filas con `revisado=si`; sin migración ni cambio de versión Dexie; sincroniza por `catalog_versions` (CA-103). Lo confirma `arquitecto`. Descartado: columna jsonb nueva (migración 0004) |
+| D-FV-07 (P-35) | En la ficha el mapa reemplaza la ilustración genérica; en las listas se mantiene (cambia CA-73) |
+| D-FV-08 (P-36) | Core: abdomen, oblicuos y lumbar. Cuerpo completo: toda la figura. Cardiovascular, columna torácica y tobillo: sin resaltar, con texto. Nunca resaltar algo falso |
+| D-FV-09 (P-37) | Aviso fijo («orientativo…») redactado por `redactor-ux` y revisado por `legal` más revisión humana; el usuario valida el núcleo; textos conservadores (CA-99) |
+| D-FV-10 (P-34, fase 2) | Solo Everkinetic (CC BY-SA), imágenes fijas, sin modificar salvo lo que `legal` admita; licencia y manifiesto por imagen; crédito en la ficha, en Créditos y en `NOTICE.md`; mismo origen. Descartado: fotos de wger, CC0 hechas con IA, free-exercise-db y similares |
+| D-FV-11 | Cerca del 60 % del catálogo queda sin imagen: el mapa es la imagen principal. CAT-03 pasa a «100 % con mapa o texto de no dibujable; imágenes informativas» |
+| D-FV-12 | Imágenes fuera del historial de git: se descargan al compilar con commit fijo y sha256; en el repositorio solo va el manifiesto; no se precachean (caché en tiempo de ejecución con límite, NF-22) |
+| D-FV-13 (P-39) | La fase 1 va antes de Electron; Electron después o en paralelo con la fase 2 |
+| D-FV-14 | Una sola revisión de `legal` para ambas fases, al inicio y en paralelo |
+| D-FV-15 | `redactor-ux` con sonnet/medium para los consejos (pasos 6 y 10). **El usuario dijo sí.** `arquitecto` se queda en high (sin xhigh) |
+| D-FV-16 | Se saltan `seguridad` en fase 1 (entra en fase 2), `performance`, `release`, `dba` (salvo que el ADR pida migración), `investigador`, `mobile`, `datos-ia` y los agentes de negocio |
+
+### Fases resultantes
+
+- **Fase 1:** mapa propio, secundarios de los 285, consejos del núcleo, sin conexión, validaciones, créditos (HU-22 a HU-25, HU-27 a HU-29).
+- **Fase 2:** imágenes de Everkinetic con caché en tiempo de ejecución (HU-26, CA-104 a CA-107, NF-22) y revisión de `seguridad`.
+
 ## Historias
 
 - HU-22 Como usuario quiero ver en la ficha de un ejercicio qué músculos trabaja, resaltados en una figura frontal y otra posterior, para entender de un vistazo qué estoy entrenando.
 - HU-23 Como persona que usa lector de pantalla o no distingue colores quiero la misma información del mapa como texto (lista de músculos principal y secundarios) para no perder nada.
 - HU-24 Como usuario quiero leer consejos breves de técnica (posición inicial, ejecución, errores comunes, respiración) en español de Chile para ejecutar mejor el ejercicio.
 - HU-25 Como usuario quiero ver el mapa y los consejos sin conexión para consultarlos en el gimnasio aunque no haya señal.
-- HU-26 Como usuario quiero ver una imagen de la ejecución cuando exista una de licencia abierta verificada, con su atribución, para ver cómo se hace. (Condicionada a P-34.)
+- HU-26 Como usuario quiero ver una imagen de la ejecución cuando exista una de licencia abierta verificada, con su atribución, para ver cómo se hace. (Fase 2, solo Everkinetic; D-FV-10.)
 - HU-27 Como usuario quiero que un ejercicio sin imagen o sin consejos se vea completo y claro, sin marcadores rotos ni secciones vacías.
 - HU-28 Como dueño quiero que el mapa y los consejos salgan de los datos del catálogo y se validen automáticamente, y que cada recurso tenga su procedencia registrada, para que agregar o corregir un ejercicio no obligue a dibujar nada y el repositorio público no incluya material ajeno.
 - HU-29 Como usuario quiero ver el mapa también en mis ejercicios propios para identificar qué músculos trabajan.
@@ -69,7 +97,7 @@ Máximo 8, ordenadas por cuánto bloquean. Cada una con mi recomendación; si el
 - CA-86 (HU-22) Given un ejercicio del catálogo con músculo principal dibujable y secundarios, When abro su ficha, Then veo una figura en vista frontal y otra en vista posterior, con el principal y los secundarios resaltados de forma distinguible entre sí y el resto del cuerpo sin resaltar. Cada vista tiene su título visible («Vista frontal», «Vista posterior»).
 - CA-87 (HU-22) Given un músculo que solo se ve por una cara (por ejemplo, isquiotibiales o dorsal ancho por atrás, pectoral por delante), When el ejercicio lo trabaja, Then se resalta en la vista que lo muestra; los que se ven en ambas (por ejemplo, deltoides) se resaltan en las dos. [Comprobación: prueba automática de la tabla músculo-vista y revisión visual de `ux`]
 - CA-88 (HU-22) Given un ejercicio cuyo músculo es profundo (manguito rotador, psoas, braquial, sóleo, tibial anterior), When abro la ficha, Then el mapa resalta la zona visible más cercana y la lista de texto lo nombra con su nombre real; la leyenda no lo presenta como un músculo superficial.
-- CA-89 (HU-22) Given un ejercicio cuyo principal no es dibujable (sistema cardiovascular, columna torácica, tobillo), When abro la ficha, Then no se resalta ningún músculo y se muestra un texto que lo explica y la lista de músculos. Given un ejercicio de core o de cuerpo completo, Then se muestra lo acordado en P-36 (por defecto, abdomen, oblicuos y lumbar; o figura completa).
+- CA-89 (HU-22) Given un ejercicio cuyo principal no es dibujable (sistema cardiovascular, columna torácica, tobillo), When abro la ficha, Then no se resalta ningún músculo y se muestra un texto que lo explica y la lista de músculos. Given un ejercicio cuyo principal es core, When abro la ficha, Then se resaltan abdomen, oblicuos y zona lumbar. Given un ejercicio de cuerpo completo, Then se resalta toda la figura. En ningún caso se resalta un músculo que no corresponde (D-FV-08).
 - CA-90 (HU-22) Given un ejercicio sin músculos secundarios, When abro la ficha, Then el mapa resalta solo el principal y el texto indica que no hay secundarios; no aparece una sección vacía.
 - CA-91 (HU-28) Given los 34 códigos de músculo de la taxonomía, When se ejecuta la comprobación automática, Then cada código tiene región y vista asignadas o está declarado «no dibujable» con motivo; si se agrega un código nuevo sin asignación, la comprobación falla.
 - CA-92 (HU-28) Given los 285 ejercicios del catálogo y los ejercicios propios de prueba, When se ejecuta la comprobación, Then el mapa se genera sin error para todos y el informe indica cuántos ejercicios tienen mapa resaltado, cuántos usan el texto de «no dibujable» y cuántos no tienen secundarios. [Esperado hoy según el CSV: 21 sin región evidente, sujeto a P-36; secundarios 0 de 285 hasta cerrar P-32]
@@ -86,20 +114,23 @@ Máximo 8, ordenadas por cuánto bloquean. Cada una con mi recomendación; si el
 
 ### Consejos de técnica
 
-- CA-97 (HU-24) Given un ejercicio con consejos, When abro la ficha, Then veo cuatro secciones con título propio: posición inicial, ejecución, errores comunes y respiración, cada una con al menos una frase. [Comprobación: la validación del catálogo rechaza un ejercicio con consejos incompletos]
+- CA-97 (HU-24) Given un ejercicio con consejos revisados (`revisado=si`), When abro la ficha, Then veo cuatro secciones con título propio: posición inicial, ejecución, errores comunes y respiración, cada una con al menos una frase. Given consejos con `revisado` distinto de «si», Then no se publican ni se ven en la app. [Comprobación: la validación del catálogo rechaza consejos incompletos y la importación omite las filas no revisadas (D-FV-06)]
 - CA-98 (HU-24) Given los consejos de un ejercicio, When se validan, Then cada sección tiene como máximo 200 caracteres y el conjunto, como máximo 700; ninguna frase pasa de 20 palabras. [Valores propuestos por `pm`, ajustables con la primera muestra de 10 ejercicios; medidos de forma automática]
 - CA-99 (HU-24) Given los consejos de la lista núcleo, When los revisa el usuario, Then están en español de Chile (vocabulario coherente con nombres y alias, CAT-05), en segunda persona, escritos para Buffalo Gym (no copiados ni parafraseados de openGym, Hevy, RepCount, ni de ninguna otra fuente), sin dosis, sin cargas recomendadas y sin promesas de salud o de evitar lesiones. Cada ejercicio queda con «procedencia: propia» y «revisado: sí/no». [Comprobación: revisión manual del usuario; la procedencia se verifica en la validación]
 - CA-100 (HU-24) Given una ficha con consejos, When la veo, Then aparece un aviso fijo y breve de que son orientativos y no reemplazan la guía de un profesional. [Texto: `redactor-ux`; revisión: `legal`]
 - CA-101 (HU-27) Given un ejercicio sin consejos todavía, When abro la ficha, Then no veo títulos de sección vacíos; veo un mensaje claro de que aún no hay consejos para ese ejercicio, y la nota y los alias personales siguen disponibles.
-- CA-102 (HU-24, HU-28) Given la lista núcleo aprobada (CAT-02), When se ejecuta la validación, Then el 100 % tiene consejos completos y revisados, y el informe muestra el porcentaje cubierto de los 285 (informativo; no es un fallo hasta que se acuerde la meta).
+- CA-102 (HU-24, HU-28) Given la lista núcleo aprobada (CAT-02), When se ejecuta la validación, Then el 100 % del núcleo tiene consejos completos y revisados (solo se publican los revisados, D-FV-05 y D-FV-06), y el informe muestra el porcentaje cubierto de los 285 (informativo; los 225 restantes se redactan después por lotes y no son un fallo). Given una muestra inicial de 10 ejercicios, Then sirve para calibrar los límites de CA-98 antes de redactar el resto del núcleo.
 - CA-103 (HU-28) Given un catálogo actualizado con mapa, secundarios o consejos nuevos, When un dispositivo sincroniza, Then ve el contenido nuevo y se conservan notas, alias, favoritos, rutinas e historial (CAT-07).
 
-### Imágenes de ejecución (condicionado a P-34)
+### Estado sin imagen (fase 1)
 
-- CA-104 (HU-27) Given un ejercicio sin imagen, When abro la ficha, Then el mapa es lo visual principal, sin marcador de error ni caja vacía. Given las listas, Then se ve la ilustración genérica por parte del cuerpo (CA-73), salvo cambio aprobado en P-35. En la ficha ya no aparece la ilustración genérica grande.
-- CA-105 (HU-26) Given un ejercicio con imagen de una fuente de licencia abierta verificada, When abro la ficha, Then veo la imagen junto al mapa, con texto alternativo (nombre del ejercicio y qué muestra), y la atribución que exige la licencia (autor, licencia, enlace y cambios, si aplica) en la ficha o en Créditos; la atribución se ve también sin conexión.
-- CA-106 (HU-26) Given una fuente de imágenes sin registro de nombre, URL de la licencia, versión consultada, fecha de consulta y aprobación de `legal`, When se intenta cargar sus imágenes, Then la carga las rechaza (CAT-06). No hay imágenes sin fuente y licencia.
-- CA-107 (HU-26) Given imágenes guardadas en el dispositivo, When se supera el límite de almacenamiento definido (NF-22), Then se descartan las menos usadas, la ficha sigue mostrando el mapa y los consejos, y una imagen no disponible sin conexión se reemplaza por el mapa sin mensaje de error. [Comprobación: prueba con el límite reducido y sin red]
+- CA-104 (HU-27) Given un ejercicio sin imagen (en fase 1, todos), When abro la ficha, Then el mapa es lo visual principal, sin marcador de error ni caja vacía. Given las listas, Then se ve la ilustración genérica por parte del cuerpo (CA-73, D-FV-07). En la ficha ya no aparece la ilustración genérica grande.
+
+### Imágenes de ejecución (fase 2: solo Everkinetic, caché en tiempo de ejecución; D-FV-10 y D-FV-12)
+
+- CA-105 (HU-26, fase 2) Given un ejercicio con imagen de Everkinetic (CC BY-SA, fija, sin modificar salvo lo que `legal` admita), When abro la ficha con conexión, Then veo la imagen junto al mapa, con texto alternativo (nombre del ejercicio y qué muestra), y la atribución que exige la licencia (autor, licencia, enlace y cambios, si aplica) en la ficha, en Créditos y en `NOTICE.md`. La atribución se ve también sin conexión.
+- CA-106 (HU-26, fase 2) Given una fuente o una imagen sin registro de nombre, URL de la licencia, versión consultada, fecha de consulta, commit fijo, sha256 y aprobación de `legal`, When se intenta incorporarla a la compilación, Then se rechaza (CAT-06). El repositorio guarda solo el manifiesto, no las imágenes (D-FV-12). No hay imágenes sin fuente y licencia.
+- CA-107 (HU-26, fase 2) Given imágenes guardadas en el dispositivo por la caché en tiempo de ejecución (no se precachean), When se supera el límite de almacenamiento definido (NF-22), Then se descartan las menos usadas, la ficha sigue mostrando el mapa y los consejos, y una imagen no disponible sin conexión se reemplaza por el mapa sin mensaje de error. [Comprobación: prueba con el límite reducido y sin red]
 
 ### Ejercicios propios, procedencia y créditos
 
@@ -130,9 +161,9 @@ Máximo 8, ordenadas por cuánto bloquean. Cada una con mi recomendación; si el
 - Funcionamiento sin conexión (HU-25), estados sin imagen y sin consejos (HU-27), validaciones automáticas y créditos (HU-28).
 - Mapa también como alternativa visual cuando no hay imagen (HU-27).
 
-### Condicionado a la investigación de licencias (P-34)
+### Fase 2 de esta feature (D-FV-10 y D-FV-12)
 
-- Imágenes fijas de ejecución con atribución y caché con límite (HU-26, CA-105 a CA-107, NF-22). Si no hay fuente verificada, queda fuera y el resto se entrega igual.
+- Imágenes fijas de Everkinetic (CC BY-SA) con atribución, manifiesto con sha256 y caché en tiempo de ejecución con límite (HU-26, CA-105 a CA-107, NF-22). Cubren a lo más el 40 % del catálogo; el resto usa el mapa (D-FV-11). No bloquea la fase 1.
 
 ### Fuera de alcance
 
@@ -151,12 +182,12 @@ Máximo 8, ordenadas por cuánto bloquean. Cada una con mi recomendación; si el
 
 ## Cambios que pide al MVP aprobado
 
-No los hago aquí (el documento del MVP no es parte de este paso); quedan para `scrum` y la aprobación del usuario.
+En [buffalo-gym-mvp](buffalo-gym-mvp.md) estos puntos están marcados como «cambio propuesto por ficha visual, vigente con ✅requisitos»; el texto original no se modificó. Valen solo si el usuario da ✅requisitos.
 
 1. «Mapa muscular: Could» pasa a la fase 2 del catálogo (esta feature).
-2. CA-73: en la ficha, el mapa reemplaza a la ilustración genérica; en listas se mantiene (CA-104, P-35).
-3. CA-10 y P-24: «instrucciones» pasan a ser los cuatro bloques de técnica (CA-97); el campo plano actual deja de ser el formato previsto.
-4. CAT-03 («90 % con imagen») y P-25 quedan subordinadas al resultado de P-34; si no hay fuente abierta verificada, la meta de imágenes se reformula en torno al mapa.
+2. CA-73: en la ficha, el mapa reemplaza a la ilustración genérica; en listas se mantiene (CA-104, D-FV-07).
+3. CA-10 y P-24: «instrucciones» pasan a ser los cuatro bloques de técnica (CA-97), solo revisados; el campo plano actual deja de ser el formato previsto.
+4. CAT-03 se reformula (D-FV-11): de «al menos 90 % del catálogo con una imagen fija propia» a «100 % de los ejercicios con mapa de músculos o con el texto de no dibujable; las imágenes de ejecución son informativas (Everkinetic, fase 2, a lo más ~40 %)». P-25 (RepDB o SVG propios) se resuelve con D-FV-10: solo Everkinetic en fase 2; el mapa propio cubre el resto.
 5. CAT-02: la lista núcleo, hoy vacía, pasa a ser la prioridad de redacción de consejos.
 
 ## Supuestos, riesgos y dependencias
@@ -229,6 +260,77 @@ Escala de la investigación: S = pocos días; M = una pantalla o módulo, modelo
 | 10 | Imágenes, solo si P-34 las habilita (pieza 9) | `arquitecto`, `integraciones` o `backend`, `frontend`, `devops` |
 | 11 | Créditos y documentación (pieza 11) | `documentador` |
 | Después | Consejos de los 225 restantes (pieza 6) | `redactor-ux`, usuario revisa |
+
+## Anexo: Lista núcleo propuesta (Q-17)
+
+Propuesta de `pm` (D-FV-04), para aprobación del usuario junto con ✅requisitos. Es la prioridad de redacción de consejos (D-FV-05): una muestra de 10 para calibrar CA-98 y luego los ~50 restantes.
+
+**Criterio:** ejercicios básicos y de uso más común en un gimnasio comercial, tomando por grupo muscular (parte del cuerpo) los movimientos principales y, dentro de cada uno, la variante con cada tipo de equipo habitual (barra, mancuernas, polea, máquina, peso corporal). Se evitan variantes con banda, anillas, Smith duplicadas y ejercicios avanzados o técnicos (olímpicos, muscle-up), que dependen de un ejemplo más básico. Cardio: solo 2 máquinas muy usadas (el consejo ayuda poco, pero evita dejar una parte del cuerpo sin cubrir). Los nombres son `nombre_en` exactos de `catalog/own/nombres-ejercicios.csv`; la lista tiene 60.
+
+| # | nombre_en | Grupo | Equipo |
+|---|---|---|---|
+| 1 | Barbell bench press | Pecho | barra |
+| 2 | Incline barbell bench press | Pecho | barra |
+| 3 | Dumbbell bench press | Pecho | mancuernas |
+| 4 | Incline dumbbell press | Pecho | mancuernas |
+| 5 | Machine chest press | Pecho | máquina |
+| 6 | Dumbbell fly | Pecho | mancuernas |
+| 7 | Cable fly | Pecho | polea |
+| 8 | Push-up | Pecho | peso corporal |
+| 9 | Pull-up | Espalda | peso corporal |
+| 10 | Chin-up | Espalda | peso corporal |
+| 11 | Lat pulldown | Espalda | polea |
+| 12 | Barbell row | Espalda | barra |
+| 13 | One-arm dumbbell row | Espalda | mancuerna |
+| 14 | Seated cable row | Espalda | polea |
+| 15 | T-bar row | Espalda | barra |
+| 16 | Conventional deadlift | Espalda | barra |
+| 17 | Back extension | Espalda | banco de hiperextensiones |
+| 18 | Barbell shrug | Espalda (trapecio) | barra |
+| 19 | Barbell overhead press | Hombros | barra |
+| 20 | Dumbbell shoulder press | Hombros | mancuernas |
+| 21 | Machine shoulder press | Hombros | máquina |
+| 22 | Dumbbell lateral raise | Hombros | mancuernas |
+| 23 | Dumbbell front raise | Hombros | mancuernas |
+| 24 | Face pull | Hombros | polea |
+| 25 | Reverse pec deck | Hombros | máquina |
+| 26 | Barbell curl | Brazos | barra |
+| 27 | Dumbbell curl | Brazos | mancuernas |
+| 28 | Hammer curl | Brazos | mancuernas |
+| 29 | Preacher curl | Brazos | barra Z |
+| 30 | Cable curl | Brazos | polea |
+| 31 | Skull crusher | Brazos | barra Z |
+| 32 | Cable rope pushdown | Brazos | polea |
+| 33 | Overhead dumbbell triceps extension | Brazos | mancuerna |
+| 34 | Close-grip bench press | Brazos | barra |
+| 35 | Barbell back squat | Piernas | barra |
+| 36 | Goblet squat | Piernas | mancuerna |
+| 37 | Smith machine squat | Piernas | máquina Smith |
+| 38 | Bulgarian split squat | Piernas | mancuernas |
+| 39 | Leg press | Piernas | máquina |
+| 40 | Hack squat | Piernas | máquina |
+| 41 | Leg extension | Piernas | máquina |
+| 42 | Lying leg curl | Piernas | máquina |
+| 43 | Seated leg curl | Piernas | máquina |
+| 44 | Romanian deadlift | Piernas | barra |
+| 45 | Dumbbell lunge | Piernas | mancuernas |
+| 46 | Walking lunge | Piernas | mancuernas |
+| 47 | Barbell hip thrust | Piernas (glúteos) | barra |
+| 48 | Glute bridge | Piernas (glúteos) | peso corporal |
+| 49 | Standing calf raise | Piernas (pantorrillas) | máquina |
+| 50 | Seated calf raise | Piernas (pantorrillas) | máquina |
+| 51 | Machine hip abduction | Piernas (glúteo medio) | máquina |
+| 52 | Plank | Abdomen | peso corporal |
+| 53 | Side plank | Abdomen | peso corporal |
+| 54 | Crunch | Abdomen | peso corporal |
+| 55 | Cable crunch | Abdomen | polea |
+| 56 | Hanging leg raise | Abdomen | barra de dominadas |
+| 57 | Russian twist | Abdomen | peso corporal |
+| 58 | Kettlebell swing | Cuerpo completo | kettlebell |
+| 59 | Treadmill run | Cardio | cinta de correr |
+| 60 | Stationary bike | Cardio | bicicleta estática |
+
+Distribución: pecho 8, espalda 10, hombros 7, brazos 9, piernas 17, abdomen 6, cuerpo completo 1, cardio 2.
 
 ## Glosario
 
