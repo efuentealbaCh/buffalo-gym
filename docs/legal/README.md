@@ -14,6 +14,7 @@ BORRADOR. REQUIERE REVISIÓN DE UN ABOGADO HABILITADO EN CHILE. No es asesoría 
 | [terminos-de-uso.md](terminos-de-uso.md) | Términos de uso, versión completa y versión corta para la UI | `terms` | `1.0-borrador` |
 | [aviso-de-privacidad.md](aviso-de-privacidad.md) | Aviso de privacidad, versión completa, versión corta y texto de Ajustes > Privacidad | `privacy` | `1.0-borrador` |
 | [consentimientos.md](consentimientos.md) | Casillas del registro (términos, privacidad, mayoría de edad), consentimiento para comparar por categoría y su revocación, y nueva aceptación cuando cambia una versión | `age-declaration`, `sharing-consent` | `1.0-borrador` |
+| [ficha-visual.md](ficha-visual.md) | Dictamen sobre la ficha visual: aviso de técnica, procedencia del mapa hecho con IA, Créditos, `NOTICE.md` e imágenes de Everkinetic (fase 2). Fecha 2026-12-12 | (no se acepta) | (no aplica) |
 | [revision-humana.md](revision-humana.md) | Lista de revisión para abogado/a, decisiones del dueño, requisitos antes de invitar a una persona real, riesgos de licencias y hallazgos técnicos | (no se acepta) | (no aplica) |
 
 La línea «BORRADOR…» del comienzo y la marca final de cada archivo no forman parte del texto que ve la persona en la app.
