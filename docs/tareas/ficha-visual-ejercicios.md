@@ -1,16 +1,16 @@
 # Tareas: ficha-visual-ejercicios
 
-Objetivo: ficha visual de ejercicios (mapa muscular SVG propio, lista de músculos, consejos de técnica y, en fase 2, imágenes con licencia), sin desplegar. Requisitos: [borrador](../requisitos/ficha-visual-ejercicios.md) (NO aprobado). Investigación: [imágenes y licencias](../investigacion/imagenes-ejercicios-licencias.md). Arquitectura: pendiente (ADR 0014 por hacer, paso 4).
+Objetivo: ficha visual de ejercicios (mapa muscular SVG propio, lista de músculos, consejos de técnica y, en fase 2, imágenes con licencia), sin desplegar. Requisitos: [aprobados (✅requisitos 2026-12-12)](../requisitos/ficha-visual-ejercicios.md). Investigación: [imágenes y licencias](../investigacion/imagenes-ejercicios-licencias.md). Arquitectura: pendiente (ADR 0014 por hacer, paso 4).
 Terminado (feature): tests en verde, revisión aprobada y docs actualizadas.
 Estados: `pendiente`, `listo para iniciar`, `en curso`, `bloqueada`, `hecha`. Tamaños cualitativos S, M, L (sin horas). Fase 1 L, fase 2 M.
 
 ## Estado al 2026-12-12
 
-- Aprobaciones: **✅requisitos NO dado. ✅arquitectura NO dado.** Hasta la PARADA A no se ejecuta nada desde el paso 3 en adelante.
-- Aceptadas por el usuario el 2026-12-12: D-FV-02 («sin IA») y D-FV-15 (redactor-ux sonnet/medium para consejos).
-- Hecho: paso 0 (commit 048ac4e en `feature/ficha-visual-docs`, `check:repo` verde).
-- En curso: paso 1 (este tablero) y paso 2 (pm, requisitos y núcleo).
-- Bloqueado: nada. Siguiente: PARADA A (decide el usuario).
+- Aprobaciones: **✅requisitos DADO el 2026-12-12**, con la lista núcleo de 60 tal cual y las decisiones delegadas D-FV-01 a D-FV-16 (incluidas D-FV-02 y D-FV-15 aceptadas). **✅arquitectura NO dado.**
+- PARADA A: cumplida.
+- Hecho: pasos 0, 1, 2 y 3.
+- En curso (paralelo, partiendo de `feature/ficha-visual-docs`): paso 4 (`.worktrees/arquitecto-4`), paso 5 (`.worktrees/ux-5`), paso 6 (`.worktrees/redactor-ux-6`) y paso 7 (`.worktrees/pm-7`).
+- Bloqueado: nada. Siguiente: PARADA B (✅arquitectura, muestra de consejos, secundarios del núcleo, OK fusionar docs).
 
 ## Reglas de ejecución
 
@@ -25,14 +25,14 @@ Estados: `pendiente`, `listo para iniciar`, `en curso`, `bloqueada`, `hecha`. Ta
 | # | Agente (modelo/esfuerzo) | Paso | Rama | Worktree | Depende de | Aprobación | Estado | Tam. |
 |---|---|---|---|---|---|---|---|---|
 | 0 | sesión principal | Rama con los 2 borradores (requisitos e investigación) | feature/ficha-visual-docs | - | - | OK usuario | hecha (048ac4e) | S |
-| 1 | scrum (sonnet/low) | Este tablero | chore/board-ficha-visual | .worktrees/scrum-1 | 0 | OK plan (dado) | en curso | S |
-| 2 | pm (sonnet/medium) | Pasar D-FV a requisitos, proponer núcleo (~60), marcar cambios al MVP | feature/ficha-visual-docs | - | 0 | - | en curso | M |
-| A | PARADA | ✅requisitos y lista núcleo | - | - | 1, 2 | usuario | pendiente | - |
-| 3 | scrum | Registrar aprobación | - | - | A | ✅requisitos | pendiente | S |
-| 4 | arquitecto (opus/high) | ADR 0014, `architecture.md`, nota en ADR 0007 | feature/ficha-visual-docs | - | A | ✅requisitos | pendiente | M |
-| 5 | ux (sonnet/medium) | Mapa SVG 2 vistas (≤40 KB), `regiones.md` (34 códigos), `PROCEDENCIA.md`, `ficha.md`, `contraste.mjs` | feature/ficha-visual-docs | - | A | ✅requisitos | pendiente | M |
-| 6 | redactor-ux (sonnet/medium) | Textos de la ficha y muestra de 10 consejos | feature/ficha-visual-docs | - | A | ✅requisitos | pendiente | S |
-| 7 | pm (sonnet/medium) | Secundarios de los 285 (tabla para `overrides.csv`) y casos raros | feature/ficha-visual-docs | - | A | ✅requisitos | pendiente | M |
+| 1 | scrum (sonnet/low) | Este tablero | chore/board-ficha-visual | .worktrees/scrum-1 | 0 | OK plan (dado) | hecha | S |
+| 2 | pm (sonnet/medium) | Pasar D-FV a requisitos, proponer núcleo (~60), marcar cambios al MVP | feature/ficha-visual-docs | - | 0 | - | hecha | M |
+| A | PARADA | ✅requisitos y lista núcleo | - | - | 1, 2 | usuario | cumplida (2026-12-12) | - |
+| 3 | scrum | Registrar aprobación | chore/board-fv-a | .worktrees/scrum-3 | A | ✅requisitos | hecha | S |
+| 4 | arquitecto (opus/high) | ADR 0014, `architecture.md`, nota en ADR 0007 | feature/ficha-visual-docs | .worktrees/arquitecto-4 | A | ✅requisitos (dado) | en curso | M |
+| 5 | ux (sonnet/medium) | Mapa SVG 2 vistas (≤40 KB), `regiones.md` (34 códigos), `PROCEDENCIA.md`, `ficha.md`, `contraste.mjs` | feature/ficha-visual-docs | .worktrees/ux-5 | A | ✅requisitos (dado) | en curso | M |
+| 6 | redactor-ux (sonnet/medium) | Textos de la ficha y muestra de 10 consejos | feature/ficha-visual-docs | .worktrees/redactor-ux-6 | A | ✅requisitos (dado) | en curso | S |
+| 7 | pm (sonnet/medium) | Secundarios de los 285 (tabla para `overrides.csv`) y casos raros | feature/ficha-visual-docs | .worktrees/pm-7 | A | ✅requisitos (dado) | en curso | M |
 | B | PARADA | ✅arquitectura, muestra de consejos, secundarios del núcleo, OK fusionar docs | - | - | 4, 5, 6, 7 | usuario | pendiente | - |
 | C1 | dba (sonnet/high), condicional | Migración 0004 solo si el ADR 0014 la pide (solo local) | feature/<tema> | - | B | punto de control de esquema | pendiente | S |
 | 8 | scrum | Registrar ✅arquitectura | - | - | B | ✅arquitectura | pendiente | S |
@@ -69,7 +69,7 @@ Los nombres de rama de los pasos 9 en adelante son propuestos por scrum; la sesi
 
 ## Puntos de control (paran la ejecución)
 
-1. A: ✅requisitos y lista núcleo.
+1. A: ✅requisitos y lista núcleo (cumplida el 2026-12-12).
 2. B: ✅arquitectura, muestra de consejos, secundarios del núcleo y fusión de docs a `develop`.
 3. Esquema: solo si el ADR 0014 pide migración 0004 (C1; solo local).
 4. Paso 9: revisión humana legal obligatoria.
@@ -78,32 +78,32 @@ Los nombres de rama de los pasos 9 en adelante son propuestos por scrum; la sesi
 7. E: continuar o no con imágenes. F: ✅arquitectura de fase 2. G: calidad de la muestra de imágenes.
 8. ✅producción: no aplica.
 
-## Decisiones delegadas pendientes de ✅
+## Decisiones delegadas
 
-D-FV-02 y D-FV-15 fueron aceptadas por el usuario el 2026-12-12. Las demás quedan pendientes de ✅requisitos o ✅arquitectura. Detalle en el borrador de requisitos.
+El usuario dio ✅requisitos el 2026-12-12 con D-FV-01 a D-FV-16 y la lista núcleo de 60 tal cual (D-FV-02 y D-FV-15 aceptadas expresamente). Las que dependen del arquitecto (D-FV-06, D-FV-12) quedan sujetas a la confirmación del ADR 0014 y al ✅arquitectura. Detalle en los requisitos.
 
 | ID | Decisión delegada | Estado |
 |---|---|---|
-| D-FV-01 | Mapa: SVG propio (Apache-2.0), figura estilizada, 2 vistas, regiones para los 34 códigos de `taxonomy.ts`; ids estables (NF-24). Descartados SVG de wger (BY-SA, 15 músculos) y librerías MIT sin autor claro | pendiente de ✅ |
+| D-FV-01 | Mapa: SVG propio (Apache-2.0), figura estilizada, 2 vistas, regiones para los 34 códigos de `taxonomy.ts`; ids estables (NF-24). Descartados SVG de wger (BY-SA, 15 músculos) y librerías MIT sin autor claro | aprobada con ✅requisitos 2026-12-12 |
 | D-FV-02 | «Sin IA»: ni modelos generadores de imagen ni calco; `ux` escribe el SVG a mano; `PROCEDENCIA.md` declara que lo escribió un agente. Si no convence, lo dibuja una persona con los mismos ids | **aceptada 2026-12-12** |
-| D-FV-03 | Secundarios de los 285 en `catalog/own/overrides.csv` (borrador de pm); el usuario revisa núcleo y casos raros del informe CA-92 (P-32) | pendiente de ✅ |
-| D-FV-04 | pm propone la lista núcleo (~60) y el usuario la aprueba con ✅requisitos (Q-17) | pendiente de ✅ |
-| D-FV-05 | Consejos solo del núcleo: muestra de 10 para calibrar CA-98, luego ~50; los 225 restantes después, por lotes (P-33) | pendiente de ✅ |
-| D-FV-06 | Consejos en `catalog/own/tecnica.csv` cargados en `instructions text[]` (tupla fija de 4); solo filas `revisado=si`; sin migración ni cambio de versión Dexie; sincroniza por `catalog_versions` (CA-103). Lo confirma `arquitecto` | pendiente de ✅ |
-| D-FV-07 | En la ficha el mapa reemplaza la ilustración genérica; en las listas se mantiene (cambia CA-73) (P-35) | pendiente de ✅ |
-| D-FV-08 | Core: abdomen, oblicuos y lumbar. Cuerpo completo: toda la figura. Cardiovascular, columna torácica y tobillo: sin resaltar, con texto. Nunca resaltar algo falso (P-36) | pendiente de ✅ |
-| D-FV-09 | Aviso fijo («orientativo…») redactado por redactor-ux y revisado por `legal` más revisión humana; textos conservadores (CA-99) (P-37) | pendiente de ✅ |
-| D-FV-10 | Fase 2: solo Everkinetic (CC BY-SA), imágenes fijas sin modificar salvo lo que `legal` admita; licencia y manifiesto por imagen; crédito en ficha, Créditos y `NOTICE.md` (P-34) | pendiente de ✅ |
-| D-FV-11 | ~60 % sin imagen: el mapa es la imagen principal; CAT-03 pasa a «100 % con mapa o texto de no dibujable; imágenes informativas» | pendiente de ✅ |
-| D-FV-12 | Imágenes fuera del historial git: descarga al compilar con commit fijo y sha256; en el repo solo el manifiesto; sin precache (caché en ejecución con límite, NF-22) | pendiente de ✅ |
-| D-FV-13 | Fase 1 antes de Electron (paso 24 de [buffalo-gym-mvp](buffalo-gym-mvp.md)); Electron después o en paralelo con fase 2 (P-39) | pendiente de ✅ |
-| D-FV-14 | Una sola revisión de `legal` para ambas fases, al inicio y en paralelo | pendiente de ✅ |
+| D-FV-03 | Secundarios de los 285 en `catalog/own/overrides.csv` (borrador de pm); el usuario revisa núcleo y casos raros del informe CA-92 (P-32) | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-04 | pm propone la lista núcleo (~60) y el usuario la aprueba con ✅requisitos (Q-17) | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-05 | Consejos solo del núcleo: muestra de 10 para calibrar CA-98, luego ~50; los 225 restantes después, por lotes (P-33) | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-06 | Consejos en `catalog/own/tecnica.csv` cargados en `instructions text[]` (tupla fija de 4); solo filas `revisado=si`; sin migración ni cambio de versión Dexie; sincroniza por `catalog_versions` (CA-103). Lo confirma `arquitecto` | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-07 | En la ficha el mapa reemplaza la ilustración genérica; en las listas se mantiene (cambia CA-73) (P-35) | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-08 | Core: abdomen, oblicuos y lumbar. Cuerpo completo: toda la figura. Cardiovascular, columna torácica y tobillo: sin resaltar, con texto. Nunca resaltar algo falso (P-36) | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-09 | Aviso fijo («orientativo…») redactado por redactor-ux y revisado por `legal` más revisión humana; textos conservadores (CA-99) (P-37) | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-10 | Fase 2: solo Everkinetic (CC BY-SA), imágenes fijas sin modificar salvo lo que `legal` admita; licencia y manifiesto por imagen; crédito en ficha, Créditos y `NOTICE.md` (P-34) | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-11 | ~60 % sin imagen: el mapa es la imagen principal; CAT-03 pasa a «100 % con mapa o texto de no dibujable; imágenes informativas» | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-12 | Imágenes fuera del historial git: descarga al compilar con commit fijo y sha256; en el repo solo el manifiesto; sin precache (caché en ejecución con límite, NF-22) | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-13 | Fase 1 antes de Electron (paso 24 de [buffalo-gym-mvp](buffalo-gym-mvp.md)); Electron después o en paralelo con fase 2 (P-39) | aprobada con ✅requisitos 2026-12-12 |
+| D-FV-14 | Una sola revisión de `legal` para ambas fases, al inicio y en paralelo | aprobada con ✅requisitos 2026-12-12 |
 | D-FV-15 | redactor-ux con sonnet/medium para consejos (pasos 6 y 10); `arquitecto` en high, sin xhigh | **aceptada 2026-12-12** |
-| D-FV-16 | Se saltan seguridad en fase 1 (entra en fase 2), performance, release, dba (salvo C1), investigador, mobile, datos-ia y negocio | pendiente de ✅ |
+| D-FV-16 | Se saltan seguridad en fase 1 (entra en fase 2), performance, release, dba (salvo C1), investigador, mobile, datos-ia y negocio | aprobada con ✅requisitos 2026-12-12 |
 
 ## Cambios al MVP (los marca pm; scrum los registra con ✅requisitos)
 
-Mapa muscular de Could a fase 2 de la ficha; CA-73; CA-10; P-24; CAT-03; P-25. Ninguno se aplica hasta el ✅requisitos.
+Mapa muscular de Could a fase 2 de la ficha; CA-73; CA-10; P-24; CAT-03; P-25. ✅requisitos dado el 2026-12-12: quedan aprobados como cambios de alcance. Este tablero no edita `buffalo-gym-mvp.md`; su actualización es de pm.
 
 ## Solapes de zona a vigilar
 
@@ -124,3 +124,4 @@ Mapa muscular de Could a fase 2 de la ficha; CA-73; CA-10; P-24; CAT-03; P-25. N
 ## Historial
 
 - 2026-12-12: paso 0 hecho (048ac4e). Pasos 1 y 2 en curso. Aceptadas D-FV-02 y D-FV-15. Tablero creado; ✅requisitos y ✅arquitectura sin dar.
+- 2026-12-12: ✅requisitos dado (núcleo de 60 y D-FV-01 a 16, con D-FV-02 y D-FV-15 aceptadas). PARADA A cumplida. Pasos 1, 2 y 3 hechos. Pasos 4, 5, 6 y 7 en curso en paralelo (arquitecto-4, ux-5, redactor-ux-6, pm-7). ✅arquitectura sin dar.
