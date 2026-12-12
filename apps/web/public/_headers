@@ -10,3 +10,7 @@
 # Archivos con hash en el nombre (Vite): se pueden cachear para siempre.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Medios de ejecucion (ADR 0015 D4): se descargan con `pnpm media:fetch` y su nombre lleva el hash; solo cache, la CSP no cambia.
+/exercise-media/*
+  Cache-Control: public, max-age=31536000, immutable
