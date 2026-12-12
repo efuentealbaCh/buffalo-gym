@@ -1,6 +1,7 @@
 /** `@app/shared`: contratos (zod), taxonomía, códigos de error y funciones puras del dominio. Sin red ni base de datos. */
 export * from './desktop.ts';
 export * from './errors.ts';
+export * from './exercise-media.ts';
 export * from './legal.ts';
 export * from './muscle-map.ts';
 export * from './taxonomy.ts';
