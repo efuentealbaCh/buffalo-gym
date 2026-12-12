@@ -14,6 +14,7 @@ export function candidate(over: Partial<CatalogCandidate> = {}): CatalogCandidat
     equipment: ['barbell', 'bench'],
     trackingType: 'weight_reps',
     isCore: false,
+    instructions: [],
     textReviewed: false,
     trackingFromOverride: false,
     ...over,

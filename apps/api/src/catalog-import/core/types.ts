@@ -21,6 +21,8 @@ export interface CatalogCandidate {
   equipment: Equipment[];
   trackingType: TrackingType;
   isCore: boolean;
+  /** `[]` o los 4 consejos de tecnica publicados (`tecnica.csv`, ADR 0014). */
+  instructions: string[];
   textReviewed: boolean;
   /** `true` si el tipo de registro viene de `overrides.csv` (no es el valor por defecto). */
   trackingFromOverride: boolean;

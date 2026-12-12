@@ -28,6 +28,7 @@ async function check(sourceId: string): Promise<CheckResult> {
     adapter: config.adapter,
     sourcePath: resolve(REPO_ROOT, config.sourcePath),
     overridesPath: resolve(REPO_ROOT, config.overridesPath),
+    techniquePath: resolve(REPO_ROOT, config.techniquePath),
     replacementsPath: resolve(REPO_ROOT, config.replacementsPath),
     repoRoot: REPO_ROOT,
   });

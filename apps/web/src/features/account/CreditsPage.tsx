@@ -17,6 +17,9 @@ export function CreditsPage() {
         <span />
       </div>
       <p>{t('credits.own')}</p>
+      <p>{t('credits.map')}</p>
+      <p>{t('credits.tips')}</p>
+      <p>{t('credits.images.none')}</p>
       {sources.length === 0 ? (
         <p className="muted">{t('credits.pending')}</p>
       ) : (

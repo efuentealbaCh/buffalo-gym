@@ -23,6 +23,7 @@ interface StoredRow {
   equipment: string[];
   trackingType: string;
   isCore: boolean;
+  instructions: string[];
   textReviewed: boolean;
   licenseName: string | null;
   attributionText: string | null;
@@ -33,7 +34,7 @@ export async function validateCatalogInDb(sql: Sql, minPublishable = CAT_01_MINI
   const rows = await sql<StoredRow[]>`
     SELECT e.source_key AS "sourceKey", e.name, e.name_en AS "nameEn", e.aliases, e.body_part AS "bodyPart",
            e.primary_muscle AS "primaryMuscle", e.secondary_muscles AS "secondaryMuscles", e.equipment,
-           e.tracking_type AS "trackingType", e.is_core AS "isCore", e.text_reviewed AS "textReviewed",
+           e.tracking_type AS "trackingType", e.is_core AS "isCore", e.instructions, e.text_reviewed AS "textReviewed",
            s.license_name AS "licenseName", s.attribution_text AS "attributionText"
     FROM catalog_exercises e LEFT JOIN catalog_sources s ON s.id = e.source_id
     WHERE e.status = 'published' ORDER BY e.source_key`;
@@ -72,7 +73,7 @@ export async function validateCatalogInDb(sql: Sql, minPublishable = CAT_01_MINI
 }
 
 export function formatDbValidation(v: DbValidation): string {
-  const label = { pass: 'OK', fail: 'FALLA', phase2: 'fase 2' } as const;
+  const label = { pass: 'OK', fail: 'FALLA', phase2: 'fase 2', info: 'info' } as const;
   return [
     `Catalogo en la base: ${v.published} publicados, ${v.retired} retirados`,
     'Reglas CAT:',

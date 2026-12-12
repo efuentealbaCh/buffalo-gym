@@ -21,6 +21,7 @@ describe('textos de la interfaz', () => {
   const docs = new Map([
     ...readTable('docs/ux/textos/textos-es-CL.md'),
     ...readTable('docs/ux/textos/errores-api.md'),
+    ...readTable('docs/ux/textos/ficha-visual.md'),
     ...readTable('docs/legal/consentimientos.md'),
     ...readTable('docs/legal/aviso-de-privacidad.md'),
   ]);

@@ -6,6 +6,7 @@ export interface SourceConfig {
   /** Rutas relativas a la raiz del repositorio. */
   sourcePath: string;
   overridesPath: string;
+  techniquePath: string;
   replacementsPath: string;
 }
 
@@ -15,6 +16,7 @@ export const SOURCES: Record<string, SourceConfig> = {
     adapter: ownAdapter,
     sourcePath: 'catalog/own/nombres-ejercicios.csv',
     overridesPath: 'catalog/own/overrides.csv',
+    techniquePath: 'catalog/own/tecnica.csv',
     replacementsPath: 'catalog/own/reemplazos.csv',
   },
 };

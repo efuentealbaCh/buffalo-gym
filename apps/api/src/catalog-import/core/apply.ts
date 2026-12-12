@@ -19,6 +19,7 @@ interface ExistingRow {
   equipment: ExistingExercise['equipment'];
   trackingType: ExistingExercise['trackingType'];
   isCore: boolean;
+  instructions: string[];
   textReviewed: boolean;
   status: ExistingExercise['status'];
   replacedBy: string | null;
@@ -28,7 +29,7 @@ async function loadExisting(sql: Sql | postgres.TransactionSql, sourceId: string
   return sql<ExistingRow[]>`
     SELECT id, source_key AS "sourceKey", name, name_en AS "nameEn", aliases, body_part AS "bodyPart",
            primary_muscle AS "primaryMuscle", secondary_muscles AS "secondaryMuscles", equipment,
-           tracking_type AS "trackingType", is_core AS "isCore", text_reviewed AS "textReviewed",
+           tracking_type AS "trackingType", is_core AS "isCore", instructions, text_reviewed AS "textReviewed",
            status, replaced_by AS "replacedBy"
     FROM catalog_exercises WHERE source_id = ${sourceId} ORDER BY source_key`;
 }
@@ -99,9 +100,9 @@ export async function importCatalog(
       const [row] = await tx<{ id: string }[]>`
         INSERT INTO catalog_exercises
           (source_id, source_key, name, name_en, aliases, body_part, primary_muscle, secondary_muscles, equipment,
-           tracking_type, is_core, text_reviewed, version_id)
+           tracking_type, is_core, instructions, text_reviewed, version_id)
         VALUES (${adapter.id}, ${c.sourceKey}, ${c.name}, ${c.nameEn}, ${c.aliases}, ${c.bodyPart}, ${c.primaryMuscle},
-                ${c.secondaryMuscles}, ${c.equipment}, ${c.trackingType}, ${c.isCore}, ${c.textReviewed}, ${versionId})
+                ${c.secondaryMuscles}, ${c.equipment}, ${c.trackingType}, ${c.isCore}, ${c.instructions}, ${c.textReviewed}, ${versionId})
         RETURNING id`;
       if (row) idByKey.set(c.sourceKey, row.id);
     }
@@ -110,7 +111,7 @@ export async function importCatalog(
         UPDATE catalog_exercises SET
           name = ${c.name}, name_en = ${c.nameEn}, aliases = ${c.aliases}, body_part = ${c.bodyPart},
           primary_muscle = ${c.primaryMuscle}, secondary_muscles = ${c.secondaryMuscles}, equipment = ${c.equipment},
-          tracking_type = ${c.trackingType}, is_core = ${c.isCore}, text_reviewed = ${c.textReviewed},
+          tracking_type = ${c.trackingType}, is_core = ${c.isCore}, instructions = ${c.instructions}, text_reviewed = ${c.textReviewed},
           status = 'published', replaced_by = NULL, version_id = ${versionId}, updated_at = ${now}
         WHERE id = ${id}`;
     }

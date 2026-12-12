@@ -15,6 +15,7 @@ function existing(over: Partial<ExistingExercise> = {}): ExistingExercise {
     equipment: ['barbell', 'bench'],
     trackingType: 'weight_reps',
     isCore: false,
+    instructions: [],
     textReviewed: false,
     status: 'published',
     replacedBy: null,
@@ -41,6 +42,15 @@ describe('buildPlan', () => {
   it('compara listas por contenido y orden (aliases, equipment)', () => {
     const plan = buildPlan([existing({ equipment: ['bench', 'barbell'] })], [B], [], true);
     expect(plan.updates[0]?.changedFields).toEqual(['equipment']);
+  });
+  it('publicar o retirar consejos genera un update de instructions; repetir no cambia nada', () => {
+    const tips: [string, string, string, string] = ['Uno.', 'Dos.', 'Tres.', 'Cuatro.'];
+    const published = buildPlan([existing()], [candidate({ instructions: tips })], [], true);
+    expect(published.updates[0]?.changedFields).toEqual(['instructions']);
+    const again = buildPlan([existing({ instructions: tips })], [candidate({ instructions: tips })], [], true);
+    expect(again.changed).toBe(false);
+    const withdrawn = buildPlan([existing({ instructions: tips })], [B], [], true);
+    expect(withdrawn.updates[0]?.changedFields).toEqual(['instructions']);
   });
   it('lo que desaparece de la fuente se retira, nunca se borra', () => {
     const plan = buildPlan([existing(), existing({ id: 'id-2', sourceKey: 'gone' })], [B], [], true);

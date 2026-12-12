@@ -106,13 +106,14 @@ describe('Ejercicio propio y ficha (CA-10, CA-12, CA-13, CA-14)', () => {
     expect(screen.getByText('Propio')).toBeTruthy();
   });
 
-  it('la ficha muestra datos y ilustración con texto alternativo; favorito, nota y alias se guardan', async () => {
+  it('la ficha muestra datos y el mapa muscular con su nombre accesible (CA-93, CA-104); favorito, nota y alias se guardan', async () => {
     const { mock } = await seedOwner();
     const bench = MOCK_CATALOG.exercises[0];
     if (!bench) throw new Error('semilla vacía');
     await renderApp(`/ejercicios/${bench.id}`, mock.fetch);
     expect(await screen.findByRole('heading', { level: 1, name: bench.name })).toBeTruthy();
-    expect(screen.getByRole('img', { name: /Ilustración genérica de pecho/u })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Press de banca con barra\. Principal: Pectoral;/u })).toBeTruthy();
+    expect(screen.queryByRole('img', { name: /Ilustración genérica/u })).toBeNull();
     expect(screen.getByText('Barbell Bench Press')).toBeTruthy();
     expect(screen.getByText('Datos: Lista propia de Buffalo Gym, licencia Apache-2.0')).toBeTruthy();
 

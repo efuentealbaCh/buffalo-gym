@@ -7,6 +7,14 @@ import type { CatalogResponse } from '@app/shared';
 
 const id = (n: number) => `c47a10c0-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
+/** Consejos ficticios (solo de semilla) para ver la ficha completa en desarrollo y en E2E; el resto de la semilla va sin consejos. */
+const BENCH_TIPS: [string, string, string, string] = [
+  'Acuéstate con los pies firmes en el suelo y los hombros hacia atrás.',
+  'Baja la barra con control hasta el pecho y empújala de vuelta sin rebotar.',
+  'Evita separar la espalda del banco o dejar que los codos se abran demasiado.',
+  'Inhala al bajar la barra y exhala al empujarla.',
+];
+
 export const MOCK_CATALOG: CatalogResponse = {
   version: 1,
   sources: [
@@ -20,7 +28,7 @@ export const MOCK_CATALOG: CatalogResponse = {
     },
   ],
   exercises: [
-    { id: id(1), sourceId: 'own', name: 'Press de banca con barra', nameEn: 'Barbell Bench Press', aliases: ['Press plano'], bodyPart: 'chest', primaryMuscle: 'pectorals', secondaryMuscles: ['triceps', 'front_delts'], equipment: ['barbell', 'bench'], trackingType: 'weight_reps', instructions: [], isCore: true, status: 'published' },
+    { id: id(1), sourceId: 'own', name: 'Press de banca con barra', nameEn: 'Barbell Bench Press', aliases: ['Press plano'], bodyPart: 'chest', primaryMuscle: 'pectorals', secondaryMuscles: ['triceps', 'front_delts'], equipment: ['barbell', 'bench'], trackingType: 'weight_reps', instructions: BENCH_TIPS, isCore: true, status: 'published' },
     { id: id(2), sourceId: 'own', name: 'Press inclinado con mancuernas', nameEn: 'Incline Dumbbell Press', aliases: [], bodyPart: 'chest', primaryMuscle: 'upper_pectorals', secondaryMuscles: ['front_delts'], equipment: ['dumbbell', 'incline_bench'], trackingType: 'weight_reps', instructions: [], isCore: true, status: 'published' },
     { id: id(3), sourceId: 'own', name: 'Flexiones', nameEn: 'Push-up', aliases: ['Lagartijas'], bodyPart: 'chest', primaryMuscle: 'pectorals', secondaryMuscles: ['triceps'], equipment: ['bodyweight'], trackingType: 'reps', instructions: [], isCore: true, status: 'published' },
     { id: id(4), sourceId: 'own', name: 'Dominadas', nameEn: 'Pull-up', aliases: ['Barra fija'], bodyPart: 'back', primaryMuscle: 'lats', secondaryMuscles: ['biceps'], equipment: ['pullup_bar'], trackingType: 'reps', instructions: [], isCore: true, status: 'published' },

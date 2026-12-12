@@ -20,8 +20,9 @@ import { exerciseHistory } from '../workout/history.ts';
 import { useUserData } from '../user-data/UserData.tsx';
 import { NotSyncedError, savePref } from '../user-data/settings.ts';
 import { useSettings } from '../user-data/useSettings.ts';
-import { BodyArt } from './BodyArt.tsx';
-import { bodyPartLabel, equipmentLabel, muscleLabel, trackingLabel } from './labels.ts';
+import { bodyPartLabel, equipmentLabel, trackingLabel } from './labels.ts';
+import { MuscleMap } from './muscle-map/MuscleMap.tsx';
+import { TechniqueTips } from './muscle-map/TechniqueTips.tsx';
 import { useExercises } from './useExercises.ts';
 
 const ALIAS_MAX = 10;
@@ -87,17 +88,12 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
         </button>
       </div>
 
+      <MuscleMap exerciseName={exercise.name} primary={exercise.primaryMuscle} secondary={exercise.secondaryMuscles} />
+
       <section>
-        <BodyArt bodyPart={exercise.bodyPart} size="large" />
         {exercise.nameEn ? <p className="muted center">{exercise.nameEn}</p> : null}
         <div className="tags">
           <span className="tag">{bodyPartLabel(exercise.bodyPart)}</span>
-          <span className="tag">{muscleLabel(exercise.primaryMuscle)}</span>
-          {exercise.secondaryMuscles.map((m) => (
-            <span key={m} className="tag">
-              {muscleLabel(m)}
-            </span>
-          ))}
         </div>
         <div className="tags">
           {exercise.equipment.map((e) => (
@@ -114,6 +110,8 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
 
       {error ? <ErrorText>{error}</ErrorText> : null}
       {prefsLocked ? <p className="hint">{t('sync.first.locked')}</p> : null}
+
+      <TechniqueTips instructions={exercise.instructions} source={exercise.source} />
 
       <section className="card">
         <h2 className="h-s">{t('exercise.note')}</h2>
@@ -152,7 +150,7 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
         <form
           ref={aliasForm}
           className="row"
-          style={{ alignItems: 'flex-end' }}
+          style={{ alignItems: 'flex-end', flexWrap: 'wrap' }}
           onSubmit={(e) => {
             e.preventDefault();
             const value = alias.trim();
@@ -165,7 +163,7 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
             void run(() => savePref(db, deps, ref, { aliases: [...exercise.userAliases, value] }));
           }}
         >
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: '1 1 120px', minWidth: 0 }}>
             <TextField label={t('exercise.alias.new')} hint={t('exercise.field.alias.hint')} value={alias} maxLength={40} disabled={prefsLocked} error={aliasError ?? undefined} onChange={(e) => { setAlias(e.target.value); setAliasError(null); }} />
           </div>
           <Button type="submit" variant="secondary" size="s" disabled={prefsLocked} style={{ marginBottom: 24 }}>
@@ -173,17 +171,6 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
           </Button>
         </form>
       </section>
-
-      {exercise.instructions.length > 0 ? (
-        <section>
-          <h2 className="h-s">{t('exercise.howTo')}</h2>
-          <ol className="steps">
-            {exercise.instructions.map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
 
       <section>
         <h2 className="h-s">{t('exercise.history')}</h2>

@@ -1,4 +1,4 @@
-import { bodyPartSchema, equipmentSchema, muscleSchema, normalizeText, trackingTypeSchema } from '@app/shared';
+import { bodyPartSchema, equipmentSchema, muscleSchema, normalizeText, techniqueTipsSchema, trackingTypeSchema } from '@app/shared';
 import { z } from 'zod';
 import type { CatalogCandidate, MapError } from './types.ts';
 
@@ -14,6 +14,7 @@ export const catalogExerciseInput = z.object({
   equipment: z.array(equipmentSchema).min(1),
   trackingType: trackingTypeSchema,
   isCore: z.boolean(),
+  instructions: z.union([z.tuple([]), techniqueTipsSchema]),
   textReviewed: z.boolean(),
 });
 
@@ -29,6 +30,7 @@ const COLUMN_BY_FIELD: Record<string, string> = {
   equipment: 'equipamiento',
   trackingType: 'tipo_registro',
   isCore: 'nucleo',
+  instructions: 'tecnica.csv',
   textReviewed: 'revisado',
 };
 
