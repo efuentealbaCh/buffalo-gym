@@ -105,6 +105,9 @@ jobs:
           else
             echo "::warning::catalog:check omitido: pendiente del paso 14b"
           fi
+      # Sin red: valida manifiesto, hashes y consejos publicados (ADR 0015 D2).
+      - name: media:fetch --check
+        run: pnpm media:fetch -- --check
       - run: pnpm build
       # Valida wrangler.jsonc y empaqueta el Worker sin desplegar (no usa credenciales).
       - name: Worker dry-run
