@@ -57,9 +57,35 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+          // «Ver ejecución» (ADR 0015 D3): los medios nunca se precachean; se bajan bajo demanda.
+          globIgnores: ['**/exercise-media/**'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
+          runtimeCaching: [
+            {
+              // Poses y fotogramas: el service worker las guarda al verlas (200 completo, cada una ≤ 100 KB).
+              urlPattern: /\/exercise-media\/[a-z0-9-]+\.[a-f0-9]{12}\.(?:png|webp)$/u,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'exercise-media-img-v1',
+                expiration: { maxEntries: 300, maxAgeSeconds: 15_552_000, purgeOnQuotaError: true },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
+            {
+              // Clips: el service worker solo LEE de la caché (con rangos); los escribe la app, completos y verificados
+              // (features/execution/media-cache.ts). Ninguna respuesta lleva `x-bg-sw-store`, así que la SW nunca guarda un
+              // clip por su cuenta. NO agregar esa cabecera en `public/_headers` (lo comprueba security-headers.test.ts).
+              urlPattern: /\/exercise-media\/[a-z0-9-]+\.[a-f0-9]{12}\.mp4$/u,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'exercise-media-clip-v1',
+                rangeRequests: true,
+                cacheableResponse: { statuses: [200], headers: { 'x-bg-sw-store': '1' } },
+              },
+            },
+          ],
         },
       }),
     ],
