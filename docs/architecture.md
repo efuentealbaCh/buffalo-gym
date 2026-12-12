@@ -13,6 +13,11 @@
   - `exercisePref` y `userSettings` no admiten `delete` (ADR 0006);
   - contrato completado según el código: `POST /auth/invitations/validate`, `codeHint`, `catalogVersion` 0 y 404 del catálogo, cursor que vuelve a 0, tope de `pending`, purga de `applied_mutations` y `setval` tras restaurar (hallazgos 3 y 6 de la revisión de 15b).
 - **Cambio propuesto del 2026-12-08** (hallazgo S-04; el usuario autorizó la migración `0003` solo en local; diseño aprobado el 2026-12-08): `seq` pasa de la secuencia global `change_seq` a un **contador por usuario** (`user_sync_state`), para que nadie deduzca la actividad ajena por los huecos de su cursor ni por el reinicio del cursor ([ADR 0013](adr/0013-cursor-de-sincronizacion-por-usuario.md)). Contrato de API sin cambios.
+- **Cambio propuesto del 2026-12-12** (ficha visual; ✅requisitos dado, **✅arquitectura pendiente**; [ADR 0014](adr/0014-ficha-visual-mapa-consejos-imagenes.md)):
+  - mapa muscular propio en la ficha, con la tabla músculo → región en `packages/shared/src/muscle-map.ts`;
+  - consejos de técnica en la columna existente `instructions` (tupla de 4 desde `catalog/own/tecnica.csv`). **Sin migración:** el `CHECK` actual (`0 o ≥ 3`) admite 4. Tampoco cambia la versión de Dexie;
+  - informe CA-92 dentro de `catalog:check`;
+  - fase 2 provisional (sujeta a `legal`): imágenes de Everkinetic como estáticos del mismo origen con caché en tiempo de ejecución, sin tablas ni endpoint.
 
 ## Decisiones
 
@@ -24,13 +29,14 @@
 | [0004](adr/0004-sesion-mismo-origen.md) | Cookie de sesión en el mismo origen mediante el proxy `/api/*` | Propuesto |
 | [0005](adr/0005-autenticacion-dos-cuentas.md) | Contraseña, invitaciones, roles dueño/miembro, tope configurable y límites de abuso | Propuesto |
 | [0006](adr/0006-offline-first-y-sincronizacion.md) | Offline-first: IndexedDB, outbox y sincronización por cursor y por dispositivo | Propuesto |
-| [0007](adr/0007-catalogo-e-importador.md) | Importador independiente de la fuente; fase 1 con el CSV propio y su taxonomía | Propuesto |
+| [0007](adr/0007-catalogo-e-importador.md) | Importador independiente de la fuente; fase 1 con el CSV propio y su taxonomía. Instrucciones e imágenes revisadas por 0014 | Propuesto |
 | [0008](adr/0008-escritorio-electron-envoltorio-url.md) | App de escritorio Electron: envoltorio fino que carga la PWA publicada (Should) | Propuesto |
 | [0009](adr/0009-comparacion-consentimiento-y-aislamiento.md) | Comparación entre personas: conexiones, permisos revocables y consultas en línea | Propuesto |
 | [0010](adr/0010-unidades-kg-lb.md) | kg/lb: se guarda lo ingresado y el kg canónico exacto | Propuesto |
 | [0011](adr/0011-dispositivos.md) | Dispositivos por usuario ligados a la sesión, sin huellas | Propuesto |
 | [0012](adr/0012-repo-publico-gitflow-y-ci.md) | Repositorio público, gitflow, conventional commits y CI | Propuesto |
 | [0013](adr/0013-cursor-de-sincronizacion-por-usuario.md) | Cursor de sincronización por usuario: contador `user_sync_state` en lugar de `change_seq` (S-04). Revisa el pull y la restauración del 0006 | Aprobado |
+| [0014](adr/0014-ficha-visual-mapa-consejos-imagenes.md) | Ficha visual: mapa muscular propio (`muscle-map.ts` y SVG con `data-region`), consejos en `instructions` desde `tecnica.csv` sin migración, informe CA-92 y (fase 2, provisional) imágenes Everkinetic como estáticos con caché limitada. Revisa el 0007 | Propuesto |
 
 ## Resumen
 
@@ -50,7 +56,8 @@ Teléfono, navegador o app de escritorio (mismo origen: https://<app>.workers.de
 │   ├─ UI: lee y escribe solo datos propios en IndexedDB (Dexie, useLiveQuery)
 │   ├─ Vistas en línea: administración, conexiones y comparación (fetch, sin caché ni IndexedDB)
 │   ├─ Motor de sincronización: outbox -> POST /api/sync/push ; GET /api/sync/pull?cursor
-│   └─ Service worker (Workbox): shell, fuentes e ilustraciones precacheadas; /api/* nunca se cachea
+│   └─ Service worker (Workbox): shell, fuentes, ilustraciones y mapa muscular (dentro del JS) precacheados; /api/* nunca se cachea
+│       [fase 2, ADR 0014: /exercise-images/* en caché de ejecución exercise-images-v1, máx. 120 entradas, sin precache]
 ├─ (Should) apps/desktop: ventana Electron que carga la misma URL; sin lógica propia
 │
 Cloudflare Worker con static assets (apps/web/worker)
@@ -67,7 +74,10 @@ API Express (apps/api) en Render Free, Ohio
 PostgreSQL (Neon Free, aws-us-east-2; local: Docker postgres:18-alpine)
 
 Importador del catálogo (CLI en apps/api, en la máquina del dueño)
-└─ catalog/own/*.csv (en el repo) [fase 2: data/<fuente>/, fuera del repo] -> PostgreSQL
+└─ catalog/own/*.csv (en el repo; incluye tecnica.csv, ADR 0014) [fuente no redistribuible: data/<fuente>/, fuera del repo] -> PostgreSQL
+
+Imágenes de ejecución (fase 2, provisional, ADR 0014; sin tablas ni API)
+└─ manifiesto en apps/web (versionado) -> pnpm images:fetch (commit fijo + sha256) -> apps/web/public/exercise-images/ (ignorado por git) -> estáticos
 ```
 
 | Componente | Responsabilidad | No hace |
@@ -76,8 +86,8 @@ Importador del catálogo (CLI en apps/api, en la máquina del dueño)
 | `apps/web/worker` | Servir estáticos y reenviar `/api/*` | Lógica de negocio; guardar estado |
 | `apps/api` | Autenticación, roles, validación autoritativa de escrituras, aislamiento, idempotencia, límites, catálogo, permisos de compartir y cálculo de la comparación | Vistas de la UI; tiempo real |
 | `apps/desktop` (Should) | Ventana, políticas de navegación y permisos, empaquetado | Pantallas, lógica de negocio, IPC |
-| `packages/shared` | Esquemas zod de contratos, taxonomía, versiones legales, códigos de error y funciones puras del dominio (también `records.ts` y `units.ts`, que usa la API) | Red o base de datos |
-| Importador | Leer una fuente, mapear a la taxonomía, validar (CAT-01 a CAT-09), aplicar e informar | Tocar datos de usuarios |
+| `packages/shared` | Esquemas zod de contratos, taxonomía, versiones legales, códigos de error y funciones puras del dominio (también `records.ts` y `units.ts`, que usa la API). Desde el ADR 0014, también la tabla músculo → región (`muscle-map.ts`, con `exerciseMap()`) y los límites de los consejos (`technique.ts`) | Red o base de datos; geometría del dibujo (vive en `apps/web/src/assets/muscle-map/`) |
+| Importador | Leer una fuente, mapear a la taxonomía, validar (CAT-01 a CAT-09), aplicar e informar. Desde el ADR 0014, también los consejos de `tecnica.csv` (CA-97, CA-98) y el informe de mapa y consejos (CA-91, CA-92, CA-102) | Tocar datos de usuarios |
 | PostgreSQL | Fuente de verdad del servidor | Lógica de negocio. Solo tiene restricciones, FK compuestas y un trigger de `seq` |
 
 ### Reglas transversales
@@ -108,6 +118,8 @@ Importador del catálogo (CLI en apps/api, en la máquina del dueño)
   | Dispositivo / modo | `device` / `app_mode` (`browser`, `installed_pwa`, `desktop_app`) |
   | Unidad canónica | `weight_kg` (base) y `nanoKg` (cliente) |
   | Lista núcleo / ilustración genérica | `is_core` / ilustración por `body_part` |
+  | Mapa muscular / región / vista (ADR 0014) | `muscle map` (`MUSCLE_MAP`, `exerciseMap`) / `data-region="<id-kebab>"` / `front`, `back` |
+  | Consejos de técnica (ADR 0014) | `instructions`: `[]` o `[startPosition, execution, commonMistakes, breathing]` (`TechniqueTips`) |
   | App de escritorio | `apps/desktop` (envoltorio) |
 
 ## Stack
@@ -144,7 +156,11 @@ Afecta solo a `apps/web` y al ícono de `apps/desktop`. La fuente de verdad es e
 
   - Se exportan una vez y se versionan; no se agrega un generador como dependencia.
   - `theme_color` y `background_color`: `#1A1412`.
-- **Ilustraciones genéricas:** 8 SVG propios, uno por parte del cuerpo, en `apps/web/src/assets/illustrations/` (ADR 0007). Están pendientes de dibujo (`ux`).
+- **Ilustraciones genéricas:** 8 SVG propios, uno por parte del cuerpo, en `apps/web/src/assets/illustrations/` (ADR 0007). Con el ADR 0014 (propuesto), en la ficha las reemplaza el mapa muscular y en las listas se mantienen (D-FV-07).
+- **Mapa muscular (ADR 0014, propuesto):** `apps/web/src/assets/muscle-map/{front,back}.svg` son copias exactas de `docs/ux/mapa-muscular/mapa-{frontal,posterior}.svg`.
+  - Tienen 16 regiones frontales y 14 posteriores, cada una un `<g class="r" data-region="<id>">` con los ids de `regiones.md` de `ux`.
+  - Pesan 40 960 bytes o menos entre los dos (hoy 10 347) y se importan con `?raw`.
+  - Se convierten en elementos React con lista blanca y sin `innerHTML`. Su `<style>` en línea no se aplica, porque la CSP lo bloquea: las reglas se copian a `apps/web/src/styles/` con tokens `--mm-*` por `data-theme`.
 
 ## Estructura de archivos prevista
 
@@ -160,11 +176,13 @@ buffalo-gym/
 │  └─ own/
 │     ├─ nombres-ejercicios.csv       # EXISTE: 285 filas, fuente de la fase 1
 │     ├─ overrides.csv                # nombre_en;tipo_registro;nucleo;musculos_secundarios;revisado
-│     └─ reemplazos.csv               # clave_vieja;clave_nueva (vacío al inicio)
+│     ├─ reemplazos.csv               # clave_vieja;clave_nueva (vacío al inicio)
+│     └─ tecnica.csv                  # ADR 0014: nombre_en;posicion_inicial;ejecucion;errores_comunes;respiracion;revisado
 ├─ data/  backups/                    # IGNORADOS por git
 ├─ infra/scripts/                     # env-init.sh, backup.sh, restore.sh, check-repo-hygiene.sh, check-commits.sh
 ├─ packages/shared/src/
 │  ├─ taxonomy.ts                     # partes del cuerpo, músculos, equipamiento, tipos de registro (código + etiqueta es-CL)
+│  ├─ muscle-map.ts  technique.ts     # ADR 0014: músculo -> región/vista y exerciseMap(); límites y tupla de consejos (CA-98)
 │  ├─ legal.ts  desktop.ts  errors.ts # versiones legales, DESKTOP_MIN_VERSION y token UA, códigos de error
 │  ├─ schemas/                        # auth, admin, devices, catalog, entities, sync, sharing
 │  └─ domain/                         # normalize, records, last-time, gym-filter, exercise-order, units, consistency (+ *.test.ts)
@@ -173,17 +191,19 @@ buffalo-gym/
 │  ├─ src/http/                       # errors, routes, middleware/ (session, require-owner, password-change, origin, proxy, rate-limit)
 │  ├─ src/db/                         # client.ts, migrate.ts, migrations/{0001_init,0002_invitation_code_hint,0003_user_sync_seq}.sql
 │  ├─ src/modules/                    # auth, invitations, account, admin, devices, catalog, sync, sharing (access.ts, connections.ts, compare.ts), health
-│  ├─ src/catalog-import/             # cli.ts, core/ (validate, plan, apply, report), sources/ (own.ts, own.mapping.ts)
+│  ├─ src/catalog-import/             # cli.ts, core/ (validate, plan, apply, report; ADR 0014: technique, visual-report), sources/ (own.ts, own.mapping.ts)
 │  ├─ src/admin/cli.ts                # reset-password del dueño (recuperación de emergencia)
 │  └─ test/                           # *.int.test.ts con Testcontainers
 ├─ apps/web/
 │  ├─ index.html  vite.config.ts  wrangler.jsonc
 │  ├─ worker/index.ts                 # proxy /api/* (solo producción)
-│  ├─ public/                         # favicon.svg, icons/, _headers (CSP y seguridad)
+│  ├─ public/                         # favicon.svg, icons/, _headers (CSP y seguridad); [fase 2] exercise-images/ IGNORADO por git
+│  ├─ scripts/                        # [fase 2, ADR 0014] fetch-exercise-images.ts (commit fijo + sha256)
 │  ├─ src/main.tsx  router.tsx  routes/
-│  ├─ src/styles/theme.css  src/assets/{illustrations,fonts?}/
+│  ├─ src/styles/theme.css  src/assets/{illustrations,muscle-map,fonts?}/   # muscle-map/{front,back}.svg (ADR 0014)
+│  │                                  # [fase 2] src/assets/exercise-images/everkinetic.manifest.json
 │  ├─ src/components/ui/              # shadcn
-│  ├─ src/features/                   # auth, legal, install-guide, catalog, routines, workout, history, account, devices, admin, sharing, sync-status
+│  ├─ src/features/                   # auth, legal, install-guide, catalog (+ muscle-map/, [fase 2] images/), routines, workout, history, account, devices, admin, sharing, sync-status
 │  ├─ src/device/detect.ts            # ADR 0011
 │  ├─ src/api/client.ts               # fetch tipado para las vistas en línea
 │  ├─ src/local-db/  src/sync/  src/pwa/
@@ -345,7 +365,9 @@ CREATE TABLE catalog_exercises (                                                
 );
 ```
 
-En la fase 1 no hay tablas de imágenes. La fase 2 las agrega con una migración aditiva (ADR 0007).
+En la fase 1 no hay tablas de imágenes. **Con el ADR 0014 (propuesto), la fase 2 tampoco las tiene:** las imágenes de Everkinetic son estáticos de la web con un manifiesto versionado. Esto reemplaza la «migración aditiva» que preveía el ADR 0007 para RepDB.
+
+**`instructions` (ADR 0014, propuesto):** guarda los consejos de técnica como tupla `[posición inicial, ejecución, errores comunes, respiración]`, solo si la fila de `catalog/own/tecnica.csv` tiene `revisado=si`; si no, `{}`. El `CHECK (cardinality(instructions) = 0 OR cardinality(instructions) >= 3)` de `0001_init.sql` ya admite 4 elementos, así que **no hay migración**. Los límites de CA-98 los valida zod (`packages/shared/src/technique.ts`) al importar.
 
 ### Datos propios sincronizables
 
@@ -591,7 +613,8 @@ Detalle en el [ADR 0006](adr/0006-offline-first-y-sincronizacion.md).
 | IndexedDB `bg-catalog` | `exercises` (índices `bodyPart`, `primaryMuscle`, `*equipment`), `sources` y `meta.version` | Compartida en el dispositivo; no contiene datos personales |
 | IndexedDB `bg-user-<userId>` | Espejo de las 7 tablas propias, `outbox`, `rejected`, `syncState` (`cursor`, `lastSuccessAt`) y `ui` (sesión activa, `restEndsAt`) | Se borra al cerrar sesión (tras avisar si hay pendientes) y al borrar la cuenta (CA-07, CA-29, CA-37) |
 | `localStorage` | `bg.installGuideDismissedUntil` | Por dispositivo; no es un dato personal |
-| Cache Storage | `app-shell` (precache de Workbox: shell, fuentes e ilustraciones) | `/api/*` nunca se cachea |
+| Cache Storage | `app-shell` (precache de Workbox: shell, fuentes, ilustraciones y mapa muscular dentro del JS) | `/api/*` nunca se cachea |
+| Cache Storage (fase 2, ADR 0014) | `exercise-images-v1`: imágenes de ejecución en caché de ejecución, `CacheFirst`, máximo 120 entradas (unos 12 MB), 180 días y `purgeOnQuotaError` | Se descarta la menos pedida. Al arrancar se borra lo que el manifiesto ya no tiene activo. Nada depende de que la imagen esté guardada (CA-107) |
 
 **Nunca se guardan en el dispositivo:** datos de otras personas, la lista de conexiones ni las comparaciones (ADR 0009).
 
@@ -683,7 +706,10 @@ Detalle en el [ADR 0006](adr/0006-offline-first-y-sincronizacion.md).
 |---|---|---|---|
 | `GET /catalog` | sesión | 200 `{version, sources:[{id, name, licenseName, licenseUrl, attributionText, attributionUrl}], exercises:[CatalogExercise]}`. Lleva `ETag: "<version>"`; con un `If-None-Match` igual, responde 304. `Cache-Control: private, no-cache` | `NOT_FOUND` 404 si aún no se importó ningún catálogo (versión 0) |
 
-`CatalogExercise` = `{id, sourceId, name, nameEn?, aliases[], bodyPart, primaryMuscle, secondaryMuscles[], equipment[], trackingType, instructions[], isCore, status, replacedBy?}`. En la fase 1 no hay endpoint de imágenes.
+`CatalogExercise` = `{id, sourceId, name, nameEn?, aliases[], bodyPart, primaryMuscle, secondaryMuscles[], equipment[], trackingType, instructions[], isCore, status, replacedBy?}`.
+
+- Con el ADR 0014 (propuesto), `instructions` es `[]` o exactamente 4 textos de 1 a 1000 caracteres (`catalogInstructionsSchema`). Es compatible con los clientes que validan «0 o ≥ 3».
+- No hay endpoint de imágenes, ni en la fase 1 ni en la fase 2.
 
 ### Sincronización (ADR 0006)
 
@@ -793,7 +819,7 @@ Comportamiento implementado en `apps/api/src/modules/sharing` (15e):
   - La IP del cliente se toma solo de `X-Client-IP`, que pone el Worker.
   - La conexión a Neon es directa y con TLS.
 - **Cabeceras** (`public/_headers`):
-  - CSP: `default-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'`.
+  - CSP: `default-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'`. La ficha visual (ADR 0014) **no la cambia**: el mapa va dentro del JS y las imágenes de la fase 2 se sirven desde el mismo origen. En la fase 2 solo se agrega `Cache-Control: immutable` para `/exercise-images/*`.
   - `Referrer-Policy: no-referrer` y `X-Content-Type-Options: nosniff`.
   - `Permissions-Policy` desactiva accelerómetro, cámara, geolocalización, giroscopio, magnetómetro, micrófono, pagos, serie y USB.
   - `Cross-Origin-Opener-Policy: same-origin`.
@@ -864,7 +890,8 @@ Los crea `devops`; hasta entonces no existe ninguno.
 | `pnpm env:init` | Crea `.env` desde `.env.example`, con un `SETUP_CODE` aleatorio |
 | `pnpm db:up` / `pnpm db:down` | Levanta o detiene el Postgres local (Docker Compose) |
 | `pnpm db:migrate` | Aplica las migraciones pendientes |
-| `pnpm catalog:check` | Valida el CSV propio, el mapeo y las reglas CAT sin base. Termina con código distinto de 0 si algo se rechaza (también en la CI) |
+| `pnpm catalog:check` | Valida el CSV propio, el mapeo y las reglas CAT sin base. Termina con código distinto de 0 si algo se rechaza (también en la CI). Con el ADR 0014 valida además `tecnica.csv` (CA-97, CA-98) e informa el mapa y los consejos (CA-91, CA-92, CA-102) |
+| `pnpm images:fetch [--check]` | (Fase 2, provisional, ADR 0014) Valida el manifiesto de imágenes y descarga los PNG del commit fijo, comprobando su sha256, a `apps/web/public/exercise-images/` (ignorado). Con `--check`, no usa la red |
 | `pnpm catalog:import -- --source own [--dry-run]` | Importa `catalog/own/` a la base y deja el informe en `data/reports/` |
 | `pnpm catalog:validate` | Mide CAT-01, CAT-04, CAT-05 y CAT-06 sobre la base. CAT-03 aparece como «fase 2» (CA-40) |
 | `pnpm dev` | Construye `shared` y arranca la API y la web en modo watch |
@@ -932,6 +959,17 @@ Los crea `devops`; hasta entonces no existe ninguno.
 | 24a | `frontend` | Envoltorio Electron | `apps/desktop/src/**`, `apps/desktop/package.json`; en la web, solo la lectura del token y el aviso `DESKTOP_MIN_VERSION` | `policy.ts` con pruebas; abre local, bloquea la navegación externa y deniega permisos (CA-78, CA-80, CA-81) | `pnpm --filter @app/desktop test && pnpm --filter @app/desktop dev` |
 | 24b | `devops` | Empaquetado, fuses y matriz de CI | `apps/desktop/electron-builder.yml`, `build/icon.png`, `.github/workflows/desktop.yml` | Hay artefactos de Windows, Linux y macOS en la CI; el procedimiento sin firma está documentado (CA-77) | Ejecución manual del workflow |
 | 24c | `qa` + `seguridad` | Humo en los 3 sistemas y revisión del checklist de Electron | Lista de humo y solo lectura | CA-79 y CA-82 verificados contra una URL publicada, o anotados como pendientes de ✅producción | Informe |
+
+### Ficha visual (ADR 0014, propuesto; numeración del [tablero de la ficha](tareas/ficha-visual-ejercicios.md))
+
+Las zonas de escritura, los contratos exactos y la verificación están en el [ADR 0014](adr/0014-ficha-visual-mapa-consejos-imagenes.md#zonas-de-escritura-y-secuencia). En resumen:
+
+1. **11a** `backend`: contratos de `packages/shared` (`muscle-map.ts`, `technique.ts` y `instructions` en `schemas/catalog.ts`). Va primero.
+2. **11b** `backend` (importador, `catalog/own/`) y **12** `frontend` (`apps/web/src/features/catalog/**`, mapa y Créditos) van en paralelo sobre 11a.
+3. **13** `backend` va después de 11.
+4. Fase 2, provisional: 21 → (22 ∥ 23), tras el dictamen de `legal` y su propia ✅arquitectura.
+
+No hay ningún paso de `dba`: no hay migración (C1 no aplica).
 
 ### Puntos de control humano
 

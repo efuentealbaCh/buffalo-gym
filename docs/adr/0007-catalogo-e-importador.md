@@ -6,6 +6,7 @@
   - una ilustración genérica por parte del cuerpo;
   - sin instrucciones (P-24);
   - las imágenes de terceros salen del alcance actual.
+- Revisado por [0014](0014-ficha-visual-mapa-consejos-imagenes.md) (Propuesto, 2026-12-12): consejos de técnica en `instructions` (tupla de 4 desde `catalog/own/tecnica.csv`, sin migración), mapa muscular en `packages/shared/src/muscle-map.ts` y, en la fase 2, imágenes como estáticos de la web, sin tablas ni endpoint.
 - Entradas: [contenido de ejercicios](../investigacion/contenido-ejercicios.md), [catálogo RepDB](../investigacion/catalogo-repdb.md); requisitos CAT-01 a CAT-09, CA-08 a CA-11, CA-40 a CA-42, CA-73, CA-74, P-01, P-24, P-25 y NF-14
 
 ## Contexto
