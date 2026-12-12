@@ -4,7 +4,7 @@ import { fakeCaches, fakeFetch, makeManifest, subtle } from './test-utils.ts';
 
 const bytes = (n: number, fill: number) => new Uint8Array(n).fill(fill);
 
-function setup(items = [{ nameEn: 'Bench Press', clip: bytes(1000, 1) }], options: { quotaBytes?: number; maxBytes?: number } = {}) {
+function setup(items: { nameEn: string; clip?: Uint8Array }[] = [{ nameEn: 'Bench Press', clip: bytes(1000, 1) }], options: { quotaBytes?: number; maxBytes?: number } = {}) {
   const { manifest, clips } = makeManifest(items);
   const fake = fakeCaches(options.quotaBytes === undefined ? {} : { quotaBytes: options.quotaBytes });
   const deps = { caches: fake.caches, fetch: fakeFetch(clips), subtle, ...(options.maxBytes === undefined ? {} : { maxBytes: options.maxBytes }) };

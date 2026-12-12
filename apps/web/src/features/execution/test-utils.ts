@@ -103,6 +103,6 @@ export function fakeFetch(clips: Map<string, Uint8Array>, overrides: Record<stri
     if (override instanceof Error) throw override;
     if (override) return override;
     const bytes = clips.get(url.split('/').pop() ?? '');
-    return bytes ? new Response(bytes, { status: 200 }) : new Response('no', { status: 404 });
+    return bytes ? new Response(new Uint8Array(bytes), { status: 200 }) : new Response('no', { status: 404 });
   }) as typeof fetch;
 }
