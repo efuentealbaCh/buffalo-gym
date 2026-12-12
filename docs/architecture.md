@@ -18,6 +18,12 @@
   - consejos de técnica en la columna existente `instructions` (tupla de 4 desde `catalog/own/tecnica.csv`). **Sin migración:** el `CHECK` actual (`0 o ≥ 3`) admite 4. Tampoco cambia la versión de Dexie;
   - informe CA-92 dentro de `catalog:check`;
   - fase 2 provisional (sujeta a `legal`): imágenes de Everkinetic como estáticos del mismo origen con caché en tiempo de ejecución, sin tablas ni endpoint.
+- **Cambio propuesto del 2026-12-12, «Ver ejecución»** (decisiones del usuario del 2026-12-12; **✅arquitectura pendiente**; [ADR 0015](adr/0015-ver-ejecucion.md)). Revisa la fase 2 del ADR 0014:
+  - botón «Ver ejecución» en la ficha, la rutina y la sesión, con la hoja «Cómo se hace»;
+  - dos poses de Everkinetic alternadas y un núcleo de 20 a 30 clips abiertos recomprimidos (MP4 H.264, ~300 KB). Solo ejercicios musculares: 264 elegibles de 285;
+  - manifiesto de medios versionado en la web, con su contrato en `packages/shared/src/exercise-media.ts`. Los archivos se descargan al compilar desde commits fijos con sha256 (`pnpm media:fetch`); los clips procesados viven en un repo público aparte (punto de control);
+  - cachés `exercise-media-img-v1` (Workbox, 300 entradas) y `exercise-media-clip-v1` (la escribe solo la app, tope de 30 MB, la SW la sirve con rangos), y ajuste «Guardar demostraciones» en `localStorage`;
+  - **sin migración, sin cambio de API, de Dexie ni de CSP, y sin dependencias nuevas.**
 
 ## Decisiones
 
@@ -37,6 +43,7 @@
 | [0012](adr/0012-repo-publico-gitflow-y-ci.md) | Repositorio público, gitflow, conventional commits y CI | Propuesto |
 | [0013](adr/0013-cursor-de-sincronizacion-por-usuario.md) | Cursor de sincronización por usuario: contador `user_sync_state` en lugar de `change_seq` (S-04). Revisa el pull y la restauración del 0006 | Aprobado |
 | [0014](adr/0014-ficha-visual-mapa-consejos-imagenes.md) | Ficha visual: mapa muscular propio (`muscle-map.ts` y SVG con `data-region`), consejos en `instructions` desde `tecnica.csv` sin migración, informe CA-92 y (fase 2, provisional) imágenes Everkinetic como estáticos con caché limitada. Revisa el 0007 | Propuesto |
+| [0015](adr/0015-ver-ejecucion.md) | «Ver ejecución»: poses de Everkinetic y clips abiertos recomprimidos como estáticos del mismo origen; manifiesto de medios con contrato en `shared`; caché de clips escrita por la app con tope en bytes y servida con rangos; sin migración ni cambio de CSP. Revisa la D5 del 0014 | Propuesto |
 
 ## Resumen
 
@@ -58,6 +65,8 @@ Teléfono, navegador o app de escritorio (mismo origen: https://<app>.workers.de
 │   ├─ Motor de sincronización: outbox -> POST /api/sync/push ; GET /api/sync/pull?cursor
 │   └─ Service worker (Workbox): shell, fuentes, ilustraciones y mapa muscular (dentro del JS) precacheados; /api/* nunca se cachea
 │       [fase 2, ADR 0014: /exercise-images/* en caché de ejecución exercise-images-v1, máx. 120 entradas, sin precache]
+│       [propuesto, ADR 0015 (reemplaza la línea anterior): /exercise-media/*.{png,webp} en exercise-media-img-v1 (300 entradas);
+│        /exercise-media/*.mp4 servidos con rangos desde exercise-media-clip-v1, que solo escribe la app (tope 30 MB); sin precache]
 ├─ (Should) apps/desktop: ventana Electron que carga la misma URL; sin lógica propia
 │
 Cloudflare Worker con static assets (apps/web/worker)
@@ -78,6 +87,11 @@ Importador del catálogo (CLI en apps/api, en la máquina del dueño)
 
 Imágenes de ejecución (fase 2, provisional, ADR 0014; sin tablas ni API)
 └─ manifiesto en apps/web (versionado) -> pnpm images:fetch (commit fijo + sha256) -> apps/web/public/exercise-images/ (ignorado por git) -> estáticos
+
+Medios de «Ver ejecución» (propuesto, ADR 0015; reemplaza el bloque anterior; sin tablas ni API)
+└─ apps/web/src/assets/exercise-media/exercise-media.manifest.json (versionado; contrato en packages/shared/src/exercise-media.ts)
+   -> pnpm media:fetch (commit fijo + sha256) desde everkinetic/data (poses sin modificar) y buffalo-gym-media (clips procesados, repo público aparte)
+   -> apps/web/public/exercise-media/ (ignorado por git) -> estáticos del mismo origen
 ```
 
 | Componente | Responsabilidad | No hace |
@@ -86,7 +100,7 @@ Imágenes de ejecución (fase 2, provisional, ADR 0014; sin tablas ni API)
 | `apps/web/worker` | Servir estáticos y reenviar `/api/*` | Lógica de negocio; guardar estado |
 | `apps/api` | Autenticación, roles, validación autoritativa de escrituras, aislamiento, idempotencia, límites, catálogo, permisos de compartir y cálculo de la comparación | Vistas de la UI; tiempo real |
 | `apps/desktop` (Should) | Ventana, políticas de navegación y permisos, empaquetado | Pantallas, lógica de negocio, IPC |
-| `packages/shared` | Esquemas zod de contratos, taxonomía, versiones legales, códigos de error y funciones puras del dominio (también `records.ts` y `units.ts`, que usa la API). Desde el ADR 0014, también la tabla músculo → región (`muscle-map.ts`, con `exerciseMap()`) y los límites de los consejos (`technique.ts`) | Red o base de datos; geometría del dibujo (vive en `apps/web/src/assets/muscle-map/`) |
+| `packages/shared` | Esquemas zod de contratos, taxonomía, versiones legales, códigos de error y funciones puras del dominio (también `records.ts` y `units.ts`, que usa la API). Desde el ADR 0014, también la tabla músculo → región (`muscle-map.ts`, con `exerciseMap()`) y los límites de los consejos (`technique.ts`). Con el ADR 0015 (propuesto), también el contrato del manifiesto de medios y la regla de alcance (`exercise-media.ts`) | Red o base de datos; geometría del dibujo (vive en `apps/web/src/assets/muscle-map/`) |
 | Importador | Leer una fuente, mapear a la taxonomía, validar (CAT-01 a CAT-09), aplicar e informar. Desde el ADR 0014, también los consejos de `tecnica.csv` (CA-97, CA-98) y el informe de mapa y consejos (CA-91, CA-92, CA-102) | Tocar datos de usuarios |
 | PostgreSQL | Fuente de verdad del servidor | Lógica de negocio. Solo tiene restricciones, FK compuestas y un trigger de `seq` |
 
@@ -612,9 +626,10 @@ Detalle en el [ADR 0006](adr/0006-offline-first-y-sincronizacion.md).
 | IndexedDB `bg-meta` | `currentUser` (id, username, displayName, role), `deviceId` y `limits` | Se borra al cerrar sesión. Si la sesión solo caduca, se conserva |
 | IndexedDB `bg-catalog` | `exercises` (índices `bodyPart`, `primaryMuscle`, `*equipment`), `sources` y `meta.version` | Compartida en el dispositivo; no contiene datos personales |
 | IndexedDB `bg-user-<userId>` | Espejo de las 7 tablas propias, `outbox`, `rejected`, `syncState` (`cursor`, `lastSuccessAt`) y `ui` (sesión activa, `restEndsAt`) | Se borra al cerrar sesión (tras avisar si hay pendientes) y al borrar la cuenta (CA-07, CA-29, CA-37) |
-| `localStorage` | `bg.installGuideDismissedUntil` | Por dispositivo; no es un dato personal |
+| `localStorage` | `bg.installGuideDismissedUntil`; propuesto por el ADR 0015: `bg.execution.saveDemos` (`'1'` por defecto, a confirmar) | Por dispositivo; no es un dato personal y no se sincroniza |
 | Cache Storage | `app-shell` (precache de Workbox: shell, fuentes, ilustraciones y mapa muscular dentro del JS) | `/api/*` nunca se cachea |
 | Cache Storage (fase 2, ADR 0014) | `exercise-images-v1`: imágenes de ejecución en caché de ejecución, `CacheFirst`, máximo 120 entradas (unos 12 MB), 180 días y `purgeOnQuotaError` | Se descarta la menos pedida. Al arrancar se borra lo que el manifiesto ya no tiene activo. Nada depende de que la imagen esté guardada (CA-107) |
+| Cache Storage (propuesto, ADR 0015; reemplaza la fila anterior) | `exercise-media-img-v1`: poses y fotogramas, `CacheFirst` de Workbox, 300 entradas de ≤ 100 KB, 180 días y `purgeOnQuotaError`. `exercise-media-clip-v1`: clips MP4 completos que guarda solo la app (fetch, sha256 y `put`), con tope de 30 MB y desalojo FIFO; la SW los sirve con `rangeRequests` y nunca escribe en ella | No es un dato personal: no se borra al cerrar sesión. «Borrar demostraciones» vacía las dos. Al arrancar se poda lo retirado. La biblioteca completa está acotada a 25 MB (NF-04). Nada depende de que un medio esté guardado (CA-107) |
 
 **Nunca se guardan en el dispositivo:** datos de otras personas, la lista de conexiones ni las comparaciones (ADR 0009).
 
@@ -819,7 +834,7 @@ Comportamiento implementado en `apps/api/src/modules/sharing` (15e):
   - La IP del cliente se toma solo de `X-Client-IP`, que pone el Worker.
   - La conexión a Neon es directa y con TLS.
 - **Cabeceras** (`public/_headers`):
-  - CSP: `default-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'`. La ficha visual (ADR 0014) **no la cambia**: el mapa va dentro del JS y las imágenes de la fase 2 se sirven desde el mismo origen. En la fase 2 solo se agrega `Cache-Control: immutable` para `/exercise-images/*`.
+  - CSP: `default-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'`. La ficha visual (ADR 0014) **no la cambia**: el mapa va dentro del JS y las imágenes de la fase 2 se sirven desde el mismo origen. En la fase 2 solo se agrega `Cache-Control: immutable` para `/exercise-images/*`. «Ver ejecución» (ADR 0015, propuesto) **tampoco la cambia**: `media-src` y `frame-src` caen en `default-src 'self'`, así que el `<video>` del mismo origen funciona y cualquier iframe de terceros queda bloqueado; no se usan URL `blob:` para vídeo. Solo agrega `Cache-Control: immutable` para `/exercise-media/*` (en lugar de `/exercise-images/*`), y una prueba comprueba que la CSP no tiene `frame-src` ni hosts externos.
   - `Referrer-Policy: no-referrer` y `X-Content-Type-Options: nosniff`.
   - `Permissions-Policy` desactiva accelerómetro, cámara, geolocalización, giroscopio, magnetómetro, micrófono, pagos, serie y USB.
   - `Cross-Origin-Opener-Policy: same-origin`.
@@ -970,6 +985,21 @@ Las zonas de escritura, los contratos exactos y la verificación están en el [A
 4. Fase 2, provisional: 21 → (22 ∥ 23), tras el dictamen de `legal` y su propia ✅arquitectura.
 
 No hay ningún paso de `dba`: no hay migración (C1 no aplica).
+
+### Ver ejecución (ADR 0015, propuesto; numeración EJ-*)
+
+Las zonas de escritura, los contratos y la verificación están en el [ADR 0015](adr/0015-ver-ejecucion.md#plan-de-implementación). Absorbe los pasos 20 a 23 (fase 2) de la ficha. En resumen:
+
+1. **PC-1** (usuario): ✅arquitectura, alojamiento de clips (repo aparte o carpeta en este repo) y valor por defecto de «Guardar demostraciones».
+2. **EJ-1** `backend`: `packages/shared/src/exercise-media.ts`. Va primero.
+3. En paralelo, sobre EJ-1:
+   - **EJ-2a** `integraciones`: `apps/web/scripts/**` y el manifiesto;
+   - **EJ-3** `devops`: `.gitignore`, higiene, CI, `media:fetch` y `_headers`;
+   - **EJ-4** `frontend`: `features/execution/**`, las pantallas que integran el botón, `vite.config.ts` y `pwa/**`. Necesita además el paso 12 de la ficha.
+4. **EJ-L** `legal` corre en paralelo y bloquea la entrada de archivos de terceros. **EJ-2b** (clips en el repo de medios) va tras la revisión humana de `legal`, la creación del repo por el usuario y los consejos del núcleo.
+5. **EJ-5** `qa`; después, auditorías y `documentador`.
+
+Sin pasos de `dba`: no hay migración.
 
 ### Puntos de control humano
 

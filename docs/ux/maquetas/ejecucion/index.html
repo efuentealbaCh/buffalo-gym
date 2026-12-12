@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="es-CL" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buffalo Gym · Maqueta «Ver ejecución» · Dirección A Brasa · PROVISIONAL</title>
+<style>
+/* ===== Tokens: copia de docs/ux/sistema-diseno.md (§2). Los componentes usan solo var(--...). ===== */
+:root,[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#1A1412;--surface:#2A211D;--raised:#362B25;--text:#F6F1E8;--muted:#BFB2A6;
+  --primary:#F26A21;--on-primary:#1A1412;--border:#8A7A6E;--line:#45372F;
+  --focus:#7CC4FF;--ok:#7DD69A;--warn:#F2C14E;--warn-bg:#3B2E14;--danger:#FF8A80;--danger-bg:#3A1E1B;
+  --accent-text:#E9C9A0;--accent-fill:#A63D0F;--on-accent-fill:#F6F1E8;
+  --disabled-bg:#362B25;--disabled-fg:#8A7A6E;--scrim:rgba(8,5,4,.72);
+  --shadow-sheet:0 -12px 40px rgba(0,0,0,.55);
+  --mm-line:#8A7A6E;--mm-base:#362B25;--mm-primary:#F26A21;--mm-secondary:#E9C9A0;
+}
+[data-theme=light]{
+  color-scheme:light;
+  --bg:#F6F1E8;--surface:#FFFFFF;--raised:#EDE5D8;--text:#1A1412;--muted:#5E524B;
+  --primary:#A63D0F;--on-primary:#FFFFFF;--border:#857568;--line:#DDD3C4;
+  --focus:#1F6FB2;--ok:#1E6B3A;--warn:#7A5200;--warn-bg:#FBE9C0;--danger:#B3261E;--danger-bg:#FBE4E1;
+  --accent-text:#A63D0F;--accent-fill:#A63D0F;--on-accent-fill:#FFFFFF;
+  --disabled-bg:#EDE5D8;--disabled-fg:#857568;--scrim:rgba(26,20,18,.55);
+  --shadow-sheet:0 -8px 28px rgba(26,20,18,.22);
+  --mm-line:#857568;--mm-base:#EDE5D8;--mm-primary:#A63D0F;--mm-secondary:#A63D0F;
+}
+:root{
+  --stage:#0E0B0A;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --r-xs:6px;--r-s:10px;--r-m:12px;--r-l:16px;--r-xl:20px;--r-full:999px;
+  --dur:160ms;--ease:cubic-bezier(.2,0,0,1);
+  --display:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --ui:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--stage);color:var(--text);font:500 16px/1.4 var(--ui);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;text-align:inherit}
+ul,ol{list-style:none}
+a{color:var(--primary);font-weight:700}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ic{display:inline-flex;width:24px;height:24px;flex:none}.ic svg{width:100%;height:100%}.ic.s{width:18px;height:18px}.ic.l{width:32px;height:32px}
+.muted{color:var(--muted)}.sm{font-size:14px}.cap{font-size:13px}.center{text-align:center}
+.row{display:flex;align-items:center;gap:var(--s3)}.between{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.stack>*+*{margin-top:var(--s3)}.stack-l>*+*{margin-top:var(--s5)}
+.h-m{font:700 26px/1.05 var(--display);text-transform:uppercase}
+.h-s{font:700 20px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.lbl{font:700 18px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--accent-text)}
+.num{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.kicker{color:var(--muted);font-size:14px;font-weight:600}
+h1:focus,h2:focus{outline:none}
+body.keys [data-key]{outline:1px dashed var(--warn);outline-offset:2px}
+body.keys [data-key]::after{content:" {" attr(data-key) "}";font:600 11px/1 monospace;color:var(--warn);text-transform:none;letter-spacing:0}
+
+/* ===== Componentes del sistema ===== */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:0 20px;border-radius:14px;background:var(--primary);color:var(--on-primary);font:800 24px var(--display);text-transform:uppercase;letter-spacing:.03em;text-align:center;text-decoration:none}
+.btn.m{min-height:52px;font-size:21px}.btn.s{min-height:44px;font-size:17px;padding:0 16px;border-radius:12px}
+.btn.sec{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.txt{background:transparent;color:var(--primary);min-height:44px;width:auto;font:700 16px var(--ui);text-transform:none;letter-spacing:0;padding:0 8px}
+.btn.dangero{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn.danger{background:var(--danger);color:var(--bg)}
+.btn[aria-disabled=true]{background:var(--disabled-bg);color:var(--disabled-fg);border:0;cursor:not-allowed}
+.ib{width:44px;height:44px;border-radius:var(--r-m);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ib.big{width:56px;height:56px;background:var(--raised)}
+.top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
+.top h1{text-align:center;font:700 20px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.top .ib.fav{color:var(--primary)}
+.card{background:var(--surface);border-radius:var(--r-l);padding:14px 16px}
+.tag{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:3px 8px;border-radius:var(--r-xs);background:var(--raised);color:var(--accent-text);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--raised);border-radius:var(--r-m);padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--muted);text-align:center;padding:0 6px}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.notice{display:flex;gap:10px;padding:12px 14px;border-radius:var(--r-m);background:var(--raised);font-size:14px;line-height:1.35}
+.notice b{display:block;font-size:15px}
+.notice .ic{margin-top:1px}
+.notice.wn{background:var(--warn-bg);color:var(--warn)}
+.notice.dg{background:var(--danger-bg);color:var(--text)}.notice.dg .ic{color:var(--danger)}
+.hint{font-size:13px;color:var(--muted)}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;text-align:left}
+.swrow .trk{width:52px;height:32px;border-radius:var(--r-full);background:var(--raised);border:2px solid var(--border);position:relative;flex:none}
+.swrow .trk i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted)}
+.swrow[aria-checked=true] .trk{background:var(--primary);border-color:var(--primary)}
+.swrow[aria-checked=true] .trk i{left:23px;background:var(--on-primary)}
+.swst{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ok);margin-top:2px}
+.swst.off{color:var(--muted)}
+
+/* ===== Mapa muscular (copia reducida de docs/ux/mapa-muscular/*.svg) ===== */
+.mm .sf{fill:var(--mm-base);stroke:none}
+.mm .so{fill:none;stroke:var(--mm-line);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.mm .b{fill:var(--mm-base);stroke:var(--mm-line);stroke-width:2}
+.mm .d{fill:none;stroke:var(--mm-line);stroke-width:1;stroke-dasharray:2 3}
+.mm .r{fill:var(--mm-base);stroke:var(--mm-line);stroke-width:1;stroke-linejoin:round}
+.mm .r[data-state=primary]{fill:var(--mm-primary)}
+.mm .r[data-state=secondary]{stroke:var(--mm-secondary);stroke-width:1.6;stroke-dasharray:4 2}
+.mm .ph{fill:var(--mm-base)}.mm .pl{fill:var(--mm-secondary)}
+.mapcard{background:var(--surface);border-radius:var(--r-l);padding:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;font-weight:600;margin:8px 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw1,.sw2{width:28px;height:16px;border-radius:4px;border:1px solid var(--mm-line);display:inline-block}
+.sw1{background:var(--mm-primary)}
+.sw2{background:repeating-linear-gradient(45deg,var(--mm-secondary) 0 2.4px,var(--mm-base) 2.4px 6px);border:1.6px dashed var(--mm-secondary)}
+.views{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.views figure{flex:1 1 140px;max-width:200px;text-align:center}
+.views figcaption{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.views svg{width:100%;height:auto;display:block}
+.mlist dt{font-size:13px;font-weight:600;color:var(--muted);margin-top:8px}.mlist dd{font-size:16px}
+
+/* ===== Figura de ejecución (placeholder dibujado a mano: vista lateral, 2 posiciones) ===== */
+.fig{display:block;width:100%;height:100%}
+.fig .floor{stroke:var(--line);stroke-width:2;fill:none}
+.fig .base{fill:var(--mm-base);stroke:var(--mm-line);stroke-width:2}
+.fig .lo{fill:none;stroke:var(--mm-line);stroke-linecap:round;stroke-linejoin:round}
+.fig .li{fill:none;stroke:var(--mm-base);stroke-linecap:round;stroke-linejoin:round}
+.fig .hl{fill:var(--mm-primary);stroke:var(--mm-line);stroke-width:1}
+.fig .sec{fill:none;stroke:var(--mm-secondary);stroke-width:3;stroke-dasharray:4 3;stroke-linecap:round}
+.fig .guide{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;opacity:.7}
+.fig .plate{fill:var(--mm-line);fill-opacity:.35;stroke:var(--mm-line);stroke-width:2}
+.fig .hub{fill:var(--mm-line)}
+
+/* ===== Botón «Ver ejecución» ===== */
+.poster{display:block;width:100%;border-radius:var(--r-l);background:var(--surface);overflow:hidden;border:1px solid var(--border)}
+.poster .pv{display:block;position:relative;background:var(--bg);aspect-ratio:16/8.2;border-bottom:1px solid var(--line)}
+.poster .play{position:absolute;right:12px;bottom:12px;width:56px;height:56px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center}
+.poster .pl{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:60px}
+.poster .pl b{display:block;font:800 22px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.poster .pl small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.poster .pl .ic{color:var(--primary);margin-left:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border-radius:var(--r-m);border:1px solid var(--border);background:transparent;color:var(--text);font:700 15px var(--ui);white-space:nowrap}
+.pill .ic{color:var(--primary)}
+.pill .long{display:none}
+
+/* ===== Pantallas ===== */
+.board{padding:24px 28px 64px;max-width:2000px;margin:0 auto}
+.board>header{margin-bottom:24px}
+.board h1{font:800 40px/1 var(--display);text-transform:uppercase}
+.board h2.sec{font:800 28px/1 var(--display);text-transform:uppercase;margin:48px 0 6px;color:var(--accent-text)}
+.board p.lead{color:var(--muted);max-width:760px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:16px 0;font-size:14px}
+.bar label{display:flex;align-items:center;gap:8px;min-height:44px}
+.bar select{height:44px;border-radius:var(--r-m);background:var(--surface);border:1px solid var(--border);padding:0 10px}
+.shots{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;margin-top:20px}
+.shots figure{margin:0}
+.shots figcaption{color:var(--muted);font-size:13px;max-width:390px;margin-top:12px}
+.shots figcaption b{color:var(--text)}
+.phone{position:relative;width:390px;height:844px;background:var(--bg);color:var(--text);border-radius:40px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line),0 0 0 8px #0E0B0A,0 0 0 9px var(--line)}
+.phone.w360{width:360px}
+.sb{display:flex;justify-content:space-between;padding:10px 26px 4px;font-size:13px;font-weight:700;flex:none}
+.offbar{display:flex;align-items:center;justify-content:center;gap:8px;height:34px;background:var(--warn-bg);color:var(--warn);font-size:14px;font-weight:600;flex:none}
+.vp{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+.pad{padding:12px 20px 24px}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:10px;flex:none}
+.tabbar span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--muted);min-height:56px}
+.tabbar [aria-current=page]{color:var(--primary)}
+.rrow{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:12px 14px;min-height:72px;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.rrow .n{font:800 24px var(--display);color:var(--accent-text)}
+.rrow b{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.rrow small{display:block;font-size:14px;color:var(--muted)}
+.excard{background:var(--surface);border-radius:var(--r-l);padding:14px 16px}
+.cur{border:2px solid var(--primary);border-radius:var(--r-xl);padding:14px 16px;margin-top:12px;background:var(--surface)}
+.done{display:flex;align-items:center;gap:10px;padding:12px 4px;font-size:15px}
+.done .ic{color:var(--ok)}
+.stp{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0 10px}
+.stp .v{text-align:center;font:800 38px/1 var(--display);font-variant-numeric:tabular-nums}
+.stp .v small{font:600 15px var(--ui);color:var(--muted);margin-left:4px}
+.reststrip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:var(--r-m);background:var(--accent-fill);color:var(--on-accent-fill);font-weight:600;font-size:15px;margin-bottom:12px}
+.reststrip .t{font:800 26px var(--display);font-variant-numeric:tabular-nums}
+
+/* ===== Hoja «Ejecución» ===== */
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:93%;display:flex;flex-direction:column;background:var(--surface);border-radius:24px 24px 0 0;box-shadow:var(--shadow-sheet);padding-bottom:12px}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--border);margin:8px auto 0;flex:none}
+.sh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 20px 8px;flex:none}
+.sh-head h2{font:700 24px/1.05 var(--display);text-transform:uppercase}
+.sh-tabs{margin:4px 20px 8px;flex:none}
+.sh-body{padding:4px 20px 8px;overflow-y:auto;min-height:0;flex:1}
+.sh-fixed{padding:0 20px 8px;flex:none}
+.restchip{margin:0 20px 8px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--r-m);background:var(--accent-fill);color:var(--on-accent-fill);font-size:14px;font-weight:600;flex:none}
+.stage{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;aspect-ratio:16/10}
+.sh-fixed .stage{aspect-ratio:2/1}
+.stage .chips{position:absolute;left:10px;top:10px;display:flex;gap:6px}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:var(--r-full);border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+.chip[data-on=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.stage .xbadge{position:absolute;right:12px;bottom:12px;width:48px;height:48px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--primary)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.speed{display:flex;align-items:center;gap:12px;margin-top:10px}
+.speed .seg{flex:1}
+.credit{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted);margin-top:10px}
+.savedrow{display:flex;align-items:center;gap:8px;color:var(--ok);font-size:14px;font-weight:600;margin-top:6px;min-height:44px}
+.savedrow .btn{margin-left:auto}
+.skel{background:linear-gradient(90deg,var(--raised) 0%,var(--surface) 50%,var(--raised) 100%);background-size:200% 100%;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:no-preference){.skel{animation:shim 1.4s linear infinite}}
+@keyframes shim{to{background-position:-200% 0}}
+.skbar{height:52px;border-radius:12px;background:var(--raised)}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px 8px}
+.empty .circ{width:72px;height:72px;border-radius:50%;background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--accent-text)}
+.tip h3{margin-top:14px}
+.tip p{margin-top:2px}
+.dlgbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:700px;z-index:6;background:var(--surface);border-radius:20px;box-shadow:var(--shadow-sheet);display:flex;flex-direction:column;overflow:hidden}
+.dlgbox .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:0 24px 24px;min-height:0;overflow:hidden}
+.dlgbox .sh-head{padding:20px 24px 12px}
+.dlgbox .sh-body{padding:0}
+
+/* ===== Escritorio ===== */
+.desk{position:relative;width:1280px;height:800px;background:var(--bg);color:var(--text);border-radius:14px;overflow:hidden;display:flex;box-shadow:0 0 0 1px var(--line),0 0 0 8px #0E0B0A,0 0 0 9px var(--line)}
+.side{width:232px;border-right:1px solid var(--line);padding:20px 12px;flex:none}
+.side .logo{font:800 26px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:0 12px 20px;color:var(--text)}
+.side .logo i{color:var(--primary);font-style:normal}
+.side span.nv{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:var(--r-m);font-weight:600;color:var(--muted)}
+.side span.nv[aria-current=page]{background:var(--surface);color:var(--primary)}
+.dmain{flex:1;min-width:0;overflow-y:auto}
+.dcol{max-width:640px;margin:0 auto;padding:24px 28px 40px}
+.pnl{width:460px;flex:none;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.pnl .sh-head{padding:20px 20px 8px}
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>Ver ejecución · maqueta</h1>
+    <p class="lead">Tablero de pantallas de la función «Ver ejecución» (botón, hoja con animación y consejos, estados, ajuste y escritorio). Dirección A «Brasa», tema oscuro y claro. La figura animada es un <b>placeholder dibujado a mano</b> (vista lateral, 2 posiciones) y sirve igual para un clip, un vídeo externo o una animación propia. Los textos son de relleno; las claves nuevas están en <code>docs/ux/ejecucion.md</code>. Todas las pantallas responden al clic (abrir y cerrar la hoja, pausar, velocidad, pestañas).</p>
+    <div class="bar">
+      <label><input type="checkbox" id="keys"> Mostrar claves de texto</label>
+      <span class="hint">Mensajes y consejos son muestras (revisado=no): no se publican sin validación del usuario.</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-demo">
+    <h2 class="sec" id="h-demo">0 · Prueba navegable</h2>
+    <p class="lead">Toca «Ver ejecución». Cambia el estado, el tema, la conexión y el movimiento reducido para recorrer los casos. Si tu sistema tiene «reducir movimiento», la animación no arranca sola.</p>
+    <div class="bar" id="demobar">
+      <label>Estado <select id="d-state">
+        <option value="ok">Animación (sin descargar)</option>
+        <option value="saved">Guardada en el teléfono</option>
+        <option value="loading">Cargando</option>
+        <option value="error">Error de carga</option>
+        <option value="offlineNo">Sin conexión, no descargada</option>
+        <option value="nodemo">Sin demostración</option>
+        <option value="fallback">Respaldo: enlace externo</option>
+      </select></label>
+      <label>Tema <select id="d-theme"><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
+      <label>Hoja <select id="d-layout"><option value="tabs">Pestañas</option><option value="sections">Secciones</option></select></label>
+      <label><input type="checkbox" id="d-off"> Sin conexión</label>
+      <label><input type="checkbox" id="d-reduce"> Reducir movimiento</label>
+    </div>
+    <div class="shots" id="demo"></div>
+  </section>
+
+  <div id="sections"></div>
+</div>
+
+<script>
+/* ===================== Textos (claves nuevas: execution.*; el resto ya existe) ===================== */
+const TXT={
+'execution.title':'Cómo se hace',
+'execution.view':'Ver ejecución',
+'execution.view.short':'Ver',
+'execution.view.aria':'Ver ejecución: {ejercicio}',
+'execution.poster.hint':'Mira el movimiento en 2 posiciones',
+'execution.tab.move':'Ejecución',
+'execution.tab.tips':'Consejos',
+'execution.stage.alt':'Animación de {ejercicio}: pasa de la posición 1 a la posición 2 y vuelve. Los pasos escritos están en Consejos.',
+'execution.pose.1':'Posición 1',
+'execution.pose.2':'Posición 2',
+'execution.pause':'Pausar',
+'execution.resume':'Reanudar',
+'execution.restart':'Reiniciar',
+'execution.speed':'Velocidad',
+'execution.speed.half':'0,5×',
+'execution.speed.one':'1×',
+'execution.speed.half.aria':'0,5×, velocidad media',
+'execution.speed.one.aria':'1×, velocidad normal',
+'execution.play':'Reproducir',
+'execution.reduce.note':'Tienes activado «reducir movimiento», así que la animación no se reproduce sola.',
+'execution.reduce.pose':'Ver posición',
+'execution.loading':'Cargando animación…',
+'execution.error.title':'No pudimos cargar la animación',
+'execution.error.body':'Revisa tu conexión e inténtalo otra vez. Los consejos siguen disponibles.',
+'execution.offline.title':'Esta demostración no está guardada',
+'execution.offline.body':'Sin conexión no se puede ver. Mientras tanto, lee los consejos.',
+'execution.goTips':'Leer los consejos',
+'execution.download':'Descargar para ver sin conexión ({size})',
+'execution.saved':'Guardada en tu teléfono',
+'execution.saved.remove':'Quitar',
+'execution.saved.remove.aria':'Quitar la demostración guardada en tu teléfono',
+'execution.nodemo.title':'Sin demostración todavía',
+'execution.nodemo.body':'Aún no tenemos una animación de este ejercicio. Lee los consejos de técnica.',
+'execution.external':'Abrir vídeo en el navegador',
+'execution.external.note':'Se abre fuera de Buffalo Gym y necesita conexión.',
+'execution.external.off':'Desactivado: sin conexión',
+'execution.credit.own':'Animación propia de Buffalo Gym.',
+'execution.credit.clip':'Vídeo de {autor}, licencia {licencia}.',
+'execution.rest':'Descanso {tiempo} · sigue corriendo',
+'execution.settings.title':'Demostraciones',
+'execution.settings.save':'Guardar demostraciones para usar sin conexión',
+'execution.settings.on':'Activado',
+'execution.settings.off':'Desactivado',
+'execution.settings.hint':'Cada una ocupa cerca de {size}. Se descargan al verlas.',
+'execution.settings.used':'Guardadas: {n} · {size}',
+'execution.settings.clear':'Borrar demostraciones',
+'execution.settings.clear.title':'¿Borrar las demostraciones guardadas?',
+'execution.settings.clear.body':'Se liberan {size}. Tu historial y tus rutinas no cambian. Podrás volver a descargarlas.',
+'execution.settings.clear.ok':'Borrar',
+/* ya existentes (se reutilizan) */
+'common.close':'Cerrar','common.back':'Volver','common.retry':'Reintentar','common.cancel':'Cancelar',
+'sync.offline':'Sin conexión','exercise.favorite':'Favorito','exercise.addToRoutine':'Agregar a rutina',
+'session.exercise.menu':'Opciones','session.exercise.pos':'Ejercicio {n} de {total}',
+'ficha.map.title':'Músculos que trabaja','ficha.map.view.front':'Vista frontal','ficha.map.view.back':'Vista posterior',
+'ficha.map.legend.primary':'Principal','ficha.map.legend.secondary':'Secundario',
+'ficha.tips.title':'Consejos de técnica','ficha.tips.start':'Posición inicial','ficha.tips.move':'Ejecución',
+'ficha.tips.mistakes':'Errores comunes','ficha.tips.breath':'Respiración',
+'ficha.tips.notice':'Consejos orientativos. No reemplazan la guía de un profesional.'
+};
+const EX={
+  name:'Press de banca con barra',
+  size:'0,8 MB',
+  tips:{
+    start:'Acuéstate en el banco con los pies firmes en el suelo. Toma la barra un poco más ancha que tus hombros. Junta los omóplatos y llévalos atrás.',
+    move:'Baja la barra de forma controlada hasta rozar la parte media del pecho. Empuja hacia arriba hasta estirar los brazos.',
+    mistakes:'Rebotar la barra en el pecho, despegar la cadera del banco o abrir mucho los codos. Pide a alguien que te cuide la barra.',
+    breath:'Inhala al bajar la barra. Exhala al empujarla hacia arriba.'
+  }
+};
+const fmt=(s,v={})=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'');
+const T=(k,v)=>`<span data-key="${k}">${fmt(TXT[k],v)}</span>`;
+const X=(k,v)=>fmt(TXT[k],v);
+
+/* ===================== Iconos (trazo 2,2, 24 px) ===================== */
+const ICON={
+ play:'<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+ pause:'<rect x="6" y="4.5" width="4.5" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2" fill="currentColor" stroke="none"/>',
+ reset:'<path d="M3.5 12a8.5 8.5 0 1 0 3-6.5"/><path d="M3.5 4v5h5"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/>',
+ cloudoff:'<path d="M3 3l18 18"/><path d="M8 6.8A6 6 0 0 1 18 10.3 4 4 0 0 1 20 16"/><path d="M6.5 18H16M5 10.2A5 5 0 0 0 6.5 18"/>',
+ download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ warn:'<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.1"/>',
+ dumbbell:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',
+ home:'<path d="M4 11l8-7 8 7M6 10v10h12V10"/>',
+ list:'<path d="M5 6h14M5 12h14M5 18h14"/>',
+ routines:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>',
+ chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/>',
+ minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>'
+};
+const ic=(n,c='')=>`<span class="ic ${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg></span>`;
+
+/* ===================== Figura animada (placeholder; vista lateral, press de banca) ===================== */
+const FIG=`<svg class="fig" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+<path class="floor" d="M16 178H304"/>
+<path class="lo" stroke-width="5" d="M104 152V178M216 152V178"/>
+<rect class="base" x="92" y="140" width="136" height="12" rx="5"/>
+<path class="lo" stroke-width="25" d="M112 128L76 120L66 172"/><path class="li" stroke-width="21" d="M112 128L76 120L66 172"/>
+<path class="lo" stroke-width="13" d="M66 172H86"/><path class="li" stroke-width="9" d="M66 172H86"/>
+<path class="lo" stroke-width="27" d="M112 127H198"/><path class="li" stroke-width="23" d="M112 127H198"/>
+<circle class="base" cx="220" cy="124" r="13"/>
+<ellipse class="hl" cx="170" cy="118" rx="17" ry="6"/>
+<path class="guide" d="M184 46L162 108"/>
+<path class="lo arm-o" stroke-width="16" d=""/><path class="li arm-i" stroke-width="12" d=""/>
+<path class="sec arm-s" d=""/>
+<circle class="base" cx="186" cy="122" r="7"/>
+<g class="plateg"><circle class="plate" r="16"/><circle class="hub" r="4.5"/></g>
+</svg>`;
+function setPose(svg,p){
+  const S=[186,122],L=40,W=[184-22*p,46+62*p];
+  const dx=W[0]-S[0],dy=W[1]-S[1],d=Math.hypot(dx,dy),h=Math.sqrt(Math.max(0,L*L-(d/2)**2));
+  const ux=dx/d,uy=dy/d,E=[S[0]+dx/2+uy*h,S[1]+dy/2-ux*h];
+  const full=`M${S[0]} ${S[1]}L${E[0].toFixed(1)} ${E[1].toFixed(1)}L${W[0].toFixed(1)} ${W[1].toFixed(1)}`;
+  svg.querySelector('.arm-o').setAttribute('d',full);svg.querySelector('.arm-i').setAttribute('d',full);
+  svg.querySelector('.arm-s').setAttribute('d',`M${S[0]} ${S[1]}L${E[0].toFixed(1)} ${E[1].toFixed(1)}`);
+  svg.querySelector('.plateg').setAttribute('transform',`translate(${W[0].toFixed(1)} ${W[1].toFixed(1)})`);
+}
+const PERIOD=4400;
+const ease=x=>.5-.5*Math.cos(Math.PI*x);
+function pAt(c){ // ciclo: pausa en 1, baja, pausa en 2, sube
+  if(c<.125)return 0; if(c<.5)return ease((c-.125)/.375); if(c<.625)return 1; return 1-ease((c-.625)/.375);
+}
+
+/* ===================== Mapa muscular (resumen de los SVG propios) ===================== */
+const SIL='M100 46H91V57L62 64Q46 66 40 78Q31 96 28 128L25 152Q21 176 20 202Q15 216 15 232Q15 244 21 246L30 246Q33 236 32 222Q33 212 33 200Q38 178 42 156Q45 134 47 112L50 104Q56 130 66 166Q70 186 64 200Q60 232 60 262Q60 282 63 292Q58 320 62 344L66 372L58 394H84L82 372Q84 344 86 326Q88 306 89 292Q94 262 94 240L96 222L100 206Z';
+const REG={
+ f:{'trapezius-upper':'M91 57L62 64L74 75L91 71Z','deltoid-side':'M53 66L45 72L34 95L32 102L42 105Q43 84 53 66Z','deltoid-front':'M53 66L62 64L74 75L66 82Q56 92 50 105L42 105Q43 84 53 66Z','pectoral-upper':'M91 71L74 75L66 82Q61 90 61 96L97 94L97 73Z','pectoral-lower':'M61 96L97 94L97 116L80 119Q68 114 62 106Z','abs-upper':'M97 120L82 121L81 142L97 144Z','abs-lower':'M97 147L81 145L80 168Q82 182 97 194Z','obliques':'M58 124Q68 120 78 123L78 170Q76 182 72 188Q66 176 64 160Q60 140 58 124Z','hip-front':'M68 192L90 200L97 208L86 216L66 208Z','quadriceps':'M64 218L86 218L88 240L87 266L89 288L66 290Q61 276 61 256L61 232Z','adductors':'M86 218L95 222L93 244Q93 266 89 288L87 266L88 240Z','tibialis':'M71 304L80 304L79 336L77 366L72 366L71 336Z','biceps':'M36 108L47 108Q46 124 44 138L31 138Q29 122 36 108Z','brachialis':'M31 140L44 140L42 156L27 156Z','brachioradialis':'M27 160L36 160L33 182L23 182Z','forearm-front':'M36 160L41 160Q38 178 33 200L21 200L23 182L33 182Z'},
+ p:{'trapezius-upper':'M91 57L62 64L72 78L97 94L97 62Z','trapezius-mid':'M97 96L74 82L70 96L78 112L97 140Z','deltoid-side':'M53 66L45 72L34 95L32 102L42 105Q43 84 53 66Z','deltoid-rear':'M53 66L62 64L72 78L66 86Q56 94 50 105L42 105Q43 84 53 66Z','scapular-zone':'M66 88L74 83L71 96L78 112L74 120Q64 116 58 108Q58 96 66 88Z','lats':'M57 118L74 121L81 142L82 172L70 176Q66 150 57 118Z','lower-back':'M97 142L83 144L82 172Q84 184 97 192Z','glute-medius':'M64 196L84 196Q88 204 86 212L66 214Q62 206 64 196Z','glutes':'M66 214L86 212Q97 206 97 216L96 224L93 242Q80 249 66 242Q62 228 66 214Z','hamstrings':'M64 248L93 246L89 286L66 288Q61 274 61 262Z','calves':'M64 296L87 296Q86 320 84 336L66 336Q60 316 64 296Z','soleus':'M66 338L84 338L82 364L68 364Z','triceps':'M36 108L47 108Q46 128 43 150L28 150Q28 124 36 108Z','forearm-back':'M25 158L41 158Q38 178 33 200L21 200Q22 180 25 158Z'}
+};
+let mapN=0;
+function mapSVG(v,states){
+  const id=`m${++mapN}${v}`;
+  const g=Object.entries(REG[v]).map(([k,d])=>{
+    const st=states[k];
+    const style=st==='secondary'?` style="fill:url(#${id}-h)"`:'';
+    return `<g class="r"${st?` data-state="${st}"`:''}${style} data-region="${k}"><path id="${id}-${k}" d="${d}"/><use href="#${id}-${k}" transform="matrix(-1 0 0 1 200 0)"/></g>`;
+  }).join('');
+  return `<svg class="mm" viewBox="0 0 200 400" aria-hidden="true" focusable="false"><defs><pattern id="${id}-h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="ph" width="6" height="6"/><rect class="pl" width="2.4" height="6"/></pattern><path id="${id}-s" d="${SIL}"/></defs>
+<use href="#${id}-s" class="sf"/><use href="#${id}-s" class="sf" transform="matrix(-1 0 0 1 200 0)"/>
+<use href="#${id}-s" class="so" style="fill:none"/><use href="#${id}-s" class="so" style="fill:none" transform="matrix(-1 0 0 1 200 0)"/>
+<ellipse class="b" cx="100" cy="27" rx="15" ry="19"/>${v==='p'?'<path class="d" d="M100 58V192"/>':''}${g}</svg>`;
+}
+
+/* ===================== Pantallas ===================== */
+const tabbar=cur=>`<nav class="tabbar" aria-label="Principal" ${''}>${[['home','Hoy'],['list','Ejercicios'],['routines','Rutinas'],['chart','Progreso']].map(([i,t])=>`<span ${t===cur?'aria-current="page"':''}>${ic(i)}${t}</span>`).join('')}</nav>`;
+const topbar=(title,fav)=>`<div class="top"><span class="ib" aria-hidden="true">${ic('back')}</span><h1>${title}</h1>${fav?`<span class="ib fav" aria-hidden="true">${ic('star')}</span>`:'<span></span>'}</div>`;
+
+function poster(c){
+  return `<button type="button" class="poster" data-act="open" aria-label="${X('execution.view.aria',{ejercicio:EX.name})}">
+    <span class="pv">${FIG.replace('class="fig"','class="fig" data-p="0"')}<span class="play" aria-hidden="true">${ic('play','l')}</span></span>
+    <span class="pl"><span><b>${T('execution.view')}</b><small>${T('execution.poster.hint')}</small></span></span></button>`;
+}
+function tipsHTML(){
+  const t=EX.tips;
+  return `<div class="tip"><h3 class="lbl" style="margin-top:0">${T('ficha.tips.start')}</h3><p>${t.start}</p>
+  <h3 class="lbl">${T('ficha.tips.move')}</h3><p>${t.move}</p>
+  <h3 class="lbl">${T('ficha.tips.mistakes')}</h3><p>${t.mistakes}</p>
+  <h3 class="lbl">${T('ficha.tips.breath')}</h3><p>${t.breath}</p></div>
+  <div class="notice" style="margin-top:16px">${ic('info','s')}<p>${T('ficha.tips.notice')}</p></div>`;
+}
+function fichaBody(c){
+  return `<div class="stack-l">
+  ${poster(c)}
+  <section class="mapcard"><h2 class="h-s">${T('ficha.map.title')}</h2>
+    <div class="legend"><span><i class="sw1"></i>${T('ficha.map.legend.primary')}</span><span><i class="sw2"></i>${T('ficha.map.legend.secondary')}</span></div>
+    <div class="views"><figure><figcaption>${T('ficha.map.view.front')}</figcaption>${mapSVG('f',{'pectoral-upper':'primary','pectoral-lower':'primary','deltoid-front':'secondary'})}</figure>
+    <figure><figcaption>${T('ficha.map.view.back')}</figcaption>${mapSVG('p',{'triceps':'secondary'})}</figure></div>
+    <dl class="mlist"><dt>Principal</dt><dd>Pectoral</dd><dt>Secundarios</dt><dd>Deltoides anterior, tríceps</dd></dl></section>
+  <section><div class="tags"><span class="tag">Pecho</span><span class="tag">Barra</span><span class="tag">Banco</span><span class="tag">Peso y reps</span></div>
+    <button class="btn" style="margin-top:14px" data-act="noop">${T('exercise.addToRoutine')}</button></section>
+  <section><h2 class="h-s" style="margin-bottom:10px">${T('ficha.tips.title')}</h2>${tipsHTML()}</section></div>`;
+}
+function fichaScreen(c){return `<div class="pad">${topbar(EX.name,true)}${fichaBody(c)}</div>`}
+
+const pill=(name,c)=>`<button type="button" class="pill" data-act="open" aria-label="${X('execution.view.aria',{ejercicio:name})}">${ic('play','s')}<span>${T('execution.view.short')}</span></button>`;
+function rutinaScreen(c){
+  const rows=[['Press de banca con barra','4 × 8–10 · Barra',1],['Press militar con mancuernas','3 × 10 · Mancuernas',1],['Flexiones de brazos','3 × 12 · Peso corporal',1],['Extensión de tríceps en polea','3 × 12 · Polea',0],['Plancha','3 × 30 s · Peso corporal',1]];
+  return `<div class="pad">${topbar('Empuje A')}
+  <p class="muted" style="margin:-4px 0 14px">5 ejercicios · unos 55 min</p>
+  <div class="card" style="padding:0">${rows.map((r,i)=>`<div class="rrow"><span class="n">${i+1}</span><span><b>${r[0]}</b><small>${r[1]}</small></span>${r[2]?pill(r[0],c):'<span></span>'}</div>`).join('')}</div>
+  <button class="btn" style="margin-top:20px" data-act="noop">Empezar sesión</button></div>`;
+}
+function sesionScreen(c){
+  return `<div class="pad"><div class="between" style="margin-bottom:12px"><div><b class="h-s">Empuje A</b><div class="kicker">Sesión · 32:10</div></div><button class="btn s sec" data-act="noop" style="width:auto">Finalizar</button></div>
+  <div class="reststrip"><span>Descanso</span><span class="t">1:12</span><button class="btn s sec" data-act="noop" style="width:auto;color:var(--on-accent-fill);border-color:var(--on-accent-fill)">Saltar</button></div>
+  <section class="excard">
+    <div class="between"><span class="kicker">${T('session.exercise.pos',{n:1,total:5})}</span><button class="btn txt" data-act="noop">${T('session.exercise.menu')}</button></div>
+    <h2 class="h-m" style="margin-top:2px">${EX.name}</h2>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="pill" data-act="open" aria-label="${X('execution.view.aria',{ejercicio:EX.name})}">${ic('play','s')}<span>${T('execution.view')}</span></button><span class="muted sm">Última: 60 kg × 8</span></div>
+    <div class="done">${ic('check')}<span><b>Serie 1 de 4</b> · 60 kg × 8</span></div>
+    <div class="cur"><div class="between"><b>Serie 2 de 4</b><span class="tag">Actual</span></div>
+      <div class="kicker" style="margin-top:8px">Peso en kg</div>
+      <div class="stp"><span class="ib big" aria-hidden="true">${ic('minus')}</span><span class="v">62,5<small>kg</small></span><span class="ib big" aria-hidden="true">${ic('plus')}</span></div>
+      <div class="kicker">Repeticiones</div>
+      <div class="stp"><span class="ib big" aria-hidden="true">${ic('minus')}</span><span class="v">8</span><span class="ib big" aria-hidden="true">${ic('plus')}</span></div>
+      <button class="btn" data-act="noop">Serie hecha</button></div>
+  </section></div>`;
+}
+function ajustesScreen(c){
+  const on=c.settingsOn!==false;
+  return `<div class="pad">${topbar('Cuenta y ajustes')}
+  <div class="stack-l">
+  <div class="card"><div class="kicker">Unidad de peso</div><div class="seg" style="margin-top:6px"><button aria-pressed="true">kg</button><button aria-pressed="false">lb</button></div></div>
+  <div class="card"><div class="kicker">Tema</div><div class="seg" style="margin-top:6px"><button aria-pressed="false">Oscuro</button><button aria-pressed="false">Claro</button><button aria-pressed="true">Sistema</button></div></div>
+  <section class="card" aria-labelledby="${c.id}-ds"><h2 class="h-s" id="${c.id}-ds">${T('execution.settings.title')}</h2>
+    <button class="swrow" role="switch" aria-checked="${on}" data-act="setsw" style="margin-top:6px"><span><span>${T('execution.settings.save')}</span>
+      <span class="swst ${on?'':'off'}">${on?ic('check','s'):''}${on?T('execution.settings.on'):T('execution.settings.off')}</span></span><span class="trk" aria-hidden="true"><i></i></span></button>
+    <p class="hint" style="margin:4px 0 12px">${T('execution.settings.hint',{size:EX.size})}</p>
+    <div class="between" style="margin-bottom:12px"><span class="sm">${T('execution.settings.used',{n:6,size:'4,8 MB'})}</span></div>
+    <button class="btn m dangero" data-act="clear">${T('execution.settings.clear')}</button></section>
+  </div></div>`;
+}
+function screenHTML(c){return ({ficha:fichaScreen,rutina:rutinaScreen,sesion:sesionScreen,ajustes:ajustesScreen})[c.screen](c)}
+
+/* ===================== Hoja «Ejecución» ===================== */
+const sh=(o={})=>Object.assign({state:'ok',tab:'move',layout:'tabs',rest:false,player:{playing:true,speed:1,time:0,frame:.3,pose:1,once:false}},o);
+function effState(c){
+  const s=c.sheet; if(!s)return null;
+  const red=c.reduce??matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (red&&(s.state==='ok'||s.state==='saved'))?'reduce':s.state;
+}
+function stage(c,extra=''){
+  return `<div class="stage" role="img" aria-label="${X('execution.stage.alt',{ejercicio:EX.name})}">${FIG}
+  <div class="chips" aria-hidden="true"><span class="chip" data-pose="1">${T('execution.pose.1')}</span><span class="chip" data-pose="2">${T('execution.pose.2')}</span></div>${extra}</div>`;
+}
+const credit=(fallback)=>`<p class="credit">${ic('info','s')}<span>${fallback?T('execution.credit.clip',{autor:'Autor de ejemplo',licencia:'CC BY 4.0'}):T('execution.credit.own')}</span></p>`;
+function moveBlock(c,st){
+  const s=c.sheet,pl=s.player,id=c.id;
+  const speedBtn=(v,k)=>`<button type="button" data-act="speed" data-arg="${v}" aria-pressed="${pl.speed===v}" aria-label="${X(k+'.aria')}">${T(k)}</button>`;
+  const controls=`<div class="ctl"><button class="btn m" data-act="toggle">${pl.playing?ic('pause')+T('execution.pause'):ic('play')+T('execution.resume')}</button><button class="btn m sec" data-act="restart">${ic('reset')}${T('execution.restart')}</button></div>
+    <div class="speed"><span class="kicker" id="${id}-sp">${T('execution.speed')}</span><div class="seg" role="group" aria-labelledby="${id}-sp">${speedBtn(.5,'execution.speed.half')}${speedBtn(1,'execution.speed.one')}</div></div>`;
+  if(st==='ok')return stage(c)+controls+`<div style="margin-top:10px"><button class="btn s sec" data-act="download">${ic('download','s')}${T('execution.download',{size:EX.size})}</button></div>`+credit(false);
+  if(st==='saved')return stage(c)+controls+`<div class="savedrow">${ic('check','s')}<span>${T('execution.saved')}</span><button class="btn txt" data-act="unsave" aria-label="${X('execution.saved.remove.aria')}">${T('execution.saved.remove')}</button></div>`+credit(false);
+  if(st==='reduce')return stage(c)+`<div class="notice" style="margin-top:12px">${ic('info','s')}<p>${T('execution.reduce.note')}</p></div>
+    <div class="speed"><span class="kicker" id="${id}-rp">${T('execution.reduce.pose')}</span><div class="seg" role="group" aria-labelledby="${id}-rp"><button data-act="pose" data-arg="1" aria-pressed="${pl.pose!==2}">${T('execution.pose.1')}</button><button data-act="pose" data-arg="2" aria-pressed="${pl.pose===2}">${T('execution.pose.2')}</button></div></div>
+    <div style="margin-top:10px"><button class="btn m" data-act="play">${ic('play')}${T('execution.play')}</button></div>`+credit(false);
+  if(st==='loading')return `<div class="stage skel"><span class="sm" role="status">${T('execution.loading')}</span></div><div class="ctl"><div class="skbar"></div><div class="skbar"></div></div>`;
+  if(st==='error')return `<div class="notice dg" role="alert">${ic('warn')}<div><b>${T('execution.error.title')}</b>${T('execution.error.body')}</div></div><div style="margin-top:12px"><button class="btn m" data-act="retry">${T('common.retry')}</button></div>`;
+  if(st==='offlineNo')return `<div class="notice wn" role="status">${ic('cloudoff')}<div><b>${T('execution.offline.title')}</b>${T('execution.offline.body')}</div></div>`+(s.layout==='tabs'?`<div style="margin-top:12px"><button class="btn m sec" data-act="tab" data-arg="tips">${T('execution.goTips')}</button></div>`:'');
+  if(st==='nodemo')return `<div class="empty"><span class="circ">${ic('dumbbell','l')}</span><h3 class="h-s">${T('execution.nodemo.title')}</h3><p class="muted">${T('execution.nodemo.body')}</p></div>`+(s.layout==='tabs'?`<button class="btn m sec" data-act="tab" data-arg="tips">${T('execution.goTips')}</button>`:'');
+  if(st==='fallback'){
+    const off=c.offline;
+    return stage(c,`<span class="xbadge" aria-hidden="true">${ic('ext')}</span>`).replace(/<div class="chips".*?<\/div>/s,'')+`<div class="notice" style="margin-top:12px">${ic('info','s')}<p>${T('execution.external.note')}</p></div>
+    <div style="margin-top:10px">${off?`<a class="btn m" role="link" aria-disabled="true" aria-describedby="${id}-ex">${ic('ext')}${T('execution.external')}</a><p class="hint center" id="${id}-ex" style="margin-top:6px">${T('execution.external.off')}</p>`:`<a class="btn m" href="#" target="_blank" rel="noopener noreferrer" data-act="noop">${ic('ext')}${T('execution.external')}</a>`}</div>`+credit(true);
+  }
+  return '';
+}
+function tipsBlock(c,st){
+  const s=c.sheet;
+  const nd=(st==='nodemo'&&s.layout==='tabs')?`<div class="notice" style="margin-bottom:12px">${ic('info','s')}<div><b>${T('execution.nodemo.title')}</b>${T('execution.nodemo.body')}</div></div>`:'';
+  return nd+tipsHTML();
+}
+function headHTML(c,grab=true){
+  const id=c.id;
+  return `${grab?'<div class="grab" aria-hidden="true"></div>':''}<header class="sh-head"><div><h2 id="${id}-t" class="sh-title" tabindex="-1">${T('execution.title')}</h2><p class="muted sm">${EX.name}</p></div>
+  <button class="ib" data-act="close" aria-label="${X('common.close')}">${ic('close')}</button></header>
+  ${c.rest?`<div class="restchip">${ic('timer','s')}<span>${T('execution.rest',{tiempo:'1:12'})}</span></div>`:''}`;
+}
+function sheetInner(c,st){
+  const s=c.sheet,id=c.id;
+  if(s.layout==='sections')return `<div class="sh-fixed">${moveBlock(c,st)}</div><div class="sh-body">${st==='nodemo'?'':''}${tipsBlock(c,st)}</div>`;
+  const tab=(k)=>`<button role="tab" type="button" id="${id}-tb-${k}" aria-selected="${s.tab===k}" aria-controls="${id}-pn-${k}" tabindex="${s.tab===k?0:-1}" data-act="tab" data-arg="${k}">${T('execution.tab.'+k)}</button>`;
+  return `<div class="sh-tabs seg" role="tablist" aria-label="${X('execution.title')}">${tab('move')}${tab('tips')}</div>
+  <div class="sh-body" role="tabpanel" id="${id}-pn-move" aria-labelledby="${id}-tb-move" ${s.tab==='move'?'':'hidden'}>${moveBlock(c,st)}</div>
+  <div class="sh-body" role="tabpanel" id="${id}-pn-tips" aria-labelledby="${id}-tb-tips" ${s.tab==='tips'?'':'hidden'}>${tipsBlock(c,st)}</div>`;
+}
+function sheetHTML(c,st){
+  return `<div class="scrim" data-act="close"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="${c.id}-t">${headHTML(c)}${sheetInner(c,st)}</section>`;
+}
+function confirmHTML(c){
+  return `<div class="scrim" data-act="confirmNo"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="${c.id}-ct"><div class="grab" aria-hidden="true"></div>
+  <div style="padding:12px 20px 8px" class="stack"><h2 class="h-m sh-title" id="${c.id}-ct" tabindex="-1">${T('execution.settings.clear.title')}</h2><p>${T('execution.settings.clear.body',{size:'4,8 MB'})}</p>
+  <button class="btn m danger" data-act="confirmYes">${T('execution.settings.clear.ok')}</button><button class="btn m sec" data-act="confirmNo">${T('common.cancel')}</button></div></section>`;
+}
+
+/* ===================== Armado de cada marco ===================== */
+function mobileHTML(c,st){
+  const modal=!!(c.sheet||c.confirm);
+  return `<div class="sb" aria-hidden="true"><span>9:41</span><span>5G · 82 %</span></div>
+  ${c.offline?`<div class="offbar" role="status" ${modal?'inert':''}>${ic('cloudoff','s')}${T('sync.offline')}</div>`:''}
+  <div class="vp" ${modal?'inert':''}>${screenHTML(c)}</div>
+  ${c.screen==='sesion'?'':`<div ${modal?'inert':''}>${tabbar({ficha:'Ejercicios',rutina:'Rutinas',ajustes:''}[c.screen])}</div>`}
+  ${c.confirm?confirmHTML(c):c.sheet?sheetHTML(c,st):''}`;
+}
+function deskHTML(c,st){
+  const s=c.sheet,mode=c.desktop,dlg=mode==='dialog'&&s;
+  if(s)s.layout='sections'; /* en escritorio no hay pestañas */
+  const nav=[['home','Hoy',''],['list','Ejercicios','page'],['routines','Rutinas',''],['chart','Progreso','']];
+  let overlay='';
+  if(dlg)overlay=`<div class="scrim" data-act="close"></div><section class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="${c.id}-t">${headHTML(c,false)}<div class="cols"><div>${moveBlock(c,st)}</div><div class="sh-body" style="overflow:auto">${tipsBlock(c,st)}</div></div></section>`;
+  const panel=(mode==='panel'&&s)?`<aside class="pnl" role="complementary" aria-labelledby="${c.id}-t">${headHTML(c,false)}${(()=>{c.sheet.layout='sections';return sheetInner(c,st)})()}</aside>`:'';
+  return `<aside class="side" ${dlg?'inert':''}><div class="logo">Buffalo <i>Gym</i></div>${nav.map(n=>`<span class="nv" ${n[2]?'aria-current="page"':''}>${ic(n[0])}${n[1]}</span>`).join('')}</aside>
+  <main class="dmain" ${dlg?'inert':''}><div class="dcol">${topbar(EX.name,true)}${fichaBody(c)}</div></main>${panel}${overlay}`;
+}
+let uid=0;
+function render(ph,focusSel){
+  const c=ph._cfg; c.id=c.id||('p'+(++uid));
+  ph.dataset.theme=c.theme;
+  ph.classList.toggle('w360',c.w===360);
+  const st=effState(c);
+  ph.innerHTML=c.desktop?deskHTML(c,st):mobileHTML(c,st);
+  const vp=ph.querySelector('.vp')||ph.querySelector('.dmain'); if(vp)vp.scrollTop=c.scroll||0;
+  paint(ph);
+  if(focusSel){const f=ph.querySelector(focusSel);if(f)f.focus();}
+}
+function curP(c){
+  const s=c.sheet,st=effState(c),pl=s.player;
+  if(st==='fallback')return 0;
+  if(pl.frame!=null)return pAt(pl.frame);
+  if(st==='reduce'&&!pl.once)return pl.pose===2?1:0;
+  return pAt((pl.time/PERIOD)%1);
+}
+function paint(ph){
+  const c=ph._cfg;
+  ph.querySelectorAll('.fig[data-p]').forEach(f=>setPose(f,+f.dataset.p));
+  if(!c.sheet)return;
+  const p=curP(c);
+  ph.querySelectorAll('.stage .fig').forEach(f=>setPose(f,p));
+  ph.querySelectorAll('.chip').forEach(ch=>ch.dataset.on=String((p>=.5)===(ch.dataset.pose==='2')));
+}
+const phones=[];
+function mount(host,cfg){
+  host._cfg=cfg; host.setAttribute('data-phone','');
+  if(cfg.desktop){host.classList.remove('phone');host.classList.add('desk')}else host.classList.add('phone');
+  phones.push(host); render(host); return host;
+}
+function act(ph,a,arg,el){
+  const c=ph._cfg,s=c.sheet; let focus=null;
+  const unfreeze=()=>{if(s)s.player.frame=null};
+  switch(a){
+    case 'open': c.openIdx=Math.max(0,[...ph.querySelectorAll('[data-act="open"]')].indexOf(el)); c.sheet=(c.mk||sh)(); c.sheet.player.frame=null; focus='.sh-title'; break;
+    case 'close': c.sheet=null; render(ph); (ph.querySelectorAll('[data-act="open"]')[c.openIdx||0]||{focus(){}}).focus(); return;
+    case 'tab': s.tab=arg; focus=`[role=tab][data-arg="${arg}"]`; break;
+    case 'toggle': unfreeze(); s.player.playing=!s.player.playing; focus='[data-act="toggle"]'; break;
+    case 'restart': unfreeze(); Object.assign(s.player,{time:0,playing:true,once:false}); focus='[data-act="restart"]'; break;
+    case 'speed': unfreeze(); s.player.speed=+arg; focus=`[data-act="speed"][data-arg="${arg}"]`; break;
+    case 'pose': s.player.frame=null; s.player.pose=+arg; s.player.once=false; focus=`[data-act="pose"][data-arg="${arg}"]`; break;
+    case 'play': unfreeze(); Object.assign(s.player,{once:true,time:0,playing:true}); focus='[data-act="play"]'; break;
+    case 'retry': s.state='loading'; setTimeout(()=>{if(c.sheet===s){s.state='ok';render(ph)}},1400); focus='.sh-title'; break;
+    case 'download': s.state='saved'; focus='[data-act="unsave"]'; break;
+    case 'unsave': s.state='ok'; focus='[data-act="download"]'; break;
+    case 'setsw': c.settingsOn=!(c.settingsOn!==false); focus='[data-act="setsw"]'; break;
+    case 'clear': c.confirm=true; focus='.sh-title'; break;
+    case 'confirmNo': case 'confirmYes': c.confirm=false; focus='[data-act="clear"]'; break;
+    default: return;
+  }
+  render(ph,focus);
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]'); if(!el)return;
+  const ph=el.closest('[data-phone]'); if(!ph)return;
+  if(el.tagName==='A')e.preventDefault();
+  act(ph,el.dataset.act,el.dataset.arg,el);
+});
+document.addEventListener('keydown',e=>{
+  const ph=e.target.closest&&e.target.closest('[data-phone]'); if(!ph)return;
+  const c=ph._cfg;
+  if(e.key==='Escape'&&(c.sheet||c.confirm)){c.confirm?act(ph,'confirmNo'):act(ph,'close');return}
+  if(e.target.matches('[role=tab]')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){act(ph,'tab',c.sheet.tab==='move'?'tips':'move');e.preventDefault();return}
+  if(e.key==='Tab'&&(c.sheet&&c.desktop!=='panel'||c.confirm)){
+    const box=ph.querySelector('[role=dialog]'); if(!box)return;
+    const f=[...box.querySelectorAll('button:not([hidden]):not([tabindex="-1"]),a[href]')].filter(x=>x.offsetParent!==null);
+    if(!f.length)return; const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('sh-title'))){last.focus();e.preventDefault()}
+    else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault()}
+  }
+});
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(100,now-last); last=now;
+  for(const ph of phones){
+    const c=ph._cfg; if(!c.sheet)continue;
+    const st=effState(c),pl=c.sheet.player;
+    const live=(st==='ok'||st==='saved'||(st==='reduce'&&pl.once))&&pl.frame==null;
+    if(!live)continue;
+    if(pl.playing){pl.time+=dt*pl.speed;
+      if(pl.once&&pl.time>=PERIOD){pl.once=false;pl.playing=true;pl.time=0;render(ph,'[data-act="play"]');continue}}
+    paint(ph);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ===================== Tablero ===================== */
+const SECS=[
+ {t:'1 · Ficha del ejercicio',d:'Botón «Ver ejecución» en la parte alta, bien visible, antes del mapa. Una sola acción principal por pantalla: «Agregar a rutina» sigue siendo el botón de brasa.',items:[
+  {n:'01-ficha-oscuro',cap:'<b>Ficha, oscuro (390).</b> Poster con la primera posición y botón de reproducir; todo el poster es un botón.',cfg:{screen:'ficha',theme:'dark'}},
+  {n:'02-ficha-consejos-oscuro',cap:'<b>Ficha, consejos (desplazada).</b> Los consejos siguen en la ficha como alternativa en texto.',cfg:{screen:'ficha',theme:'dark',scroll:99999}},
+  {n:'03-ficha-claro',cap:'<b>Ficha, claro (390).</b>',cfg:{screen:'ficha',theme:'light'}},
+  {n:'04-ficha-360-oscuro',cap:'<b>Ficha a 360 px.</b> Mapa en dos vistas, sin desplazamiento horizontal.',cfg:{screen:'ficha',theme:'dark',w:360}}]},
+ {t:'2 · Hoja «Ejecución»',d:'Hoja inferior con animación en bucle, controles, crédito y consejos. Se muestra en pestañas (principal) y en secciones con animación fija arriba (alternativa).',items:[
+  {n:'05-hoja-ejecucion-oscuro',cap:'<b>Hoja, pestaña Ejecución (oscuro).</b> Pausar, Reiniciar, velocidad 0,5× / 1×, descarga opcional y crédito.',cfg:{screen:'ficha',theme:'dark',sheet:sh()}},
+  {n:'06-hoja-ejecucion-claro',cap:'<b>Hoja, claro, posición 2.</b>',cfg:{screen:'ficha',theme:'light',sheet:sh({player:{playing:true,speed:1,time:0,frame:.56,pose:1,once:false}})}},
+  {n:'07-hoja-consejos-oscuro',cap:'<b>Hoja, pestaña Consejos.</b> Los cuatro bloques y el aviso fijo.',cfg:{screen:'ficha',theme:'dark',sheet:sh({tab:'tips'})}},
+  {n:'08-hoja-secciones-360',cap:'<b>Alternativa en secciones (360 px).</b> La animación queda fija arriba; los consejos se desplazan debajo.',cfg:{screen:'ficha',theme:'dark',w:360,sheet:sh({layout:'sections',player:{playing:true,speed:1,time:0,frame:.3,pose:1,once:false}})}}]},
+ {t:'3 · Rutina',d:'Botón compacto «Ver» con icono por ejercicio (44 px de alto). El nombre accesible completo es «Ver ejecución: {ejercicio}». El ejercicio sin demostración ni consejos no lo lleva.',items:[
+  {n:'09-rutina-oscuro',cap:'<b>Rutina, oscuro (390).</b>',cfg:{screen:'rutina',theme:'dark'}},
+  {n:'10-rutina-claro-360',cap:'<b>Rutina, claro (360).</b>',cfg:{screen:'rutina',theme:'light',w:360}}]},
+ {t:'4 · Sesión activa',d:'El botón va bajo el nombre, lejos de «Serie hecha» y de los pasos de peso. La sesión y el descanso siguen corriendo mientras la hoja está abierta; al cerrar, el foco vuelve al botón.',items:[
+  {n:'11-sesion-oscuro',cap:'<b>Sesión, oscuro.</b>',cfg:{screen:'sesion',theme:'dark'}},
+  {n:'12-sesion-hoja-descanso',cap:'<b>Hoja sobre la sesión.</b> Franja de descanso para no perder el tiempo.',cfg:{screen:'sesion',theme:'dark',sheet:sh({rest:true})}},
+  {n:'13-sesion-claro',cap:'<b>Sesión, claro.</b>',cfg:{screen:'sesion',theme:'light'}}]},
+ {t:'5 · Estados de la hoja',d:'Siempre queda una salida: los consejos se leen sin importar el estado de la animación.',items:[
+  {n:'14-estado-cargando',cap:'<b>Cargando.</b> Esqueleto fijo con movimiento reducido.',cfg:{screen:'ficha',theme:'dark',sheet:sh({state:'loading'})}},
+  {n:'15-estado-sin-conexion-no-descargada',cap:'<b>Sin conexión, clip no descargado.</b> Lleva a los consejos.',cfg:{screen:'ficha',theme:'dark',offline:true,sheet:sh({state:'offlineNo'})}},
+  {n:'16-estado-guardada-sin-conexion',cap:'<b>Guardada en el teléfono.</b> Se ve sin conexión.',cfg:{screen:'ficha',theme:'dark',offline:true,sheet:sh({state:'saved',player:{playing:true,speed:1,time:0,frame:.56,pose:1,once:false}})}},
+  {n:'17-estado-error',cap:'<b>Error de carga.</b> Con reintento.',cfg:{screen:'ficha',theme:'dark',sheet:sh({state:'error'})}},
+  {n:'18-estado-sin-demostracion',cap:'<b>Sin demostración todavía.</b> Abre en Consejos.',cfg:{screen:'ficha',theme:'dark',sheet:sh({state:'nodemo',tab:'tips'})}},
+  {n:'19-estado-reducir-movimiento',cap:'<b>«Reducir movimiento» activado.</b> No se reproduce sola: posición fija, botones para ver cada posición y «Reproducir» una sola vez.',cfg:{screen:'ficha',theme:'dark',reduce:true,sheet:sh({player:{playing:false,speed:1,time:0,frame:null,pose:1,once:false}})}},
+  {n:'20-estado-respaldo-enlace',cap:'<b>Respaldo con enlace externo.</b> Avisa que sale de la app y necesita conexión.',cfg:{screen:'ficha',theme:'light',sheet:sh({state:'fallback'})}},
+  {n:'21-estado-respaldo-sin-conexion',cap:'<b>Respaldo sin conexión.</b> Botón desactivado con el motivo escrito.',cfg:{screen:'ficha',theme:'dark',offline:true,sheet:sh({state:'fallback'})}}]},
+ {t:'6 · Ajustes',d:'Ajuste opcional para guardar las demostraciones y borrarlas.',items:[
+  {n:'22-ajustes-oscuro',cap:'<b>Ajustes, oscuro.</b> Interruptor con etiqueta de texto y check.',cfg:{screen:'ajustes',theme:'dark'}},
+  {n:'23-ajustes-borrar-claro',cap:'<b>Confirmación de borrado, claro.</b> Dice qué se pierde y qué no.',cfg:{screen:'ajustes',theme:'light',confirm:true}}]},
+ {t:'7 · Escritorio (≥ 1024)',d:'Diálogo modal centrado (recomendado para ver y leer a la vez) o panel lateral no modal que deja la ficha o la sesión a la vista.',wide:true,items:[
+  {n:'24-escritorio-dialogo',cap:'<b>Diálogo, oscuro.</b> Animación a la izquierda y consejos a la derecha; sin pestañas.',cfg:{screen:'ficha',theme:'dark',desktop:'dialog',sheet:sh()}},
+  {n:'25-escritorio-panel',cap:'<b>Panel lateral, claro.</b> No modal; la ficha sigue operable.',cfg:{screen:'ficha',theme:'light',desktop:'panel',sheet:sh({layout:'sections'})}}]}
+];
+const secHost=document.getElementById('sections');
+SECS.forEach((S,i)=>{
+  const sec=document.createElement('section');
+  sec.innerHTML=`<h2 class="sec">${S.t}</h2><p class="lead">${S.d}</p><div class="shots"></div>`;
+  secHost.appendChild(sec);
+  const row=sec.querySelector('.shots');
+  S.items.forEach(it=>{
+    const f=document.createElement('figure'); const ph=document.createElement('div'); ph.dataset.shot=it.n;
+    const cfg=Object.assign({w:390,scroll:0,reduce:false},it.cfg); if(cfg.sheet){const keep=cfg.sheet; cfg.mk=()=>sh({state:keep.state,layout:keep.layout,tab:keep.tab,rest:keep.rest})}
+    mount(ph,cfg);
+    const cp=document.createElement('figcaption'); cp.innerHTML=it.cap; if(S.wide)cp.style.maxWidth='none';
+    f.append(ph,cp); row.appendChild(f);
+  });
+});
+/* Demo navegable */
+const demoHost=document.getElementById('demo');
+const demo=document.createElement('div');demo.dataset.shot='demo';
+const dcfg={screen:'ficha',theme:'dark',w:390,scroll:0,sheet:null,offline:false,reduce:undefined};
+const dopt={state:'ok',layout:'tabs'};
+dcfg.mk=()=>sh({state:dopt.state,layout:dopt.layout});
+mount(demo,dcfg);
+const fd=document.createElement('figure');fd.append(demo);demoHost.appendChild(fd);
+function syncDemo(){
+  dopt.state=document.getElementById('d-state').value; dopt.layout=document.getElementById('d-layout').value;
+  dcfg.theme=document.getElementById('d-theme').value; dcfg.offline=document.getElementById('d-off').checked;
+  dcfg.reduce=document.getElementById('d-reduce').checked?true:undefined;
+  if(dcfg.sheet){dcfg.sheet=dcfg.mk();dcfg.sheet.player.frame=null}
+  render(demo);
+}
+['d-state','d-theme','d-layout','d-off','d-reduce'].forEach(i=>document.getElementById(i).addEventListener('change',syncDemo));
+document.getElementById('keys').addEventListener('change',e=>document.body.classList.toggle('keys',e.target.checked));
+</script>
+</body>
+</html>
