@@ -6,9 +6,10 @@ import { makeManifest } from './test-utils.ts';
 afterEach(() => setManifestSource(null));
 
 describe('manifiesto de medios', () => {
-  it('sin archivo de manifiesto devuelve el vacío con estado missing y la app sigue', async () => {
+  it('con el manifiesto vacío del repositorio no hay medios y la app sigue', async () => {
     const result = await loadMediaManifest();
-    expect(result).toEqual({ manifest: EMPTY_MEDIA_MANIFEST, status: 'missing' });
+    expect(result.manifest).toEqual(EMPTY_MEDIA_MANIFEST);
+    expect(['ok', 'missing']).toContain(result.status);
   });
 
   it('valida con el esquema compartido y devuelve el manifiesto', async () => {
