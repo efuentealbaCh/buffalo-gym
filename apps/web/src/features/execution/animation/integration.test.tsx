@@ -89,7 +89,7 @@ describe('rutina y sesión: botón con la hoja', () => {
   });
 
   it('un ejercicio sin animación activa conserva el flujo anterior (sin botón si no hay nada que mostrar)', async () => {
-    await mount('pill', { exercise: exercise({ nameEn: 'Hammer curl' }) });
+    await mount('pill', { exercise: exercise({ nameEn: 'Treadmill run' }) });
     await act(async () => undefined);
     await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
   });
