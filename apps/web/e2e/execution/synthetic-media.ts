@@ -78,26 +78,24 @@ export function buildDemoMedia(items: readonly DemoItem[]): DemoMedia {
       id: `credit-${index}`,
       author: `Autora de prueba ${index}`,
       title: `Obra ${item.nameEn}`,
-      licenseName: 'CC BY 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      licenseName: clip ? 'CC BY 4.0' : 'CC BY-SA 4.0',
+      licenseUrl: clip ? 'https://creativecommons.org/licenses/by/4.0/' : 'https://creativecommons.org/licenses/by-sa/4.0/',
       originUrl: `https://example.org/origen/${slug}`,
       changes: clip ? 'Recortado; Sin audio' : 'Sin cambios',
     });
-    return { nameEn: item.nameEn, sourceId: 'synthetic', creditId: `credit-${index}`, files: clip ? [pose1, pose2, clip] : [pose1, pose2], status: item.status ?? 'active', ...(item.status === 'retired' ? { retiredReason: 'prueba' } : {}) };
+    return { nameEn: item.nameEn, sourceId: clip ? 'synthetic' : 'everkinetic', creditId: `credit-${index}`, files: clip ? [pose1, pose2, clip] : [pose1, pose2], status: item.status ?? 'active', ...(item.status === 'retired' ? { retiredReason: 'prueba' } : {}) };
   });
   const manifest = exerciseMediaManifestSchema.parse({
     schemaVersion: 1,
-    sources: [
-      {
-        id: 'synthetic',
-        name: 'Fuente sintética de prueba',
-        repoUrl: 'https://github.com/example/synthetic-media',
-        commit: 'a'.repeat(40),
-        licenseFiles: [{ path: 'LICENSE.md', sha256: 'b'.repeat(64) }],
-        consultedAt: '2026-12-12',
-        legalApproval: { ref: 'docs/legal/ejecucion.md', approvedAt: '2026-12-12', humanReviewer: 'Prueba' },
-      },
-    ],
+    sources: ['synthetic', 'everkinetic'].map((id) => ({
+      id,
+      name: `Fuente sintética de prueba (${id})`,
+      repoUrl: `https://github.com/example/${id}-media`,
+      commit: 'a'.repeat(40),
+      licenseFiles: [{ path: 'LICENSE.md', sha256: 'b'.repeat(64) }],
+      consultedAt: '2026-12-12',
+      legalApproval: { ref: 'docs/legal/ejecucion.md', approvedAt: '2026-12-12', humanReviewer: 'Prueba' },
+    })),
     credits,
     items: manifestItems,
   });

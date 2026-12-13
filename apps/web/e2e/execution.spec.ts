@@ -283,12 +283,12 @@ test.describe('hoja con clip y «Guardar demostraciones»', () => {
 test.describe('clip alterado en la red', () => {
   test.use({ demoOptions: { items: [{ nameEn: 'Barbell Squat', clip: true }], tamperClip: true } });
 
-  test('no se guarda (integridad sha256) y muestra el error con Reintentar', async ({ page, demo }) => {
+  test('no se guarda (integridad sha256) y caen las poses, sin error ni vídeo', async ({ page, demo }) => {
     await bootApp(page);
     await openFicha(page, SQUAT);
     const sheet = await openSheet(page, SQUAT);
-    await expect(sheet.getByRole('alert')).toContainText('No pudimos cargar la animación');
-    await expect(sheet.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+    await expect(sheet.getByRole('img', { name: /^Animación de .*: pasa de la posición 1 a la posición 2/u })).toBeVisible();
+    await expect(sheet.getByRole('alert')).toHaveCount(0);
     expect(await cachedPaths(page, CLIP_CACHE)).toEqual([]);
     expect(await videoState(page)).toBeNull();
     expect(demo.mediaRequests.filter((r) => r.path.endsWith('.mp4'))).toHaveLength(1);
