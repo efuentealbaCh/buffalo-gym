@@ -9,6 +9,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vite';
 import { messages } from './src/i18n/es-CL.ts';
 import { previewSecurityHeaders } from './security-headers.ts';
+import { imageOnlyCacheWillUpdate } from './sw-guards.ts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -71,6 +72,8 @@ export default defineConfig(() => {
                 cacheName: 'exercise-media-img-v1',
                 expiration: { maxEntries: 300, maxAgeSeconds: 15_552_000, purgeOnQuotaError: true },
                 cacheableResponse: { statuses: [200] },
+                // S-01: solo Content-Type image/* (un 200 con HTML no se guarda como pose).
+                plugins: [{ cacheWillUpdate: imageOnlyCacheWillUpdate }],
               },
             },
             {
