@@ -1,9 +1,9 @@
-import type { ExecutionMedia } from '@app/shared';
 import { Info } from 'lucide-react';
+import type { DemoMedia } from './availability.ts';
 import { creditLinks, creditText } from './credit.ts';
 
 /** Crédito siempre visible bajo los controles y bajo el póster. Sale del manifiesto del bundle: se ve sin conexión. */
-export function ExecutionCredit({ media }: { media: ExecutionMedia }) {
+export function ExecutionCredit({ media }: { media: DemoMedia }) {
   return (
     <div className="exec-credit">
       <Info size={18} aria-hidden="true" />

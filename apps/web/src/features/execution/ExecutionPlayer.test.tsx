@@ -238,14 +238,40 @@ describe('clip', () => {
     expect(container.querySelector('video')).toBeTruthy();
   });
 
-  it('un archivo que no coincide con su sha256 no se guarda ni se reproduce: error con reintento', async () => {
-    const { media, clips } = setupMedia({ withClip: true });
+  it('un archivo que no coincide con su sha256 no se guarda ni se reproduce: con conexión caen las poses, sin error rojo', async () => {
+    const { media, clips, fake } = setupMedia({ withClip: true });
     clips.set(media.clip!.file, new Uint8Array(1500).fill(1));
     const { container } = await mount({ media });
-    const alert = await screen.findByRole('alert');
-    expect(within(alert).getByText('No pudimos cargar la animación')).toBeTruthy();
+    await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(2));
     expect(container.querySelector('video')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(fake.stores.get(CLIP_CACHE)?.size ?? 0).toBe(0);
+  });
+
+  it('si el vídeo falla con conexión (onError) caen las poses; solo si también fallan las poses sale el error con reintento', async () => {
+    setSaveDemos(false);
+    const { media } = setupMedia({ withClip: true });
+    stubMediaElement();
+    const { container } = await mount({ media });
+    await screen.findByRole('button', { name: /Descargar para ver sin conexión/u });
+    fireEvent.error(container.querySelector('video')!);
+    await waitFor(() => expect(container.querySelector('video')).toBeNull());
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText(/Sin conexión se ven las posiciones guardadas/u)).toBeNull();
+    const poses = container.querySelectorAll('img');
+    expect(poses).toHaveLength(2);
+    fireEvent.error(poses[0]!);
+    const alert = screen.getByRole('alert');
+    expect(within(alert).getByText('No pudimos cargar la animación')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeTruthy();
+  });
+
+  it('un fallo de red al guardar (network) con conexión también cae a las poses', async () => {
+    const { media, fetchSpy } = setupMedia({ withClip: true });
+    fetchSpy.mockResolvedValue(new Response('x', { status: 500 }));
+    const { container } = await mount({ media });
+    await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(2));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('mientras se guarda dice «Guardando para ver sin conexión…»', async () => {
@@ -295,5 +321,109 @@ describe('créditos por licencia', () => {
     expect(source.getAttribute('target')).toBe('_blank');
     expect(source.getAttribute('rel')).toBe('noopener noreferrer');
     expect(screen.getByRole('link', { name: 'Licencia' }).getAttribute('rel')).toBe('noopener noreferrer');
+  });
+});
+
+describe('regiones de estado (2.2 y 4.1.3)', () => {
+  it('el estado de carga es una región hermana del escenario, no un hijo del role=img, y sigue montada al terminar', async () => {
+    const { media } = setupMedia();
+    const { container } = await mount({ media });
+    const status = screen.getByRole('status');
+    const stage = screen.getByRole('img', { name: /Animación de Press de banca/u });
+    expect(stage.contains(status)).toBe(false);
+    expect(stage.querySelector('[role="status"]')).toBeNull();
+    expect(status.textContent).toBe('Cargando animación…');
+    loadImages(container);
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe('');
+  });
+
+  it('mientras se comprueba o guarda el clip, la región también es hermana del escenario', async () => {
+    const { media, fetchSpy } = setupMedia({ withClip: true });
+    let release: (r: Response) => void = () => undefined;
+    fetchSpy.mockImplementation(() => new Promise<Response>((resolve) => (release = resolve)));
+    await mount({ media });
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toBe('Guardando para ver sin conexión…');
+    expect(status.closest('[role="img"]')).toBeNull();
+    await act(async () => release(new Response('x', { status: 500 })));
+  });
+});
+
+describe('foco tras las acciones que cambian la pantalla (2.4.3)', () => {
+  const withTitle = (media: React.ComponentProps<typeof ExecutionPlayer>['media']) =>
+    renderInRouter(
+      <>
+        <h2 id="exec-title" tabIndex={-1}>
+          Cómo se hace
+        </h2>
+        <ExecutionPlayer exerciseName="Press de banca" active showNotice focusId="exec-title" media={media} />
+      </>,
+    );
+
+  it('Reintentar devuelve el foco al título de la hoja, no a <body>', async () => {
+    const { media } = setupMedia();
+    const { container } = await withTitle(media);
+    fireEvent.error(container.querySelector('img')!);
+    const retry = screen.getByRole('button', { name: 'Reintentar' });
+    retry.focus();
+    fireEvent.click(retry);
+    expect(document.activeElement).toBe(document.getElementById('exec-title'));
+  });
+
+  it('Descargar y Quitar devuelven el foco al título de la hoja', async () => {
+    setSaveDemos(false);
+    const { media } = setupMedia({ withClip: true });
+    stubMediaElement();
+    await withTitle(media);
+    const download = await screen.findByRole('button', { name: /Descargar para ver sin conexión/u });
+    download.focus();
+    fireEvent.click(download);
+    expect(document.activeElement).toBe(document.getElementById('exec-title'));
+    const remove = await screen.findByRole('button', { name: 'Quitar la demostración guardada en tu teléfono' });
+    remove.focus();
+    fireEvent.click(remove);
+    await screen.findByRole('button', { name: /Descargar para ver sin conexión/u });
+    expect(document.activeElement).toBe(document.getElementById('exec-title'));
+  });
+});
+
+describe('movimiento reducido: reanudar de verdad', () => {
+  beforeEach(() => stubMatchMedia({ reduced: true }));
+
+  it('poses: tras pausar un ciclo el botón dice «Reanudar» y retoma, no vuelve a «Reproducir»', async () => {
+    const { media } = setupMedia();
+    const { container } = await mount({ media });
+    loadImages(container);
+    fireEvent.click(screen.getByRole('button', { name: 'Reproducir' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pausar' }));
+    expect(screen.queryByRole('button', { name: 'Reproducir' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Reanudar' }));
+    expect(screen.getByRole('button', { name: 'Pausar' })).toBeTruthy();
+  });
+
+  it('clip: «Reanudar» sigue donde iba el vídeo (no lo reinicia)', async () => {
+    const { media } = setupMedia({ withClip: true });
+    stubMediaElement();
+    const { container } = await mount({ media });
+    await screen.findByText('Guardada en tu teléfono');
+    fireEvent.click(screen.getByRole('button', { name: 'Reproducir' }));
+    const video = container.querySelector('video')!;
+    fireEvent.click(screen.getByRole('button', { name: 'Pausar' }));
+    video.currentTime = 2;
+    fireEvent.click(screen.getByRole('button', { name: 'Reanudar' }));
+    expect(video.currentTime).toBe(2);
+    expect(screen.getByRole('button', { name: 'Pausar' })).toBeTruthy();
+  });
+
+  it('clip: las dos poses se piden desde el inicio y si una falla cae al estado de poses/sin conexión', async () => {
+    const { media } = setupMedia({ withClip: true });
+    stubMediaElement();
+    const { container } = await mount({ media });
+    await screen.findByText('Guardada en tu teléfono');
+    const imgs = [...container.querySelectorAll('img')];
+    expect(imgs.map((i) => i.getAttribute('src'))).toEqual([mediaUrl(media.pose1.file), mediaUrl(media.pose2.file)]);
+    fireEvent.error(imgs[0]!);
+    await waitFor(() => expect(container.querySelector('video')).toBeNull());
   });
 });

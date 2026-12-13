@@ -36,7 +36,7 @@ export function PlayerControls({ playing, onToggle, onRestart, speed, onSpeed }:
 }
 
 /** Con movimiento reducido: aviso, selector «Ver posición 1 / 2» (cambio instantáneo) y «Reproducir» un solo ciclo. */
-export function ReducedControls({ pose, onPose, playing, onPlay, onToggle }: { pose: 1 | 2; onPose: (pose: 1 | 2) => void; playing: boolean; onPlay: () => void; onToggle: () => void }) {
+export function ReducedControls({ pose, onPose, playing, started, onPlay, onToggle }: { pose: 1 | 2; onPose: (pose: 1 | 2) => void; playing: boolean; /** Hay un ciclo a medias (pausado): el botón lo retoma en vez de empezar otro. */ started: boolean; onPlay: () => void; onToggle: () => void }) {
   const label = useId();
   return (
     <>
@@ -55,9 +55,9 @@ export function ReducedControls({ pose, onPose, playing, onPlay, onToggle }: { p
         </div>
       </div>
       <div style={{ marginTop: 'var(--s3)' }}>
-        <Button size="m" onClick={playing ? onToggle : onPlay}>
+        <Button size="m" onClick={playing || started ? onToggle : onPlay}>
           {playing ? <Pause aria-hidden="true" fill="currentColor" /> : <Play aria-hidden="true" fill="currentColor" />}
-          {playing ? t('execution.pause') : t('execution.play')}
+          {playing ? t('execution.pause') : started ? t('execution.resume') : t('execution.play')}
         </Button>
       </div>
     </>

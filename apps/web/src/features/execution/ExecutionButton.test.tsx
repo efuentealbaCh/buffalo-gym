@@ -225,7 +225,9 @@ describe('franja de descanso (sesión)', () => {
     act(() => void vi.advanceTimersByTime(2000));
     expect(screen.getByText('Descanso 1:10 · sigue corriendo')).toBeTruthy();
     act(() => void vi.advanceTimersByTime(80_000));
-    expect(screen.queryByText(/Descanso/u)).toBeNull();
+    // La franja desaparece; «Descanso terminado» se anuncia en la región de estado (sr-only), no en la franja.
+    expect(screen.queryByRole('timer')).toBeNull();
+    expect(screen.queryByText(/Descanso \d/u)).toBeNull();
   });
 
   it('sin descanso en curso no hay franja', async () => {

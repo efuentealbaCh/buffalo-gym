@@ -772,8 +772,13 @@ export const docsMessages = {
   'execution.settings.clear.ok': "Borrar",
 } as const;
 
-/** Vacío: los textos de 16b ya están en `docsMessages` y en docs/ux/textos/textos-es-CL.md. */
-export const provisionalMessages = {} as const;
+/** Textos de la ronda de correcciones de la ejecución: aún no están en docs/ux/textos/ejecucion.md (los agrega redactor-ux). */
+export const provisionalMessages = {
+  'execution.rest.done': "Descanso terminado",
+  'execution.tabs.label': "Secciones de la demostración",
+  'credits.media.count.one': "1 ejercicio.",
+  'credits.media.count.many': "{n} ejercicios.",
+} as const;
 
 export const messages = { ...docsMessages, ...provisionalMessages } as const;
 export type MessageKey = keyof typeof messages;

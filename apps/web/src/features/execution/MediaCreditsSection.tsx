@@ -1,5 +1,6 @@
+import type { MediaCredit } from '@app/shared';
 import { t } from '../../i18n/index.ts';
-import { creditLinks, creditText } from './credit.ts';
+import { creditLinks, creditText, POSES_SOURCE_ID } from './credit.ts';
 import { useMediaManifest } from './manifest.ts';
 
 /** Créditos › Demostraciones (CA-110, D7): sale del manifiesto del bundle, así que se ve sin conexión. */
@@ -11,13 +12,13 @@ export function MediaCreditsSection() {
   if (items.length === 0) return <p className="muted">{t('credits.media.none')}</p>;
 
   const creditOf = (id: string) => manifest.credits.find((c) => c.id === id);
-  const withClip = items.flatMap((it) => {
-    const clip = it.files.find((f) => f.role === 'clip');
+  const poses = items.filter((it) => it.sourceId === POSES_SOURCE_ID);
+  const posesCredit = poses[0] ? creditOf(poses[0].creditId) : undefined;
+  const others = items.flatMap((it) => {
     const credit = creditOf(it.creditId);
-    return clip && credit ? [{ nameEn: it.nameEn, clip, credit }] : [];
+    return it.sourceId !== POSES_SOURCE_ID && credit ? [{ key: `${it.sourceId}-${it.nameEn}`, nameEn: it.nameEn, sourceId: it.sourceId, credit }] : [];
   });
-  const hasPoses = items.some((it) => !it.files.some((f) => f.role === 'clip'));
-  const hasCdc = withClip.some((c) => c.credit.licenseName === 'Public domain');
+  const hasCdc = others.some((c) => c.credit.licenseName === 'Public domain');
 
   return (
     <section className="card credits-media" aria-labelledby="credits-media-title">
@@ -26,22 +27,21 @@ export function MediaCreditsSection() {
       </h2>
       <p>{t('credits.media.intro')}</p>
       <p>{t('credits.media.notApache')}</p>
-      {hasPoses ? <p>{t('credits.media.poses')}</p> : null}
-      {withClip.length > 0 ? (
+      {poses.length > 0 ? (
+        <p>
+          {t('credits.media.poses')} {poses.length === 1 ? t('credits.media.count.one') : t('credits.media.count.many', { n: String(poses.length) })}{' '}
+          {posesCredit ? <CreditLinks credit={posesCredit} /> : null}
+        </p>
+      ) : null}
+      {others.length > 0 ? (
         <>
           <p>{t('credits.media.clips')}</p>
           <ul className="stack">
-            {withClip.map(({ nameEn, clip, credit }) => (
-              <li key={clip.file}>
+            {others.map(({ key, nameEn, sourceId, credit }) => (
+              <li key={key}>
                 <p className="sm">
-                  {creditText({ nameEn, clip, credit })}{' '}
-                  <span style={{ whiteSpace: 'nowrap' }}>
-                    {creditLinks(credit).map((link) => (
-                      <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" style={{ marginRight: 'var(--s2)' }}>
-                        {link.label}
-                      </a>
-                    ))}
-                  </span>
+                  {creditText({ nameEn, sourceId, credit })}{' '}
+                  <CreditLinks credit={credit} />
                 </p>
               </li>
             ))}
@@ -51,5 +51,17 @@ export function MediaCreditsSection() {
       {hasCdc ? <p>{t('credits.media.cdc')}</p> : null}
       <p className="muted">{t('credits.media.endorse')}</p>
     </section>
+  );
+}
+
+function CreditLinks({ credit }: { credit: MediaCredit }) {
+  return (
+    <span style={{ whiteSpace: 'nowrap' }}>
+      {creditLinks(credit).map((link) => (
+        <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" style={{ marginRight: 'var(--s2)' }}>
+          {link.label}
+        </a>
+      ))}
+    </span>
   );
 }

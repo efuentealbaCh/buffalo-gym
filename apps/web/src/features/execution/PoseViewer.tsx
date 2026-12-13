@@ -1,22 +1,23 @@
-import type { ExecutionMedia } from '@app/shared';
 import { useState } from 'react';
 import { t } from '../../i18n/index.ts';
+import type { DemoMedia } from './availability.ts';
 import { mediaUrl } from './media-cache.ts';
 import { usePoseCycle } from './pose-cycle.ts';
 import { PlayerControls, ReducedControls } from './PlayerControls.tsx';
-import { StageSkeleton } from './StageSkeleton.tsx';
+import { StageSkeleton, StageStatus } from './StageSkeleton.tsx';
 
 /**
  * Las dos poses alternadas (ADR 0015 D5): dos <img> superpuestas y un temporizador. Las dos se piden al abrir la hoja;
  * los controles aparecen cuando las dos llegaron. Con movimiento reducido no arranca sola.
  */
-export function PoseViewer({ media, exerciseName, reduced, active, onError }: { media: ExecutionMedia; exerciseName: string; reduced: boolean; active: boolean; onError: () => void }) {
+export function PoseViewer({ media, exerciseName, reduced, active, onError }: { media: DemoMedia; exerciseName: string; reduced: boolean; active: boolean; onError: () => void }) {
   const [loaded, setLoaded] = useState({ first: false, second: false });
   const ready = loaded.first && loaded.second;
   const cycle = usePoseCycle({ reduced, active: active && ready });
 
   return (
     <>
+      <StageStatus text={ready ? '' : t('execution.loading')} />
       <div className="exec-stage" role="img" aria-label={t('execution.stage.alt', { ejercicio: exerciseName })}>
         <img className="exec-media" src={mediaUrl(media.pose1.file)} alt="" aria-hidden="true" onLoad={() => setLoaded((l) => ({ ...l, first: true }))} onError={onError} />
         <img
@@ -44,7 +45,7 @@ export function PoseViewer({ media, exerciseName, reduced, active, onError }: { 
       </div>
       {ready ? (
         reduced ? (
-          <ReducedControls pose={cycle.pose} onPose={cycle.choose} playing={cycle.playing} onPlay={cycle.playOnce} onToggle={cycle.toggle} />
+          <ReducedControls pose={cycle.pose} onPose={cycle.choose} playing={cycle.playing} started={cycle.once} onPlay={cycle.playOnce} onToggle={cycle.toggle} />
         ) : (
           <PlayerControls playing={cycle.playing} onToggle={cycle.toggle} onRestart={cycle.restart} speed={cycle.speed} onSpeed={cycle.setSpeed} />
         )

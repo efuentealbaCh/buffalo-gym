@@ -1,7 +1,6 @@
 import { webcrypto } from 'node:crypto';
-import type { ExecutionMedia } from '@app/shared';
-import { executionMediaOf } from '@app/shared';
 import { vi } from 'vitest';
+import { type DemoMedia, demoMediaOf } from './availability.ts';
 import { fakeCaches, fakeFetch, makeManifest } from './test-utils.ts';
 
 /** `matchMedia` falso: solo responde a `prefers-reduced-motion` y al ancho. */
@@ -27,7 +26,7 @@ export function setupMedia(options: { withClip?: boolean; quotaBytes?: number; l
   vi.stubGlobal('caches', fake.caches);
   vi.stubGlobal('fetch', fetchSpy);
   vi.stubGlobal('crypto', webcrypto);
-  const media = executionMediaOf(manifest, 'Bench Press') as ExecutionMedia;
+  const media = demoMediaOf(manifest, 'Bench Press') as DemoMedia;
   return { manifest, media, fake, fetchSpy, clips };
 }
 

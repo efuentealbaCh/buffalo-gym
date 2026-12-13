@@ -22,7 +22,7 @@ describe('ajuste «Guardar demostraciones»', () => {
     expect(getSaveDemos()).toBe(true);
   });
 
-  it('la clave no se sincroniza: no existe ninguna referencia a user_settings', () => {
+  it('la clave de localStorage es bg.execution.saveDemos (ajuste por dispositivo)', () => {
     expect(SAVE_DEMOS_KEY).toBe('bg.execution.saveDemos');
   });
 });

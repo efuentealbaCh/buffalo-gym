@@ -36,6 +36,32 @@ describe('Créditos: Demostraciones', () => {
     expect(screen.queryByText(/Vídeos de varios autores/u)).toBeNull();
   });
 
+  it('la entrada de poses sale del crédito del manifiesto: fuente y licencia enlazadas y el número de ejercicios', async () => {
+    setManifestSource(async () => makeManifest([{ nameEn: 'Bench Press' }, { nameEn: 'Row' }]).manifest);
+    render(<MediaCreditsSection />);
+    const entry = (await screen.findByText(/Ilustraciones de Everkinetic/u)).closest('p')!;
+    expect(entry.textContent).toContain('2 ejercicios');
+    expect(within(entry).getByRole('link', { name: 'Fuente' }).getAttribute('href')).toBe('https://example.org/origen/bench-press');
+    const license = within(entry).getByRole('link', { name: 'Licencia' });
+    expect(license.getAttribute('href')).toBe('https://creativecommons.org/licenses/by-sa/4.0/');
+    expect(license.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('con un solo ejercicio con poses dice «1 ejercicio»', async () => {
+    setManifestSource(async () => makeManifest([{ nameEn: 'Bench Press' }]).manifest);
+    render(<MediaCreditsSection />);
+    const entry = (await screen.findByText(/Ilustraciones de Everkinetic/u)).closest('p')!;
+    expect(entry.textContent).toMatch(/1 ejercicio(?!s)/u);
+  });
+
+  it('los ejercicios de otra fuente no se cuentan como Everkinetic y se acreditan por su licencia', async () => {
+    setManifestSource(async () => makeManifest([{ nameEn: 'Bench Press', sourceId: 'otra' }]).manifest);
+    render(<MediaCreditsSection />);
+    await screen.findByRole('heading', { name: 'Demostraciones de ejercicios' });
+    expect(screen.queryByText(/Ilustraciones de Everkinetic/u)).toBeNull();
+    expect(screen.getByText(/La versión modificada tiene la misma licencia/u)).toBeTruthy();
+  });
+
   it('lista cada clip con autor, título, licencia, origen y cambios; el CDC solo si hay clips de dominio público', async () => {
     setManifestSource(async () => makeManifest([{ nameEn: 'Row', clip }, { nameEn: 'Squat', clip: new Uint8Array(901).fill(4), licenseName: 'Public domain' }]).manifest);
     render(<MediaCreditsSection />);

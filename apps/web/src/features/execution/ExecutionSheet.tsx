@@ -1,7 +1,8 @@
 import { Dialog } from '@base-ui/react/dialog';
-import type { ExecutionMedia } from '@app/shared';
 import { X } from 'lucide-react';
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { techniqueTipsOf } from '@app/shared';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import type { DemoMedia } from './availability.ts';
 import { t } from '../../i18n/index.ts';
 import { ExecutionPlayer } from './ExecutionPlayer.tsx';
 import { RestStrip } from './RestStrip.tsx';
@@ -16,7 +17,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   exerciseName: string;
   instructions: readonly string[];
-  media: ExecutionMedia | null;
+  media: DemoMedia | null;
   /** Hora de término del descanso de la sesión: la franja sigue corriendo mientras la hoja está abierta. */
   restEndsAt?: number | null | undefined;
 }
@@ -44,7 +45,19 @@ function SheetBody({ exerciseName, instructions, media, restEndsAt, titleId, onC
   const base = useId();
   const [tab, setTab] = useState<Tab>(media ? 'move' : 'tips');
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ move: null, tips: null });
-  const goTips = () => setTab('tips');
+  const focusTabAfter = useRef(false);
+  const goTips = () => {
+    focusTabAfter.current = true;
+    setTab('tips');
+  };
+  // El botón «Leer los consejos» queda oculto al cambiar de pestaña: el foco pasa a la pestaña Consejos (2.4.3).
+  useEffect(() => {
+    if (focusTabAfter.current && tab === 'tips') {
+      focusTabAfter.current = false;
+      tabRefs.current.tips?.focus();
+    }
+  }, [tab]);
+  const hasTips = techniqueTipsOf(instructions) !== null;
 
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     const index = TABS.indexOf(tab);
@@ -73,12 +86,12 @@ function SheetBody({ exerciseName, instructions, media, restEndsAt, titleId, onC
       <RestStrip endsAt={restEndsAt} />
       {wide ? (
         <div className="exec-body exec-cols">
-          <div>{player(false)}</div>
+          <div>{player(!hasTips)}</div>
           <div>{tips}</div>
         </div>
       ) : (
         <>
-          <div className="exec-tabs seg" role="tablist" aria-label={t('execution.title')}>
+          <div className="exec-tabs seg" role="tablist" aria-label={t('execution.tabs.label')}>
             {TABS.map((key) => (
               <button
                 key={key}
@@ -98,10 +111,10 @@ function SheetBody({ exerciseName, instructions, media, restEndsAt, titleId, onC
               </button>
             ))}
           </div>
-          <div className="exec-body" role="tabpanel" id={`${base}-panel-move`} aria-labelledby={`${base}-tab-move`} hidden={tab !== 'move'}>
+          <div className="exec-body" role="tabpanel" tabIndex={0} id={`${base}-panel-move`} aria-labelledby={`${base}-tab-move`} hidden={tab !== 'move'}>
             {player(true)}
           </div>
-          <div className="exec-body" role="tabpanel" id={`${base}-panel-tips`} aria-labelledby={`${base}-tab-tips`} hidden={tab !== 'tips'}>
+          <div className="exec-body" role="tabpanel" tabIndex={0} id={`${base}-panel-tips`} aria-labelledby={`${base}-tab-tips`} hidden={tab !== 'tips'}>
             {tips}
           </div>
         </>

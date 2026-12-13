@@ -1,6 +1,6 @@
-import type { ExecutionMedia } from '@app/shared';
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n/index.ts';
+import type { DemoMedia } from './availability.ts';
 import { mediaUrl } from './media-cache.ts';
 import { PlayerControls, ReducedControls } from './PlayerControls.tsx';
 
@@ -8,7 +8,7 @@ import { PlayerControls, ReducedControls } from './PlayerControls.tsx';
  * Clip sin sonido (ADR 0015 D5): `<video>` del mismo origen, sin `controls` ni `autoplay`. La hoja llama a `play()` al
  * abrirse (por el toque de la persona) salvo con movimiento reducido, que muestra las poses y reproduce una sola vez.
  */
-export function ClipPlayer({ media, exerciseName, reduced, active, onError }: { media: ExecutionMedia; exerciseName: string; reduced: boolean; active: boolean; onError: () => void }) {
+export function ClipPlayer({ media, exerciseName, reduced, active, onError }: { media: DemoMedia; exerciseName: string; reduced: boolean; active: boolean; onError: () => void }) {
   const clip = media.clip;
   const video = useRef<HTMLVideoElement>(null);
   const [wantPlay, setWantPlay] = useState(!reduced);
@@ -56,7 +56,9 @@ export function ClipPlayer({ media, exerciseName, reduced, active, onError }: { 
             setWantPlay(false);
           }}
         />
-        {showPoses ? <img className="exec-media" src={mediaUrl(pose === 2 ? media.pose2.file : media.pose1.file)} alt="" aria-hidden="true" /> : null}
+        {/* Las dos poses se piden desde el inicio: con una guardada y la otra no, no queda una imagen rota a mitad de camino. */}
+        {showPoses ? <img className="exec-media" src={mediaUrl(media.pose1.file)} alt="" aria-hidden="true" hidden={pose !== 1} onError={onError} /> : null}
+        {showPoses ? <img className="exec-media" src={mediaUrl(media.pose2.file)} alt="" aria-hidden="true" hidden={pose !== 2} onError={onError} /> : null}
         {showPoses ? (
           <div className="exec-chips" aria-hidden="true">
             <span className="exec-chip" data-on="true">
@@ -74,6 +76,7 @@ export function ClipPlayer({ media, exerciseName, reduced, active, onError }: { 
             setWantPlay(false);
           }}
           playing={once && wantPlay}
+          started={once}
           onPlay={() => {
             if (video.current) video.current.currentTime = 0;
             setOnce(true);
