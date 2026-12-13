@@ -58,6 +58,8 @@ export interface SyntheticItem {
   nameEn: string;
   clip?: Uint8Array;
   licenseName?: 'CC BY-SA 4.0' | 'CC BY 4.0' | 'Public domain';
+  /** Por defecto `everkinetic` sin clip (poses) y `bg-media` con clip. */
+  sourceId?: string;
   status?: 'active' | 'retired';
 }
 
@@ -84,11 +86,11 @@ export function makeManifest(items: SyntheticItem[]): { manifest: ExerciseMediaM
       clips.set(clip.file.file, clip.content);
       files.push(clip.file);
     }
-    return { nameEn: item.nameEn, sourceId: 'bg-media', creditId, files, status: item.status ?? 'active', ...(item.status === 'retired' ? { retiredReason: 'prueba' } : {}) };
+    return { nameEn: item.nameEn, sourceId: item.sourceId ?? (item.clip ? 'bg-media' : 'everkinetic'), creditId, files, status: item.status ?? 'active', ...(item.status === 'retired' ? { retiredReason: 'prueba' } : {}) };
   });
   const manifest = exerciseMediaManifestSchema.parse({
     schemaVersion: 1,
-    sources: [{ id: 'bg-media', name: 'Fuente de prueba', repoUrl: 'https://github.com/example/media', commit: 'a'.repeat(40), licenseFiles: [{ path: 'LICENSE.md', sha256: 'b'.repeat(64) }], consultedAt: '2026-12-12', legalApproval: { ref: 'docs/legal/ejecucion.md', approvedAt: '2026-12-12', humanReviewer: 'Prueba' } }],
+    sources: [...new Set(manifestItems.map((it) => it.sourceId))].map((id) => ({ id, name: `Fuente ${id}`, repoUrl: 'https://github.com/example/media', commit: 'a'.repeat(40), licenseFiles: [{ path: 'LICENSE.md', sha256: 'b'.repeat(64) }], consultedAt: '2026-12-12', legalApproval: { ref: 'docs/legal/ejecucion.md', approvedAt: '2026-12-12', humanReviewer: 'Prueba' } })),
     credits: [...credits.values()],
     items: manifestItems,
   });
@@ -103,6 +105,6 @@ export function fakeFetch(clips: Map<string, Uint8Array>, overrides: Record<stri
     if (override instanceof Error) throw override;
     if (override) return override;
     const bytes = clips.get(url.split('/').pop() ?? '');
-    return bytes ? new Response(new Uint8Array(bytes), { status: 200 }) : new Response('no', { status: 404 });
+    return bytes ? new Response(new Uint8Array(bytes), { status: 200, headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(bytes.byteLength) } }) : new Response('no', { status: 404 });
   }) as typeof fetch;
 }

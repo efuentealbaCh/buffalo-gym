@@ -49,6 +49,59 @@ describe('saveClip', () => {
     expect(await saveClip(clip, deps)).toBe('integrity');
   });
 
+  it('un servidor que no responde se corta a los 20 s (aquí 30 ms) y cuenta como network', async () => {
+    const { deps, clipsOf } = setup();
+    const hanging = ((_url: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)))) as typeof fetch;
+    expect(await saveClip(clipsOf[0]!, { ...deps, fetch: hanging, timeoutMs: 30 })).toBe('network');
+    expect(await isClipSaved(clipsOf[0]!.file, deps)).toBe(false);
+  });
+
+  it('pasa una señal de aborto a la petición (por defecto de 20 s)', async () => {
+    const { deps, clipsOf } = setup();
+    let signal: AbortSignal | null | undefined;
+    const spy = ((url: RequestInfo | URL, init?: RequestInit) => ((signal = init?.signal), deps.fetch(url, init))) as typeof fetch;
+    await saveClip(clipsOf[0]!, { ...deps, fetch: spy });
+    expect(signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('rechaza (integrity) un Content-Length que no es el del manifiesto sin leer el cuerpo', async () => {
+    const { deps, clipsOf, clips } = setup();
+    const clip = clipsOf[0]!;
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({ pull: (c) => (c.enqueue(clips.get(clip.file)!), c.close()), cancel: () => void (cancelled = true) });
+    const lying = (async () => new Response(body, { status: 200, headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(clip.bytes * 50) } })) as typeof fetch;
+    expect(await saveClip(clip, { ...deps, fetch: lying })).toBe('integrity');
+    // El cuerpo se descarta sin leerlo (un `pull` inicial lo precarga el propio ReadableStream, por eso se mira la cancelación).
+    expect(cancelled).toBe(true);
+  });
+
+  it('rechaza (integrity) un content-type que no es video/mp4 sin leer el cuerpo', async () => {
+    const { deps, clipsOf, clips } = setup();
+    const clip = clipsOf[0]!;
+    const html = (async () => new Response(new Uint8Array(clips.get(clip.file)!), { status: 200, headers: { 'Content-Type': 'text/html', 'Content-Length': String(clip.bytes) } })) as typeof fetch;
+    expect(await saveClip(clip, { ...deps, fetch: html })).toBe('integrity');
+  });
+
+  it('corta la lectura si el cuerpo supera lo declarado en el manifiesto (integrity)', async () => {
+    const { deps, clipsOf } = setup();
+    const clip = clipsOf[0]!;
+    let pulled = 0;
+    const endless = new ReadableStream<Uint8Array>({ pull: (c) => (pulled++, c.enqueue(new Uint8Array(clip.bytes).fill(1))) });
+    const huge = (async () => new Response(endless, { status: 200, headers: { 'Content-Type': 'video/mp4' } })) as typeof fetch;
+    expect(await saveClip(clip, { ...deps, fetch: huge })).toBe('integrity');
+    expect(pulled).toBeLessThan(10);
+  });
+
+  it('dos guardados a la vez del mismo archivo hacen una sola descarga', async () => {
+    const { deps, clipsOf } = setup();
+    let calls = 0;
+    const counting = { ...deps, fetch: ((...args: Parameters<typeof fetch>) => (calls++, deps.fetch(...args))) as typeof fetch };
+    const [a, b] = await Promise.all([saveClip(clipsOf[0]!, counting), saveClip(clipsOf[0]!, counting)]);
+    expect([a, b]).toEqual(['saved', 'saved']);
+    expect(calls).toBe(1);
+  });
+
   it('devuelve network si la red falla o responde distinto de 200', async () => {
     const { deps, clipsOf, manifest } = setup();
     const clip = clipsOf[0]!;

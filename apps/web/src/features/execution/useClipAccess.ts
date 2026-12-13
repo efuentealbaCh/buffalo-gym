@@ -1,5 +1,5 @@
 import type { MediaFile } from '@app/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isClipSaved, removeClip, saveClip } from './media-cache.ts';
 
 export type ClipAccess =
@@ -16,6 +16,14 @@ export function useClipAccess(clip: MediaFile | null, { online, saveOn }: { onli
   const [access, setAccess] = useState<ClipAccess>(clip ? { status: 'checking' } : { status: 'ready', saved: false, quota: false });
   const [attempt, setAttempt] = useState(0);
   const file = clip?.file;
+  /** El archivo que muestra este componente ahora; `undefined` tras desmontar. Una descarga de otro archivo no pisa el estado. */
+  const current = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    current.current = file;
+    return () => {
+      current.current = undefined;
+    };
+  }, [file]);
 
   useEffect(() => {
     if (!clip) return;
@@ -40,6 +48,7 @@ export function useClipAccess(clip: MediaFile | null, { online, saveOn }: { onli
     if (!clip) return;
     setAccess({ status: 'saving' });
     const result = await saveClip(clip);
+    if (current.current !== clip.file) return;
     if (result === 'saved' || result === 'already') setAccess({ status: 'ready', saved: true, quota: false });
     else if (result === 'quota') setAccess({ status: 'ready', saved: false, quota: true });
     else setAccess({ status: 'failed' });
@@ -48,6 +57,7 @@ export function useClipAccess(clip: MediaFile | null, { online, saveOn }: { onli
   const remove = useCallback(async () => {
     if (!clip) return;
     await removeClip(clip.file);
+    if (current.current !== clip.file) return;
     setAccess({ status: 'ready', saved: false, quota: false });
   }, [clip]);
 
