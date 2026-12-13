@@ -11,6 +11,7 @@ import { EMPTY_MEDIA_MANIFEST, exerciseMediaManifestSchema, type ExerciseMediaMa
 import {
   buildEverkineticManifest,
   checkManifest,
+  checkMediaFiles,
   checkPairing,
   fetchMedia,
   rawUrl,
@@ -307,9 +308,53 @@ describe('fetchMedia', () => {
     const { fetchFn } = serve(m);
     const r = await fetchMedia({ manifest: m, outDir: out, fetchFn, sleep: noSleep });
     assert.deepEqual(r.errors, []);
-    assert.deepEqual(r.removed.sort(), ['sobra.txt', 'subcarpeta', 'viejo.aaaaaaaaaaaa.png']);
+    assert.deepEqual(r.removed.sort(), ['viejo.aaaaaaaaaaaa.png']);
+    assert.deepEqual(r.skipped.sort(), ['sobra.txt', 'subcarpeta']);
     const names = readdirSync(out).sort();
-    assert.deepEqual(names, [...m.items[0]!.files.map((f) => f.file), 'LICENSES.txt'].sort());
+    assert.deepEqual(names, [...m.items[0]!.files.map((f) => f.file), 'LICENSES.txt', 'sobra.txt', 'subcarpeta'].sort());
+  });
+
+  it('only removes media files, leftover temporaries and never foreign files or folders (S-03)', async () => {
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, 'viejo.aaaaaaaaaaaa.png'), 'x');
+    writeFileSync(join(out, '.viejo.aaaaaaaaaaaa.png.1234.tmp'), 'x');
+    writeFileSync(join(out, 'notas.md'), 'ajeno');
+    writeFileSync(join(out, '.env'), 'ajeno');
+    mkdirSync(join(out, 'subcarpeta'));
+    writeFileSync(join(out, 'subcarpeta', 'dentro.txt'), 'ajeno');
+    mkdirSync(join(out, 'falsa.aaaaaaaaaaaa.png')); // carpeta con nombre de medio: no se borra recursivamente
+    writeFileSync(join(out, 'falsa.aaaaaaaaaaaa.png', 'dentro.txt'), 'ajeno');
+    const { fetchFn } = serve(EMPTY_MEDIA_MANIFEST);
+    const r = await fetchMedia({ manifest: EMPTY_MEDIA_MANIFEST, outDir: out, fetchFn, sleep: noSleep });
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.removed.sort(), ['.viejo.aaaaaaaaaaaa.png.1234.tmp', 'viejo.aaaaaaaaaaaa.png']);
+    assert.deepEqual(r.skipped.sort(), ['.env', 'falsa.aaaaaaaaaaaa.png', 'notas.md', 'subcarpeta']);
+    assert.equal(readFileSync(join(out, 'notas.md'), 'utf8'), 'ajeno');
+    assert.equal(readFileSync(join(out, '.env'), 'utf8'), 'ajeno');
+    assert.equal(readFileSync(join(out, 'subcarpeta', 'dentro.txt'), 'utf8'), 'ajeno');
+    assert.equal(readFileSync(join(out, 'falsa.aaaaaaaaaaaa.png', 'dentro.txt'), 'utf8'), 'ajeno');
+  });
+
+  it('refuses an outDir whose last segment is not exercise-media and touches nothing (S-03)', async () => {
+    const wrong = join(dir, 'datos-importantes');
+    mkdirSync(wrong, { recursive: true });
+    writeFileSync(join(wrong, 'viejo.aaaaaaaaaaaa.png'), 'x');
+    const { fetchFn, calls } = serve(EMPTY_MEDIA_MANIFEST);
+    const r = await fetchMedia({ manifest: EMPTY_MEDIA_MANIFEST, outDir: wrong, fetchFn, sleep: noSleep });
+    assert.equal(r.errors.length, 1);
+    assert.match(r.errors[0]!, /exercise-media/u);
+    assert.equal(calls.length, 0);
+    assert.deepEqual(readdirSync(wrong), ['viejo.aaaaaaaaaaaa.png']);
+    assert.equal(existsSync(join(wrong, 'LICENSES.txt')), false);
+  });
+
+  it('refuses a filesystem root or a path that only contains exercise-media in the middle (S-03)', async () => {
+    const { fetchFn } = serve(EMPTY_MEDIA_MANIFEST);
+    for (const bad of ['/', join(dir, 'exercise-media', 'otra'), `${out}-viejo`]) {
+      const r = await fetchMedia({ manifest: EMPTY_MEDIA_MANIFEST, outDir: bad, fetchFn, sleep: noSleep });
+      assert.equal(r.errors.length, 1, bad);
+    }
+    assert.equal(existsSync(join(dir, 'exercise-media', 'otra')), false);
   });
 
   it('cleans the folder and downloads nothing for the empty manifest', async () => {
@@ -448,7 +493,7 @@ describe('buildEverkineticManifest', () => {
       licenseName: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       originUrl: 'https://github.com/everkinetic/data',
-      changes: 'Sin cambios. Se muestran alternadas.',
+      changes: 'Sin cambios',
     },
     entries: [
       {
@@ -527,6 +572,13 @@ describe('repository files', () => {
     const rebuilt = buildEverkineticManifest(pairing, { ref: 'docs/legal/ejecucion.md', approvedAt: '1970-01-01', humanReviewer: 'PENDIENTE' }, undefined, { allowPending: true });
     assert.deepEqual(JSON.parse(read(pendingPath)), JSON.parse(JSON.stringify(rebuilt)));
   });
+
+  it('the credit says only «Sin cambios» in the pairing table and the pending manifest (docs/ux/textos/ejecucion.md)', () => {
+    const pairing = JSON.parse(read('apps/web/src/assets/exercise-media/everkinetic-pairing.json')) as Pairing;
+    assert.equal(pairing.credit.changes, 'Sin cambios');
+    const pending = JSON.parse(read(pendingPath)) as ExerciseMediaManifest;
+    assert.deepEqual(pending.credits.map((c) => c.changes), ['Sin cambios']);
+  });
 });
 
 describe('checkPairing', () => {
@@ -548,10 +600,56 @@ describe('checkPairing', () => {
   it('accepts eligible catalog names', () => {
     assert.deepEqual(checkPairing(base([entry('Barbell bench press', '0042')]), CATALOG), []);
   });
+  it('rejects a credit whose changes repeat the alternation text', () => {
+    const p = base([entry('Barbell bench press', '0042')]);
+    p.credit.changes = 'Sin cambios. Se muestran alternadas.';
+    assert.ok(checkPairing(p, CATALOG).some((e) => e.includes('Sin cambios')));
+  });
   it('rejects unknown, non-eligible and duplicated names, and reused upstream ids', () => {
     const errs = checkPairing(base([entry('Nope', '0001'), entry('Treadmill run', '0002'), entry('Pull-up', '0003'), entry('Pull-up', '0003')]), CATALOG);
     assert.ok(errs.some((e) => e.includes('Nope')));
     assert.ok(errs.some((e) => e.includes('Treadmill run')));
     assert.ok(errs.some((e) => e.includes('duplicad')));
+  });
+});
+
+describe('checkMediaFiles (S-01)', () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'bg-media-files-'));
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it('passes for the empty manifest even when the folder does not exist', () => {
+    assert.deepEqual(checkMediaFiles(EMPTY_MEDIA_MANIFEST, join(dir, 'no-existe')), []);
+  });
+
+  it('reports every active file that is missing, including LICENSES.txt', () => {
+    const m = exerciseMediaManifestSchema.parse(manifestWith('Barbell bench press'));
+    const errors = checkMediaFiles(m, dir);
+    for (const f of m.items[0]!.files) assert.ok(errors.some((e) => e.includes(f.file)), f.file);
+    assert.ok(errors.some((e) => e.includes('LICENSES.txt')));
+  });
+
+  it('passes when every active file and LICENSES.txt are present', () => {
+    const m = exerciseMediaManifestSchema.parse(manifestWith('Barbell bench press'));
+    for (const f of m.items[0]!.files) writeFileSync(join(dir, f.file), 'x');
+    writeFileSync(join(dir, 'LICENSES.txt'), 'x');
+    assert.deepEqual(checkMediaFiles(m, dir), []);
+  });
+
+  it('ignores retired items', () => {
+    const raw = manifestWith('Barbell bench press');
+    raw.items[0]!.status = 'retired';
+    (raw.items[0] as { retiredReason?: string }).retiredReason = 'retirado';
+    writeFileSync(join(dir, 'LICENSES.txt'), 'x');
+    assert.deepEqual(checkMediaFiles(exerciseMediaManifestSchema.parse(raw), dir), []);
+  });
+
+  it('treats a folder with the file name as missing', () => {
+    const m = exerciseMediaManifestSchema.parse(manifestWith('Barbell bench press'));
+    for (const f of m.items[0]!.files) mkdirSync(join(dir, f.file));
+    writeFileSync(join(dir, 'LICENSES.txt'), 'x');
+    assert.equal(checkMediaFiles(m, dir).length, m.items[0]!.files.length);
   });
 });

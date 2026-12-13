@@ -4,11 +4,12 @@
  * Node 24 sin dependencias nuevas; solo `@app/shared` (esquema y reglas R1 a R10) y `zod`.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, lstatSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { z } from 'zod';
 import {
+  MEDIA_FILE_PATTERN,
   MEDIA_LIMITS,
   activeMediaFiles,
   exerciseMediaManifestSchema,
@@ -25,6 +26,7 @@ export const ALLOWED_HOST = 'raw.githubusercontent.com';
 export const FETCH_TIMEOUT_MS = 30_000;
 export const LICENSE_FILE_MAX_BYTES = 1_000_000;
 export const LICENSES_FILE = 'LICENSES.txt';
+export const OUT_DIR_NAME = 'exercise-media';
 export const PENDING_REVIEWER = 'PENDIENTE';
 const SOURCE_ID = 'everkinetic';
 
@@ -217,6 +219,9 @@ export function checkPairing(pairing: Pairing, catalogCsv: string): string[] {
   const parsed = pairingSchema.safeParse(pairing);
   if (!parsed.success) return parsed.error.issues.map((i) => `Emparejamiento: ${i.path.join('.')}: ${i.message}`);
   const catalog = loadCatalog(catalogCsv);
+  if (parsed.data.credit.changes !== 'Sin cambios') {
+    errors.push('Emparejamiento: credit.changes debe ser «Sin cambios» (docs/ux/textos/ejecucion.md); la alternancia ya la dice el texto del crédito');
+  }
   const names = new Set<string>();
   const ids = new Set<string>();
   for (const e of parsed.data.entries) {
@@ -392,6 +397,8 @@ export interface FetchResult {
   downloaded: number;
   kept: number;
   removed: string[];
+  /** Entradas de la carpeta que no son de este script y se dejaron intactas. */
+  skipped: string[];
 }
 
 export function licensesText(manifest: ExerciseMediaManifest): string {
@@ -437,6 +444,27 @@ async function fetchVerified(
 }
 
 /** Descarga lo activo, comprueba bytes y sha256, escribe de forma atómica y borra lo que no está activo. */
+/** Nombres que el script puede borrar: medios publicados, temporales de una descarga interrumpida y la licencia. */
+export function isRemovableName(name: string): boolean {
+  return MEDIA_FILE_PATTERN.test(name) || /^\..+\.tmp$/u.test(name) || name === LICENSES_FILE;
+}
+
+/** El destino debe llamarse `exercise-media`: así `--out` no puede apuntar a una carpeta cualquiera. */
+export function outDirError(outDir: string): string | undefined {
+  const abs = resolve(outDir);
+  return basename(abs) === OUT_DIR_NAME ? undefined : `--out debe terminar en «${OUT_DIR_NAME}» y es «${abs}»; no se toca nada`;
+}
+
+/** S-01: cada archivo activo del manifiesto (y LICENSES.txt) debe existir como archivo en la carpeta publicada. */
+export function checkMediaFiles(manifest: ExerciseMediaManifest, dir: string): string[] {
+  const active = activeMediaFiles(manifest);
+  if (active.size === 0) return [];
+  const isFile = (name: string) => existsSync(join(dir, name)) && statSync(join(dir, name)).isFile();
+  return [...active, LICENSES_FILE]
+    .filter((name) => !isFile(name))
+    .map((name) => `Falta ${name} en ${dir}: ejecuta \`pnpm media:fetch\` antes de publicar con el manifiesto activo`);
+}
+
 export async function fetchMedia(opts: FetchOptions): Promise<FetchResult> {
   const { manifest, outDir } = opts;
   const o = {
@@ -445,7 +473,12 @@ export async function fetchMedia(opts: FetchOptions): Promise<FetchResult> {
     maxAttempts: opts.maxAttempts ?? 3,
     totalTimeoutMs: opts.totalTimeoutMs ?? 120_000,
   };
-  const result: FetchResult = { errors: [], downloaded: 0, kept: 0, removed: [] };
+  const result: FetchResult = { errors: [], downloaded: 0, kept: 0, removed: [], skipped: [] };
+  const dirError = outDirError(outDir);
+  if (dirError) {
+    result.errors.push(dirError);
+    return result;
+  }
   const active = manifest.items.filter((i) => i.status === 'active');
   const used = new Set(active.map((i) => i.sourceId));
   const sources = new Map(manifest.sources.map((s) => [s.id, s]));
@@ -473,11 +506,15 @@ export async function fetchMedia(opts: FetchOptions): Promise<FetchResult> {
   mkdirSync(outDir, { recursive: true });
 
   // 2. Lo que no está activo se borra (incluye temporales de una descarga interrumpida).
+  // Solo se borran archivos que este script pudo crear; lo ajeno se deja y se informa (S-03).
   const keep = new Set([...activeMediaFiles(manifest), LICENSES_FILE]);
   for (const name of readdirSync(outDir)) {
     if (keep.has(name)) continue;
-    rmSync(join(outDir, name), { recursive: true, force: true });
-    result.removed.push(name);
+    const path = join(outDir, name);
+    if (isRemovableName(name) && lstatSync(path).isFile()) {
+      rmSync(path, { force: true });
+      result.removed.push(name);
+    } else result.skipped.push(name);
   }
 
   // 3. Licencias de cada fuente.
