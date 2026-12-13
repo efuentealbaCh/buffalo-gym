@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="640" height="330" class="an hoja" role="img" aria-label="Hoja del rig de la figura: vista lateral y vista frontal con el nombre de cada articulación">
+<title>Rig de la figura: vista lateral y frontal</title>
+<style>
+.an{--_line:var(--an-line,#857568);--_body:var(--an-body,#EDE5D8);--_far:var(--an-far,#DDD3C4);--_pfill:var(--an-prop,#F6F1E8);--_metal:var(--an-metal,#5E524B);--_pri:var(--an-primary,#A63D0F);--_sec:var(--an-secondary,#A63D0F);--_t:var(--an-text,#1A1412);--_bg:var(--an-stage,#FFFFFF)}
+@media (prefers-color-scheme:dark){.an{--_line:var(--an-line,#8A7A6E);--_body:var(--an-body,#362B25);--_far:var(--an-far,#45372F);--_pfill:var(--an-prop,#1A1412);--_metal:var(--an-metal,#BFB2A6);--_pri:var(--an-primary,#F26A21);--_sec:var(--an-secondary,#E9C9A0);--_t:var(--an-text,#F6F1E8);--_bg:var(--an-stage,#2A211D)}}
+.an .ol{fill:none;stroke:var(--_line);stroke-linecap:round;stroke-linejoin:round}
+.an .cf{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.an .oc{fill:var(--_line)}.an .cc{fill:currentColor}
+.an .bd{color:var(--_body)}.an .fb{color:var(--_far)}
+.an .sl{stroke:var(--_line);stroke-width:2.6;stroke-linecap:round}
+.an .j{fill:var(--_pri);stroke:var(--_t);stroke-width:1.2}
+.an .ld{stroke:var(--_t);stroke-width:1;fill:none}
+.an text{fill:var(--_t);font:600 13px/1.2 Barlow,system-ui,sans-serif}
+.an .tt{font:700 16px "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.04em}
+@media (forced-colors:active){.an .ol,.an .sl{stroke:CanvasText}.an .oc{fill:CanvasText}.an .bd,.an .fb{color:Canvas}.an .j{fill:Highlight}}
+</style>
+<defs>
+<g id="br-fl"><path class="ol" stroke-width="13.4" d="M150 55.2L152.22 80.6"/><path class="ol" stroke-width="11.8" d="M152.22 80.6L155.95 101.77"/><path class="ol" stroke-width="12.6" d="M155.95 101.77L156.54 105.12"/><path class="cf" stroke-width="8.4" d="M150 55.2L152.22 80.6"/><path class="cf" stroke-width="6.8" d="M152.22 80.6L155.95 101.77"/><path class="cf" stroke-width="7.6" d="M155.95 101.77L156.54 105.12"/></g>
+<g id="pi-fl"><path class="ol" stroke-width="18" d="M150 96.2L150 131.2"/><path class="ol" stroke-width="14" d="M150 131.2L150 165.2"/><path class="ol" stroke-width="12.6" d="M147.5 168.2L164.5 168.2"/><path class="cf" stroke-width="13" d="M150 96.2L150 131.2"/><path class="cf" stroke-width="9" d="M150 131.2L150 165.2"/><path class="cf" stroke-width="7.6" d="M147.5 168.2L164.5 168.2"/></g>
+</defs>
+<rect width="640" height="330" rx="12" fill="var(--_bg)"/>
+<text class="tt" x="16" y="24">VISTA LATERAL (mira a la derecha)</text>
+<text class="tt" x="352" y="24">VISTA FRONTAL (simétrica)</text>
+<g transform="translate(-120 -20) scale(1.8)">
+<line class="sl" x1="16" y1="172" x2="304" y2="172"/>
+<use href="#br-fl" class="fb" transform="translate(-3 -2)"/><use href="#pi-fl" class="fb" transform="translate(-3 -2)"/>
+<g class="bd"><path class="ol" stroke-width="26" d="M150 96.2L150 55.2"/><path class="ol" stroke-width="12.6" d="M150 55.2L150 34.2"/><circle class="oc" cx="150" cy="34.2" r="11.5"/><path class="cf" stroke-width="21" d="M150 96.2L150 55.2"/><path class="cf" stroke-width="7.6" d="M150 55.2L150 34.2"/><circle class="cc" cx="150" cy="34.2" r="9"/></g>
+<use href="#pi-fl" class="bd"/>
+<use href="#br-fl" class="bd"/>
+<circle class="j" cx="150" cy="55.2" r="2.4"/><circle class="j" cx="152.22" cy="80.6" r="2.4"/><circle class="j" cx="155.95" cy="101.77" r="2.4"/>
+<circle class="j" cx="150" cy="96.2" r="2.4"/><circle class="j" cx="150" cy="131.2" r="2.4"/><circle class="j" cx="150" cy="165.2" r="2.4"/><circle class="j" cx="150" cy="34.2" r="2.4"/>
+</g>
+<g class="ld"><path d="M104 42L146 42"/><path d="M104 79L146 79"/><path d="M104 153L146 153"/><path d="M104 216L146 216"/><path d="M104 277L146 277"/><path d="M158 60L206 60"/><path d="M164 125L206 125"/><path d="M172 163L206 163"/><path d="M180 283L206 283"/><path d="M164 110L206 110"/></g>
+<text x="14" y="46">cabeza (c)</text><text x="14" y="83">hombro (S)</text><text x="14" y="157">cadera (H)</text><text x="14" y="220">rodilla (K)</text><text x="14" y="281">tobillo (A)</text>
+<text x="210" y="64">cuello</text><text x="210" y="114">tronco (t)</text><text x="210" y="129">codo (E)</text><text x="210" y="167">muñeca</text><text x="210" y="287">pie</text>
+<text x="14" y="312">Escenario 320 × 200; 1 unidad ≈ 1,2 cm</text>
+<g>
+<line class="sl" x1="360" y1="309" x2="600" y2="309"/>
+<g id="fr-lejos">
+<path class="ol" stroke-width="24" d="M462 173.8L461 236.8"/><path class="ol" stroke-width="21" d="M461 236.8L460 298"/>
+</g>
+<g class="bd">
+<path class="ol" stroke-width="29" d="M498 173.8L499 236.8"/><path class="ol" stroke-width="25" d="M499 236.8L500 298"/><path class="ol" stroke-width="21" d="M452 303L468 303"/><path class="ol" stroke-width="21" d="M492 303L508 303"/>
+<path class="ol" stroke-width="29" d="M462 173.8L461 236.8"/><path class="ol" stroke-width="25" d="M461 236.8L460 298"/>
+<path class="ol" stroke-width="70" d="M480 104L480 173.8"/><path class="ol" stroke-width="22.7" d="M480 100L480 62.2"/><circle class="oc" cx="480" cy="62.2" r="20.7"/>
+<path class="ol" stroke-width="24" d="M445.8 104L433.9 148.3"/><path class="ol" stroke-width="21" d="M433.9 148.3L423.9 185.7"/><path class="ol" stroke-width="22" d="M423.9 185.7L422.3 191.6"/>
+<path class="ol" stroke-width="24" d="M514.2 104L526.1 148.3"/><path class="ol" stroke-width="21" d="M526.1 148.3L536.1 185.7"/><path class="ol" stroke-width="22" d="M536.1 185.7L537.7 191.6"/>
+<path class="cf" stroke-width="23.4" d="M498 173.8L499 236.8"/><path class="cf" stroke-width="16.2" d="M499 236.8L500 298"/><path class="cf" stroke-width="12" d="M492 303L508 303"/>
+<path class="cf" stroke-width="23.4" d="M462 173.8L461 236.8"/><path class="cf" stroke-width="16.2" d="M461 236.8L460 298"/><path class="cf" stroke-width="12" d="M452 303L468 303"/>
+<path class="cf" stroke-width="61" d="M480 104L480 173.8"/><path class="cf" stroke-width="13.7" d="M480 100L480 62.2"/><circle class="cc" cx="480" cy="62.2" r="16.2"/>
+<path class="cf" stroke-width="15.1" d="M445.8 104L433.9 148.3"/><path class="cf" stroke-width="12.2" d="M433.9 148.3L423.9 185.7"/><path class="cf" stroke-width="13.7" d="M423.9 185.7L422.3 191.6"/>
+<path class="cf" stroke-width="15.1" d="M514.2 104L526.1 148.3"/><path class="cf" stroke-width="12.2" d="M526.1 148.3L536.1 185.7"/><path class="cf" stroke-width="13.7" d="M536.1 185.7L537.7 191.6"/>
+</g>
+<circle class="j" cx="445.8" cy="104" r="4"/><circle class="j" cx="514.2" cy="104" r="4"/><circle class="j" cx="433.9" cy="148.3" r="4"/><circle class="j" cx="526.1" cy="148.3" r="4"/><circle class="j" cx="423.9" cy="185.7" r="4"/><circle class="j" cx="536.1" cy="185.7" r="4"/>
+<circle class="j" cx="462" cy="173.8" r="4"/><circle class="j" cx="498" cy="173.8" r="4"/><circle class="j" cx="461" cy="236.8" r="4"/><circle class="j" cx="499" cy="236.8" r="4"/><circle class="j" cx="460" cy="298" r="4"/><circle class="j" cx="500" cy="298" r="4"/>
+</g>
+<text x="362" y="108">hombro</text><text x="362" y="152">codo</text><text x="362" y="190">muñeca</text><text x="362" y="178">cadera</text><text x="362" y="240">rodilla</text><text x="362" y="302">tobillo</text>
+<text x="548" y="108">abducción</text><text x="548" y="124">(Ab) del hombro</text><text x="548" y="178">abducción de cadera</text><text x="548" y="194">(Ac)</text>
+<text x="352" y="324">Misma figura, vista de frente: ancho de hombros 38, de caderas 20</text>
+</svg>
