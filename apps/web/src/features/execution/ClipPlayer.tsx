@@ -75,7 +75,7 @@ export function ClipPlayer({ media, exerciseName, reduced, active, hasTips, onEr
         <ReducedControls
           pose={pose}
           onPose={(next) => {
-            setPose(next);
+            setPose(next === 2 ? 2 : 1);
             setOnce(false);
             setWantPlay(false);
           }}

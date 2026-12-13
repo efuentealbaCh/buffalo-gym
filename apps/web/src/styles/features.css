@@ -201,3 +201,62 @@
 .swst.off { color: var(--muted); }
 .credits-media > * + * { margin-top: var(--s3); }
 .credits-media a { color: var(--accent-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Animaciones propias de ejecución (ADR 0016; docs/ux/animaciones/figura.md §5 y §6). Los tokens --an-* se miden en docs/ux/verificacion/contraste.mjs:
+   figura, equipo y músculo >= 3:1 contra `surface` y `bg` (1.4.11). Oscuro en :root y claro en [data-theme='light'], como el resto de tokens. */
+:root {
+  --an-ink: #000000; --an-halo: #ffffff;
+  --an-near: #9e9083; --an-torso: #877a6e; --an-far: #7a6d61;
+  --an-plate: #6e7a86; --an-pad: #8793a0; --an-metal: #aebac4;
+  --an-line: var(--border); --an-primary: #f26a21; --an-secondary: #f26a21; --an-arrow: var(--text);
+}
+[data-theme='light'] {
+  --an-near: #877a6e; --an-torso: #66594f; --an-far: #473c34;
+  --an-plate: #5c6670; --an-pad: #6b7782; --an-metal: #7b8791;
+  --an-primary: #e8590c; --an-secondary: #e8590c;
+}
+.exec-stage.own { background: var(--surface); aspect-ratio: 1 / 1; width: 100%; max-width: min(100%, 440px); margin-inline: auto; }
+.exec-stage.own > .an { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.exec-mini { position: absolute; right: 8px; top: 8px; width: 22%; max-width: 88px; padding: 4px; border-radius: var(--r-s); border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); pointer-events: none; }
+.exec-mini .mm { width: 100%; height: auto; }
+.exec-mini .mm .r[data-state='primary'] { transition: fill-opacity var(--dur) linear; }
+.exec-mini[data-intensity='normal'] .mm .r[data-state='primary'] { fill-opacity: 0.6; }
+.exec-poster .pv.own { background: var(--surface); }
+.exec-poster .pv.own .an { display: block; width: 100%; height: 100%; }
+.an { --_ink: var(--an-ink); --_halo: var(--an-halo); --_near: var(--an-near); --_torso: var(--an-torso); --_far: var(--an-far); --_plate: var(--an-plate); --_pad: var(--an-pad); --_metal: var(--an-metal); --_line: var(--an-line); --_pri: var(--an-primary); --_sec: var(--an-secondary); }
+.an-ol { fill: none; stroke: var(--_ink); stroke-linecap: round; stroke-linejoin: round; }
+.an-cf { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.an-tube { fill: none; stroke: var(--_metal); stroke-linecap: round; }
+.an-oc, .an-ey { fill: var(--_ink); }
+.an-cc { fill: currentColor; }
+.an-near { color: var(--_near); }
+.an-torso { color: var(--_torso); }
+.an-far { color: var(--_far); }
+.an-jt { fill: var(--_near); stroke: var(--_ink); stroke-width: 0.7; }
+.an-disc, .an-hub, .an-pad, .an-padfar { stroke: var(--_ink); stroke-width: 0.9; stroke-linejoin: round; }
+.an-disc { fill: var(--_plate); }
+.an-pad { fill: var(--_pad); }
+.an-hub { fill: var(--_metal); }
+.an-padfar { fill: var(--_far); }
+.an-leg { fill: none; stroke: var(--_metal); stroke-linecap: round; }
+.an-cable { fill: none; stroke: var(--_metal); stroke-linecap: round; }
+.an-floor { stroke: var(--_line); stroke-width: 0.9; stroke-linecap: round; }
+.an-m1 { fill: var(--_pri); stroke: var(--_halo); stroke-width: 3; stroke-linejoin: round; transition: fill-opacity var(--dur) linear; }
+.an-m2 { stroke: var(--_halo); stroke-width: 2.4; stroke-dasharray: 5 3; }
+.an-ph { fill: var(--_sec); }
+.an[data-intensity='normal'] .an-m1 { fill-opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) {
+  .an-m1, .exec-mini .mm .r[data-state='primary'] { transition: none; }
+}
+@media (forced-colors: active) {
+  .an-ol, .an-disc, .an-pad, .an-padfar, .an-jt { stroke: CanvasText; }
+  .an-oc, .an-ey { fill: CanvasText; }
+  .an-near, .an-torso, .an-far { color: Canvas; }
+  .an-disc, .an-pad, .an-padfar, .an-jt { fill: Canvas; }
+  .an-tube, .an-leg, .an-cable, .an-hub { stroke: GrayText; }
+  .an-hub { fill: GrayText; }
+  .an-floor { stroke: CanvasText; }
+  .an-m1 { fill: Highlight; stroke: CanvasText; }
+  .an-m2 { stroke: Highlight; }
+  .an-ph { fill: Highlight; }
+}
