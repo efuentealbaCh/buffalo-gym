@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" class="an hoja" role="img" aria-label="Hoja del equipo dibujado: barra con discos, mancuerna, banco plano, banco inclinado, polea, máquina, kettlebell y barra de dominadas, con sus puntos de anclaje">
+<title>Equipo de las animaciones y puntos de anclaje</title>
+<style>
+.an{--_line:var(--an-line,#857568);--_body:var(--an-body,#EDE5D8);--_pfill:var(--an-prop,#F6F1E8);--_metal:var(--an-metal,#5E524B);--_pri:var(--an-primary,#A63D0F);--_t:var(--an-text,#1A1412);--_bg:var(--an-stage,#FFFFFF)}
+@media (prefers-color-scheme:dark){.an{--_line:var(--an-line,#8A7A6E);--_body:var(--an-body,#362B25);--_pfill:var(--an-prop,#1A1412);--_metal:var(--an-metal,#BFB2A6);--_pri:var(--an-primary,#F26A21);--_t:var(--an-text,#F6F1E8);--_bg:var(--an-stage,#2A211D)}}
+.an .pr{fill:var(--_pfill);stroke:var(--_line);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.an .mt{fill:var(--_metal);stroke:var(--_line);stroke-width:1.4}
+.an .cb{fill:none;stroke:var(--_metal);stroke-width:2.2;stroke-linecap:round}
+.an .sl{stroke:var(--_line);stroke-width:2.6;stroke-linecap:round}
+.an .a{fill:none;stroke:var(--_pri);stroke-width:2.4;stroke-linecap:round}
+.an text{fill:var(--_t);font:600 13px/1.2 Barlow,system-ui,sans-serif}
+.an .tt{font:700 16px "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.04em}
+@media (forced-colors:active){.an .pr,.an .sl,.an .mt{stroke:CanvasText}.an .pr{fill:Canvas}.an .a{stroke:Highlight}.an .cb{stroke:CanvasText}}
+</style>
+<rect width="640" height="400" rx="12" fill="var(--_bg)"/>
+<!-- 1. Barra con discos -->
+<text class="tt" x="10" y="24">1 BARRA CON DISCOS</text>
+<circle class="pr" cx="42" cy="116" r="19"/><circle class="pr" cx="42" cy="116" r="4.4"/><circle class="mt" cx="42" cy="116" r="2.4"/>
+<path class="a" d="M38 116H46M42 112V120"/><text x="22" y="150">A1 mano</text>
+<text x="10" y="176">De canto, disco 45 cm</text>
+<rect class="pr" x="88" y="97" width="6" height="38" rx="2"/><rect class="pr" x="146" y="97" width="6" height="38" rx="2"/><line class="cb" x1="94" y1="116" x2="146" y2="116"/>
+<path class="a" d="M104 112V120M102 116H106M132 112V120M130 116H134"/><text x="96" y="150">A1 manos</text>
+<text x="90" y="176">De frente</text>
+<!-- 2. Mancuerna -->
+<text class="tt" x="170" y="24">2 MANCUERNA</text>
+<path class="pr" d="M208.9 119.4L202 123L195.1 119.4L195.1 112.6L202 109L208.9 112.6Z"/><circle class="mt" cx="202" cy="116" r="1.6"/>
+<path class="a" d="M198 116H206M202 112V120"/><text x="180" y="150">A1 mano</text>
+<text x="170" y="176">De canto</text>
+<rect class="pr" x="248" y="104" width="9" height="24" rx="3"/><rect class="pr" x="293" y="104" width="9" height="24" rx="3"/><line class="cb" x1="257" y1="116" x2="293" y2="116"/>
+<path class="a" d="M275 112V120M271 116H279"/><text x="256" y="150">A1 mano</text>
+<text x="248" y="176">De frente</text>
+<!-- 3. Banco plano -->
+<text class="tt" x="330" y="24">3 BANCO PLANO</text>
+<line class="sl" x1="330" y1="162" x2="470" y2="162"/>
+<rect class="pr" x="342.5" y="134" width="5" height="28" rx="1.5"/><rect class="pr" x="414.5" y="134" width="5" height="28" rx="1.5"/><rect class="pr" x="332" y="126" width="100" height="9" rx="4.5"/>
+<path class="a" d="M344 111V119M340 115H348"/><text x="334" y="104">A1 hombros</text>
+<path class="a" d="M393 111V119M389 115H397"/><text x="372" y="104">A2 cadera</text>
+<path class="a" d="M452 158V166M448 162H456"/><text x="440" y="150">A3 pies</text>
+<text x="330" y="190">Altura 36 u (43 cm)</text>
+<!-- 4. Banco inclinado -->
+<text class="tt" x="490" y="24">4 BANCO INCLINADO</text>
+<line class="sl" x1="490" y1="177" x2="630" y2="177" />
+<rect class="pr" x="538" y="150" width="5" height="27" rx="1.5"/><rect class="pr" x="590" y="150" width="5" height="27" rx="1.5"/>
+<rect class="pr" x="534" y="141" width="62" height="9" rx="4.5"/>
+<rect class="pr" x="534" y="132" width="62" height="9" rx="4.5" transform="rotate(-150 534 141)"/>
+<path class="a" d="M515 118V126M511 122H519"/><text x="494" y="108">A1 hombros</text>
+<path class="a" d="M560 128V136M556 132H564"/><text x="545" y="120">A2 cadera</text>
+<text x="490" y="200">Respaldo a 30°</text>
+<!-- 5. Polea -->
+<text class="tt" x="10" y="224">5 POLEA / CABLE</text>
+<line class="sl" x1="10" y1="372" x2="150" y2="372"/>
+<rect class="pr" x="26" y="244" width="10" height="128" rx="2"/><circle class="pr" cx="31" cy="254" r="9"/><circle class="mt" cx="31" cy="254" r="2"/>
+<path class="cb" d="M40 254L112 306"/><rect class="pr" x="108" y="302" width="14" height="8" rx="3"/>
+<path class="a" d="M115 302V310M111 306H119"/><text x="76" y="334">A1 mano</text>
+<text x="10" y="392">Cable sigue la mano</text>
+<!-- 6. Máquina genérica -->
+<text class="tt" x="170" y="224">6 MÁQUINA GENÉRICA</text>
+<line class="sl" x1="170" y1="372" x2="310" y2="372"/>
+<rect class="pr" x="180" y="362" width="120" height="10" rx="3"/><rect class="pr" x="190" y="336" width="42" height="10" rx="4"/><rect class="pr" x="184" y="296" width="10" height="44" rx="4"/>
+<path class="cb" d="M200 316L258 296"/><rect class="pr" x="254" y="288" width="12" height="14" rx="3"/>
+<path class="a" d="M260 288V296M256 292H264"/><text x="230" y="278">A1 mano</text>
+<path class="a" d="M211 328V336M207 332H215"/><text x="218" y="352">A2 cadera</text>
+<text x="170" y="392">Asiento y palanca</text>
+<!-- 7. Kettlebell -->
+<text class="tt" x="330" y="224">7 KETTLEBELL</text>
+<line class="sl" x1="330" y1="372" x2="470" y2="372"/>
+<path class="pr" d="M388 322Q386 292 400 292Q414 292 412 322"/><circle class="pr" cx="400" cy="338" r="22"/>
+<path class="a" d="M396 292H404M400 288V296"/><text x="420" y="296">A1 mano</text>
+<text x="330" y="392">Cuerpo de radio 22 u</text>
+<!-- 8. Barra de dominadas -->
+<text class="tt" x="490" y="224">8 BARRA DE DOMINADAS</text>
+<line class="sl" x1="490" y1="372" x2="630" y2="372"/>
+<rect class="pr" x="500" y="246" width="8" height="126" rx="2"/><circle class="mt" cx="504" cy="256" r="2.4"/>
+<path class="a" d="M500 256H508M504 252V260"/><text x="514" y="260">A1 manos</text>
+<text x="490" y="392">Barra a 2,05 m</text>
+</svg>

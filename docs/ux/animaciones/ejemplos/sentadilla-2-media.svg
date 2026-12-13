@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" class="an" aria-hidden="true" focusable="false">
+<title>Sentadilla con barra, posición 2 de 3: a mitad del descenso</title>
+<style>
+.an{--_line:var(--an-line,#857568);--_body:var(--an-body,#EDE5D8);--_far:var(--an-far,#DDD3C4);--_pfill:var(--an-prop,#F6F1E8);--_metal:var(--an-metal,#5E524B);--_pri:var(--an-primary,#A63D0F);--_sec:var(--an-secondary,#A63D0F)}
+@media (prefers-color-scheme:dark){.an{--_line:var(--an-line,#8A7A6E);--_body:var(--an-body,#362B25);--_far:var(--an-far,#45372F);--_pfill:var(--an-prop,#1A1412);--_metal:var(--an-metal,#BFB2A6);--_pri:var(--an-primary,#F26A21);--_sec:var(--an-secondary,#E9C9A0)}}
+.an .ol{fill:none;stroke:var(--_line);stroke-linecap:round;stroke-linejoin:round}
+.an .cf{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.an .oc{fill:var(--_line)}.an .cc{fill:currentColor}
+.an .bd{color:var(--_body)}.an .fb{color:var(--_far)}
+.an .pr{fill:var(--_pfill);stroke:var(--_line);stroke-width:2.6;stroke-linejoin:round}
+.an .mt{fill:var(--_metal);stroke:var(--_line);stroke-width:1.4}
+.an .sl{stroke:var(--_line);stroke-width:2.6;stroke-linecap:round}
+.an .m1{fill:var(--_pri);stroke:var(--_line);stroke-width:1}
+.an .m2{stroke:var(--_sec);stroke-width:1.4;stroke-dasharray:3 2}
+.an .ph{fill:var(--_body)}.an .pl{fill:var(--_sec)}
+@media (forced-colors:active){.an .ol,.an .pr,.an .mt,.an .sl{stroke:CanvasText}.an .oc{fill:CanvasText}.an .bd,.an .fb{color:Canvas}.an .pr{fill:Canvas}.an .m1{fill:Highlight}.an .m2{stroke:Highlight}.an .pl{fill:Highlight}}
+</style>
+<defs>
+<pattern id="h-sq2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="ph" width="6" height="6"/><rect class="pl" width="2.4" height="6"/></pattern>
+<g id="br-sq2"><path class="ol" stroke-width="13.4" d="M153.65 78.69L142.18 92.36"/><path class="ol" stroke-width="11.8" d="M142.18 92.36L143.49 77.37"/><path class="ol" stroke-width="12.6" d="M143.49 77.37L143.79 73.98"/><path class="cf" stroke-width="8.4" d="M153.65 78.69L142.18 92.36"/><path class="cf" stroke-width="6.8" d="M142.18 92.36L143.49 77.37"/><path class="cf" stroke-width="7.6" d="M143.49 77.37L143.79 73.98"/></g>
+<g id="pi-sq2"><path class="ol" stroke-width="18" d="M130.13 112.28L158.8 132.36"/><path class="ol" stroke-width="14" d="M158.8 132.36L150 165.2"/><path class="ol" stroke-width="12.6" d="M147.5 168.2L164.5 168.2"/><path class="cf" stroke-width="13" d="M130.13 112.28L158.8 132.36"/><path class="cf" stroke-width="9" d="M158.8 132.36L150 165.2"/><path class="cf" stroke-width="7.6" d="M147.5 168.2L164.5 168.2"/></g>
+</defs>
+<line class="sl" x1="16" y1="172" x2="304" y2="172"/>
+<circle class="pr" cx="143.79" cy="73.98" r="19"/><circle class="pr" cx="143.79" cy="73.98" r="4.4"/>
+<use href="#br-sq2" class="fb" transform="translate(-3 -2)"/><use href="#pi-sq2" class="fb" transform="translate(-3 -2)"/>
+<g class="bd"><path class="ol" stroke-width="26" d="M130.13 112.28L153.65 78.69"/><path class="ol" stroke-width="12.6" d="M153.65 78.69L159.09 58.41"/><circle class="oc" cx="159.09" cy="58.41" r="11.5"/><path class="cf" stroke-width="21" d="M130.13 112.28L153.65 78.69"/><path class="cf" stroke-width="7.6" d="M153.65 78.69L159.09 58.41"/><circle class="cc" cx="159.09" cy="58.41" r="9"/></g>
+<use href="#pi-sq2" class="bd"/>
+<ellipse class="m1" data-region="quadriceps" cx="19" cy="-2.8" rx="14" ry="3" transform="translate(130.13 112.28) rotate(35) scale(1 1)" fill-opacity="0.75"/>
+<ellipse class="m2" fill="url(#h-sq2)" data-region="glutes" cx="2" cy="-6" rx="7" ry="4.5" transform="translate(130.13 112.28) rotate(-55) scale(1 1)" fill-opacity="0.53"/>
+<ellipse class="m2" fill="url(#h-sq2)" data-region="lower-back" cx="10" cy="-6" rx="7.5" ry="4" transform="translate(130.13 112.28) rotate(-55) scale(1 1)" fill-opacity="0.53"/>
+<use href="#br-sq2" class="bd"/>
+<circle class="mt" cx="143.79" cy="73.98" r="2.4"/>
+</svg>
