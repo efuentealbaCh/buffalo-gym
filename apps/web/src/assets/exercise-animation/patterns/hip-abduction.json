@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "id": "hip-abduction",
+  "view": "front",
+  "author": "ai-assistant",
+  "anchor": "root",
+  "base": {
+    "rootX": 80,
+    "rootY": 55,
+    "hipL": 3,
+    "hipR": 3,
+    "shoulderL": 6,
+    "shoulderR": 6
+  },
+  "keyframes": [
+    {
+      "pose": {},
+      "holdMs": 300,
+      "holdPhase": "rest",
+      "toNextMs": 1100,
+      "phase": "concentric"
+    },
+    {
+      "pose": {
+        "hipL": 30,
+        "hipR": 30
+      },
+      "holdMs": 400,
+      "holdPhase": "isometric",
+      "toNextMs": 1400,
+      "phase": "eccentric"
+    }
+  ],
+  "alt": "Figura de frente, de pie con las piernas juntas: abre las piernas hacia los lados contra la resistencia y las vuelve a juntar con control.",
+  "setups": {
+    "machine": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 68,
+            "y": 61
+          },
+          "w": 24,
+          "h": 4,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 80,
+            "y": 72
+          },
+          "to": "kneeL"
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 80,
+            "y": 72
+          },
+          "to": "kneeR"
+        }
+      ]
+    },
+    "machine-adduction": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 68,
+            "y": 61
+          },
+          "w": 24,
+          "h": 4,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 80,
+            "y": 72
+          },
+          "to": "kneeL"
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 80,
+            "y": 72
+          },
+          "to": "kneeR"
+        }
+      ],
+      "pose": [
+        {
+          "hipL": 30,
+          "hipR": 30
+        },
+        {
+          "hipL": 3,
+          "hipR": 3
+        }
+      ]
+    },
+    "cable": {
+      "props": [
+        {
+          "kind": "pulley",
+          "id": "low",
+          "at": {
+            "x": 50,
+            "y": 88
+          }
+        },
+        {
+          "kind": "cable",
+          "from": "low",
+          "to": "ankleL"
+        }
+      ],
+      "pose": [
+        {
+          "hipR": 0
+        },
+        {
+          "hipR": 0
+        }
+      ]
+    },
+    "band": {
+      "props": [
+        {
+          "kind": "band",
+          "from": {
+            "x": 80,
+            "y": 90
+          },
+          "to": "ankleL"
+        },
+        {
+          "kind": "band",
+          "from": {
+            "x": 80,
+            "y": 90
+          },
+          "to": "ankleR"
+        }
+      ]
+    },
+    "side-lying": {
+      "pose": [
+        {
+          "rootX": 64,
+          "rootY": 85,
+          "rootRot": 90,
+          "hipL": 0,
+          "hipR": 0,
+          "shoulderL": 0,
+          "shoulderR": 0
+        },
+        {
+          "hipL": 0,
+          "hipR": 40,
+          "kneeR": -40
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Machine hip abduction",
+      "setup": "machine",
+      "status": "draft",
+      "alt": "Figura de frente, sentada en una máquina con las rodillas contra las almohadillas: abre las piernas hacia los lados y las vuelve a juntar con control."
+    },
+    {
+      "nameEn": "Machine hip adduction",
+      "setup": "machine-adduction",
+      "status": "draft",
+      "alt": "Figura de frente, sentada en una máquina con las piernas abiertas contra las almohadillas: junta las piernas hacia el centro y las abre con control."
+    },
+    {
+      "nameEn": "Cable hip abduction",
+      "setup": "cable",
+      "status": "draft",
+      "alt": "Figura de frente, de pie sobre una pierna con el tobillo unido a una polea baja: abre la otra pierna hacia un lado y la vuelve a juntar con control."
+    },
+    {
+      "nameEn": "Banded hip abduction",
+      "setup": "band",
+      "status": "draft",
+      "alt": "Figura de frente, de pie con una banda elástica en los tobillos: abre las piernas hacia los lados contra la banda y las vuelve a juntar con control."
+    },
+    {
+      "nameEn": "Banded lateral walk",
+      "setup": "band",
+      "status": "draft",
+      "tempo": 0.9,
+      "alt": "Figura de frente, en media sentadilla con una banda elástica: da pasos laterales abriendo una pierna contra la banda y juntando la otra, sin cruzar los pies."
+    },
+    {
+      "nameEn": "Clam shell",
+      "setup": "side-lying",
+      "status": "draft",
+      "alt": "Figura de frente, acostada de lado con las rodillas dobladas y los pies juntos: abre la rodilla de arriba como una almeja sin mover la pelvis y la cierra con control."
+    }
+  ]
+}

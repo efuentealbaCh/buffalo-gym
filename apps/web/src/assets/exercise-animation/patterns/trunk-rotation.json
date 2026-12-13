@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "id": "trunk-rotation",
+  "view": "front",
+  "author": "ai-assistant",
+  "anchor": "root",
+  "base": {
+    "rootX": 80,
+    "rootY": 55,
+    "hipL": 6,
+    "hipR": 6
+  },
+  "keyframes": [
+    {
+      "pose": {
+        "twist": -40,
+        "shoulderL": -35,
+        "elbowL": 124,
+        "shoulderR": -17,
+        "elbowR": -78
+      },
+      "holdMs": 200,
+      "holdPhase": "rest",
+      "toNextMs": 1100,
+      "phase": "concentric"
+    },
+    {
+      "pose": {
+        "twist": 40,
+        "shoulderL": -17,
+        "elbowL": -78,
+        "shoulderR": -35,
+        "elbowR": 124
+      },
+      "holdMs": 200,
+      "holdPhase": "isometric",
+      "toNextMs": 1100,
+      "phase": "concentric"
+    }
+  ],
+  "alt": "Figura de frente, de pie con los brazos al frente: gira el tronco hacia un lado y luego hacia el otro manteniendo la cadera quieta.",
+  "setups": {
+    "ball": {
+      "props": [
+        {
+          "kind": "medball",
+          "at": "hands"
+        }
+      ]
+    },
+    "cable": {
+      "props": [
+        {
+          "kind": "pulley",
+          "id": "side",
+          "at": {
+            "x": 112,
+            "y": 40
+          }
+        },
+        {
+          "kind": "cable",
+          "from": "side",
+          "to": "hands"
+        },
+        {
+          "kind": "handle",
+          "at": "hands"
+        }
+      ]
+    },
+    "chop": {
+      "props": [
+        {
+          "kind": "pulley",
+          "id": "high",
+          "at": {
+            "x": 112,
+            "y": 8
+          }
+        },
+        {
+          "kind": "cable",
+          "from": "high",
+          "to": "hands"
+        },
+        {
+          "kind": "handle",
+          "at": "hands"
+        }
+      ],
+      "pose": [
+        {
+          "twist": -35,
+          "shoulderL": 16,
+          "elbowL": 150,
+          "shoulderR": -45,
+          "elbowR": -93
+        },
+        {
+          "twist": 35,
+          "shoulderL": -17,
+          "elbowL": -48,
+          "shoulderR": 65,
+          "elbowR": -92
+        }
+      ]
+    },
+    "bend": {
+      "props": [
+        {
+          "kind": "dumbbell",
+          "at": "handL"
+        }
+      ],
+      "pose": [
+        {
+          "twist": 0,
+          "shoulderL": 0,
+          "elbowL": 0,
+          "shoulderR": 0,
+          "elbowR": 0,
+          "spine": 0,
+          "chest": 0
+        },
+        {
+          "twist": 0,
+          "spine": 14,
+          "chest": 8,
+          "shoulderL": 22,
+          "shoulderR": -22,
+          "elbowL": 0,
+          "elbowR": 0
+        }
+      ]
+    },
+    "halo": {
+      "props": [
+        {
+          "kind": "kettlebell",
+          "at": "hands"
+        }
+      ]
+    },
+    "russian": {
+      "view": "side",
+      "props": [
+        {
+          "kind": "box",
+          "at": {
+            "x": 36,
+            "y": 90
+          },
+          "w": 44,
+          "h": 4
+        },
+        {
+          "kind": "medball",
+          "at": "hands"
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 60,
+          "rootY": 85,
+          "rootRot": -35,
+          "neck": 10,
+          "hipL": 85,
+          "hipR": 85,
+          "kneeL": 45,
+          "kneeR": 45,
+          "ankleL": 0,
+          "ankleR": 0,
+          "shoulderL": -13,
+          "shoulderR": -13,
+          "elbowL": 76,
+          "elbowR": 76,
+          "clavL": 0,
+          "clavR": 0,
+          "spine": 0,
+          "chest": 0,
+          "twist": 0
+        },
+        {
+          "shoulderL": -29,
+          "shoulderR": -29,
+          "elbowL": 123,
+          "elbowR": 123
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Russian twist",
+      "setup": "russian",
+      "status": "draft",
+      "alt": "Figura de lado, sentada con el tronco inclinado hacia atrás y los pies en el aire: lleva las manos de un lado de la cadera al frente girando el tronco, y alterna lados."
+    },
+    {
+      "nameEn": "Cable wood chop",
+      "setup": "chop",
+      "status": "draft",
+      "alt": "Figura de frente, de pie junto a una polea alta: tira de la manilla en diagonal desde arriba hasta abajo cruzando el cuerpo, girando el tronco con la cadera estable."
+    },
+    {
+      "nameEn": "Cable torso rotation",
+      "setup": "cable",
+      "status": "draft",
+      "alt": "Figura de frente, de pie junto a una polea a la altura del pecho: gira el tronco llevando la manilla de un lado al otro con los brazos cerca del cuerpo."
+    },
+    {
+      "nameEn": "Rotational medicine ball throw",
+      "setup": "ball",
+      "status": "draft",
+      "tempo": 0.8,
+      "alt": "Figura de frente, de pie con un balón medicinal en las manos: gira el tronco de un lado al otro llevando el balón a cada costado como si lo lanzara."
+    },
+    {
+      "nameEn": "Dumbbell side bend",
+      "setup": "bend",
+      "status": "draft",
+      "alt": "Figura de frente, de pie con una mancuerna en una mano: inclina el tronco hacia el lado de la mancuerna deslizándola por el muslo y vuelve a erguirse."
+    },
+    {
+      "nameEn": "Kettlebell halo",
+      "setup": "halo",
+      "status": "draft",
+      "alt": "Figura de frente, de pie con una pesa rusa sostenida con ambas manos: la lleva de un lado al otro cerca del cuerpo con el tronco firme, como en un círculo alrededor de la cabeza."
+    }
+  ]
+}

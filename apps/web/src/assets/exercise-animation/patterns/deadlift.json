@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "id": "deadlift",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "ankles",
+  "base": {
+    "spine": 2,
+    "shoulderL": 4,
+    "shoulderR": 4,
+    "elbowL": 2,
+    "elbowR": 2
+  },
+  "keyframes": [
+    {
+      "pose": {},
+      "holdMs": 300,
+      "toNextMs": 1500,
+      "phase": "eccentric"
+    },
+    {
+      "pose": {
+        "rootRot": 52,
+        "spine": 5,
+        "chest": 3,
+        "neck": -30,
+        "hipL": 120,
+        "hipR": 120,
+        "kneeL": 70,
+        "kneeR": 70,
+        "ankleL": 2,
+        "ankleR": 2,
+        "shoulderL": 60,
+        "shoulderR": 60,
+        "elbowL": 0,
+        "elbowR": 0
+      },
+      "holdMs": 300,
+      "holdPhase": "isometric",
+      "toNextMs": 1300,
+      "phase": "concentric"
+    }
+  ],
+  "contacts": [
+    {
+      "at": "ankles"
+    }
+  ],
+  "alt": "Figura de lado, de pie con la barra en las manos: baja la cadera y el pecho hasta dejar la barra cerca del suelo y vuelve a subir hasta quedar erguida.",
+  "setups": {
+    "barbell-conventional": {
+      "props": [
+        {
+          "kind": "barbell",
+          "at": "hands"
+        }
+      ]
+    },
+    "barbell-sumo": {
+      "props": [
+        {
+          "kind": "barbell",
+          "at": "hands"
+        }
+      ]
+    },
+    "trap-bar": {
+      "props": [
+        {
+          "kind": "trapbar",
+          "at": "hands"
+        }
+      ]
+    },
+    "kettlebell-floor": {
+      "props": [
+        {
+          "kind": "kettlebell",
+          "at": "hands"
+        }
+      ]
+    },
+    "barbell-banded": {
+      "props": [
+        {
+          "kind": "band",
+          "from": {
+            "x": 80,
+            "y": 93
+          },
+          "to": "hands"
+        },
+        {
+          "kind": "barbell",
+          "at": "hands"
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Conventional deadlift",
+      "setup": "barbell-conventional",
+      "status": "draft"
+    },
+    {
+      "nameEn": "Sumo deadlift",
+      "setup": "barbell-sumo",
+      "status": "draft",
+      "pose": [
+        {},
+        {
+          "rootRot": 55,
+          "hipL": 108,
+          "hipR": 108,
+          "kneeL": 80,
+          "kneeR": 80,
+          "ankleL": 27,
+          "ankleR": 27,
+          "shoulderL": 44,
+          "shoulderR": 44
+        }
+      ],
+      "alt": "Figura de lado, de pie con la barra en las manos: baja la cadera con el tronco más erguido y las rodillas abiertas, toma la barra del suelo y se endereza."
+    },
+    {
+      "nameEn": "Trap bar deadlift",
+      "setup": "trap-bar",
+      "status": "draft",
+      "pose": [
+        {},
+        {
+          "rootRot": 48,
+          "hipL": 105,
+          "hipR": 105,
+          "kneeL": 85,
+          "kneeR": 85,
+          "ankleL": 28,
+          "ankleR": 28,
+          "shoulderL": 41,
+          "shoulderR": 41
+        }
+      ],
+      "alt": "Figura de lado, de pie dentro de una barra hexagonal: baja la cadera con el tronco erguido, toma las asas a los costados y se endereza."
+    },
+    {
+      "nameEn": "Kettlebell deadlift",
+      "setup": "kettlebell-floor",
+      "status": "draft",
+      "pose": [
+        {},
+        {
+          "rootRot": 55,
+          "hipL": 108,
+          "hipR": 108,
+          "kneeL": 80,
+          "kneeR": 80,
+          "ankleL": 27,
+          "ankleR": 27,
+          "shoulderL": 44,
+          "shoulderR": 44
+        }
+      ],
+      "alt": "Figura de lado, de pie con una pesa rusa entre los pies: baja la cadera, toma la pesa del suelo con los brazos estirados y se endereza."
+    },
+    {
+      "nameEn": "Banded deadlift",
+      "setup": "barbell-banded",
+      "status": "draft"
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "id": "hip-hinge",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "ankleL",
+  "base": {
+    "spine": 2,
+    "shoulderL": 4,
+    "shoulderR": 4,
+    "elbowL": 2,
+    "elbowR": 2
+  },
+  "keyframes": [
+    {
+      "pose": {},
+      "holdMs": 300,
+      "toNextMs": 1500,
+      "phase": "eccentric"
+    },
+    {
+      "pose": {
+        "rootRot": 62,
+        "spine": 4,
+        "chest": 2,
+        "neck": -25,
+        "hipL": 72,
+        "hipR": 72,
+        "kneeL": 18,
+        "kneeR": 18,
+        "ankleL": 8,
+        "ankleR": 8,
+        "shoulderL": 68,
+        "shoulderR": 68,
+        "elbowL": 0,
+        "elbowR": 0
+      },
+      "holdMs": 200,
+      "holdPhase": "isometric",
+      "toNextMs": 1300,
+      "phase": "concentric"
+    }
+  ],
+  "contacts": [
+    {
+      "at": "ankleL"
+    }
+  ],
+  "alt": "Figura de lado, de pie con la barra en las manos: empuja la cadera hacia atrás e inclina el tronco bajando la barra junto a las piernas, y vuelve a erguirse.",
+  "setups": {
+    "barbell": {
+      "props": [
+        {
+          "kind": "barbell",
+          "at": "hands"
+        }
+      ]
+    },
+    "dumbbells": {
+      "props": [
+        {
+          "kind": "dumbbell",
+          "at": "handL"
+        },
+        {
+          "kind": "dumbbell",
+          "at": "handR"
+        }
+      ]
+    },
+    "smith": {
+      "props": [
+        {
+          "kind": "rails",
+          "x": 86,
+          "top": 8,
+          "bottom": 94
+        },
+        {
+          "kind": "barbell",
+          "at": "hands"
+        }
+      ]
+    },
+    "barbell-back": {
+      "props": [
+        {
+          "kind": "barbell",
+          "at": "chestTop"
+        }
+      ]
+    },
+    "band-back": {
+      "props": [
+        {
+          "kind": "band",
+          "from": {
+            "x": 80,
+            "y": 93
+          },
+          "to": "chestTop"
+        }
+      ]
+    },
+    "kettlebell-swing": {
+      "tempo": 0.8,
+      "props": [
+        {
+          "kind": "kettlebell",
+          "at": "hands"
+        }
+      ]
+    },
+    "bench-45": {
+      "offset": {
+        "rootRot": 45,
+        "rootY": 6
+      },
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 62,
+            "y": 86
+          },
+          "w": 28,
+          "h": 4,
+          "angle": -45
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 80,
+            "y": 75
+          },
+          "w": 4,
+          "h": 19,
+          "angle": 0
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Romanian deadlift",
+      "setup": "barbell",
+      "status": "draft"
+    },
+    {
+      "nameEn": "Dumbbell Romanian deadlift",
+      "setup": "dumbbells",
+      "status": "draft",
+      "alt": "Figura de lado, de pie con una mancuerna en cada mano: empuja la cadera hacia atrás e inclina el tronco bajando las mancuernas junto a las piernas, y vuelve a erguirse."
+    },
+    {
+      "nameEn": "Single-leg Romanian deadlift",
+      "setup": "dumbbells",
+      "status": "draft",
+      "pose": [
+        {},
+        {
+          "hipR": -25,
+          "kneeR": 0,
+          "ankleR": 0
+        }
+      ],
+      "alt": "Figura de lado, apoyada en una pierna con una mancuerna en cada mano: inclina el tronco hacia delante mientras la otra pierna se estira hacia atrás, y vuelve a erguirse."
+    },
+    {
+      "nameEn": "Stiff-leg deadlift",
+      "setup": "barbell",
+      "status": "draft",
+      "pose": [
+        {},
+        {
+          "rootRot": 74,
+          "hipL": 82,
+          "hipR": 82,
+          "kneeL": 4,
+          "kneeR": 4,
+          "ankleL": -4,
+          "ankleR": -4,
+          "shoulderL": 55,
+          "shoulderR": 55
+        }
+      ],
+      "alt": "Figura de lado, de pie con la barra en las manos: inclina el tronco con las piernas casi rectas hasta bajar la barra por delante de las piernas, y vuelve a erguirse."
+    },
+    {
+      "nameEn": "Good morning",
+      "setup": "barbell-back",
+      "status": "draft",
+      "pose": [
+        {
+          "clavL": -18,
+          "clavR": -18,
+          "shoulderL": -30,
+          "shoulderR": -30,
+          "elbowL": 150,
+          "elbowR": 150
+        },
+        {
+          "rootRot": 65,
+          "hipL": 75,
+          "hipR": 75,
+          "kneeL": 15,
+          "kneeR": 15,
+          "ankleL": 5,
+          "ankleR": 5
+        }
+      ],
+      "alt": "Figura de lado, de pie con la barra sobre la espalda alta: empuja la cadera hacia atrás e inclina el tronco hacia delante con la espalda recta, y vuelve a erguirse."
+    },
+    {
+      "nameEn": "Banded good morning",
+      "setup": "band-back",
+      "status": "draft",
+      "pose": [
+        {
+          "clavL": -18,
+          "clavR": -18,
+          "shoulderL": -30,
+          "shoulderR": -30,
+          "elbowL": 150,
+          "elbowR": 150
+        },
+        {
+          "rootRot": 65,
+          "hipL": 75,
+          "hipR": 75,
+          "kneeL": 15,
+          "kneeR": 15,
+          "ankleL": 5,
+          "ankleR": 5
+        }
+      ],
+      "alt": "Figura de lado, de pie sobre una banda que sube hasta los hombros: empuja la cadera hacia atrás e inclina el tronco hacia delante, y vuelve a erguirse."
+    },
+    {
+      "nameEn": "Smith machine Romanian deadlift",
+      "setup": "smith",
+      "status": "draft"
+    },
+    {
+      "nameEn": "Kettlebell swing",
+      "setup": "kettlebell-swing",
+      "status": "draft",
+      "pose": [
+        {
+          "shoulderL": 85,
+          "shoulderR": 85,
+          "elbowL": 0,
+          "elbowR": 0
+        },
+        {
+          "shoulderL": 48,
+          "shoulderR": 48,
+          "elbowL": 0,
+          "elbowR": 0
+        }
+      ],
+      "alt": "Figura de lado, de pie: lanza la cadera atrás con la pesa entre las piernas y la impulsa hacia delante con la cadera hasta la altura del pecho."
+    },
+    {
+      "nameEn": "Back extension",
+      "setup": "bench-45",
+      "status": "draft",
+      "pose": [
+        {
+          "shoulderL": 40,
+          "shoulderR": 40,
+          "elbowL": 140,
+          "elbowR": 140
+        },
+        {
+          "hipL": 62,
+          "hipR": 62,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": 0,
+          "ankleR": 0,
+          "shoulderL": 40,
+          "shoulderR": 40
+        }
+      ],
+      "alt": "Figura de lado, apoyada en un banco inclinado con los pies fijos: baja el tronco doblando la cadera y lo sube hasta alinear el cuerpo."
+    }
+  ]
+}

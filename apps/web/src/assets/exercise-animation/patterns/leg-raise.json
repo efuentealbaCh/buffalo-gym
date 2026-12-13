@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "id": "leg-raise",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "root",
+  "base": {
+    "rootX": 62,
+    "rootY": 87.9,
+    "rootRot": -90
+  },
+  "keyframes": [
+    {
+      "pose": {
+        "hipL": 0,
+        "hipR": 0,
+        "kneeL": 0,
+        "kneeR": 0,
+        "ankleL": 0,
+        "ankleR": 0
+      },
+      "holdMs": 300,
+      "holdPhase": "rest",
+      "toNextMs": 1200,
+      "phase": "concentric"
+    },
+    {
+      "pose": {
+        "hipL": 90,
+        "hipR": 90
+      },
+      "holdMs": 300,
+      "holdPhase": "isometric",
+      "toNextMs": 1500,
+      "phase": "eccentric"
+    }
+  ],
+  "alt": "Figura de lado, acostada boca arriba con las piernas estiradas: sube las piernas juntas hasta la vertical sin doblar las rodillas y las baja con control.",
+  "setups": {
+    "floor": {},
+    "reverse-crunch": {
+      "pose": [
+        {
+          "hipL": 100,
+          "hipR": 100,
+          "kneeL": 100,
+          "kneeR": 100
+        },
+        {
+          "rootY": 84,
+          "rootRot": -100,
+          "hipL": 125,
+          "hipR": 125,
+          "kneeL": 115,
+          "kneeR": 115
+        }
+      ]
+    },
+    "dead-bug": {
+      "pose": [
+        {
+          "hipL": 90,
+          "hipR": 90,
+          "kneeL": 90,
+          "kneeR": 90,
+          "shoulderL": 90,
+          "shoulderR": 90,
+          "elbowL": 0,
+          "elbowR": 0
+        },
+        {
+          "shoulderL": 175,
+          "hipR": 35,
+          "kneeR": 5
+        }
+      ]
+    },
+    "hanging-bar": {
+      "anchor": "hands",
+      "props": [
+        {
+          "kind": "ball",
+          "at": {
+            "x": 80,
+            "y": 3.5
+          },
+          "r": 4
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 69.6,
+          "rootY": 54.7,
+          "rootRot": 0,
+          "neck": -10,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -10,
+          "ankleR": -10,
+          "shoulderL": 140,
+          "shoulderR": 140,
+          "elbowL": 35,
+          "elbowR": 35
+        },
+        {
+          "spine": 8,
+          "chest": 4,
+          "hipL": 90,
+          "hipR": 90
+        }
+      ]
+    },
+    "hanging-bar-knees": {
+      "anchor": "hands",
+      "props": [
+        {
+          "kind": "ball",
+          "at": {
+            "x": 80,
+            "y": 3.5
+          },
+          "r": 4
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 69.6,
+          "rootY": 54.7,
+          "rootRot": 0,
+          "neck": -10,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -10,
+          "ankleR": -10,
+          "shoulderL": 140,
+          "shoulderR": 140,
+          "elbowL": 35,
+          "elbowR": 35
+        },
+        {
+          "spine": 8,
+          "chest": 4,
+          "hipL": 100,
+          "hipR": 100,
+          "kneeL": 100,
+          "kneeR": 100
+        }
+      ]
+    },
+    "hanging-rings": {
+      "anchor": "hands",
+      "props": [
+        {
+          "kind": "pulley",
+          "id": "ring",
+          "at": {
+            "x": 82,
+            "y": 3
+          }
+        },
+        {
+          "kind": "cable",
+          "from": "ring",
+          "to": "hands"
+        },
+        {
+          "kind": "handle",
+          "at": "hands"
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 69.6,
+          "rootY": 54.7,
+          "rootRot": 0,
+          "neck": -10,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -10,
+          "ankleR": -10,
+          "shoulderL": 140,
+          "shoulderR": 140,
+          "elbowL": 35,
+          "elbowR": 35
+        },
+        {
+          "spine": 8,
+          "chest": 4,
+          "hipL": 90,
+          "hipR": 90
+        }
+      ]
+    },
+    "parallel-bars": {
+      "anchor": "hands",
+      "props": [
+        {
+          "kind": "ball",
+          "at": {
+            "x": 72,
+            "y": 52
+          },
+          "r": 4
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 66,
+          "rootY": 45,
+          "rootRot": 0,
+          "neck": 0,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -10,
+          "ankleR": -10,
+          "shoulderL": 0,
+          "shoulderR": 0,
+          "elbowL": 0,
+          "elbowR": 0,
+          "clavL": -8,
+          "clavR": -8
+        },
+        {
+          "spine": 6,
+          "chest": 4,
+          "hipL": 90,
+          "hipR": 90
+        }
+      ]
+    },
+    "captain-chair": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 50,
+            "y": 22
+          },
+          "w": 5,
+          "h": 38,
+          "angle": 0
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 62,
+            "y": 49
+          },
+          "w": 24,
+          "h": 3,
+          "angle": 0
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 72,
+            "y": 52
+          },
+          "w": 3,
+          "h": 40,
+          "angle": 0
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 68,
+          "rootY": 50,
+          "rootRot": 0,
+          "neck": 0,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -10,
+          "ankleR": -10,
+          "shoulderL": 0,
+          "shoulderR": 0,
+          "elbowL": 90,
+          "elbowR": 90
+        },
+        {
+          "spine": 6,
+          "chest": 4,
+          "hipL": 100,
+          "hipR": 100,
+          "kneeL": 100,
+          "kneeR": 100
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Lying leg raise",
+      "setup": "floor",
+      "status": "draft"
+    },
+    {
+      "nameEn": "Hanging leg raise",
+      "setup": "hanging-bar",
+      "status": "draft",
+      "alt": "Figura de lado, colgada de una barra con los brazos estirados: sube las piernas rectas hasta la altura de la cadera sin balancearse y las baja con control."
+    },
+    {
+      "nameEn": "Hanging knee raise",
+      "setup": "hanging-bar-knees",
+      "status": "draft",
+      "alt": "Figura de lado, colgada de una barra con los brazos estirados: sube las rodillas dobladas hacia el pecho sin balancearse y las baja con control."
+    },
+    {
+      "nameEn": "Captain's chair knee raise",
+      "setup": "captain-chair",
+      "status": "draft",
+      "alt": "Figura de lado, con la espalda en el respaldo y los antebrazos en los apoyos de una silla romana: sube las rodillas dobladas hacia el pecho y las baja con control."
+    },
+    {
+      "nameEn": "Reverse crunch",
+      "setup": "reverse-crunch",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con las rodillas dobladas sobre la cadera: despega la cadera del suelo llevando las rodillas hacia el pecho y la baja con control."
+    },
+    {
+      "nameEn": "Parallel bar leg raise",
+      "setup": "parallel-bars",
+      "status": "draft",
+      "alt": "Figura de lado, sostenida con los brazos estirados sobre unas paralelas: sube las piernas rectas hasta la altura de la cadera y las baja con control."
+    },
+    {
+      "nameEn": "Ring leg raise",
+      "setup": "hanging-rings",
+      "status": "draft",
+      "alt": "Figura de lado, colgada de dos anillas con los brazos estirados: sube las piernas rectas hasta la altura de la cadera sin balancearse y las baja con control."
+    },
+    {
+      "nameEn": "Dead bug",
+      "setup": "dead-bug",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con brazos hacia el techo y rodillas a 90 grados: estira un brazo sobre la cabeza y la pierna contraria, y vuelve al centro."
+    }
+  ]
+}

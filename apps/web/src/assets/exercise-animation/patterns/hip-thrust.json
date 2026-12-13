@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "id": "hip-thrust",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "ankleL",
+  "base": {
+    "rootX": 67,
+    "rootY": 87.9,
+    "rootRot": -90,
+    "hipL": 47,
+    "hipR": 47,
+    "kneeL": 137,
+    "kneeR": 137,
+    "neck": -8
+  },
+  "keyframes": [
+    {
+      "pose": {},
+      "holdMs": 300,
+      "holdPhase": "rest",
+      "toNextMs": 1000,
+      "phase": "concentric"
+    },
+    {
+      "pose": {
+        "rootRot": -108,
+        "hipL": 0,
+        "hipR": 0,
+        "kneeL": 127,
+        "kneeR": 127,
+        "ankleL": 19,
+        "ankleR": 19,
+        "neck": -14
+      },
+      "holdMs": 400,
+      "holdPhase": "isometric",
+      "toNextMs": 1300,
+      "phase": "eccentric"
+    }
+  ],
+  "contacts": [
+    {
+      "at": "ankleL"
+    }
+  ],
+  "alt": "Figura de lado, acostada boca arriba con las rodillas dobladas y los pies en el suelo: levanta la cadera hasta alinear hombros, cadera y rodillas, y la baja con control.",
+  "setups": {
+    "floor": {},
+    "floor-band": {
+      "props": [
+        {
+          "kind": "band",
+          "from": {
+            "x": 104,
+            "y": 86
+          },
+          "to": "knees"
+        }
+      ]
+    },
+    "bench-bodyweight": {
+      "pose": [
+        {
+          "rootRot": -53,
+          "rootX": 64.4,
+          "rootY": 84.9,
+          "hipL": 72,
+          "hipR": 72,
+          "kneeL": 125,
+          "kneeR": 125,
+          "ankleL": 0,
+          "ankleR": 0
+        },
+        {
+          "rootRot": -90,
+          "hipL": -9,
+          "hipR": -9,
+          "kneeL": 81,
+          "kneeR": 81,
+          "ankleL": 0,
+          "ankleR": 0
+        }
+      ],
+      "props": [
+        {
+          "kind": "box",
+          "at": {
+            "x": 30,
+            "y": 76
+          },
+          "w": 20,
+          "h": 18
+        }
+      ]
+    },
+    "bench-barbell": {
+      "pose": [
+        {
+          "rootRot": -53,
+          "rootX": 64.4,
+          "rootY": 84.9,
+          "hipL": 72,
+          "hipR": 72,
+          "kneeL": 125,
+          "kneeR": 125,
+          "ankleL": 0,
+          "ankleR": 0
+        },
+        {
+          "rootRot": -90,
+          "hipL": -9,
+          "hipR": -9,
+          "kneeL": 81,
+          "kneeR": 81,
+          "ankleL": 0,
+          "ankleR": 0
+        }
+      ],
+      "props": [
+        {
+          "kind": "box",
+          "at": {
+            "x": 30,
+            "y": 76
+          },
+          "w": 20,
+          "h": 18
+        },
+        {
+          "kind": "barbell",
+          "at": "root"
+        }
+      ]
+    },
+    "bench-dumbbell": {
+      "pose": [
+        {
+          "rootRot": -53,
+          "rootX": 64.4,
+          "rootY": 84.9,
+          "hipL": 72,
+          "hipR": 72,
+          "kneeL": 125,
+          "kneeR": 125,
+          "ankleL": 0,
+          "ankleR": 0
+        },
+        {
+          "rootRot": -90,
+          "hipL": -9,
+          "hipR": -9,
+          "kneeL": 81,
+          "kneeR": 81,
+          "ankleL": 0,
+          "ankleR": 0
+        }
+      ],
+      "props": [
+        {
+          "kind": "box",
+          "at": {
+            "x": 30,
+            "y": 76
+          },
+          "w": 20,
+          "h": 18
+        },
+        {
+          "kind": "dumbbell",
+          "at": "root"
+        }
+      ]
+    },
+    "bench-machine": {
+      "pose": [
+        {
+          "rootRot": -53,
+          "rootX": 64.4,
+          "rootY": 84.9,
+          "hipL": 72,
+          "hipR": 72,
+          "kneeL": 125,
+          "kneeR": 125,
+          "ankleL": 0,
+          "ankleR": 0
+        },
+        {
+          "rootRot": -90,
+          "hipL": -9,
+          "hipR": -9,
+          "kneeL": 81,
+          "kneeR": 81,
+          "ankleL": 0,
+          "ankleR": 0
+        }
+      ],
+      "props": [
+        {
+          "kind": "box",
+          "at": {
+            "x": 30,
+            "y": 76
+          },
+          "w": 20,
+          "h": 18
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 98,
+            "y": 62
+          },
+          "to": "root"
+        }
+      ]
+    },
+    "bench-band": {
+      "pose": [
+        {
+          "rootRot": -53,
+          "rootX": 64.4,
+          "rootY": 84.9,
+          "hipL": 72,
+          "hipR": 72,
+          "kneeL": 125,
+          "kneeR": 125,
+          "ankleL": 0,
+          "ankleR": 0
+        },
+        {
+          "rootRot": -90,
+          "hipL": -9,
+          "hipR": -9,
+          "kneeL": 81,
+          "kneeR": 81,
+          "ankleL": 0,
+          "ankleR": 0
+        }
+      ],
+      "props": [
+        {
+          "kind": "box",
+          "at": {
+            "x": 30,
+            "y": 76
+          },
+          "w": 20,
+          "h": 18
+        },
+        {
+          "kind": "band",
+          "from": {
+            "x": 104,
+            "y": 86
+          },
+          "to": "knees"
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Glute bridge",
+      "setup": "floor",
+      "status": "draft"
+    },
+    {
+      "nameEn": "Barbell hip thrust",
+      "setup": "bench-barbell",
+      "status": "draft",
+      "alt": "Figura de lado, con la espalda alta apoyada en un banco y una barra sobre la cadera: baja la cadera hacia el suelo y la empuja hacia arriba hasta alinear tronco y muslos."
+    },
+    {
+      "nameEn": "Machine hip thrust",
+      "setup": "bench-machine",
+      "status": "draft",
+      "alt": "Figura de lado, con la espalda alta apoyada en un banco y el rodillo de la máquina sobre la cadera: baja la cadera y la empuja hacia arriba hasta alinear tronco y muslos."
+    },
+    {
+      "nameEn": "Single-leg hip thrust",
+      "setup": "bench-bodyweight",
+      "status": "draft",
+      "pose": [
+        {
+          "hipR": 47,
+          "kneeR": 0,
+          "ankleR": 0
+        },
+        {
+          "hipR": -9,
+          "kneeR": 0,
+          "ankleR": 0
+        }
+      ],
+      "alt": "Figura de lado, con la espalda alta en un banco: sostiene una pierna estirada en el aire y sube y baja la cadera empujando solo con la otra pierna."
+    },
+    {
+      "nameEn": "Banded glute bridge",
+      "setup": "floor-band",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con una banda sobre las rodillas: levanta la cadera abriendo las rodillas contra la banda y la baja con control."
+    },
+    {
+      "nameEn": "Single-leg glute bridge",
+      "setup": "floor",
+      "status": "draft",
+      "pose": [
+        {
+          "hipR": 47,
+          "kneeR": 0,
+          "ankleR": 0
+        },
+        {
+          "hipR": 0,
+          "kneeR": 0,
+          "ankleR": 0
+        }
+      ],
+      "alt": "Figura de lado, acostada boca arriba con una pierna estirada en el aire: levanta la cadera empujando con el pie apoyado y la baja con control."
+    },
+    {
+      "nameEn": "Dumbbell hip thrust",
+      "setup": "bench-dumbbell",
+      "status": "draft",
+      "alt": "Figura de lado, con la espalda alta apoyada en un banco y una mancuerna sobre la cadera: baja la cadera y la empuja hacia arriba hasta alinear tronco y muslos."
+    }
+  ]
+}
