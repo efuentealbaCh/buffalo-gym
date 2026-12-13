@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "elbow-flexion",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "ankles",
+  "base": { "shoulderL": 3, "shoulderR": 3, "elbowL": 5, "elbowR": 5 },
+  "keyframes": [
+    { "pose": {}, "holdMs": 300, "toNextMs": 900, "phase": "concentric" },
+    { "pose": { "shoulderL": 8, "shoulderR": 8, "elbowL": 140, "elbowR": 140 }, "holdMs": 400, "holdPhase": "isometric", "toNextMs": 1700, "phase": "eccentric" }
+  ],
+  "contacts": [{ "at": "ankles" }],
+  "alt": "Figura de lado, de pie: dobla los codos para subir el peso hacia los hombros y lo vuelve a bajar hasta estirar los brazos.",
+  "setups": {
+    "dumbbells": { "props": [{ "kind": "dumbbell", "at": "handL" }, { "kind": "dumbbell", "at": "handR" }] }
+  },
+  "exercises": [{ "nameEn": "Dumbbell curl", "setup": "dumbbells", "status": "draft" }]
+}

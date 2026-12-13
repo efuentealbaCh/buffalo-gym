@@ -19,6 +19,7 @@ import { Route as AppSesionRouteImport } from './routes/_app/sesion'
 import { Route as AuthIngresarRouteImport } from './routes/_auth/ingresar'
 import { Route as AuthPrimerAccesoRouteImport } from './routes/_auth/primer-acceso'
 import { Route as AuthRegistroRouteImport } from './routes/_auth/registro'
+import { Route as DevAnimacionesRouteImport } from './routes/dev.animaciones'
 import { Route as LegalAceptarRouteImport } from './routes/legal.aceptar'
 import { Route as LegalPrivacidadRouteImport } from './routes/legal.privacidad'
 import { Route as LegalTerminosRouteImport } from './routes/legal.terminos'
@@ -84,6 +85,11 @@ const AuthRegistroRoute = AuthRegistroRouteImport.update({
   id: '/registro',
   path: '/registro',
   getParentRoute: () => AuthRoute,
+} as any)
+const DevAnimacionesRoute = DevAnimacionesRouteImport.update({
+  id: '/dev/animaciones',
+  path: '/dev/animaciones',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LegalAceptarRoute = LegalAceptarRouteImport.update({
   id: '/legal/aceptar',
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/ingresar': typeof AuthIngresarRoute
   '/primer-acceso': typeof AuthPrimerAccesoRoute
   '/registro': typeof AuthRegistroRoute
+  '/dev/animaciones': typeof DevAnimacionesRoute
   '/legal/aceptar': typeof LegalAceptarRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/ingresar': typeof AuthIngresarRoute
   '/primer-acceso': typeof AuthPrimerAccesoRoute
   '/registro': typeof AuthRegistroRoute
+  '/dev/animaciones': typeof DevAnimacionesRoute
   '/legal/aceptar': typeof LegalAceptarRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/_auth/ingresar': typeof AuthIngresarRoute
   '/_auth/primer-acceso': typeof AuthPrimerAccesoRoute
   '/_auth/registro': typeof AuthRegistroRoute
+  '/dev/animaciones': typeof DevAnimacionesRoute
   '/legal/aceptar': typeof LegalAceptarRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
   '/legal/terminos': typeof LegalTerminosRoute
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/ingresar'
     | '/primer-acceso'
     | '/registro'
+    | '/dev/animaciones'
     | '/legal/aceptar'
     | '/legal/privacidad'
     | '/legal/terminos'
@@ -296,6 +306,7 @@ export interface FileRouteTypes {
     | '/ingresar'
     | '/primer-acceso'
     | '/registro'
+    | '/dev/animaciones'
     | '/legal/aceptar'
     | '/legal/privacidad'
     | '/legal/terminos'
@@ -324,6 +335,7 @@ export interface FileRouteTypes {
     | '/_auth/ingresar'
     | '/_auth/primer-acceso'
     | '/_auth/registro'
+    | '/dev/animaciones'
     | '/legal/aceptar'
     | '/legal/privacidad'
     | '/legal/terminos'
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   CambiarClaveRoute: typeof CambiarClaveRoute
+  DevAnimacionesRoute: typeof DevAnimacionesRoute
   LegalAceptarRoute: typeof LegalAceptarRoute
   LegalPrivacidadRoute: typeof LegalPrivacidadRoute
   LegalTerminosRoute: typeof LegalTerminosRoute
@@ -424,6 +437,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/registro'
       preLoaderRoute: typeof AuthRegistroRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/dev/animaciones': {
+      id: '/dev/animaciones'
+      path: '/dev/animaciones'
+      fullPath: '/dev/animaciones'
+      preLoaderRoute: typeof DevAnimacionesRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/legal/aceptar': {
       id: '/legal/aceptar'
@@ -609,6 +629,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   CambiarClaveRoute: CambiarClaveRoute,
+  DevAnimacionesRoute: DevAnimacionesRoute,
   LegalAceptarRoute: LegalAceptarRoute,
   LegalPrivacidadRoute: LegalPrivacidadRoute,
   LegalTerminosRoute: LegalTerminosRoute,
