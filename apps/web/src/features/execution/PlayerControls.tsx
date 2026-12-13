@@ -35,8 +35,32 @@ export function PlayerControls({ playing, onToggle, onRestart, speed, onSpeed }:
   );
 }
 
-/** Con movimiento reducido: aviso, selector «Ver posición 1 / 2» (cambio instantáneo) y «Reproducir» un solo ciclo. */
-export function ReducedControls({ pose, onPose, playing, started, onPlay, onToggle }: { pose: 1 | 2; onPose: (pose: 1 | 2) => void; playing: boolean; /** Hay un ciclo a medias (pausado): el botón lo retoma en vez de empezar otro. */ started: boolean; onPlay: () => void; onToggle: () => void }) {
+/**
+ * Con movimiento reducido: aviso, selector «Ver posición» (cambio instantáneo) y «Reproducir» un solo ciclo.
+ * Con las poses de terceros son 2 posiciones; con la animación propia, de 2 a 4 (las de `selector`, ADR 0016 D2).
+ */
+export function ReducedControls({
+  pose,
+  count = 2,
+  numbered = false,
+  onPose,
+  playing,
+  started,
+  onPlay,
+  onToggle,
+}: {
+  /** Posición elegida, de 1 a `count`. */
+  pose: number;
+  count?: number;
+  /** Etiquetas «Posición {n}» con nombre accesible «Posición {n} de {total}» (animación propia). */
+  numbered?: boolean;
+  onPose: (pose: number) => void;
+  playing: boolean;
+  /** Hay un ciclo a medias (pausado): el botón lo retoma en vez de empezar otro. */
+  started: boolean;
+  onPlay: () => void;
+  onToggle: () => void;
+}) {
   const label = useId();
   return (
     <>
@@ -46,12 +70,11 @@ export function ReducedControls({ pose, onPose, playing, started, onPlay, onTogg
           {t('execution.reduce.pose')}
         </span>
         <div className="seg" role="group" aria-labelledby={label}>
-          <button type="button" aria-pressed={pose === 1} onClick={() => onPose(1)}>
-            {t('execution.pose.1')}
-          </button>
-          <button type="button" aria-pressed={pose === 2} onClick={() => onPose(2)}>
-            {t('execution.pose.2')}
-          </button>
+          {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
+            <button key={n} type="button" aria-pressed={pose === n} {...(numbered ? { 'aria-label': t('execution.pose.n.aria', { n, total: count }) } : {})} onClick={() => onPose(n)}>
+              {numbered ? t('execution.pose.n', { n }) : n === 1 ? t('execution.pose.1') : t('execution.pose.2')}
+            </button>
+          ))}
         </div>
       </div>
       <div style={{ marginTop: 'var(--s3)' }}>

@@ -45,7 +45,7 @@ export function PoseViewer({ media, exerciseName, reduced, active, hasTips, onEr
       </div>
       {ready ? (
         reduced ? (
-          <ReducedControls pose={cycle.pose} onPose={cycle.choose} playing={cycle.playing} started={cycle.once} onPlay={cycle.playOnce} onToggle={cycle.toggle} />
+          <ReducedControls pose={cycle.pose} onPose={(n) => cycle.choose(n === 2 ? 2 : 1)} playing={cycle.playing} started={cycle.once} onPlay={cycle.playOnce} onToggle={cycle.toggle} />
         ) : (
           <PlayerControls playing={cycle.playing} onToggle={cycle.toggle} onRestart={cycle.restart} speed={cycle.speed} onSpeed={cycle.setSpeed} />
         )

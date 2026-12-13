@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "squat",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "ankles",
+  "base": { "clavL": -18, "clavR": -18, "shoulderL": -30, "shoulderR": -30, "elbowL": 150, "elbowR": 150, "spine": 3, "chest": 2 },
+  "keyframes": [
+    { "pose": {}, "holdMs": 300, "toNextMs": 1400, "phase": "eccentric" },
+    {
+      "pose": { "hipL": 100, "hipR": 100, "kneeL": 110, "kneeR": 110, "ankleL": 10, "ankleR": 10, "spine": 12, "chest": 18, "neck": -15 },
+      "holdMs": 200,
+      "holdPhase": "isometric",
+      "toNextMs": 1200,
+      "phase": "concentric"
+    }
+  ],
+  "contacts": [{ "at": "ankles" }],
+  "alt": "Figura de lado, de pie: baja la cadera doblando las rodillas y vuelve a subir hasta estirar las piernas.",
+  "setups": {
+    "barbell-back": { "props": [{ "kind": "barbell", "at": "chestTop" }] }
+  },
+  "exercises": [{ "nameEn": "Barbell back squat", "setup": "barbell-back", "status": "draft" }]
+}

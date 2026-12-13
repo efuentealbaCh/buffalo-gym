@@ -10,7 +10,7 @@ import { type SvgNode, parseSvgTree, renderSvgTree } from './svg-tree.ts';
 
 /** Una sola lectura de cada SVG: el recorrido valida la lista blanca y se reutiliza en cada ficha. */
 const trees: Partial<Record<MapView, SvgNode>> = {};
-function treeOf(view: MapView): SvgNode {
+export function treeOf(view: MapView): SvgNode {
   trees[view] ??= parseSvgTree(view === 'front' ? frontRaw : backRaw, view === 'front' ? 'f-' : 'p-');
   return trees[view];
 }
@@ -35,7 +35,7 @@ function hasLevel(map: ExerciseMap, level: 'primary' | 'secondary'): boolean {
   return map.wholeFigure === level || [...Object.values(map.front), ...Object.values(map.back)].includes(level);
 }
 
-function Swatch({ kind }: { kind: 'primary' | 'secondary' }) {
+export function Swatch({ kind }: { kind: 'primary' | 'secondary' }) {
   return (
     <svg className="mm-sw" viewBox="0 0 28 16" aria-hidden="true" focusable="false">
       {kind === 'secondary' ? (

@@ -784,5 +784,25 @@ export const provisionalMessages = {
   'credits.media.count.many': "{n} ejercicios.",
 } as const;
 
-export const messages = { ...docsMessages, ...provisionalMessages } as const;
+/**
+ * Textos de las animaciones propias (ADR 0016), copiados de docs/ux/textos/animaciones.md (un test de la carpeta
+ * `features/execution/animation` comprueba que no se desvíen). Van aparte de `provisionalMessages` porque
+ * `execution.credit.ai` sigue en la tabla de ejecucion.md como «No se usa», y `i18n.test.ts` exige que las provisionales no estén
+ * en las tablas. Las filas de crédito son de `legal`. Cuando `redactor-ux` actualice ejecucion.md, pasan a `docsMessages`.
+ */
+export const animationMessages = {
+  'execution.stage.alt.own': "Animación de {ejercicio}. {descripcion}",
+  'execution.phase.concentric': "Esfuerzo",
+  'execution.phase.eccentric': "Regreso lento",
+  'execution.phase.isometric': "Pausa tensa",
+  'execution.phase.rest': "Reposo",
+  'execution.pose.n': "Posición {n}",
+  'execution.pose.n.aria': "Posición {n} de {total}",
+  'execution.poster.hint.own': "Mira el movimiento animado.",
+  'execution.credit.ai': "Animación hecha para Buffalo Gym con un asistente de IA. Licencia Apache-2.0.",
+  'execution.credit.own': "Animación propia de Buffalo Gym.",
+  'credits.animations': "Las animaciones de ejecución son propias de Buffalo Gym, hechas con un asistente de IA, y tienen licencia Apache-2.0.",
+} as const;
+
+export const messages = { ...docsMessages, ...provisionalMessages, ...animationMessages } as const;
 export type MessageKey = keyof typeof messages;

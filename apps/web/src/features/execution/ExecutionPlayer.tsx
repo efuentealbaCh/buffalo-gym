@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import type { ResolvedAnimation } from '@app/shared';
 import { Check, Dumbbell, Download } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
@@ -6,6 +7,7 @@ import { focusById } from '../../app/focus.ts';
 import { Notice } from '../../components/ui/Notice.tsx';
 import { t } from '../../i18n/index.ts';
 import { useOnline } from '../../pwa/online.ts';
+import { AnimationPlayer, type AnimationMuscles } from './animation/AnimationPlayer.tsx';
 import type { DemoMedia } from './availability.ts';
 import { ClipPlayer } from './ClipPlayer.tsx';
 import { ExecutionCredit } from './ExecutionCredit.tsx';
@@ -86,7 +88,13 @@ function OfflineState({ onGoTips }: { onGoTips?: () => void }) {
  * Pestaña «Ejecución» (D5 y D6 del ADR 0015): cargando, listo, error con reintento, sin conexión, sin demostración,
  * guardada y movimiento reducido. Nunca hay error rojo por falta de red.
  */
-export function ExecutionPlayer({ exerciseName, media, active, showNotice, onGoTips, focusId, hasTips = true }: Props) {
+export function ExecutionPlayer({ animation, muscles, ...props }: Props & { /** Animación propia (ADR 0016 D4): gana sobre `media` y no necesita red. */ animation?: ResolvedAnimation | null | undefined; muscles?: AnimationMuscles | undefined }) {
+  const reduced = useReducedMotion();
+  if (animation) return <AnimationPlayer key={animation.nameEn} anim={animation} exerciseName={props.exerciseName} muscles={muscles} reduced={reduced} active={props.active} showNotice={props.showNotice} />;
+  return <MediaPlayer {...props} />;
+}
+
+function MediaPlayer({ exerciseName, media, active, showNotice, onGoTips, focusId, hasTips = true }: Props) {
   const online = useOnline();
   const reduced = useReducedMotion();
   const [saveOn] = useSaveDemos();
