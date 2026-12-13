@@ -15,11 +15,12 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('Créditos de la ficha visual (CA-110)', () => {
-  it('declara que el mapa y los consejos son propios y que no hay imágenes de terceros', async () => {
+  it('declara que el mapa y los consejos son propios y que no hay demostraciones de terceros', async () => {
     const { mock } = await seedOwner();
     await renderApp('/cuenta/creditos', withoutSync(mock.fetch));
     expect(await screen.findByText('El mapa de músculos es un dibujo propio de Buffalo Gym.')).toBeTruthy();
     expect(screen.getByText('Los consejos de técnica son textos propios de Buffalo Gym.')).toBeTruthy();
-    expect(screen.getByText('Por ahora la ficha no usa imágenes de terceros.')).toBeTruthy();
+    // ADR 0015: la frase «la ficha no usa imágenes de terceros» dejó de ser cierta con las demostraciones; la reemplaza `credits.media.none`.
+    expect(await screen.findByText('Por ahora no hay demostraciones de terceros en esta versión.')).toBeTruthy();
   });
 });

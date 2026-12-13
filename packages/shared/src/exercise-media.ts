@@ -28,6 +28,9 @@ export const MEDIA_LICENSES = [
   'Public domain',
 ] as const;
 
+/** Solo https: z.url() por defecto acepta javascript:, data: y file: (S-02). */
+const httpsUrl = z.url({ protocol: /^https$/u });
+
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/u);
 /** <slug>.<sha256[0:12]>.<ext>: el nombre cambia si cambia el contenido (cabecera immutable). */
 export const MEDIA_FILE_PATTERN = /^[a-z0-9-]{2,100}\.[a-f0-9]{12}\.(png|webp|mp4)$/u;
@@ -35,7 +38,7 @@ export const MEDIA_FILE_PATTERN = /^[a-z0-9-]{2,100}\.[a-f0-9]{12}\.(png|webp|mp
 export const mediaSourceSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{2,40}$/u), // 'everkinetic', 'bg-media'
   name: z.string().min(1),
-  repoUrl: z.url(), // https://github.com/<owner>/<repo>
+  repoUrl: httpsUrl, // https://github.com/<owner>/<repo>
   commit: z.string().regex(/^[a-f0-9]{40}$/u), // fijo
   licenseFiles: z.array(z.object({ path: z.string().min(1), sha256 })).min(1),
   consultedAt: z.iso.date(),
@@ -51,8 +54,8 @@ export const mediaCreditSchema = z.object({
   author: z.string().min(1).max(120),
   title: z.string().min(1).max(200).optional(),
   licenseName: z.enum(MEDIA_LICENSES),
-  licenseUrl: z.url().optional(), // obligatorio salvo «Public domain» (R9)
-  originUrl: z.url(), // página de origen (Commons, wger, repositorio)
+  licenseUrl: httpsUrl.optional(), // obligatorio salvo «Public domain» (R9)
+  originUrl: httpsUrl, // página de origen (Commons, wger, repositorio)
   originSha256: sha256.optional(), // del original antes de procesar (clips)
   changes: z.string().min(1).max(300), // «Sin cambios» o la receta resumida
 });

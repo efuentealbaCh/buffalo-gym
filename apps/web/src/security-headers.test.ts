@@ -36,4 +36,22 @@ describe('cabeceras de seguridad', () => {
   it('aísla el contexto de navegación (Cross-Origin-Opener-Policy: same-origin)', () => {
     expect(previewSecurityHeaders()['Cross-Origin-Opener-Policy']).toBe('same-origin');
   });
+
+  // ADR 0015 D4: «Ver ejecución» sirve los medios del mismo origen; la CSP no cambia y no hay embeds de terceros.
+  it('la CSP no permite frames ni medios de terceros (sin frame-src, sin media-src con hosts ni https:)', () => {
+    const csp = previewSecurityHeaders()['Content-Security-Policy'] ?? '';
+    expect(csp).not.toContain('frame-src');
+    expect(csp).not.toMatch(/media-src[^;]*(https?:|\*)/);
+    expect(csp).not.toContain('https:');
+    expect(csp).toContain("frame-ancestors 'none'");
+  });
+
+  it('Referrer-Policy sigue en no-referrer', () => {
+    expect(previewSecurityHeaders()['Referrer-Policy']).toBe('no-referrer');
+  });
+
+  it('_headers no envía x-bg-sw-store: si llegara, el service worker guardaría clips sin pasar por el tope de la app', () => {
+    const file = readFileSync(path.join(process.cwd(), 'public/_headers'), 'utf8');
+    expect(file.toLowerCase()).not.toContain('x-bg-sw-store');
+  });
 });

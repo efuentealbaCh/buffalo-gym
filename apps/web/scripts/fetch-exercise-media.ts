@@ -3,6 +3,7 @@
  *
  *   node apps/web/scripts/fetch-exercise-media.ts                  descarga lo activo (con red)
  *   node apps/web/scripts/fetch-exercise-media.ts --check          valida sin red (CI)
+ *   node apps/web/scripts/fetch-exercise-media.ts --check-files    valida y exige que lo activo exista en public/exercise-media (build de entrega)
  *   node apps/web/scripts/fetch-exercise-media.ts --build-manifest --approval-ref docs/legal/<dictamen>.md \
  *        --approved-at AAAA-MM-DD --reviewer "<nombre>"             genera el manifiesto activo con las poses
  *   node apps/web/scripts/fetch-exercise-media.ts --build-manifest --pending   regenera el manifiesto pendiente
@@ -18,6 +19,7 @@ import {
   PENDING_REVIEWER,
   buildEverkineticManifest,
   checkManifest,
+  checkMediaFiles,
   checkPairing,
   fetchMedia,
   pairingSchema,
@@ -76,6 +78,7 @@ async function main(): Promise<void> {
     args,
     options: {
       check: { type: 'boolean', default: false },
+      'check-files': { type: 'boolean', default: false },
       'build-manifest': { type: 'boolean', default: false },
       pending: { type: 'boolean', default: false },
       manifest: { type: 'string' },
@@ -121,8 +124,14 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (values.check) {
-    runCheck(manifestPath);
+  if (values.check || values['check-files']) {
+    const manifest = runCheck(manifestPath) as ExerciseMediaManifest;
+    if (values['check-files']) {
+      const dir = values.out ?? DEFAULT_OUT;
+      const missing = checkMediaFiles(manifest, dir);
+      if (missing.length > 0) fail(missing);
+      console.log(`archivos activos presentes en ${dir}`);
+    }
     return;
   }
 
@@ -130,7 +139,7 @@ async function main(): Promise<void> {
   const manifest = runCheck(manifestPath) as ExerciseMediaManifest;
   const outDir = values.out ?? DEFAULT_OUT;
   const result = await fetchMedia({ manifest, outDir });
-  console.log(`descargados ${result.downloaded} | ya presentes ${result.kept} | borrados ${result.removed.length} | destino ${outDir}`);
+  console.log(`descargados ${result.downloaded} | ya presentes ${result.kept} | borrados ${result.removed.length} | ajenos intactos ${result.skipped.length} | destino ${outDir}`);
   if (result.errors.length > 0) fail(result.errors);
 }
 

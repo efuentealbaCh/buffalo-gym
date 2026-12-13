@@ -9,6 +9,7 @@ import { useSession } from '../auth/session.tsx';
 import { ThemeSelector } from '../theme/ThemeProvider.tsx';
 import { UnitSelector } from '../user-data/UnitSelector.tsx';
 import { useSettings } from '../user-data/useSettings.ts';
+import { SavedDemosCard } from '../execution/SavedDemosCard.tsx';
 import { DeleteAccountSheet } from './DeleteAccountSheet.tsx';
 import { ExportSheet } from './ExportSheet.tsx';
 import { LogoutSheet } from './LogoutSheet.tsx';
@@ -98,6 +99,8 @@ export function AccountPage() {
           </li>
         </ul>
       </section>
+
+      <SavedDemosCard />
 
       <section className="card" id="exportar" style={{ marginTop: 'var(--s4)' }}>
         <h2 className="lbl">{t('account.data')}</h2>
