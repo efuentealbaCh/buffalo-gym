@@ -1,6 +1,9 @@
 import { Play } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '../../i18n/index.ts';
+import { AnimationCredit } from './animation/AnimationCredit.tsx';
+import { AnimationPoster } from './animation/AnimationPoster.tsx';
+import { useAnimationLibrary } from './animation/library.ts';
 import type { ExerciseView } from '../catalog/exercises.ts';
 import { executionAvailability } from './availability.ts';
 import { ExecutionCredit } from './ExecutionCredit.tsx';
@@ -8,7 +11,7 @@ import { ExecutionSheet } from './ExecutionSheet.tsx';
 import { mediaUrl } from './media-cache.ts';
 import { useMediaManifest } from './manifest.ts';
 
-type Subject = Pick<ExerciseView, 'source' | 'name' | 'nameEn' | 'bodyPart' | 'primaryMuscle' | 'instructions'>;
+type Subject = Pick<ExerciseView, 'source' | 'name' | 'nameEn' | 'bodyPart' | 'primaryMuscle' | 'instructions'> & Partial<Pick<ExerciseView, 'secondaryMuscles'>>;
 
 interface Props {
   exercise: Subject;
@@ -24,13 +27,35 @@ interface Props {
  */
 export function ExecutionButton({ exercise, variant, restEndsAt }: Props) {
   const loaded = useMediaManifest();
+  const animations = useAnimationLibrary();
   const [open, setOpen] = useState(false);
-  if (!loaded) return null;
-  const { media, visible } = executionAvailability(exercise, loaded.manifest);
-  if (!visible || (variant === 'poster' && !media)) return null;
+  if (!loaded || !animations) return null;
+  const { media, animation, visible } = executionAvailability(exercise, loaded.manifest, animations.index);
+  if (!visible || (variant === 'poster' && !media && !animation)) return null;
   const aria = t('execution.view.aria', { ejercicio: exercise.name });
 
-  const sheet = <ExecutionSheet open={open} onOpenChange={setOpen} exerciseName={exercise.name} instructions={exercise.instructions} media={media} restEndsAt={restEndsAt} />;
+  const sheet = <ExecutionSheet open={open} onOpenChange={setOpen} exerciseName={exercise.name} instructions={exercise.instructions} media={media} animation={animation} muscles={{ primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles ?? [] }} restEndsAt={restEndsAt} />;
+
+  if (variant === 'poster' && animation) {
+    return (
+      <div className="exec-poster-wrap">
+        <button type="button" className="exec-poster" aria-label={aria} onClick={() => setOpen(true)}>
+          <span className="pv own">
+            <AnimationPoster anim={animation} primary={exercise.primaryMuscle} secondary={exercise.secondaryMuscles ?? []} />
+            <span className="play" aria-hidden="true">
+              <Play size={28} fill="currentColor" />
+            </span>
+          </span>
+          <span className="pl">
+            <b>{t('execution.view')}</b>
+            <small>{t('execution.poster.hint.own')}</small>
+          </span>
+        </button>
+        <AnimationCredit author={animation.author} />
+        {sheet}
+      </div>
+    );
+  }
 
   if (variant === 'poster' && media) {
     return (

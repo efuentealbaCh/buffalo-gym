@@ -1,7 +1,8 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
-import { techniqueTipsOf } from '@app/shared';
+import { type ResolvedAnimation, techniqueTipsOf } from '@app/shared';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import type { AnimationMuscles } from './animation/AnimationPlayer.tsx';
 import type { DemoMedia } from './availability.ts';
 import { t } from '../../i18n/index.ts';
 import { ExecutionPlayer } from './ExecutionPlayer.tsx';
@@ -18,6 +19,10 @@ interface Props {
   exerciseName: string;
   instructions: readonly string[];
   media: DemoMedia | null;
+  /** Animación propia (ADR 0016): si existe, la pestaña «Ejecución» la muestra en vez de `media`. */
+  animation?: ResolvedAnimation | null | undefined;
+  /** Músculos del catálogo para el mapa compacto de la animación. */
+  muscles?: AnimationMuscles | undefined;
   /** Hora de término del descanso de la sesión: la franja sigue corriendo mientras la hoja está abierta. */
   restEndsAt?: number | null | undefined;
 }
@@ -40,10 +45,10 @@ export function ExecutionSheet({ open, onOpenChange, ...body }: Props) {
   );
 }
 
-function SheetBody({ exerciseName, instructions, media, restEndsAt, titleId, onClose }: Omit<Props, 'open' | 'onOpenChange'> & { titleId: string; onClose: () => void }) {
+function SheetBody({ exerciseName, instructions, media, animation, muscles, restEndsAt, titleId, onClose }: Omit<Props, 'open' | 'onOpenChange'> & { titleId: string; onClose: () => void }) {
   const wide = useMediaQuery('(min-width: 1024px)');
   const base = useId();
-  const [tab, setTab] = useState<Tab>(media ? 'move' : 'tips');
+  const [tab, setTab] = useState<Tab>(media || animation ? 'move' : 'tips');
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ move: null, tips: null });
   const focusTabAfter = useRef(false);
   const goTips = () => {
@@ -68,8 +73,8 @@ function SheetBody({ exerciseName, instructions, media, restEndsAt, titleId, onC
     tabRefs.current[next]?.focus();
   };
 
-  const player = (showNotice: boolean) => <ExecutionPlayer exerciseName={exerciseName} media={media} active={wide || tab === 'move'} showNotice={showNotice} hasTips={hasTips} focusId={titleId} {...(wide ? {} : { onGoTips: goTips })} />;
-  const tips = <SheetTips instructions={instructions} noDemo={media === null} />;
+  const player = (showNotice: boolean) => <ExecutionPlayer exerciseName={exerciseName} media={media} animation={animation} muscles={muscles} active={wide || tab === 'move'} showNotice={showNotice} hasTips={hasTips} focusId={titleId} {...(wide ? {} : { onGoTips: goTips })} />;
+  const tips = <SheetTips instructions={instructions} noDemo={media === null && !animation} />;
 
   return (
     <>

@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { PageTitle } from '../../app/PageTitle.tsx';
 import { t } from '../../i18n/index.ts';
 import { useCatalog } from '../catalog/CatalogProvider.tsx';
+import { AnimationCreditsNote } from '../execution/animation/AnimationCreditsNote.tsx';
 import { MediaCreditsSection } from '../execution/MediaCreditsSection.tsx';
 
 /** Créditos (CA-11): lo propio de la app y la atribución y licencia de cada fuente del catálogo, también sin red. */
@@ -20,6 +21,7 @@ export function CreditsPage() {
       <p>{t('credits.own')}</p>
       <p>{t('credits.map')}</p>
       <p>{t('credits.tips')}</p>
+      <AnimationCreditsNote />
       <MediaCreditsSection />
       {sources.length === 0 ? (
         <p className="muted">{t('credits.pending')}</p>
