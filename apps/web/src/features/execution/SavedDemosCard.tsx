@@ -57,7 +57,7 @@ export function SavedDemosCard() {
       <p className="hint" style={{ marginBottom: 'var(--s3)' }}>
         {t('execution.settings.hint', { size: formatSize(typical) })}
       </p>
-      <p className="sm" style={{ marginBottom: 'var(--s3)' }}>
+      <p className="sm" role="status" style={{ marginBottom: 'var(--s3)' }}>
         {t('execution.settings.used', { n: usage?.exercises ?? 0, size: formatSize(usage?.bytes ?? 0) })}
       </p>
       <Button variant="dangerOutline" size="m" disabled={nothing} onClick={() => setConfirming(true)}>
@@ -72,10 +72,13 @@ export function SavedDemosCard() {
             busy={busy}
             onClick={async () => {
               setBusy(true);
-              await clearMedia(manifest);
-              await refresh();
-              setBusy(false);
-              setConfirming(false);
+              try {
+                await clearMedia(manifest);
+                await refresh();
+              } finally {
+                setBusy(false);
+                setConfirming(false);
+              }
             }}
           >
             {t('execution.settings.clear.ok')}

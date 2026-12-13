@@ -68,7 +68,7 @@ function SheetBody({ exerciseName, instructions, media, restEndsAt, titleId, onC
     tabRefs.current[next]?.focus();
   };
 
-  const player = (showNotice: boolean) => <ExecutionPlayer exerciseName={exerciseName} media={media} active={wide || tab === 'move'} showNotice={showNotice} {...(wide ? {} : { onGoTips: goTips })} />;
+  const player = (showNotice: boolean) => <ExecutionPlayer exerciseName={exerciseName} media={media} active={wide || tab === 'move'} showNotice={showNotice} hasTips={hasTips} focusId={titleId} {...(wide ? {} : { onGoTips: goTips })} />;
   const tips = <SheetTips instructions={instructions} noDemo={media === null} />;
 
   return (
@@ -77,7 +77,7 @@ function SheetBody({ exerciseName, instructions, media, restEndsAt, titleId, onC
       <header className="exec-head">
         <div>
           <Dialog.Title id={titleId} render={<h2 tabIndex={-1} className="exec-title" />}>{t('execution.title')}</Dialog.Title>
-          <p className="muted sm">{exerciseName}</p>
+          <Dialog.Description render={<p className="muted sm" />}>{exerciseName}</Dialog.Description>
         </div>
         <button type="button" className="ib" aria-label={t('common.close')} onClick={onClose}>
           <X aria-hidden="true" />
@@ -111,7 +111,7 @@ function SheetBody({ exerciseName, instructions, media, restEndsAt, titleId, onC
               </button>
             ))}
           </div>
-          <div className="exec-body" role="tabpanel" tabIndex={0} id={`${base}-panel-move`} aria-labelledby={`${base}-tab-move`} hidden={tab !== 'move'}>
+          <div className="exec-body" role="tabpanel" id={`${base}-panel-move`} aria-labelledby={`${base}-tab-move`} hidden={tab !== 'move'}>
             {player(true)}
           </div>
           <div className="exec-body" role="tabpanel" tabIndex={0} id={`${base}-panel-tips`} aria-labelledby={`${base}-tab-tips`} hidden={tab !== 'tips'}>

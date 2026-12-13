@@ -49,4 +49,22 @@ describe('useClipAccess', () => {
     await act(async () => releases.forEach((release) => release()));
     expect(result.current.access).toEqual({ status: 'ready', saved: false, quota: false });
   });
+
+  it('si la caché lanza al comprobar el clip (SecurityError) el estado pasa a «failed», no queda en «Cargando»', async () => {
+    const { media } = setupMedia({ withClip: true });
+    vi.stubGlobal('caches', { has: async () => true, open: async () => Promise.reject(new DOMException('denied', 'SecurityError')), delete: async () => false, keys: async () => [] });
+    const { result } = renderHook(() => useClipAccess(media.clip, { online: true, saveOn: true }));
+    await waitFor(() => expect(result.current.access).toEqual({ status: 'failed' }));
+  });
+
+  it('si la caché lanza al descargar a mano el estado pasa a «failed»', async () => {
+    const { media } = setupMedia({ withClip: true });
+    const { result } = renderHook(() => useClipAccess(media.clip, { online: true, saveOn: false }));
+    await waitFor(() => expect(result.current.access.status).toBe('ready'));
+    vi.stubGlobal('caches', { has: async () => Promise.reject(new DOMException('denied', 'SecurityError')), open: async () => Promise.reject(new Error('x')), delete: async () => false, keys: async () => [] });
+    await act(async () => {
+      await result.current.download();
+    });
+    expect(result.current.access).toEqual({ status: 'failed' });
+  });
 });

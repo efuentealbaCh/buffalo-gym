@@ -26,6 +26,14 @@ describe('fórmula de crédito', () => {
     expect(creditText(media({ nameEn: 'Row', clip, licenseName: 'CC BY 4.0' }))).toMatch(/^Vídeo: Autor 0 · «Obra Row» · CC BY 4\.0 · Cambios/u);
   });
 
+  it('sin clip y fuera de Everkinetic no dice «Vídeo»', () => {
+    for (const licenseName of ['CC BY 4.0', 'CC BY-SA 4.0'] as const) {
+      const text = creditText(media({ nameEn: 'Row', sourceId: 'otra-fuente', licenseName }));
+      expect(text).not.toContain('Vídeo');
+      expect(text).toContain(licenseName);
+    }
+  });
+
   it('demoMediaOf trae la fuente del ejercicio activo y null si no hay medio', () => {
     const { manifest } = makeManifest([{ nameEn: 'Row', clip }]);
     expect(demoMediaOf(manifest, 'Row')?.sourceId).toBe('bg-media');

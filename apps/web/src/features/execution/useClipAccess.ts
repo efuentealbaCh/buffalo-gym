@@ -29,6 +29,14 @@ export function useClipAccess(clip: MediaFile | null, { online, saveOn }: { onli
     if (!clip) return;
     let alive = true;
     void (async () => {
+      try {
+        await check(clip);
+      } catch {
+        // `caches` puede lanzar (SecurityError, cuota): el reproductor cae a las poses en vez de quedarse en «Cargando».
+        if (alive) setAccess({ status: 'failed' });
+      }
+    })();
+    async function check(clip: MediaFile) {
       if (await isClipSaved(clip.file)) return alive && setAccess({ status: 'ready', saved: true, quota: false });
       if (!(saveOn && online)) return alive && setAccess({ status: 'ready', saved: false, quota: false });
       if (alive) setAccess({ status: 'saving' });
@@ -37,7 +45,7 @@ export function useClipAccess(clip: MediaFile | null, { online, saveOn }: { onli
       if (result === 'saved' || result === 'already') setAccess({ status: 'ready', saved: true, quota: false });
       else if (result === 'quota') setAccess({ status: 'ready', saved: false, quota: true });
       else setAccess({ status: 'failed' });
-    })();
+    }
     return () => {
       alive = false;
     };
@@ -47,7 +55,7 @@ export function useClipAccess(clip: MediaFile | null, { online, saveOn }: { onli
   const download = useCallback(async () => {
     if (!clip) return;
     setAccess({ status: 'saving' });
-    const result = await saveClip(clip);
+    const result = await saveClip(clip).catch(() => 'network' as const);
     if (current.current !== clip.file) return;
     if (result === 'saved' || result === 'already') setAccess({ status: 'ready', saved: true, quota: false });
     else if (result === 'quota') setAccess({ status: 'ready', saved: false, quota: true });
@@ -56,7 +64,7 @@ export function useClipAccess(clip: MediaFile | null, { online, saveOn }: { onli
 
   const remove = useCallback(async () => {
     if (!clip) return;
-    await removeClip(clip.file);
+    await removeClip(clip.file).catch(() => undefined);
     if (current.current !== clip.file) return;
     setAccess({ status: 'ready', saved: false, quota: false });
   }, [clip]);

@@ -8,7 +8,7 @@ import { PlayerControls, ReducedControls } from './PlayerControls.tsx';
  * Clip sin sonido (ADR 0015 D5): `<video>` del mismo origen, sin `controls` ni `autoplay`. La hoja llama a `play()` al
  * abrirse (por el toque de la persona) salvo con movimiento reducido, que muestra las poses y reproduce una sola vez.
  */
-export function ClipPlayer({ media, exerciseName, reduced, active, onError }: { media: DemoMedia; exerciseName: string; reduced: boolean; active: boolean; onError: () => void }) {
+export function ClipPlayer({ media, exerciseName, reduced, active, hasTips, onError }: { media: DemoMedia; exerciseName: string; reduced: boolean; active: boolean; hasTips: boolean; onError: () => void }) {
   const clip = media.clip;
   const video = useRef<HTMLVideoElement>(null);
   const [wantPlay, setWantPlay] = useState(!reduced);
@@ -20,7 +20,11 @@ export function ClipPlayer({ media, exerciseName, reduced, active, onError }: { 
     const element = video.current;
     if (!element) return;
     if (wantPlay && active) {
-      void Promise.resolve(element.play()).catch(() => setWantPlay(false));
+      void Promise.resolve(element.play()).catch((error: unknown) => {
+        // Un play() interrumpido por un pause() o una carga nueva no es un fallo: no apaga la reproducción.
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        setWantPlay(false);
+      });
     } else {
       element.pause();
     }
@@ -34,7 +38,7 @@ export function ClipPlayer({ media, exerciseName, reduced, active, onError }: { 
   const showPoses = reduced && !once;
   return (
     <>
-      <div className="exec-stage" role="img" aria-label={t('execution.stage.alt.clip', { ejercicio: exerciseName })}>
+      <div className={showPoses ? 'exec-stage poses' : 'exec-stage'} role="img" aria-label={t(hasTips ? 'execution.stage.alt.clip' : 'execution.stage.alt.clip.notips', { ejercicio: exerciseName })}>
         <video
           ref={video}
           className="exec-media"

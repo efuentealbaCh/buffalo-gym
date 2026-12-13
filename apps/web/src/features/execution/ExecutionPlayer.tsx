@@ -13,7 +13,7 @@ import { OrientativeNotice } from './OrientativeNotice.tsx';
 import { formatSize } from './format-size.ts';
 import { PoseViewer } from './PoseViewer.tsx';
 import { useSaveDemos } from './save-setting.ts';
-import { StageSkeleton, StageStatus } from './StageSkeleton.tsx';
+import { StageSkeleton } from './StageSkeleton.tsx';
 import { useReducedMotion } from './useMediaQuery.ts';
 import { useClipAccess } from './useClipAccess.ts';
 
@@ -29,6 +29,8 @@ interface Props {
   onGoTips?: () => void;
   /** Elemento al que vuelve el foco cuando el botón que lo tenía desaparece (Reintentar, Descargar, Quitar). */
   focusId?: string;
+  /** El ejercicio tiene consejos publicados: solo entonces la alternativa de texto remite a ellos (1.1.1). */
+  hasTips?: boolean;
 }
 
 function NoDemo({ onGoTips }: { onGoTips?: () => void }) {
@@ -84,7 +86,7 @@ function OfflineState({ onGoTips }: { onGoTips?: () => void }) {
  * Pestaña «Ejecución» (D5 y D6 del ADR 0015): cargando, listo, error con reintento, sin conexión, sin demostración,
  * guardada y movimiento reducido. Nunca hay error rojo por falta de red.
  */
-export function ExecutionPlayer({ exerciseName, media, active, showNotice, onGoTips, focusId }: Props) {
+export function ExecutionPlayer({ exerciseName, media, active, showNotice, onGoTips, focusId, hasTips = true }: Props) {
   const online = useOnline();
   const reduced = useReducedMotion();
   const [saveOn] = useSaveDemos();
@@ -92,74 +94,95 @@ export function ExecutionPlayer({ exerciseName, media, active, showNotice, onGoT
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState<null | 'poses' | 'clip'>(null);
 
-  if (!media) return <NoDemo {...(onGoTips ? { onGoTips } : {})} />;
-  const clip = media.clip;
   // El botón pulsado desaparece al cambiar de estado: el foco pasa a un destino estable (2.4.3).
   const keepFocus = () => {
     if (focusId) focusById(focusId);
   };
-  const again = () => {
-    keepFocus();
-    setFailed(null);
-    setAttempt((n) => n + 1);
-    if (access.status === 'failed') retry();
+  const clipStatus = media?.clip ? access.status : null;
+  const slotOn = clipStatus === 'checking' || clipStatus === 'saving' || (access.status === 'ready' && clipStatus === 'ready' && (access.saved || online) && failed === null);
+  const slotText = clipStatus === 'checking' ? t('execution.loading') : clipStatus === 'saving' ? t('execution.downloading') : '';
+  const view = () => {
+    if (!media) return <NoDemo {...(onGoTips ? { onGoTips } : {})} />;
+    const clip = media.clip;
+    const again = () => {
+      keepFocus();
+      setFailed(null);
+      setAttempt((n) => n + 1);
+      if (access.status === 'failed') retry();
+    };
+    const notice = showNotice ? <OrientativeNotice /> : null;
+
+    // Clip: primero saber si está guardado o guardarlo.
+    if (clip && access.status === 'checking') return <StageShell text={t('execution.loading')} />;
+    if (clip && access.status === 'saving') return <StageShell text={t('execution.downloading')} />;
+    // El clip no se pudo guardar: sin conexión las poses guardadas lo reemplazan con su aviso; con conexión también, sin aviso.
+    if (clip && access.status === 'failed') return <PosesView {...{ hasTips, media, exerciseName, reduced, active, online, onGoTips, attempt, failed, setFailed, again, notice, offlineClip: !online }} />;
+
+    // Con conexión, un vídeo que falla cae a las poses; el error con reintento solo sale si también fallan ellas.
+    const clipAvailable = clip !== null && access.status === 'ready' && (access.saved || online) && failed === null;
+    if (clipAvailable && access.status === 'ready') {
+      const quota = access.quota;
+      return (
+        <>
+          <ClipPlayer key={attempt} media={media} exerciseName={exerciseName} reduced={reduced} active={active} hasTips={hasTips} onError={() => setFailed('clip')} />
+          {access.saved ? null : quota ? (
+            <Notice tone="warn" title={t('execution.error.space.title')}>
+              {t('execution.error.space.body')}
+              <Link to="/cuenta" className="btn m sec" style={{ marginTop: 'var(--s2)' }}>
+                {t('execution.error.space.cta')}
+              </Link>
+            </Notice>
+          ) : (
+            <div style={{ marginTop: 'var(--s3)' }}>
+              <Button size="s" variant="secondary" onClick={() => {
+                  keepFocus();
+                  void download();
+                }}>
+                <Download size={18} aria-hidden="true" />
+                {t('execution.download', { size: formatSize(clip.bytes) })}
+              </Button>
+            </div>
+          )}
+          <ExecutionCredit media={media} />
+          {notice}
+        </>
+      );
+    }
+    return <PosesView {...{ hasTips, media, exerciseName, reduced, active, online, onGoTips, attempt, failed, setFailed, again, notice, offlineClip: clip !== null && !online }} />;
   };
-  const notice = showNotice ? <OrientativeNotice /> : null;
-
-  // Clip: primero saber si está guardado o guardarlo.
-  if (clip && access.status === 'checking') return <StageShell text={t('execution.loading')} />;
-  if (clip && access.status === 'saving') return <StageShell text={t('execution.downloading')} />;
-  // El clip no se pudo guardar: sin conexión las poses guardadas lo reemplazan con su aviso; con conexión también, sin aviso.
-  if (clip && access.status === 'failed') return <PosesView {...{ media, exerciseName, reduced, active, online, onGoTips, attempt, failed, setFailed, again, notice, offlineClip: !online }} />;
-
-  // Con conexión, un vídeo que falla cae a las poses; el error con reintento solo sale si también fallan ellas.
-  const clipAvailable = clip !== null && access.status === 'ready' && (access.saved || online) && failed === null;
-  if (clipAvailable && access.status === 'ready') {
-    const quota = access.quota;
-    return (
-      <>
-        <ClipPlayer key={attempt} media={media} exerciseName={exerciseName} reduced={reduced} active={active} onError={() => setFailed('clip')} />
-        {access.saved ? (
-          <div className="exec-saved">
-            <Check size={18} aria-hidden="true" />
-            <span>{t('execution.saved')}</span>
-            <Button variant="text" size="s" aria-label={t('execution.saved.remove.aria')} onClick={() => {
-                keepFocus();
-                void remove();
-              }}>
-              {t('execution.saved.remove')}
-            </Button>
-          </div>
-        ) : quota ? (
-          <Notice tone="warn" title={t('execution.error.space.title')}>
-            {t('execution.error.space.body')}
-            <Link to="/cuenta" className="btn m sec" style={{ marginTop: 'var(--s2)' }}>
-              {t('execution.error.space.cta')}
-            </Link>
-          </Notice>
-        ) : (
-          <div style={{ marginTop: 'var(--s3)' }}>
-            <Button size="s" variant="secondary" onClick={() => {
-                keepFocus();
-                void download();
-              }}>
-              <Download size={18} aria-hidden="true" />
-              {t('execution.download', { size: formatSize(clip.bytes) })}
-            </Button>
-          </div>
-        )}
-        <ExecutionCredit media={media} />
-        {notice}
-      </>
-    );
-  }
-  return <PosesView {...{ media, exerciseName, reduced, active, online, onGoTips, attempt, failed, setFailed, again, notice, offlineClip: clip !== null && !online }} />;
+  // Región siempre montada mientras el clip está en juego: un texto solo se anuncia si la región ya estaba en la página (4.1.3).
+  return (
+    <>
+      {view()}
+      {slotOn ? (
+        <div role="status">
+          {slotText ? <span className="sr-only">{slotText}</span> : null}
+          {access.status === 'ready' && clipStatus === 'ready' && access.saved ? (
+            <div className="exec-saved">
+              <Check size={18} aria-hidden="true" />
+              <span>{t('execution.saved')}</span>
+              <Button
+                variant="text"
+                size="s"
+                aria-label={t('execution.saved.remove.aria')}
+                onClick={() => {
+                  keepFocus();
+                  void remove();
+                }}
+              >
+                {t('execution.saved.remove')}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </>
+  );
 }
 
 function StageShell({ text }: { text: string }) {
   return (
     <>
-      <StageStatus text={text} />
       <div className="exec-stage">
         <StageSkeleton text={text} />
       </div>
@@ -168,6 +191,7 @@ function StageShell({ text }: { text: string }) {
 }
 
 interface PosesViewProps {
+  hasTips: boolean;
   media: DemoMedia;
   exerciseName: string;
   reduced: boolean;
@@ -183,12 +207,12 @@ interface PosesViewProps {
   offlineClip: boolean;
 }
 
-function PosesView({ media, exerciseName, reduced, active, online, onGoTips, attempt, failed, setFailed, again, notice, offlineClip }: PosesViewProps) {
+function PosesView({ hasTips, media, exerciseName, reduced, active, online, onGoTips, attempt, failed, setFailed, again, notice, offlineClip }: PosesViewProps) {
   if (failed === 'poses') return online ? <ErrorState onRetry={again} /> : <OfflineState {...(onGoTips ? { onGoTips } : {})} />;
   return (
     <>
       {offlineClip ? <Notice tone="warn">{t('execution.offline.poses')}</Notice> : null}
-      <PoseViewer key={attempt} media={media} exerciseName={exerciseName} reduced={reduced} active={active} onError={() => setFailed('poses')} />
+      <PoseViewer key={attempt} hasTips={hasTips} media={media} exerciseName={exerciseName} reduced={reduced} active={active} onError={() => setFailed('poses')} />
       <ExecutionCredit media={media} />
       {notice}
     </>

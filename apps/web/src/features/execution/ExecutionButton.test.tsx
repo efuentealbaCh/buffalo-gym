@@ -5,6 +5,7 @@ import type { ExerciseView } from '../catalog/exercises.ts';
 import { ExecutionButton } from './ExecutionButton.tsx';
 import { mediaUrl } from './media-cache.ts';
 import { setManifestSource } from './manifest.ts';
+import { SAVE_DEMOS_KEY } from './save-setting.ts';
 import { setupMedia, stubMatchMedia, stubMediaElement, stubOnline } from './player-test-utils.tsx';
 
 const TIPS = ['Acuéstate en el banco.', 'Baja la barra con control.', 'No rebotes la barra.', 'Inhala al bajar.'];
@@ -235,5 +236,70 @@ describe('franja de descanso (sesión)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Ver ejecución:/u }));
     await screen.findByRole('dialog');
     expect(screen.queryByText(/Descanso/u)).toBeNull();
+  });
+});
+
+describe('foco y anuncios dentro de la hoja real (2.4.3, 4.1.3)', () => {
+  async function openSheet(props: Parameters<typeof mountButton>[0] = {}) {
+    const result = await mountButton(props);
+    fireEvent.click(await screen.findByRole('button', { name: /Ver ejecución:/u }));
+    const dialog = await screen.findByRole('dialog');
+    return { ...result, dialog };
+  }
+
+  it('Reintentar devuelve el foco al título de la hoja, no a <body>', async () => {
+    const { dialog } = await openSheet();
+    fireEvent.error(dialog.querySelector('img')!);
+    const retry = within(dialog).getByRole('button', { name: 'Reintentar' });
+    retry.focus();
+    fireEvent.click(retry);
+    expect(document.activeElement).toBe(within(dialog).getByRole('heading', { name: 'Cómo se hace' }));
+  });
+
+  it('Descargar y Quitar devuelven el foco al título de la hoja', async () => {
+    localStorage.setItem(SAVE_DEMOS_KEY, '0');
+    stubMediaElement();
+    const { dialog } = await openSheet({ withClip: true });
+    const title = within(dialog).getByRole('heading', { name: 'Cómo se hace' });
+    const download = await within(dialog).findByRole('button', { name: /Descargar para ver sin conexión/u });
+    download.focus();
+    fireEvent.click(download);
+    const remove = await within(dialog).findByRole('button', { name: 'Quitar la demostración guardada en tu teléfono' });
+    expect(document.activeElement).toBe(title);
+    remove.focus();
+    fireEvent.click(remove);
+    await within(dialog).findByRole('button', { name: /Descargar para ver sin conexión/u });
+    expect(document.activeElement).toBe(title);
+  });
+
+  it('el diálogo incluye el ejercicio en su descripción accesible', async () => {
+    const { dialog } = await openSheet();
+    const ids = dialog.getAttribute('aria-describedby') ?? '';
+    expect(ids.split(' ').map((id) => document.getElementById(id)?.textContent)).toContain('Press de banca con barra');
+  });
+
+  it('sin consejos publicados el escenario no promete los pasos escritos en Consejos', async () => {
+    const { dialog } = await openSheet();
+    const stage = within(dialog).getByRole('img');
+    expect(stage.getAttribute('aria-label')).toContain('Animación de Press de banca con barra');
+    expect(stage.getAttribute('aria-label')).not.toContain('Consejos');
+  });
+
+  it('con consejos publicados sí remite a Consejos', async () => {
+    const { dialog } = await openSheet({ exercise: exercise({ instructions: TIPS }) });
+    expect(within(dialog).getByRole('img').getAttribute('aria-label')).toContain('Los pasos escritos están en Consejos.');
+  });
+
+  it('«Guardada en tu teléfono» se anuncia en un role=status que ya estaba montado', async () => {
+    localStorage.setItem(SAVE_DEMOS_KEY, '0');
+    stubMediaElement();
+    const { dialog } = await openSheet({ withClip: true });
+    const download = await within(dialog).findByRole('button', { name: /Descargar para ver sin conexión/u });
+    const regions = within(dialog).getAllByRole('status');
+    fireEvent.click(download);
+    await within(dialog).findByRole('button', { name: 'Quitar la demostración guardada en tu teléfono' });
+    const announcing = within(dialog).getAllByRole('status').filter((r) => r.textContent?.includes('Guardada en tu teléfono'));
+    expect(announcing).toHaveLength(1);
+    expect(regions).toContain(announcing[0]);
   });
 });

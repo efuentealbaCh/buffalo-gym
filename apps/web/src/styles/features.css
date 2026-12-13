@@ -164,6 +164,8 @@
 
 /* Escenario: dos poses superpuestas o un vídeo, siempre 16:10 y sin salirse del ancho (360 px). */
 .exec-stage { position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-l); overflow: hidden; aspect-ratio: 16 / 10; }
+/* Las poses reales son escala de grises sobre blanco opaco: el escenario de poses es claro fijo en ambos temas. */
+.exec-stage.poses { background: #fff; }
 .exec-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .exec-media[hidden] { display: none; }
 .exec-second { opacity: 0; transition-property: opacity; transition-timing-function: linear; }
@@ -172,15 +174,15 @@
 .exec-chip { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: var(--r-full); border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
 .exec-chip[data-on='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .exec-skel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 0; text-align: center; padding: var(--s3); }
-.exec-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s3); }
-.exec-ctl .btn { padding: 0 12px; }
+.exec-ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-top: var(--s3); }
+.exec-ctl .btn { padding: 0 8px; min-width: 0; letter-spacing: 0; overflow-wrap: anywhere; }
 .exec-speed { display: flex; align-items: center; gap: var(--s3); margin-top: 10px; }
 .exec-speed .seg { flex: 1; background: var(--raised); }
 .exec-speed .seg button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
 .exec-note { font-size: 14px; color: var(--muted); margin-top: var(--s3); }
 .exec-credit { display: flex; align-items: flex-start; gap: var(--s2); font-size: 13px; color: var(--muted); margin-top: 10px; }
 .exec-credit svg { flex: none; margin-top: 1px; }
-.exec-credit a { color: var(--accent-text); font-weight: 700; padding: 2px 6px; display: inline-block; min-height: 24px; }
+.exec-credit a { color: var(--accent-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 2px 6px; display: inline-block; min-height: 24px; }
 .exec-credit-links { white-space: nowrap; }
 .exec-saved { display: flex; align-items: center; gap: var(--s2); color: var(--ok); font-size: 14px; font-weight: 600; margin-top: 6px; min-height: 44px; }
 .exec-saved .btn { margin-left: auto; }
@@ -198,4 +200,4 @@
 .swst { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ok); margin-top: 2px; }
 .swst.off { color: var(--muted); }
 .credits-media > * + * { margin-top: var(--s3); }
-.credits-media a { color: var(--accent-text); font-weight: 700; }
+.credits-media a { color: var(--accent-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

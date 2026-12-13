@@ -98,4 +98,19 @@ describe('Ajustes: Demostraciones', () => {
     fireEvent.click(button);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+
+  it('el uso de espacio es un role=status que se actualiza sin desmontarse al borrar', async () => {
+    const { media } = await mount();
+    await saveClip(media.clip!);
+    cleanup();
+    await renderInRouter(<SavedDemosCard />);
+    const status = await screen.findByRole('status');
+    await waitFor(() => expect(status.textContent).toMatch(/1 demostración guardada/u));
+    const clear = screen.getByRole('button', { name: 'Borrar demostraciones' });
+    fireEvent.click(clear);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Borrar' }));
+    await waitFor(() => expect(status.textContent).toMatch(/0 demostraciones guardadas/u));
+    expect(screen.getByRole('status')).toBe(status);
+  });
 });

@@ -39,15 +39,16 @@ describe('aviso «orientativo» en escritorio (una sola vez)', () => {
 describe('hoja con pestañas (móvil)', () => {
   beforeEach(() => stubMatchMedia());
 
-  it('la lista de pestañas tiene su propio nombre y cada panel entra en el orden de tabulación', async () => {
+  it('la lista de pestañas tiene su propio nombre; el panel con controles no suma una parada de Tab y el de solo texto sí', async () => {
     await open({ instructions: TIPS });
     const dialog = await screen.findByRole('dialog');
     const tablist = within(dialog).getByRole('tablist');
     const label = tablist.getAttribute('aria-label');
     expect(label).toBeTruthy();
     expect(label).not.toBe('Cómo se hace');
-    const panel = within(dialog).getByRole('tabpanel');
-    expect(panel.getAttribute('tabindex')).toBe('0');
+    expect(within(dialog).getByRole('tabpanel').getAttribute('tabindex')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Consejos' }));
+    expect(within(dialog).getByRole('tabpanel').getAttribute('tabindex')).toBe('0');
   });
 
   it('«Leer los consejos» abre la pestaña Consejos y deja el foco en ella, no en <body>', async () => {

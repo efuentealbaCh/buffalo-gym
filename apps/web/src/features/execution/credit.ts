@@ -1,5 +1,6 @@
 import type { MediaCredit } from '@app/shared';
 import { t } from '../../i18n/index.ts';
+import type { MessageKey } from '../../i18n/es-CL.ts';
 import type { DemoMedia } from './availability.ts';
 
 const noTrailingDot = (text: string) => text.replace(/\.$/u, '');
@@ -11,13 +12,14 @@ export const POSES_SOURCE_ID = 'everkinetic';
  * Fórmula de crédito (dictamen de legal §4.1): por fuente si es Everkinetic y, en los demás casos, por la licencia
  * del crédito (dominio público, CC BY-SA o CC BY).
  */
-export function creditText(media: Pick<DemoMedia, 'nameEn' | 'sourceId' | 'credit'>): string {
+export function creditText(media: Pick<DemoMedia, 'nameEn' | 'sourceId' | 'credit'> & { clip?: unknown }): string {
   const { credit, sourceId, nameEn } = media;
+  const suffix = media.clip ? '' : '.noclip';
   const vars = { autor: credit.author, titulo: credit.title ?? nameEn, licencia: credit.licenseName, cambios: noTrailingDot(credit.changes) };
   if (sourceId === POSES_SOURCE_ID) return t('execution.credit.poses', vars);
   if (credit.licenseName === 'Public domain') return t('execution.credit.cdc', vars);
-  if (credit.licenseName.startsWith('CC BY-SA')) return t('execution.credit.bysa', vars);
-  return t('execution.credit.by', vars);
+  if (credit.licenseName.startsWith('CC BY-SA')) return t(`execution.credit.bysa${suffix}` as MessageKey, vars);
+  return t(`execution.credit.by${suffix}` as MessageKey, vars);
 }
 
 const isHttps = (href: string) => {

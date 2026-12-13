@@ -1,14 +1,18 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 /** `matchMedia` con suscripción; sin `matchMedia` (jsdom, navegadores muy viejos) vale `fallback`. */
 export function useMediaQuery(query: string, fallback = false): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
       if (typeof matchMedia !== 'function') return () => undefined;
       const list = matchMedia(query);
       list.addEventListener('change', onChange);
       return () => list.removeEventListener('change', onChange);
     },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
     () => (typeof matchMedia === 'function' ? matchMedia(query).matches : fallback),
     () => fallback,
   );

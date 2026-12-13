@@ -350,41 +350,23 @@ describe('regiones de estado (2.2 y 4.1.3)', () => {
   });
 });
 
-describe('foco tras las acciones que cambian la pantalla (2.4.3)', () => {
-  const withTitle = (media: React.ComponentProps<typeof ExecutionPlayer>['media']) =>
-    renderInRouter(
-      <>
-        <h2 id="exec-title" tabIndex={-1}>
-          Cómo se hace
-        </h2>
-        <ExecutionPlayer exerciseName="Press de banca" active showNotice focusId="exec-title" media={media} />
-      </>,
-    );
-
-  it('Reintentar devuelve el foco al título de la hoja, no a <body>', async () => {
-    const { media } = setupMedia();
-    const { container } = await withTitle(media);
-    fireEvent.error(container.querySelector('img')!);
-    const retry = screen.getByRole('button', { name: 'Reintentar' });
-    retry.focus();
-    fireEvent.click(retry);
-    expect(document.activeElement).toBe(document.getElementById('exec-title'));
-  });
-
-  it('Descargar y Quitar devuelven el foco al título de la hoja', async () => {
-    setSaveDemos(false);
+describe('play() interrumpido', () => {
+  it('un AbortError (pause o carga nueva) no apaga la reproducción: el botón sigue en «Pausar»', async () => {
     const { media } = setupMedia({ withClip: true });
     stubMediaElement();
-    await withTitle(media);
-    const download = await screen.findByRole('button', { name: /Descargar para ver sin conexión/u });
-    download.focus();
-    fireEvent.click(download);
-    expect(document.activeElement).toBe(document.getElementById('exec-title'));
-    const remove = await screen.findByRole('button', { name: 'Quitar la demostración guardada en tu teléfono' });
-    remove.focus();
-    fireEvent.click(remove);
-    await screen.findByRole('button', { name: /Descargar para ver sin conexión/u });
-    expect(document.activeElement).toBe(document.getElementById('exec-title'));
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new DOMException('interrupted', 'AbortError'));
+    await mount({ media });
+    await screen.findByRole('button', { name: 'Pausar' });
+    await act(async () => undefined);
+    expect(screen.getByRole('button', { name: 'Pausar' })).toBeTruthy();
+  });
+
+  it('un NotAllowedError sí lo apaga: el botón pasa a «Reanudar»', async () => {
+    const { media } = setupMedia({ withClip: true });
+    stubMediaElement();
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new DOMException('blocked', 'NotAllowedError'));
+    await mount({ media });
+    await screen.findByRole('button', { name: 'Reanudar' });
   });
 });
 

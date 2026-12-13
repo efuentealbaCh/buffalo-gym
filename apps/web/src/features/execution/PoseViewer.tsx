@@ -10,7 +10,7 @@ import { StageSkeleton, StageStatus } from './StageSkeleton.tsx';
  * Las dos poses alternadas (ADR 0015 D5): dos <img> superpuestas y un temporizador. Las dos se piden al abrir la hoja;
  * los controles aparecen cuando las dos llegaron. Con movimiento reducido no arranca sola.
  */
-export function PoseViewer({ media, exerciseName, reduced, active, onError }: { media: DemoMedia; exerciseName: string; reduced: boolean; active: boolean; onError: () => void }) {
+export function PoseViewer({ media, exerciseName, reduced, active, hasTips, onError }: { media: DemoMedia; exerciseName: string; reduced: boolean; active: boolean; hasTips: boolean; onError: () => void }) {
   const [loaded, setLoaded] = useState({ first: false, second: false });
   const ready = loaded.first && loaded.second;
   const cycle = usePoseCycle({ reduced, active: active && ready });
@@ -18,7 +18,7 @@ export function PoseViewer({ media, exerciseName, reduced, active, onError }: { 
   return (
     <>
       <StageStatus text={ready ? '' : t('execution.loading')} />
-      <div className="exec-stage" role="img" aria-label={t('execution.stage.alt', { ejercicio: exerciseName })}>
+      <div className="exec-stage poses" role="img" aria-label={t(hasTips ? 'execution.stage.alt' : 'execution.stage.alt.notips', { ejercicio: exerciseName })}>
         <img className="exec-media" src={mediaUrl(media.pose1.file)} alt="" aria-hidden="true" onLoad={() => setLoaded((l) => ({ ...l, first: true }))} onError={onError} />
         <img
           className="exec-media exec-second"

@@ -775,6 +775,10 @@ export const docsMessages = {
 /** Textos de la ronda de correcciones de la ejecución: aún no están en docs/ux/textos/ejecucion.md (los agrega redactor-ux). */
 export const provisionalMessages = {
   'execution.rest.done': "Descanso terminado",
+  'execution.stage.alt.notips': "Animación de {ejercicio}: pasa de la posición 1 a la posición 2 y vuelve.",
+  'execution.stage.alt.clip.notips': "Vídeo de {ejercicio}, sin sonido.",
+  'execution.credit.by.noclip': "Imágenes: {autor} · «{titulo}» · {licencia} · Cambios: {cambios}.",
+  'execution.credit.bysa.noclip': "Imágenes: {autor} · «{titulo}» · {licencia}. Cambios: {cambios}. La versión modificada tiene la misma licencia.",
   'execution.tabs.label': "Secciones de la demostración",
   'credits.media.count.one': "1 ejercicio.",
   'credits.media.count.many': "{n} ejercicios.",

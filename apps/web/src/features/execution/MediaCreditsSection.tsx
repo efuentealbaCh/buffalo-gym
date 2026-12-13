@@ -16,7 +16,7 @@ export function MediaCreditsSection() {
   const posesCredit = poses[0] ? creditOf(poses[0].creditId) : undefined;
   const others = items.flatMap((it) => {
     const credit = creditOf(it.creditId);
-    return it.sourceId !== POSES_SOURCE_ID && credit ? [{ key: `${it.sourceId}-${it.nameEn}`, nameEn: it.nameEn, sourceId: it.sourceId, credit }] : [];
+    return it.sourceId !== POSES_SOURCE_ID && credit ? [{ key: `${it.sourceId}-${it.nameEn}`, nameEn: it.nameEn, sourceId: it.sourceId, credit, clip: it.files.some((f) => f.role === 'clip') }] : [];
   });
   const hasCdc = others.some((c) => c.credit.licenseName === 'Public domain');
 
@@ -37,10 +37,10 @@ export function MediaCreditsSection() {
         <>
           <p>{t('credits.media.clips')}</p>
           <ul className="stack">
-            {others.map(({ key, nameEn, sourceId, credit }) => (
+            {others.map(({ key, nameEn, sourceId, credit, clip }) => (
               <li key={key}>
                 <p className="sm">
-                  {creditText({ nameEn, sourceId, credit })}{' '}
+                  {creditText({ nameEn, sourceId, credit, clip })}{' '}
                   <CreditLinks credit={credit} />
                 </p>
               </li>
