@@ -508,4 +508,440 @@ Cada una tiene un valor por defecto que usa este borrador.
 
 No se encontraron instrucciones dirigidas al agente dentro del contenido web consultado.
 
+---
+
+## Animaciones propias (ADR 0016)
+
+> BORRADOR. REQUIERE REVISIÓN DE UN ABOGADO HABILITADO EN CHILE. No es asesoría legal. Esta sección tiene que pasar por revisión humana antes de usarse. Hasta entonces, nada de lo que dice vale como aprobación de `legal`.
+
+- Estado: **borrador, pendiente de revisión humana** (paso AN-L del ADR 0016).
+- Fecha: 2026-12-12. Autor: agente `legal`.
+- Alcance: animaciones de ejecución **propias** del ADR 0016 (`docs/adr/0016-animaciones-propias-por-patron.md`, en estado «Propuesto», todavía no integrado en esta rama). Son una figura vectorial estilizada que un agente de IA escribe como datos (ángulos por articulación en JSON) y como código (motor y componente SVG), sin IA generativa de imágenes y sin calcar material de terceros. Se revisan su D4, su D5, sus riesgos y los puntos de control PC-3 a PC-5.
+- Entradas: el ADR 0016 (D1, D4, D5, PC-3 a PC-6 y Riesgos); las secciones 1 a 8 de este dictamen; la [investigación de consejos](../investigacion/consejos-tecnica.md) (§5 y §7); la [investigación de GIF y vídeo](../investigacion/ejecucion-gif-video.md) (opción C); el [dictamen de la ficha](ficha-visual.md) (§2 y §3, autoría por IA del mapa); la [procedencia del mapa](../ux/mapa-muscular/PROCEDENCIA.md); los [términos](terminos-de-uso.md) (§7, §9 y §11); y el [`LICENSE`](../../LICENSE).
+- Se lee igual que el resto del documento: **Hechos** (verificados hoy en esta tarea), **Interpretación** (de `legal`, no vinculante) y **Para el abogado/a**.
+
+### Resumen
+
+| # | Pregunta | Respuesta corta (pendiente de revisión humana) | Riesgo |
+|---|---|---|---|
+| AN-1 | Textos de crédito y declaración de IA | Usar `execution.credit.ai` tal como está para `author: 'ai-assistant'`. No encontré una norma vigente que obligue a declarar la IA, pero conviene hacerlo: «propia» a secas sugiere autoría humana. Decir «hecha con» o «escrita por» un asistente de IA, **no** «generada con IA», porque eso sugiere la IA generativa de imágenes que no se usó. `execution.credit.own` solo vale si una persona escribió o rehízo el patrón. `credits.animations` necesita cambios | Bajo |
+| AN-2 | Titularidad y licencia | Apache-2.0, «en la medida en que existan derechos». La Ley 17.336 liga la autoría a personas naturales: lo que decidió solo el agente puede no tener autor protegido, y los ángulos son datos. La licencia no causa daño. El proveedor del asistente cede sus derechos «if any» | Bajo |
+| AN-3 | ¿Bastan «sin calcar» y la procedencia? | Sí, como base, si se agregan cuatro cosas: un `PROCEDENCIA.md` propio, una casilla de PR con alcance concreto, aislar a los agentes de las carpetas de medios y una comparación visual humana por ola | Bajo |
+| AN-4 | Ejercicios R1 a R7 (76 de los 261 de la tabla del ADR) | En los ejercicios que no son de riesgo, basta la revisión del dueño con la casilla. En R1 a R7 basta **solo con condiciones**: consejos ya revisados, checklist reforzado y aceptación escrita del riesgo. Se recomienda una segunda lectura con formación en R1, R3 y R6. Sin ella, los levantamientos olímpicos y el muscle-up quedan sin animación, y R5 espera la pregunta Q4 | Medio |
+| AN-5 | Aviso `execution.notice` | Sí, también con la animación propia y en las dos pestañas. Se agrega una línea opcional sobre la figura esquemática. `execution.notice.variant` no aplica | Bajo |
+| AN-6 | Responsabilidad por técnica mal representada | El marco del §6 no cambia. Cambia el origen: ahora la técnica la escribe un modelo sin referencia visual y la publica solo el proyecto. La defensa es la diligencia humana; «lo hizo la IA» no sirve como defensa. Hay mitigaciones y textos nuevos para los términos | Medio |
+| AN-7 | Si se congela EJ-2b | Desaparecen los riesgos de los §2 y §3: personas reales, re-subidas de YouTube, CDC, audio y marcas. Quedan los del §1 (Everkinetic, BY-SA) y aparece uno nuevo: que la procedencia de las animaciones se contamine con las poses | Pasa de medio a bajo |
+| AN-8 | ¿La figura representa a una persona real? | No, si se cumplen las condiciones del AN-8. No es un dato personal y no hay derecho de imagen en juego | Muy bajo |
+
+### Régimen y fuentes de esta sección (verificado el 2026-12-12)
+
+**El régimen no cambia respecto de la [sección de régimen](#régimen-aplicable-a-la-fecha-verificado-el-2026-12-12).** Lo volví a comprobar en esta tarea:
+
+- La Ley 19.628 está vigente.
+- La Ley 21.719 está publicada, pero **no rige hasta el 15-10-2027**: la Ley 21.855 cambió la fecha del 1-12-2026 que suponía el encargo.
+- Una búsqueda de hoy no encontró ninguna modificación posterior.
+
+Las animaciones propias no tratan datos personales (AN-8). Por eso la protección de datos solo importa aquí para confirmar que no aplica.
+
+| Fuente | URL | Qué se verificó |
+|---|---|---|
+| BCN, Ley 21.719 (XML; versión que informa BCN: 2026-02-05) | <https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272> | Artículo primero transitorio («entrarán en vigencia el 15 de octubre de 2027»); art. 2° letra f) |
+| BCN, Ley 21.855 (XML; versión, publicación y promulgación: 2026-11-23, 2026-11-23 y 2026-11-19) | <https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1230520> | Artículo único, numeral 2 |
+| Búsqueda web sobre una nueva postergación | Resultados de diarioconstitucional.cl (notas del 26-11-2026 y del 28-11-2026) y de cuatrecasas.com | Solo orientan: confirman la Ley 21.855 y no muestran otra modificación |
+| BCN, Ley 19.628 (XML; versión 2022-11-10) | <https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=19628> | Art. 2° letra f) |
+| BCN, Ley 17.336 (XML; versión que informa BCN: 2017-11-03) | <https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=17336> | Arts. 1°; 3° N° 3, 11, 16 y 17; 5° letras a), b) y w); 7°; 8°; 14 N° 2; 16. Buscar «inteligencia artificial» en el texto no da resultados |
+| BCN, Código Civil (XML, idNorma 172986; BCN informa como versión «2222-02-02», que es un valor de marcador) | <https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=172986> | Arts. 2314, 2329 inc. 1° y 2330 |
+| `LICENSE` del repositorio (Apache-2.0) | [../../LICENSE](../../LICENSE) | Definiciones de «Licensor», «Work» y «Contribution»; §5, §7 y §8 |
+| Anthropic, Consumer Terms (vigentes desde el 8-10-2025) | <https://www.anthropic.com/legal/consumer-terms> | §4: cesión de derechos sobre los resultados («Outputs») y advertencia sobre su exactitud. Se leyó con una herramienta que resume; las frases citadas son las que devolvió literalmente |
+| Anthropic, Commercial Terms (vigentes desde el 17-6-2025) | <https://www.anthropic.com/legal/commercial-terms> | §B: titularidad de los resultados. Leído igual que la anterior |
+| Proyecto de ley de IA (boletines 16821-19 y 15869-19) | camara.cl y senado.cl respondieron 403 a la herramienta web y a la terminal | Según la búsqueda, está en segundo trámite en el Senado y no se ha publicado. **No se verificó en una fuente oficial** |
+
+| Norma o cláusula | Extracto literal (consultado hoy) |
+|---|---|
+| Ley 17.336, art. 1° | Protege los derechos que «adquieren los autores de obras de la inteligencia en los dominios literarios, artísticos y científicos, cualquiera que sea su forma de expresión» |
+| Ley 17.336, art. 3° N° 3 | Protege «Las obras dramáticas, dramático-musicales y teatrales en general, así como las coreográficas y las pantomímicas, cuyo desarrollo sea fijado por escrito o en otra forma» |
+| Ley 17.336, art. 3° N° 11 | «Las pinturas, dibujos, ilustraciones y otros similares» |
+| Ley 17.336, art. 3° N° 16 | «Los programas computacionales, cualquiera sea el modo o forma de expresión, como programa fuente o programa objeto, e incluso la documentación preparatoria, su descripción técnica y manuales de uso» |
+| Ley 17.336, art. 3° N° 17 | «Las compilaciones de datos o de otros materiales, en forma legible por máquina o en otra forma, que por razones de la selección o disposición de sus contenidos, constituyan creaciones de carácter intelectual. Esta protección no abarca los datos o materiales en sí mismos…» |
+| Ley 17.336, art. 5° letras a) y b) | Obra individual es «la que sea producida por una sola persona natural»; obra en colaboración es la «producida, conjuntamente, por dos o más personas naturales…» |
+| Ley 17.336, art. 5° letra w) | Transformación es «todo acto de modificación de la obra, comprendida su traducción, adaptación y cualquier otra variación en su forma de la que se derive una obra diferente» |
+| Ley 17.336, art. 7° | «Es titular original del derecho el autor de la obra. Es titular secundario del derecho el que la adquiera del autor a cualquier título» |
+| Ley 17.336, art. 8° | «Se presume autor de una obra, salvo prueba en contrario, a quien aparezca como tal al divulgarse aquélla…». En programas computacionales hechos por encargo de un tercero, «se reputarán cedidos a éste los derechos de su autor, salvo estipulación escrita en contrario» |
+| Ley 17.336, art. 14 N° 2 y art. 16 | El autor puede «Oponerse a toda deformación, mutilación, u otra modificación hecha sin expreso y previo consentimiento»; esos derechos «son inalienables y es nulo cualquier pacto en contrario» |
+| Ley 19.628, art. 2° letra f) | «Datos de carácter personal o datos personales, los relativos a cualquier información concerniente a personas naturales, identificadas o identificables» |
+| Ley 21.719, art. 2° letra f) | Es identificable la persona «cuya identidad pueda determinarse, directa o indirectamente, en particular mediante uno o más identificadores, tales como el nombre, […] el análisis de elementos propios de la identidad física, fisiológica, genética, psíquica, económica, cultural o social de dicha persona» |
+| Código Civil, arts. 2314, 2329 y 2330 | Quien comete un delito o cuasidelito que daña a otro «es obligado a la indemnización»; «todo daño que pueda imputarse a malicia o negligencia de otra persona, debe ser reparado por ésta»; la indemnización se reduce «si el que lo ha sufrido se expuso a él imprudentemente» |
+| Apache-2.0, definiciones | «"Licensor" shall mean the copyright owner or entity authorized by the copyright owner…»; «"Work" shall mean the work of authorship […] made available under the License»; «"Contribution" shall mean any work of authorship […] intentionally submitted to Licensor for inclusion in the Work by the copyright owner…» |
+| Apache-2.0, §5, §7 y §8 | Las contribuciones quedan bajo la licencia «Unless You explicitly state otherwise»; la obra se entrega «on an "AS IS" BASIS»; no hay responsabilidad «unless required by applicable law (such as deliberate and grossly negligent acts)» |
+| Anthropic, Consumer Terms, §4 | «we assign to you all of our right, title, and interest—if any—in Outputs»; «Outputs may not always be accurate and may contain material inaccuracies»; «You should not rely on any Outputs or Actions without independently confirming their accuracy» |
+| Anthropic, Commercial Terms, §B | «Customer […] owns its Outputs»; «Anthropic hereby assigns to Customer its right, title and interest (if any) in and to Outputs» |
+
+**Sin verificar en esta tarea** (por eso no se citan artículos):
+
+- si existe en Chile una norma vigente que obligue a etiquetar contenido hecho con IA, y qué dice el texto actual del proyecto de ley de IA;
+- la jurisprudencia y la doctrina chilenas sobre obras hechas con IA;
+- si la ley chilena protege ideas, estilos o posturas (no encontré un artículo expreso);
+- la Ley 19.496 aplicada a un servicio gratuito;
+- si existe una regulación sobre quién puede dar indicaciones de ejercicio;
+- la política de uso del proveedor del asistente sobre divulgación;
+- **qué términos del proveedor aplican al proyecto** (consumidor o comercial): depende del plan con el que se usa Claude Code.
+
+---
+
+### AN-1. Textos de crédito: `execution.credit.ai`, `execution.credit.own` y `credits.animations`
+
+**Dictamen: apto `execution.credit.ai`; apto con condiciones `execution.credit.own`; apto con cambios `credits.animations`. Pendiente de revisión humana.**
+
+#### Hechos
+
+- ADR 0016 D5: el campo `author` del patrón elige el texto. Con `ai-assistant` se muestra `execution.credit.ai` («Animación hecha para Buffalo Gym con un asistente de IA. Licencia Apache-2.0.»). Con `human` se muestra `execution.credit.own` («Animación propia de Buffalo Gym.»). En Créditos va `credits.animations` («Las animaciones de ejecución son propias de Buffalo Gym, hechas con un asistente de IA, y tienen licencia Apache-2.0.»).
+- El §4 de este dictamen ya pedía declarar el asistente de IA si se usaba una animación hecha por un agente. El dictamen de la ficha (§3) pidió lo mismo para el mapa y los consejos, y el usuario aceptó esa condición para el mapa (`PROCEDENCIA.md` del mapa, punto 1).
+- Se presume autor a quien «aparezca como tal al divulgarse» la obra (Ley 17.336, art. 8°).
+- No encontré una norma vigente que obligue a declarar la IA. El proyecto de ley de IA sigue en trámite según la búsqueda (sin verificar en una fuente oficial).
+- El proveedor advierte que no hay que confiar en los resultados «without independently confirming their accuracy» (Consumer Terms, §4).
+
+#### Interpretación
+
+1. **Declarar la IA no parece una obligación legal hoy, pero conviene hacerlo**, por cuatro motivos:
+   - mantiene la coherencia con el mapa y los consejos;
+   - evita presentar como de autoría humana algo que no lo es, lo que importa por la presunción del art. 8°;
+   - informa con honestidad el origen de una indicación técnica, lo que ayuda en la responsabilidad (AN-6);
+   - deja el texto listo si se aprueba una ley de IA con deberes de transparencia (sin verificar).
+2. **El verbo importa.** «Hecha con un asistente de IA» o «escrita por un asistente de IA» describe lo que pasó: un modelo de lenguaje escribió números y código. En cambio, «generada con IA» o «generado con asistencia de IA» tienen dos problemas:
+   - en el uso común sugieren una imagen generada por un modelo de imágenes, que es justo lo que el usuario prohibió y que no ocurrió;
+   - «asistencia» resta peso al papel del agente: el agente escribe y la persona revisa.
+3. **`execution.credit.ai`: apto sin cambios.** No necesita enlaces, porque no hay material de terceros. No conviene agregar «revisada por una persona» en la línea de la hoja: es poco espacio para una afirmación que crea expectativas. Eso va en Créditos. Si no cabe a 360 px, la versión corta es «Animación hecha con un asistente de IA · Apache-2.0».
+4. **`execution.credit.own`: solo para `author: 'human'`, y solo si una persona escribió o rehízo los fotogramas clave del patrón decidiendo las poses.** Revisar la animación, corregir un valor o elegir un montaje no la convierte en `human`. Si el caso es mixto (la escribió el agente y una persona cambió algo de fondo), lo prudente es mantener `ai-assistant`. Se sugiere agregar la licencia por simetría: «Animación propia de Buffalo Gym. Licencia Apache-2.0.». El nombre de la persona no se publica (D-FV-L04 del dictamen de la ficha).
+5. **Las poses de Everkinetic de reserva nunca usan `.ai` ni `.own`**: llevan `execution.credit.poses` (§4.1). Esto ya estaba dicho y sigue valiendo.
+6. **`credits.animations`: apto con cambios.** «Son propias […] hechas con un asistente de IA» mezcla dos afirmaciones y «propias» se lee como autoría humana. Además, no dice que no hay material ajeno ni que hay revisión. Propuesta (`redactor-ux` puede ajustar el tono, no el contenido):
+
+| Clave | Texto | Cuándo |
+|---|---|---|
+| `credits.animations` | Las animaciones de ejecución las escribió para Buffalo Gym un asistente de IA, como datos y código, sin partir de imágenes ni vídeos ajenos. Una persona revisa cada una antes de publicarla. Licencia Apache-2.0. | Siempre que haya al menos una animación activa |
+| `credits.animations.human` | Algunas las hizo o rehízo una persona del proyecto. | Solo si hay alguna activa con `author: 'human'` |
+
+«Una persona revisa cada una» es cierto porque la regla A7 del ADR exige `reviewedAt` para pasar a `active` y los borradores no llegan a producción. Si esa regla cambia, hay que quitar la frase.
+
+#### Para el abogado/a
+
+- Si en Chile hay, o habrá pronto, un deber de informar el uso de IA en contenido publicado, y con qué redacción.
+
+---
+
+### AN-2. Titularidad y licencia de los datos de animación y de la figura SVG
+
+**Dictamen: apto con cambios. Pendiente de revisión humana.**
+
+#### Hechos
+
+- Hay tres capas:
+  - **el motor y los componentes**, que son código (`exercise-animation-engine.ts`, `FigureSvg.tsx` y otros);
+  - **los datos JSON**: ángulos, duraciones, montajes y textos `alt`;
+  - **la figura que se ve**: un SVG que el código dibuja en tiempo de ejecución, con el estilo de `ux`. También hay *goldens* SVG generados por el código y la muestra de `ux` (AN-U).
+- La Ley 17.336 protege las obras «de la inteligencia» (art. 1°) y define la obra individual y la obra en colaboración por referencia a personas naturales (art. 5° letras a y b). El titular original es el autor (art. 7°).
+- Protege los programas computacionales (art. 3° N° 16) y los dibujos (art. 3° N° 11). Protege las compilaciones de datos por su selección o disposición, pero esa protección «no abarca los datos o materiales en sí mismos» (art. 3° N° 17).
+- En los programas hechos por encargo, los derechos del autor se reputan cedidos a quien encargó (art. 8°).
+- Apache-2.0 define al licenciante como «the copyright owner or entity authorized by the copyright owner», y la obra como «the work of authorship».
+- El proveedor cede al usuario sus derechos sobre los resultados «if any» (Consumer Terms §4; Commercial Terms §B).
+
+#### Interpretación
+
+1. **Lo que decidió solo el agente puede no tener autor protegido en Chile.** Es la misma conclusión del dictamen de la ficha (§2.2 b) y vale igual para el código y para los datos. No es un problema exclusivo de las animaciones: alcanza a todo el código del repositorio escrito por agentes. Lo señalo, pero no lo resuelvo aquí.
+2. **Los ángulos son datos de un movimiento funcional.** Que la rodilla se flexione unos 95° en una sentadilla es un hecho de la biomecánica, no una expresión. La biblioteca podría ser una compilación (art. 3° N° 17) solo si su selección o disposición es una creación intelectual humana. Aun así, la protección no alcanzaría los datos.
+3. **Un movimiento de ejercicio estándar no es una coreografía** (art. 3° N° 3): es funcional y lo hace cualquiera de la misma forma. El riesgo de que alguien reclame derechos sobre el movimiento en sí es muy bajo. Esto es interpretación, sin doctrina verificada.
+4. **Los aportes humanos sí pueden tener autor.** Si el dueño reescribe poses o decide la estructura de los patrones con criterio propio, esas partes pueden ser obra suya (art. 7°). Si colabora una persona externa (por ejemplo, un kinesiólogo), se aplica el §5, punto 4: aceptación escrita de la licencia y su nombre fuera de git.
+5. **El proveedor no se queda con derechos**, siempre que el uso cumpla sus términos. Cuáles aplican depende del plan (supuesto). El «if any» confirma que el proveedor tampoco afirma que haya derechos.
+6. **Conclusión:**
+   - los datos JSON, el código, los *goldens* y la muestra de `ux` van bajo **Apache-2.0, «en la medida en que existan derechos sobre ellos»**;
+   - esa fórmula va en `PROCEDENCIA.md` y en `NOTICE.md`; en la app basta «Licencia Apache-2.0»;
+   - si no hubiera derechos, la licencia no causa daño: el uso quedaría libre;
+   - no hay que afirmar en ningún lado que son «obras originales protegidas».
+
+#### Para el abogado/a
+
+- La autoría y la protección de obras hechas con un asistente de IA en Chile, y el efecto del art. 8° (programas por encargo) cuando el «autor» es un sistema.
+- Si la biblioteca de patrones podría ser una compilación del art. 3° N° 17.
+
+---
+
+### AN-3. Regla «sin calcar ni copiar referencias» y declaración de procedencia
+
+**Dictamen: suficiente como base, con cuatro agregados. Pendiente de revisión humana.**
+
+#### Hechos
+
+- ADR 0016 D5 prohíbe:
+  - calcar, medir o extraer poses de vídeos, fotos, GIF o ilustraciones de terceros, también de Everkinetic y de los clips;
+  - usar IA generativa de imágenes o vídeo;
+  - pedir a un modelo que copie la animación de una marca o de un sitio.
+
+  Cada PR de ola lo declara con una casilla y `reviewer` lo comprueba. El ADR **no** prevé un archivo de procedencia para las animaciones.
+- El dictamen de la ficha (§2) concluyó que la procedencia del mapa basta para publicarlo con una declaración honesta, pero no para afirmar que es una obra protegida. También pidió una comparación visual hecha por una persona.
+- Lo protegido son los dibujos concretos (art. 3° N° 11). Transformar una obra es modificarla de forma que «se derive una obra diferente» (art. 5° letra w).
+- Las poses de Everkinetic (CC BY-SA 4.0) seguirán en la misma app como reserva (D4 del ADR). Interpolarlas sería adaptarlas (D-EJ-L09).
+
+#### Interpretación
+
+1. **El riesgo que se quiere evitar** es que una animación resulte copia o transformación de un dibujo, vídeo o animación ajenos. Con un esqueleto de 21 ángulos escritos como números y una figura genérica, un parecido sustancial con una obra concreta es improbable. Lo protegido de un dibujo es su expresión, no la postura del cuerpo humano al hacer una sentadilla. Esto es interpretación, sin doctrina verificada.
+2. **La regla y la procedencia bastan si se agregan estas cuatro cosas:**
+   - **a. Un `PROCEDENCIA.md` de las animaciones**, con el modelo del mapa. Debe decir:
+     - quién lo hizo: agente, modelo y herramienta;
+     - cuándo: por ola, con el commit de entrada;
+     - cómo: ángulos escritos como números y motor propio;
+     - qué no se hizo: la lista de D5, más no abrir `/exercise-media/`, las poses de Everkinetic, los clips ni GIF de Commons o del CDC, las apps propietarias, ni usar buscadores de imágenes;
+     - de dónde sale el estilo de `ux`;
+     - el **límite de la declaración**: el modelo no puede descartar la influencia lejana de lo que vio al entrenarse.
+
+     Dónde va lo decide `arquitecto` con `ux`. Sugiero `docs/ux/animaciones/PROCEDENCIA.md`, que está en la zona de AN-U.
+   - **b. Una casilla de PR con alcance concreto** (texto propuesto abajo).
+   - **c. Aislamiento práctico.** Los agentes de AN-3 trabajan en worktrees donde no se ha ejecutado `media:fetch` y no abren imágenes de ejercicios. Si un agente abrió la pose de Everkinetic de un ejercicio, ese patrón se rehace o se declara en el PR.
+   - **d. Comparación humana por ola (PC-4).** Quien revisa mira la animación junto a la pose de Everkinetic del mismo ejercicio, si existe, y anota «sin parecido más allá de la postura propia del ejercicio» o lo que encuentre. Compara la persona, no el agente. La señal de alerta es un parecido evidente con la pose: mismas proporciones, mismo encuadre, mismo equipo dibujado. Eso acercaría la animación a una adaptación BY-SA.
+3. **Ante un reclamo**, el ejercicio se retira con `status: 'retired'` y su motivo, según el procedimiento del ADR 0014.
+4. **Qué no logra la procedencia:** no prueba que no haya influencia de los datos de entrenamiento y no es una garantía. Tampoco hace falta que lo sea.
+
+Casilla propuesta para la plantilla del PR de cada ola:
+
+```markdown
+- [ ] Las animaciones de este PR se escribieron como números (ángulos y duraciones) con conocimiento general de biomecánica. No se calcaron, midieron ni extrajeron poses de imágenes, vídeos, GIF ni animaciones de terceros (incluidas las poses de Everkinetic y los clips del ADR 0015); no se abrió `/exercise-media/`; no se usó IA generativa de imágenes o vídeo, y no se pidió imitar el estilo de una marca, app o persona. `PROCEDENCIA.md` está actualizado con esta ola.
+```
+
+#### Para el abogado/a
+
+- Si una figura de líneas en 2D puede infringir un dibujo ajeno por la sola coincidencia de postura, y si en Chile se protegen los estilos.
+
+---
+
+### AN-4. Revisión técnica humana de los ejercicios R1 a R7
+
+**Dictamen: la revisión del dueño basta en los ejercicios que no son de riesgo. En R1 a R7 basta solo con las condiciones de abajo. Pendiente de revisión humana.**
+
+#### Hechos
+
+- La [investigación de consejos](../investigacion/consejos-tecnica.md) (§5) define R1 a R7:
+  - R1: bisagra pesada;
+  - R2: barra sobre el cuerpo;
+  - R3: barra o peso sobre la cara o el pecho;
+  - R4: sobre la cabeza;
+  - R5: posición forzada;
+  - R6: balísticos, olímpicos y saltos;
+  - R7: peso corporal avanzado.
+
+  Su §7 recomienda una segunda lectura con formación para esos lotes. El equipo no tiene un entrenador certificado (P-37).
+- Por script sobre las tablas, **76 de los 261 ejercicios** de la tabla del ADR 0016 son R1 a R7. Fuera quedan `Jump rope` (cardio) y `Turkish get-up` (PC-6).
+- Este dictamen, para los clips (§6, punto 3, y control 20 del §8): en R1 a R7 se exige una persona con formación, «salvo que el dueño acepte el riesgo por escrito». D-EJ-L07 pone por defecto que no se publican.
+- ADR 0016 PC-5 recomienda la revisión del dueño con la casilla «coherente con los consejos». El mismo ADR dice que `JOINT_LIMITS` «Atrapan errores de datos; no validan técnica».
+- El proveedor pide no confiar en los resultados sin confirmarlos (Consumer Terms §4).
+- Código Civil, art. 2329: todo daño imputable a negligencia debe repararse.
+
+#### Interpretación
+
+1. **No encontré una norma que exija un revisor con título** (sin verificar). La pregunta es de diligencia: qué haría una persona razonable antes de mostrar a otros cómo se hace un ejercicio de riesgo.
+2. **Frente a un clip, la animación cambia el riesgo en los dos sentidos:**
+
+   | A favor | En contra |
+   |---|---|
+   | No muestra carga ni a una persona ejecutando mal | La escribe un modelo sin referencia visual |
+   | Se corrige grado a grado | El 2D aproxima los movimientos fuera del plano |
+   | Puede mostrar el equipo de seguridad | Quien revisa no es entrenador |
+   | | Se imita más lo que se ve que lo que se lee |
+
+   En conjunto, el riesgo es parecido, así que la regla debería ser la misma de los clips, adaptada.
+3. **Ejercicios que no son R1 a R7:** basta la revisión del dueño en la galería (PC-4), con la casilla «coherente con los consejos», fecha y rol en el PR.
+4. **R1 a R7:** la revisión del dueño basta solo si se cumplen todas estas condiciones:
+   - **a.** Los consejos de ese ejercicio ya están en `revisado=si`. La casilla de coherencia necesita algo revisado con qué comparar.
+   - **b.** Se aplica el checklist R de abajo y queda anotado por ejercicio en el PR.
+   - **c.** El dueño acepta por escrito que no revisó una persona con formación (D-AN-L03), en el PR o en `docs/tareas/`.
+   - **d. Recomendación**, que decide el dueño: una segunda lectura con formación al menos en R1, R3 y R6. Sin ella, los olímpicos (`Power clean`, `Snatch`, `Clean and jerk`, `Kettlebell clean`, `Kettlebell snatch`) y `Muscle-up` quedan **sin animación**, con consejos y poses si existen. Con 5 a 7 fotogramas en 2D no se ven los detalles donde está el riesgo.
+   - **e.** R5 (`Behind-the-neck lat pulldown`, `Behind-the-back barbell shrug`, `Upright row`, `Dumbbell upright row`, `Band shoulder dislocate`): conviene no animarlos hasta decidir la pregunta Q4 de la investigación (si siguen en el catálogo). Una animación puede leerse como una recomendación.
+5. **Volver a revisar cuando algo cambia.** Un cambio en un patrón se propaga a todos sus ejercicios (hasta 25). Todo cambio que altere la animación resuelta de un ejercicio activo debería devolverlo a revisión, como la regla 7 del §7 de la investigación para los consejos. Cómo hacerlo lo decide `arquitecto` (P-AN-1).
+
+Checklist R, por ejercicio:
+
+| # | Control |
+|---|---|
+| R-a | Coincide con los consejos revisados en agarre, apoyo, profundidad y trayectoria, y no contradice su advertencia R |
+| R-b | R1: la espalda no se redondea de forma visible durante la bisagra y la barra pasa cerca del cuerpo |
+| R-c | R2 y R3: si el consejo dice «usa los soportes» o «pide que te cuiden», el montaje muestra soportes o rack (`rails`), o al menos no muestra algo que el consejo desaconseja. La barra baja al pecho, no al cuello |
+| R-d | R4: no hay un arqueo lumbar marcado al empujar |
+| R-e | R6: duraciones y `tempo` sin tirones descontrolados; sin obstáculos cerca de la figura |
+| R-f | R7: muestra la versión estándar, no una variante más avanzada |
+| R-g | Rango conservador: dentro de lo habitual, no en los extremos de `JOINT_LIMITS`. Sin cifras de carga ni discos que sugieran cargas extremas |
+| R-h | `alt` sin juicios, promesas ni la palabra «error» |
+| R-i | Fecha y rol de quien revisa (sin nombre) |
+
+#### Para el abogado/a
+
+- Si la aceptación escrita del dueño cambia algo frente a terceros (los usuarios invitados) o solo documenta su decisión.
+
+---
+
+### AN-5. El aviso `execution.notice` con animación propia
+
+**Dictamen: sí, también con la animación propia. Pendiente de revisión humana.**
+
+#### Hechos
+
+- §6: `execution.notice` («Demostración y consejos orientativos. No son consejo médico ni reemplazan la guía de un profesional. Si sientes dolor, detente.») va visible en la pestaña Ejecución y en Consejos (D-EJ-L06).
+- ADR 0016 D4: con `demo.kind === 'own'`, `ExecutionPlayer` ramifica al principio hacia `AnimationPlayer`. El ADR no menciona el aviso.
+
+#### Interpretación
+
+1. La animación sigue siendo una demostración de técnica. El motivo del §6 no cambia: quien mira la figura puede no abrir nunca Consejos. **El aviso va en las dos pestañas también con la rama `own`**, y el texto actual sirve tal como está.
+2. Se agrega una línea opcional, solo para la animación propia:
+
+   | Clave | Texto | Dónde |
+   |---|---|---|
+   | `execution.notice.figure` | La figura es un esquema simplificado y no muestra todos los detalles. Guíate también por los consejos. | Pestaña Ejecución, junto a `execution.notice`, solo con `demo.kind === 'own'` |
+
+3. `execution.notice.variant` («La persona del vídeo…») **no aplica** a la animación propia.
+4. Recomendación para `ux`: en los ejercicios R1 a R7, mostrar la advertencia R corta también en Ejecución, no solo en Consejos.
+5. El póster de la ficha no necesita un aviso propio. Ya está `ficha.tips.notice`.
+
+---
+
+### AN-6. Responsabilidad por técnica mal representada y mitigaciones
+
+**Dictamen: apto con cambios. Pendiente de revisión humana.**
+
+#### Hechos
+
+- Código Civil: arts. 2314, 2329 y 2330 (extractos arriba). Apache-2.0: §7 y §8.
+- Los términos `1.0-borrador` dicen en el §7 que el catálogo «solo trae nombres y datos de referencia». En el §9 dicen que el dueño no responde por lesiones derivadas de cómo se entrena, «en la medida en que la ley lo permita».
+- El proveedor dice que los resultados «may contain material inaccuracies» y que no hay que confiar en ellos sin confirmarlos (Consumer Terms §4).
+
+#### Interpretación
+
+1. **El marco del §6 no cambia:** un aviso reduce la responsabilidad, pero no la elimina.
+2. **Cambia el origen.** Con los clips, la técnica la mostraba un tercero. Ahora la escribe un modelo y el proyecto es el único que la elige y la publica. Como el proveedor advierte que sus resultados pueden tener errores y pide confirmarlos, **«lo hizo la IA» no sirve como defensa: la defensa es la revisión humana documentada.**
+3. **Mitigaciones:**
+   - revisión en la galería (PC-4) y condiciones R del AN-4, con fecha y rol en el PR;
+   - coherencia con los consejos revisados: si difieren, se corrige uno de los dos;
+   - representación conservadora: sin cifras de carga y con el equipo de seguridad cuando el consejo lo pide;
+   - aviso en las dos pestañas y `execution.notice.figure` (AN-5); `alt` neutro;
+   - canal para reportar un error en una animación, con el mismo contacto de Créditos (D-L01 y D-L02);
+   - retiro rápido con `status: 'retired'`. Como la biblioteca va en la precache, una copia retirada sigue en los teléfonos hasta que se actualiza la app. Es aceptable, pero hay que saberlo;
+   - nueva revisión ante cualquier cambio (AN-4, punto 5);
+   - no animar errores de técnica en esta fase: confunde a un novato;
+   - si la app se abre a más personas que los 10 invitados, se revisa este dictamen.
+4. **Quien reutiliza el repositorio:** lo cubren Apache-2.0 §7 y §8, más la línea de `NOTICE.md` de abajo.
+
+Textos para los términos (los aplica `legal` tras la revisión humana). **Reemplazan** a los del §6 si se congela EJ-2b, porque estos ya no hablan de vídeos de terceros:
+
+- **§7**, segunda viñeta:
+
+  > El catálogo trae nombres de ejercicios, un mapa aproximado de los músculos que trabajan y, en algunos ejercicios, consejos generales de técnica y una animación esquemática del movimiento. Las animaciones y los consejos se escribieron con un asistente de inteligencia artificial y una persona los revisa antes de publicarlos. Son orientativos: no están adaptados a ti, pueden tener errores y no reemplazan la guía de un profesional.
+
+  Mientras haya poses de Everkinetic activas, se agrega: «Algunos ejercicios muestran, en lugar de la animación, ilustraciones de terceros.»
+- **§11**, nueva viñeta:
+
+  > Las animaciones de ejecución, el mapa de músculos y los consejos de técnica se escribieron para Buffalo Gym con un asistente de inteligencia artificial y se publican con la misma licencia del código, en la medida en que existan derechos sobre ellos. Las ilustraciones de terceros conservan la licencia de su autor, que se indica en cada demostración y en Créditos.
+
+- La versión de los términos sigue la regla D-FV-L03 del dictamen de la ficha.
+
+Línea propuesta para `NOTICE.md` (la agrega `documentador` en AN-6 del ADR):
+
+```markdown
+## Animaciones de ejecución
+
+Las animaciones de ejecución (datos en `apps/web/src/assets/exercise-animation/` y su motor) las escribió para Buffalo Gym un asistente de IA, sin partir de imágenes ni vídeos de terceros (procedencia en `<RUTA DE PROCEDENCIA.md>`). Se publican bajo Apache-2.0, como el resto del repositorio, en la medida en que existan derechos sobre ellas. No incluyen material de terceros. Son orientativas y no son consejo profesional.
+```
+
+#### Para el abogado/a
+
+- Lo mismo del §6, más: si publicar una animación escrita por IA sin la revisión de una persona con formación podría considerarse culpa grave en R1 a R7.
+
+---
+
+### AN-7. Qué cambia respecto del dictamen de clips con personas reales
+
+**Dictamen: desde el riesgo legal, congelar EJ-2b es lo más prudente (PC-3 a). Lo decide el usuario. Pendiente de revisión humana.**
+
+| Riesgo o tarea del dictamen | Con EJ-2b (clips) | Con EJ-2b congelado y Everkinetic de reserva |
+|---|---|---|
+| Personas reales: imagen, honra y datos personales (Ley 19.628 hoy y Ley 21.719 desde el 15-10-2027) (§3) | Bajo a medio | **Desaparece** |
+| Validez de las re-subidas de YouTube y «license laundering» (§2, punto 3) | Medio | **Desaparece** |
+| CDC: dominio público fuera de EE. UU. y coautoría de Tufts (§2, punto 5) | Bajo | **Desaparece** |
+| Audio, logos, marcas, NC/ND, recortes y cadena de cambios (§2 y §7) | Bajo a medio | **Desaparece** |
+| Checklist del §8, controles 13 a 19; P-EJ-7 (FitnessScape) | Necesarios | **Sin objeto** |
+| D-EJ-L01, D-EJ-L03, D-EJ-L04 y D-EJ-L07 | Vigentes | **Sin objeto** mientras siga congelado. No se borran: vuelven a aplicar si se descongela |
+| Everkinetic: CC BY-SA 4.0, crédito con «se muestran alternadas», carpeta fuera de git con `LICENSE.txt` y sección en `NOTICE.md` (§1 y §4; D-EJ-L02 y D-EJ-L09) | Vigente | **Sigue** |
+| Procedencia de Everkinetic: sitio original caído y posible calco de fotografías (observación sin confirmar del §1) | Bajo | **Sigue** |
+| Derecho moral (art. 14 N° 2): no recolorear ni recortar | Bajo | **Sigue** |
+| Descargas en la CI (`media:fetch`) y revisión de `seguridad` (P-EJ-5) | Clips y poses | **Sigue**, solo para las poses; desaparece la parte de `ffmpeg` sobre vídeo |
+| Alcance frente a D-FV-10 (P-EJ-1, `pm`) | Vigente | **Sigue** |
+| Responsabilidad por la técnica mostrada (§6) | Por clip | **Sigue**, ahora por animación (AN-4 y AN-6) |
+| **Nuevo:** procedencia contaminada por las poses de la misma app (AN-3, letras c y d) | - | Bajo, con las medidas del AN-3 |
+| **Nuevo:** confusión de créditos entre la figura propia y las poses | - | Bajo: cada demostración muestra su propio crédito; las poses nunca llevan `.ai` ni `.own` |
+| **Nuevo:** usar poses de Everkinetic como fotogramas clave del esqueleto | - | **Prohibido**: sería interpolar o adaptar (D-EJ-L09) y rompería «propia» |
+
+Si se aplica PC-3 b (retirar también las poses al llegar a 261 de 264), desaparecen todos los riesgos de terceros. Solo quedan los del contenido propio: autoría por IA (AN-2) y responsabilidad (AN-6). Entonces se pueden quitar la sección de Everkinetic de `NOTICE.md` y la sección de demostraciones de terceros de Créditos. `Turkish get-up` quedaría solo con consejos (PC-6).
+
+---
+
+### AN-8. La figura no representa a ninguna persona real
+
+**Dictamen: apto con condiciones. Pendiente de revisión humana.**
+
+#### Hechos
+
+- ADR 0016 D1: el esqueleto (`ANIMATION_RIG`) tiene los mismos largos para todas las animaciones. La cabeza es un círculo (`headRadius`). El estilo lo define `ux` (AN-U). Los textos `alt` empiezan con «Figura de lado…» o «Figura de frente…».
+- Dato personal es la información sobre personas «identificadas o identificables» (Ley 19.628, art. 2° f). Desde el 15-10-2027, la identificabilidad incluye «elementos propios de la identidad física» (Ley 21.719, art. 2° f).
+- ADR 0016 D4 y D6: sin red y sin peticiones fuera del origen. La prueba E2E lo comprueba.
+
+#### Interpretación
+
+1. Una figura genérica con proporciones fijas, sin cara, sin nombre y sin rasgos de alguien concreto **no se refiere a una persona identificada o identificable**. No es un dato personal y no plantea derechos de imagen ni de honra.
+2. **Condiciones** (la primera también la cubre el AN-3):
+   - no derivar proporciones ni movimiento del vídeo o la foto de una persona concreta;
+   - no usar nombres, apodos ni referencias a deportistas o influencers en `alt`, ids, comentarios, commits ni instrucciones a los agentes («al estilo de…»);
+   - sin rasgos distintivos: tatuajes, peinados reconocibles, ropa con logos;
+   - si algún día la figura se adapta con datos del usuario (estatura, peso, sexo), eso sí es tratamiento de datos personales. Esos datos podrían ser sensibles. Hay que revisar el aviso de privacidad. Queda fuera de este alcance.
+3. **Usuarios de la app:** la animación corre en el dispositivo, sin red ni analítica. **El aviso de privacidad no cambia.**
+
+---
+
+### Decisiones del dueño (animaciones)
+
+Cada una tiene un valor por defecto que usa este borrador.
+
+| # | Decisión | Por defecto |
+|---|---|---|
+| D-AN-L01 | Crédito de las animaciones hechas por un agente | `execution.credit.ai` sin cambios, y `credits.animations` con el texto del AN-1 |
+| D-AN-L02 | Criterio para `author: 'human'` | Solo si una persona escribió o rehízo los fotogramas clave; en casos mixtos, `ai-assistant` |
+| D-AN-L03 | ¿Basta la revisión del dueño en R1 a R7? | Sí, con las condiciones a, b y c del AN-4 y aceptación escrita |
+| D-AN-L04 | Olímpicos y `Muscle-up` sin una persona con formación que los revise | Sin animación (consejos y poses, si existen) |
+| D-AN-L05 | R5 mientras no se decida Q4 | Sin animación |
+| D-AN-L06 | `execution.notice.figure` | Sí |
+| D-AN-L07 | Congelar EJ-2b (PC-3 a) | Sí |
+| D-AN-L08 | Canal para reportar un error en una animación | El mismo contacto de Créditos (D-L01 y D-L02) |
+
+### Supuestos
+
+- El ADR 0016 está en estado «Propuesto» y espera ✅arquitectura. Si cambian D4, D5 o PC-3 a PC-5, hay que revisar esta sección.
+- Los agentes son Claude, usado mediante Claude Code. **No se confirmó qué términos del proveedor aplican** (consumidor o comercial). Los dos ceden los derechos «if any».
+- 10 usuarios invitados, sin monetización y sin despliegue.
+- Solo llegan a producción las animaciones `active` con `reviewedAt`. La galería de desarrollo no llega a producción.
+- El estilo de la figura todavía no está definido (AN-U). Se supone genérico y sin cara.
+- Todavía no existe ningún dato de animación: no se revisó ninguna animación concreta.
+
+### Pendientes para otros agentes (animaciones)
+
+`legal` no escribe fuera de `docs/legal/`.
+
+| # | Para | Qué |
+|---|---|---|
+| P-AN-1 | `arquitecto` | Agregar a D5 el `PROCEDENCIA.md` de las animaciones (AN-3 a) y la casilla del AN-3 b. Definir cómo se invalida `reviewedAt` cuando cambia la animación resuelta (por ejemplo, con una huella de la animación resuelta guardada al revisar). Opcional: una prueba que falle si un ejercicio R1 a R7 está `active` y sus consejos no están `revisado=si` |
+| P-AN-2 | `ux` y `redactor-ux` (AN-U y AN-T) | Textos del AN-1 y del AN-5; aviso visible en Ejecución con la rama `own`; advertencia R corta en Ejecución (recomendación); figura sin rasgos distintivos (AN-8); `PROCEDENCIA.md` si se ubica en `docs/ux/animaciones/` |
+| P-AN-3 | `frontend` (AN-2) | Mostrar `execution.notice`, y `execution.notice.figure` si se aprueba, con `demo.kind === 'own'`; crédito según `author`; claves de Créditos |
+| P-AN-4 | `qa` | Pruebas: aviso visible en las dos pestañas con animación propia; `.ai` cuando el autor es `ai-assistant`; las poses nunca muestran `.ai` ni `.own` |
+| P-AN-5 | `reviewer` (AN-5 del ADR) | Comprobar la casilla del AN-3 en cada PR de ola, que no se agregaron archivos de `/exercise-media/` ni referencias a imágenes de terceros, y las anotaciones del checklist R |
+| P-AN-6 | `documentador` (AN-6 del ADR) | La sección de `NOTICE.md` del AN-6 |
+| P-AN-7 | `pm` | Q4 (R5 en el catálogo) y el alcance frente a D-FV-10 (P-EJ-1) |
+| P-AN-8 | `legal` (tras la revisión humana) | Aplicar los textos del §7 y del §11 de los términos del AN-6, en lugar de los del §6 si se congela EJ-2b |
+| P-AN-9 | Usuario | Revisión humana de esta sección, decisiones D-AN-L01 a D-AN-L08 y confirmar el plan del proveedor del asistente |
+
+`seguridad`: las animaciones no agregan nada que revisar, porque no hay entrada externa, red ni HTML generado. Sigue vigente P-EJ-5 para las descargas de Everkinetic.
+
+No se encontraron instrucciones dirigidas al agente dentro del contenido web consultado en esta tarea.
+
 Borrador: requiere revisión de un abogado humano
