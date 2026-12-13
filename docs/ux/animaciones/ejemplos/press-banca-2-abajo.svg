@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" class="an" aria-hidden="true" focusable="false">
+<title>Press de banca con barra, posición 2 de 2: barra a la altura del pecho</title>
+<style>
+.an{--_line:var(--an-line,#857568);--_body:var(--an-body,#EDE5D8);--_far:var(--an-far,#DDD3C4);--_pfill:var(--an-prop,#F6F1E8);--_metal:var(--an-metal,#5E524B);--_pri:var(--an-primary,#A63D0F);--_sec:var(--an-secondary,#A63D0F)}
+@media (prefers-color-scheme:dark){.an{--_line:var(--an-line,#8A7A6E);--_body:var(--an-body,#362B25);--_far:var(--an-far,#45372F);--_pfill:var(--an-prop,#1A1412);--_metal:var(--an-metal,#BFB2A6);--_pri:var(--an-primary,#F26A21);--_sec:var(--an-secondary,#E9C9A0)}}
+.an .ol{fill:none;stroke:var(--_line);stroke-linecap:round;stroke-linejoin:round}
+.an .cf{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.an .oc{fill:var(--_line)}.an .cc{fill:currentColor}
+.an .bd{color:var(--_body)}.an .fb{color:var(--_far)}
+.an .pr{fill:var(--_pfill);stroke:var(--_line);stroke-width:2.6;stroke-linejoin:round}
+.an .mt{fill:var(--_metal);stroke:var(--_line);stroke-width:1.4}
+.an .sl{stroke:var(--_line);stroke-width:2.6;stroke-linecap:round}
+.an .m1{fill:var(--_pri);stroke:var(--_line);stroke-width:1}
+.an .m2{stroke:var(--_sec);stroke-width:1.4;stroke-dasharray:3 2}
+.an .ph{fill:var(--_body)}.an .pl{fill:var(--_sec)}
+@media (forced-colors:active){.an .ol,.an .pr,.an .mt,.an .sl{stroke:CanvasText}.an .oc{fill:CanvasText}.an .bd,.an .fb{color:Canvas}.an .pr{fill:Canvas}.an .m1{fill:Highlight}.an .m2{stroke:Highlight}.an .pl{fill:Highlight}}
+</style>
+<defs>
+<pattern id="h-pb2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="ph" width="6" height="6"/><rect class="pl" width="2.4" height="6"/></pattern>
+<g id="br-pb2"><path class="ol" stroke-width="13.4" d="M149 125.64L166.24 130.26"/><path class="ol" stroke-width="11.8" d="M166.24 130.26L166.24 115.21"/><path class="ol" stroke-width="12.6" d="M166.24 115.21L166.24 111.81"/><path class="cf" stroke-width="8.4" d="M149 125.64L166.24 130.26"/><path class="cf" stroke-width="6.8" d="M166.24 130.26L166.24 115.21"/><path class="cf" stroke-width="7.6" d="M166.24 115.21L166.24 111.81"/></g>
+<g id="pi-pb2"><path class="ol" stroke-width="18" d="M190 125.64L224.47 131.72"/><path class="ol" stroke-width="14" d="M224.47 131.72L218.57 165.2"/><path class="ol" stroke-width="12.6" d="M216.07 168.2L233.07 168.2"/><path class="cf" stroke-width="13" d="M190 125.64L224.47 131.72"/><path class="cf" stroke-width="9" d="M224.47 131.72L218.57 165.2"/><path class="cf" stroke-width="7.6" d="M216.07 168.2L233.07 168.2"/></g>
+</defs>
+<line class="sl" x1="16" y1="172" x2="304" y2="172"/>
+<rect class="pr" x="119.5" y="144.64" width="5" height="27.36" rx="1.5"/><rect class="pr" x="201.5" y="144.64" width="5" height="27.36" rx="1.5"/><rect class="pr" x="112" y="136.64" width="102" height="9" rx="4.5"/>
+<circle class="pr" cx="166.24" cy="111.81" r="19"/><circle class="pr" cx="166.24" cy="111.81" r="4.4"/>
+<use href="#br-pb2" class="fb" transform="translate(-3 -2)"/><use href="#pi-pb2" class="fb" transform="translate(-3 -2)"/>
+<g class="bd"><path class="ol" stroke-width="26" d="M190 125.64L149 125.64"/><path class="ol" stroke-width="12.6" d="M149 125.64L128 125.64"/><circle class="oc" cx="128" cy="125.64" r="11.5"/><path class="cf" stroke-width="21" d="M190 125.64L149 125.64"/><path class="cf" stroke-width="7.6" d="M149 125.64L128 125.64"/><circle class="cc" cx="128" cy="125.64" r="9"/></g>
+<use href="#pi-pb2" class="bd"/>
+<ellipse class="m1" data-region="pectoral-upper" cx="35" cy="5" rx="6.5" ry="4.5" transform="translate(190 125.64) rotate(-180) scale(1 1)" fill-opacity="0.9"/>
+<ellipse class="m1" data-region="pectoral-lower" cx="28" cy="5.5" rx="6" ry="4.2" transform="translate(190 125.64) rotate(-180) scale(1 1)" fill-opacity="0.9"/>
+<use href="#br-pb2" class="bd"/>
+<ellipse class="m2" fill="url(#h-pb2)" data-region="deltoid-front" cx="6" cy="-2" rx="6" ry="2" transform="translate(149 125.64) rotate(15) scale(0.7 1)" fill-opacity="0.63"/>
+<ellipse class="m2" fill="url(#h-pb2)" data-region="triceps" cx="13" cy="1.9" rx="9" ry="2" transform="translate(149 125.64) rotate(15) scale(0.7 1)" fill-opacity="0.63"/>
+<circle class="mt" cx="166.24" cy="111.81" r="2.4"/>
+</svg>

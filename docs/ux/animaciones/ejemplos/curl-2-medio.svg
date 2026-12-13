@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" class="an" aria-hidden="true" focusable="false">
+<title>Curl con mancuernas, posición 2 de 3: codos a 85 grados</title>
+<style>
+.an{--_line:var(--an-line,#857568);--_body:var(--an-body,#EDE5D8);--_far:var(--an-far,#DDD3C4);--_pfill:var(--an-prop,#F6F1E8);--_metal:var(--an-metal,#5E524B);--_pri:var(--an-primary,#A63D0F);--_sec:var(--an-secondary,#A63D0F)}
+@media (prefers-color-scheme:dark){.an{--_line:var(--an-line,#8A7A6E);--_body:var(--an-body,#362B25);--_far:var(--an-far,#45372F);--_pfill:var(--an-prop,#1A1412);--_metal:var(--an-metal,#BFB2A6);--_pri:var(--an-primary,#F26A21);--_sec:var(--an-secondary,#E9C9A0)}}
+.an .ol{fill:none;stroke:var(--_line);stroke-linecap:round;stroke-linejoin:round}
+.an .cf{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.an .oc{fill:var(--_line)}.an .cc{fill:currentColor}
+.an .bd{color:var(--_body)}.an .fb{color:var(--_far)}
+.an .pr{fill:var(--_pfill);stroke:var(--_line);stroke-width:2.6;stroke-linejoin:round}
+.an .mt{fill:var(--_metal);stroke:var(--_line);stroke-width:1.4}
+.an .sl{stroke:var(--_line);stroke-width:2.6;stroke-linecap:round}
+.an .m1{fill:var(--_pri);stroke:var(--_line);stroke-width:1}
+.an .m2{stroke:var(--_sec);stroke-width:1.4;stroke-dasharray:3 2}
+.an .ph{fill:var(--_body)}.an .pl{fill:var(--_sec)}
+@media (forced-colors:active){.an .ol,.an .pr,.an .mt,.an .sl{stroke:CanvasText}.an .oc{fill:CanvasText}.an .bd,.an .fb{color:Canvas}.an .pr{fill:Canvas}.an .m1{fill:Highlight}.an .m2{stroke:Highlight}.an .pl{fill:Highlight}}
+</style>
+<defs>
+<pattern id="h-cu2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="ph" width="6" height="6"/><rect class="pl" width="2.4" height="6"/></pattern>
+<g id="br-cu2"><path class="ol" stroke-width="13.4" d="M150 55.2L153.55 80.45"/><path class="ol" stroke-width="11.8" d="M153.55 80.45L175.02 79.32"/><path class="ol" stroke-width="12.6" d="M175.02 79.32L178.42 79.14"/><path class="cf" stroke-width="8.4" d="M150 55.2L153.55 80.45"/><path class="cf" stroke-width="6.8" d="M153.55 80.45L175.02 79.32"/><path class="cf" stroke-width="7.6" d="M175.02 79.32L178.42 79.14"/></g>
+<g id="pi-cu2"><path class="ol" stroke-width="18" d="M150 96.2L150 131.2"/><path class="ol" stroke-width="14" d="M150 131.2L150 165.2"/><path class="ol" stroke-width="12.6" d="M147.5 168.2L164.5 168.2"/><path class="cf" stroke-width="13" d="M150 96.2L150 131.2"/><path class="cf" stroke-width="9" d="M150 131.2L150 165.2"/><path class="cf" stroke-width="7.6" d="M147.5 168.2L164.5 168.2"/></g>
+</defs>
+<line class="sl" x1="16" y1="172" x2="304" y2="172"/>
+<use href="#br-cu2" class="fb" transform="translate(-3 -2)"/><use href="#pi-cu2" class="fb" transform="translate(-3 -2)"/>
+<g class="bd"><path class="ol" stroke-width="26" d="M150 96.2L150 55.2"/><path class="ol" stroke-width="12.6" d="M150 55.2L150 34.2"/><circle class="oc" cx="150" cy="34.2" r="11.5"/><path class="cf" stroke-width="21" d="M150 96.2L150 55.2"/><path class="cf" stroke-width="7.6" d="M150 55.2L150 34.2"/><circle class="cc" cx="150" cy="34.2" r="9"/></g>
+<use href="#pi-cu2" class="bd"/>
+<use href="#br-cu2" class="bd"/>
+<ellipse class="m1" data-region="biceps" cx="14" cy="-1.9" rx="8" ry="2" transform="translate(150 55.2) rotate(82) scale(1 1)" fill-opacity="0.85"/>
+<ellipse class="m2" fill="url(#h-cu2)" data-region="brachialis" cx="21" cy="-1.6" rx="3.8" ry="1.8" transform="translate(150 55.2) rotate(82) scale(1 1)" fill-opacity="0.68"/>
+<ellipse class="m2" fill="url(#h-cu2)" data-region="forearm-front" cx="9" cy="-1.3" rx="8" ry="1.6" transform="translate(153.55 80.45) rotate(-3) scale(1 1)" fill-opacity="0.68"/>
+<ellipse class="m2" fill="url(#h-cu2)" data-region="brachioradialis" cx="4.5" cy="-1.3" rx="4.5" ry="1.5" transform="translate(153.55 80.45) rotate(-3) scale(1 1)" fill-opacity="0.68"/>
+<path class="pr" d="M184.31 82.54L178.42 85.94L172.53 82.54L172.53 75.74L178.42 72.34L184.31 75.74Z"/><circle class="mt" cx="178.42" cy="79.14" r="1.6"/>
+</svg>
