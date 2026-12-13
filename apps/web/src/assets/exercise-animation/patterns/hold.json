@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "hold",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "toes",
+  "base": {
+    "rootX": 87.4,
+    "rootY": 79.9,
+    "rootRot": 82,
+    "neck": -10,
+    "shoulderL": 82,
+    "shoulderR": 82,
+    "elbowL": 90,
+    "elbowR": 90,
+    "ankleL": -14,
+    "ankleR": -14
+  },
+  "keyframes": [
+    {
+      "pose": {},
+      "holdMs": 600,
+      "holdPhase": "isometric",
+      "toNextMs": 1200,
+      "phase": "isometric"
+    },
+    {
+      "pose": {
+        "spine": -1.5,
+        "chest": -1.5,
+        "neck": -8
+      },
+      "holdMs": 400,
+      "holdPhase": "isometric",
+      "toNextMs": 1100,
+      "phase": "isometric"
+    }
+  ],
+  "alt": "Figura de lado, apoyada en los antebrazos y la punta de los pies con el cuerpo en línea recta: mantiene la posición sin mover la cadera, solo respirando.",
+  "setups": {
+    "forearms": {},
+    "side": {
+      "view": "front",
+      "anchor": "ankleL",
+      "pose": [
+        {
+          "rootX": 63.8,
+          "rootY": 74.3,
+          "rootRot": 72,
+          "neck": 0,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": 30,
+          "ankleR": 30,
+          "shoulderL": 72,
+          "elbowL": 90,
+          "shoulderR": 110,
+          "elbowR": 0
+        },
+        {
+          "spine": 2,
+          "chest": 2
+        }
+      ]
+    },
+    "hollow": {
+      "anchor": "root",
+      "pose": [
+        {
+          "rootX": 62,
+          "rootY": 87.9,
+          "rootRot": -90,
+          "spine": 15,
+          "chest": 12,
+          "neck": 10,
+          "hipL": 20,
+          "hipR": 20,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -30,
+          "ankleR": -30,
+          "shoulderL": 180,
+          "shoulderR": 180,
+          "elbowL": 0,
+          "elbowR": 0
+        },
+        {
+          "spine": 18,
+          "chest": 14,
+          "hipL": 24,
+          "hipR": 24
+        }
+      ]
+    },
+    "hang": {
+      "anchor": "hands",
+      "props": [
+        {
+          "kind": "ball",
+          "at": {
+            "x": 80,
+            "y": 3.5
+          },
+          "r": 4
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 69.6,
+          "rootY": 54.7,
+          "rootRot": 0,
+          "neck": -10,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -10,
+          "ankleR": -10,
+          "shoulderL": 140,
+          "shoulderR": 140,
+          "elbowL": 35,
+          "elbowR": 35
+        },
+        {
+          "spine": 3,
+          "hipL": 4,
+          "hipR": 4,
+          "ankleL": -14,
+          "ankleR": -14
+        }
+      ]
+    },
+    "squat": {
+      "anchor": "ankles",
+      "pose": [
+        {
+          "rootX": 45.6,
+          "rootY": 81.3,
+          "rootRot": 15,
+          "neck": -10,
+          "hipL": 120,
+          "hipR": 120,
+          "kneeL": 135,
+          "kneeR": 135,
+          "ankleL": 30,
+          "ankleR": 30,
+          "shoulderL": 70,
+          "shoulderR": 70,
+          "elbowL": 110,
+          "elbowR": 110
+        },
+        {
+          "spine": 3,
+          "chest": 3,
+          "neck": -12
+        }
+      ]
+    },
+    "ball": {
+      "props": [
+        {
+          "kind": "ball",
+          "at": {
+            "x": 105,
+            "y": 83.5
+          },
+          "r": 11
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 78.9,
+          "rootY": 67.7,
+          "rootRot": 62,
+          "shoulderL": 62,
+          "shoulderR": 62,
+          "ankleL": -38,
+          "ankleR": -38
+        },
+        {}
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Plank",
+      "setup": "forearms",
+      "status": "draft"
+    },
+    {
+      "nameEn": "Side plank",
+      "setup": "side",
+      "status": "draft",
+      "alt": "Figura de frente, acostada de lado apoyada en un antebrazo y el borde del pie, con el otro brazo arriba: mantiene el cuerpo en línea recta sin dejar caer la cadera."
+    },
+    {
+      "nameEn": "Hollow body hold",
+      "setup": "hollow",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con brazos sobre la cabeza: levanta hombros y piernas estiradas con la zona lumbar pegada al suelo y mantiene la forma de banana."
+    },
+    {
+      "nameEn": "Dead hang",
+      "setup": "hang",
+      "status": "draft",
+      "alt": "Figura de lado, colgada de una barra con los brazos estirados y el cuerpo relajado: mantiene la posición colgando sin impulso."
+    },
+    {
+      "nameEn": "Deep squat hold",
+      "setup": "squat",
+      "status": "draft",
+      "alt": "Figura de lado, en sentadilla profunda con los talones en el suelo y las manos juntas al frente: mantiene la posición con el torso erguido, solo respirando."
+    },
+    {
+      "nameEn": "Stability ball plank",
+      "setup": "ball",
+      "status": "draft",
+      "alt": "Figura de lado, con los antebrazos sobre un balón y la punta de los pies en el suelo: mantiene el cuerpo en línea recta sin mover la cadera."
+    }
+  ]
+}

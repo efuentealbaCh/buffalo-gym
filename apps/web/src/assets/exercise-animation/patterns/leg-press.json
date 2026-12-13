@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "id": "leg-press",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "root",
+  "base": {
+    "rootX": 42,
+    "rootY": 72,
+    "rootRot": -55,
+    "shoulderL": 15,
+    "shoulderR": 15,
+    "elbowL": 70,
+    "elbowR": 70,
+    "neck": 20
+  },
+  "keyframes": [
+    {
+      "pose": {
+        "hipL": 72,
+        "hipR": 72,
+        "kneeL": 10,
+        "kneeR": 10,
+        "ankleL": 6,
+        "ankleR": 6
+      },
+      "holdMs": 300,
+      "toNextMs": 1500,
+      "phase": "eccentric"
+    },
+    {
+      "pose": {
+        "hipL": 118,
+        "hipR": 118,
+        "kneeL": 85,
+        "kneeR": 85,
+        "ankleL": 25,
+        "ankleR": 25
+      },
+      "holdMs": 200,
+      "holdPhase": "isometric",
+      "toNextMs": 1300,
+      "phase": "concentric"
+    }
+  ],
+  "alt": "Figura de lado, sentada y reclinada en una máquina: baja la plataforma doblando rodillas y caderas hacia el pecho y la empuja con los pies hasta estirar las piernas.",
+  "setups": {
+    "sled-45": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 36.6,
+            "y": 79.8
+          },
+          "w": 28,
+          "h": 4,
+          "angle": -145
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 34,
+            "y": 80
+          },
+          "w": 16,
+          "h": 3,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 52,
+            "y": 91
+          },
+          "to": "toes"
+        }
+      ]
+    },
+    "horizontal": {
+      "offset": {
+        "rootRot": 40
+      },
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 37,
+            "y": 80
+          },
+          "w": 24,
+          "h": 4,
+          "angle": -105
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 34,
+            "y": 80
+          },
+          "w": 16,
+          "h": 3,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 52,
+            "y": 91
+          },
+          "to": "toes"
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Leg press",
+      "setup": "sled-45",
+      "status": "draft"
+    },
+    {
+      "nameEn": "45-degree leg press",
+      "setup": "sled-45",
+      "status": "draft"
+    },
+    {
+      "nameEn": "Horizontal leg press",
+      "setup": "horizontal",
+      "status": "draft",
+      "pose": [
+        {
+          "hipL": 65,
+          "hipR": 65,
+          "kneeL": 8,
+          "kneeR": 8,
+          "ankleL": 18,
+          "ankleR": 18
+        },
+        {
+          "hipL": 108,
+          "hipR": 108,
+          "kneeL": 72,
+          "kneeR": 72,
+          "ankleL": 30,
+          "ankleR": 30
+        }
+      ],
+      "alt": "Figura de lado, sentada con la espalda casi vertical en una máquina: lleva la plataforma hacia el pecho doblando las piernas y la empuja hasta estirarlas."
+    },
+    {
+      "nameEn": "Single-leg leg press",
+      "setup": "sled-45",
+      "status": "draft",
+      "pose": [
+        {
+          "hipR": 118,
+          "kneeR": 85,
+          "ankleR": 25
+        }
+      ],
+      "alt": "Figura de lado, sentada y reclinada en una máquina: baja la plataforma con una sola pierna, mientras la otra descansa doblada, y la empuja hasta estirarla."
+    }
+  ]
+}

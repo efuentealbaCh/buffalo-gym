@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "lunge",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "ankleL",
+  "base": { "rootX": 66, "rootY": 58.7 },
+  "keyframes": [
+    {
+      "pose": { "hipL": 35, "kneeL": 25, "ankleL": -10, "hipR": -19, "kneeR": 42, "ankleR": -18 },
+      "holdMs": 300,
+      "toNextMs": 1400,
+      "phase": "eccentric"
+    },
+    {
+      "pose": { "hipL": 85, "kneeL": 95, "ankleL": 10, "hipR": -9, "kneeR": 100, "ankleR": 30 },
+      "holdMs": 200,
+      "holdPhase": "isometric",
+      "toNextMs": 1300,
+      "phase": "concentric"
+    }
+  ],
+  "contacts": [{ "at": "ankleL" }],
+  "alt": "Figura de lado, de pie con una pierna adelante y otra atrás: baja el cuerpo doblando ambas rodillas con el tronco erguido y sube hasta casi estirar la pierna delantera.",
+  "setups": {
+    "bodyweight": {},
+    "dumbbells": { "props": [{ "kind": "dumbbell", "at": "handL" }, { "kind": "dumbbell", "at": "handR" }] },
+    "barbell-back": { "props": [{ "kind": "barbell", "at": "chestTop" }] },
+    "bulgarian-dumbbells": {
+      "props": [{ "kind": "bench", "at": { "x": 30, "y": 84.5 }, "length": 16, "angle": 0 }, { "kind": "dumbbell", "at": "handL" }, { "kind": "dumbbell", "at": "handR" }]
+    },
+    "bulgarian-smith": {
+      "props": [{ "kind": "bench", "at": { "x": 30, "y": 84.5 }, "length": 16, "angle": 0 }, { "kind": "rails", "x": 66, "top": 6, "bottom": 94 }, { "kind": "barbell", "at": "chestTop" }]
+    },
+    "box": { "props": [{ "kind": "box", "at": { "x": 66, "y": 81.4 }, "w": 26, "h": 12.6 }] }
+  },
+  "exercises": [
+    {
+      "nameEn": "Bulgarian split squat",
+      "setup": "bulgarian-dumbbells",
+      "status": "draft",
+      "pose": [{ "hipR": -12, "kneeR": 72, "ankleR": -46 }, { "hipR": -19, "kneeR": 110, "ankleR": -1 }],
+      "alt": "Figura de lado, con el pie de atrás apoyado en un banco y una mancuerna en cada mano: baja doblando la rodilla delantera con el tronco erguido y vuelve a subir."
+    },
+    {
+      "nameEn": "Smith machine Bulgarian split squat",
+      "setup": "bulgarian-smith",
+      "status": "draft",
+      "pose": [
+        { "hipR": -12, "kneeR": 72, "ankleR": -46, "clavL": -18, "clavR": -18, "shoulderL": -30, "shoulderR": -30, "elbowL": 150, "elbowR": 150 },
+        { "hipR": -19, "kneeR": 110, "ankleR": -1 }
+      ],
+      "alt": "Figura de lado, con el pie de atrás en un banco y la barra de la máquina Smith sobre los hombros: baja doblando la rodilla delantera y vuelve a subir."
+    },
+    { "nameEn": "Dumbbell lunge", "setup": "dumbbells", "status": "draft" },
+    {
+      "nameEn": "Walking lunge",
+      "setup": "dumbbells",
+      "status": "draft",
+      "alt": "Figura de lado, con una mancuerna en cada mano: da una zancada larga, baja hasta casi tocar el suelo con la rodilla de atrás y sube para dar el siguiente paso."
+    },
+    {
+      "nameEn": "Reverse lunge",
+      "setup": "bodyweight",
+      "status": "draft",
+      "alt": "Figura de lado, de pie: da un paso atrás, baja doblando ambas rodillas con el tronco erguido y vuelve a subir impulsándose con la pierna delantera."
+    },
+    {
+      "nameEn": "Barbell lunge",
+      "setup": "barbell-back",
+      "status": "draft",
+      "pose": [{ "clavL": -18, "clavR": -18, "shoulderL": -30, "shoulderR": -30, "elbowL": 150, "elbowR": 150 }],
+      "alt": "Figura de lado, con la barra sobre la espalda alta: baja doblando ambas rodillas con el tronco erguido y sube hasta casi estirar la pierna delantera."
+    },
+    {
+      "nameEn": "Step-up",
+      "setup": "box",
+      "status": "draft",
+      "pose": [
+        { "hipL": 80, "kneeL": 95, "ankleL": 15, "hipR": 32, "kneeR": 51, "ankleR": 19 },
+        { "hipL": 12, "kneeL": 8, "ankleL": -4, "hipR": 45, "kneeR": 75, "ankleR": 0 }
+      ],
+      "alt": "Figura de lado, con un pie sobre un cajón y el otro en el suelo: se impulsa con la pierna del cajón hasta quedar erguida y baja el pie de atrás de forma controlada."
+    },
+    {
+      "nameEn": "Jump lunge",
+      "setup": "bodyweight",
+      "status": "draft",
+      "tempo": 0.8,
+      "alt": "Figura de lado, en zancada: baja con control y se impulsa con fuerza hacia arriba para cambiar de pierna en el aire, mostrando una repetición."
+    },
+    {
+      "nameEn": "Slider lunge",
+      "setup": "bodyweight",
+      "status": "draft",
+      "alt": "Figura de lado, de pie sobre un deslizador: lleva una pierna atrás deslizando el pie, baja doblando la rodilla delantera y vuelve a la posición inicial."
+    }
+  ]
+}
