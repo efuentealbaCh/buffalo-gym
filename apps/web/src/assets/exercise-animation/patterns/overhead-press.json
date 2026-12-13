@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "overhead-press",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "ankles",
+  "base": {"shoulderL": 40, "shoulderR": 40, "elbowL": 140, "elbowR": 140, "rootX": 70.0, "rootY": 55.0},
+  "keyframes": [
+    {"pose": {}, "holdMs": 300, "toNextMs": 1200, "phase": "concentric"},
+    {"pose": {"shoulderL": 175, "shoulderR": 175, "elbowL": 5, "elbowR": 5}, "holdMs": 300, "holdPhase": "isometric", "toNextMs": 1500, "phase": "eccentric"}
+  ],
+  "contacts": [{"at": "ankles"}],
+  "alt": "Figura de lado, de pie: empuja el peso desde los hombros hasta estirar los brazos sobre la cabeza y lo baja con control.",
+  "setups": {
+    "bb": {"props": [{"kind": "barbell", "at": "hands"}]},
+    "smith": {"props": [{"kind": "rails", "x": 80, "top": 0, "bottom": 94}, {"kind": "barbell", "at": "hands"}], "alt": "Figura de lado, de pie ante una máquina Smith: empuja la barra guiada desde los hombros hasta estirar los brazos sobre la cabeza y la baja."},
+    "db": {"props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, de pie: empuja dos mancuernas desde los hombros hasta estirar los brazos sobre la cabeza y las baja con control."},
+    "kb": {"props": [{"kind": "kettlebell", "at": "handL"}], "alt": "Figura de lado, de pie con una kettlebell en una mano: la empuja desde el hombro hasta estirar el brazo sobre la cabeza y la baja con control."},
+    "push": {"pose": [{"kneeR": 45, "hipL": 25, "hipR": 25, "rootX": 68.1, "rootY": 57.9, "ankleR": 20, "kneeL": 45, "ankleL": 20}, {"kneeR": 0, "hipL": 0, "hipR": 0, "ankleR": 0, "kneeL": 0, "ankleL": 0}], "props": [{"kind": "barbell", "at": "hands"}], "alt": "Figura de lado, de pie con la barra en los hombros: flexiona un poco las rodillas y las estira con impulso mientras empuja la barra sobre la cabeza."},
+    "thruster": {"pose": [{"kneeR": 110, "hipL": 100, "hipR": 100, "rootX": 54.4, "rootY": 77.6, "ankleR": 10, "kneeL": 110, "ankleL": 10}, {"kneeR": 0, "hipL": 0, "hipR": 0, "ankleR": 0, "kneeL": 0, "ankleL": 0}], "props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, en sentadilla profunda con dos mancuernas en los hombros: se levanta y empuja las mancuernas sobre la cabeza en un solo movimiento."},
+    "bb-seat": {"pose": [{"kneeR": 90, "rootRot": -3, "hipL": 87, "hipR": 87, "rootX": 51.0, "rootY": 74.0, "kneeL": 90}], "props": [{"kind": "pad", "at": {"x": 42.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 46.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "pad", "at": {"x": 44.5, "y": 40.0}, "w": 38, "h": 4, "angle": 88}, {"kind": "barbell", "at": "hands"}], "alt": "Figura de lado, sentada con la espalda apoyada: empuja la barra desde los hombros hasta estirar los brazos sobre la cabeza y la baja con control."},
+    "db-seat": {"pose": [{"kneeR": 90, "rootRot": -3, "hipL": 87, "hipR": 87, "rootX": 51.0, "rootY": 74.0, "kneeL": 90}], "props": [{"kind": "pad", "at": {"x": 42.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 46.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "pad", "at": {"x": 44.5, "y": 40.0}, "w": 38, "h": 4, "angle": 88}, {"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, sentada con la espalda apoyada: empuja dos mancuernas desde los hombros hasta estirar los brazos sobre la cabeza y las baja."},
+    "arnold": {"pose": [{"kneeR": 90, "shoulderL": 75, "shoulderR": 75, "rootRot": -3, "hipL": 87, "hipR": 87, "rootX": 51.0, "elbowR": 150, "rootY": 74.0, "kneeL": 90, "elbowL": 150}, {"shoulderL": 175, "shoulderR": 175, "elbowR": 5, "elbowL": 5}], "props": [{"kind": "pad", "at": {"x": 42.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 46.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "pad", "at": {"x": 44.5, "y": 40.0}, "w": 38, "h": 4, "angle": 88}, {"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, sentada con las mancuernas frente al pecho y las palmas hacia ella: gira las muñecas mientras las empuja hasta estirar los brazos sobre la cabeza."},
+    "machine": {"pose": [{"kneeR": 90, "shoulderL": 55, "shoulderR": 55, "rootRot": -3, "hipL": 87, "hipR": 87, "rootX": 51.0, "elbowR": 120, "rootY": 74.0, "kneeL": 90, "elbowL": 120}, {"shoulderL": 150, "shoulderR": 150, "elbowR": 10, "elbowL": 10}], "props": [{"kind": "pad", "at": {"x": 42.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 46.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "pad", "at": {"x": 44.5, "y": 40.0}, "w": 38, "h": 4, "angle": 88}, {"kind": "lever", "pivot": {"x": 43.0, "y": 40.0}, "to": "hands"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, sentada en la máquina de press de hombros: empuja las manijas hacia arriba hasta estirar los brazos y las baja con control."}
+  },
+  "exercises": [
+    {"nameEn": "Barbell overhead press", "setup": "bb", "status": "draft"},
+    {"nameEn": "Seated barbell overhead press", "setup": "bb-seat", "status": "draft"},
+    {"nameEn": "Dumbbell shoulder press", "setup": "db", "status": "draft"},
+    {"nameEn": "Seated dumbbell shoulder press", "setup": "db-seat", "status": "draft"},
+    {"nameEn": "Arnold press", "setup": "arnold", "status": "draft"},
+    {"nameEn": "Machine shoulder press", "setup": "machine", "status": "draft"},
+    {"nameEn": "Push press", "setup": "push", "status": "draft"},
+    {"nameEn": "Smith machine shoulder press", "setup": "smith", "status": "draft"},
+    {"nameEn": "Kettlebell press", "setup": "kb", "status": "draft"},
+    {"nameEn": "Dumbbell thruster", "setup": "thruster", "status": "draft"}
+  ]
+}

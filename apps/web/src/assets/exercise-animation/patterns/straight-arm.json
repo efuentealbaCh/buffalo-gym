@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "straight-arm",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "ankles",
+  "base": {"rootRot": 15, "shoulderL": 150, "shoulderR": 150, "elbowL": 5, "elbowR": 5, "hipL": 15, "hipR": 15, "rootX": 70.0, "rootY": 55.0},
+  "keyframes": [
+    {"pose": {}, "holdMs": 300, "toNextMs": 1100, "phase": "concentric"},
+    {"pose": {"shoulderL": 25, "shoulderR": 25, "elbowL": 5, "elbowR": 5}, "holdMs": 300, "holdPhase": "isometric", "toNextMs": 1500, "phase": "eccentric"}
+  ],
+  "contacts": [{"at": "ankles"}],
+  "alt": "Figura de lado, de pie: lleva los brazos casi estirados desde arriba hasta los muslos y los vuelve a subir con control.",
+  "setups": {
+    "pd": {"props": [{"kind": "pulley", "id": "p1", "at": {"x": 116.1, "y": 8}}, {"kind": "cable", "from": "p1", "to": "hands"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, de pie y algo inclinada ante una polea alta: baja la manija con los brazos estirados desde arriba hasta los muslos y la sube con control."},
+    "cablepull": {"pose": [{"hipL": -5, "rootRot": -90, "hipR": -5, "rootY": 72.3, "shoulderR": 165, "kneeL": 85, "shoulderL": 165, "kneeR": 85}, {"shoulderR": 90, "shoulderL": 90}], "props": [{"kind": "bench", "at": {"x": 42, "y": 77.8}, "length": 44, "angle": 0}, {"kind": "pulley", "id": "q1", "at": {"x": 16, "y": 26}}, {"kind": "cable", "from": "q1", "to": "hands"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, acostada en un banco ante una polea: lleva las manos con los brazos estirados desde detrás de la cabeza hasta sobre el pecho y las devuelve."},
+    "dbpull": {"pose": [{"hipL": -5, "rootRot": -90, "hipR": -5, "rootY": 72.3, "shoulderR": 165, "kneeL": 85, "shoulderL": 165, "kneeR": 85}, {"shoulderR": 90, "shoulderL": 90}], "props": [{"kind": "bench", "at": {"x": 42, "y": 77.8}, "length": 44, "angle": 0}, {"kind": "dumbbell", "at": "hands"}], "alt": "Figura de lado, acostada en un banco: lleva una mancuerna con los brazos estirados desde detrás de la cabeza hasta sobre el pecho y la devuelve."},
+    "fr-db": {"pose": [{"hipL": 0, "rootRot": 0, "hipR": 0, "shoulderR": 5, "shoulderL": 5}, {"shoulderR": 90, "shoulderL": 90}], "props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, de pie: sube dos mancuernas con los brazos estirados hasta la altura de los hombros y las baja con control."},
+    "fr-plate": {"pose": [{"hipL": 0, "rootRot": 0, "hipR": 0, "shoulderR": 8, "shoulderL": 8}, {"shoulderR": 95, "shoulderL": 95}], "props": [{"kind": "plate", "at": "hands"}], "alt": "Figura de lado, de pie: sube un disco sujeto con ambas manos y los brazos estirados hasta la altura de los ojos y lo baja con control."},
+    "dislocate": {"pose": [{"hipL": 0, "rootRot": 0, "hipR": 0, "shoulderR": 20, "shoulderL": 20}, {"shoulderR": 170, "shoulderL": 170}], "props": [{"kind": "handle", "at": "handL"}, {"kind": "handle", "at": "handR"}], "alt": "Figura de lado, de pie con una banda entre las manos: sube los brazos estirados desde los muslos hasta sobre la cabeza y los baja con control."},
+    "yraise": {"pose": [{"hipL": 45, "rootRot": 45, "hipR": 45, "shoulderR": 45, "shoulderL": 45}, {"shoulderR": 175, "shoulderL": 175}], "props": [{"kind": "pad", "at": {"x": 72.4, "y": 55.4}, "w": 30, "h": 6, "angle": -45}, {"kind": "rails", "x": 88, "top": 46, "bottom": 94}, {"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, con el pecho en un banco inclinado: sube los brazos estirados hacia delante y arriba formando una Y y los baja con control."},
+    "wheel": {"pose": [{"hipL": 55, "rootRot": 55, "hipR": 55, "ankleL": -50, "ankleR": -50, "rootY": 70.0, "shoulderR": 55, "kneeL": 90, "shoulderL": 55, "kneeR": 90}, {"hipL": 85, "rootRot": 85, "hipR": 85, "shoulderR": 136, "shoulderL": 136}], "anchor": "knees", "props": [{"kind": "plate", "at": "hands"}, {"kind": "box", "at": {"x": 56, "y": 88}, "w": 26, "h": 6}], "alt": "Figura de lado, de rodillas con las manos en una rueda: la hace rodar hacia delante estirando el cuerpo en línea recta y la recoge hacia las rodillas."},
+    "slam": {"pose": [{"hipL": -5, "rootRot": -5, "hipR": -5, "shoulderR": 165, "shoulderL": 165}, {"hipL": 130, "rootRot": 50, "hipR": 130, "ankleL": -10, "ankleR": -10, "shoulderR": 35, "kneeL": 70, "shoulderL": 35, "kneeR": 70}], "tempo": 0.85, "props": [{"kind": "medball", "at": "hands"}], "alt": "Figura de lado, de pie con un balón sobre la cabeza: lo lanza con fuerza contra el suelo flexionando caderas y rodillas y lo recoge para repetir."},
+    "ropes": {"pose": [{"hipL": 65, "rootRot": 20, "elbowL": 20, "hipR": 65, "elbowR": 20, "ankleL": 15, "ankleR": 15, "rootY": 61.2, "shoulderR": 10, "kneeL": 60, "shoulderL": 60, "kneeR": 60, "rootX": 61.2}, {"shoulderR": 60, "shoulderL": 10}], "tempo": 0.75, "props": [{"kind": "band", "from": {"x": 140, "y": 66}, "to": "handL"}, {"kind": "band", "from": {"x": 140, "y": 66}, "to": "handR"}, {"kind": "rope", "at": "handL"}, {"kind": "rope", "at": "handR"}], "alt": "Figura de lado, en media sentadilla con una cuerda gruesa en cada mano: sube y baja los brazos de forma alterna haciendo ondas en las cuerdas."}
+  },
+  "exercises": [
+    {"nameEn": "Straight-arm pulldown", "setup": "pd", "status": "draft"},
+    {"nameEn": "Cable pullover", "setup": "cablepull", "status": "draft"},
+    {"nameEn": "Dumbbell pullover", "setup": "dbpull", "status": "draft"},
+    {"nameEn": "Dumbbell front raise", "setup": "fr-db", "status": "draft"},
+    {"nameEn": "Plate front raise", "setup": "fr-plate", "status": "draft"},
+    {"nameEn": "Y raise", "setup": "yraise", "status": "draft"},
+    {"nameEn": "Band shoulder dislocate", "setup": "dislocate", "status": "draft"},
+    {"nameEn": "Ab wheel rollout", "setup": "wheel", "status": "draft"},
+    {"nameEn": "Medicine ball slam", "setup": "slam", "status": "draft"},
+    {"nameEn": "Battle ropes", "setup": "ropes", "status": "draft"}
+  ]
+}

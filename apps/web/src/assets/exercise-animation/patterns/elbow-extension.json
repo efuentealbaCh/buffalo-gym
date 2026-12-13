@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "elbow-extension",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "root",
+  "base": {"shoulderL": 5, "shoulderR": 5, "elbowL": 100, "elbowR": 100, "rootX": 80.0, "rootY": 55.0},
+  "keyframes": [
+    {"pose": {}, "holdMs": 300, "toNextMs": 1000, "phase": "concentric"},
+    {"pose": {"shoulderL": 5, "shoulderR": 5, "elbowL": 5, "elbowR": 5}, "holdMs": 300, "holdPhase": "isometric", "toNextMs": 1500, "phase": "eccentric"}
+  ],
+  "contacts": [{"at": "ankles"}],
+  "alt": "Figura de lado, de pie: estira los codos empujando el peso hacia abajo con los codos pegados al cuerpo y lo sube con control.",
+  "setups": {
+    "rope": {"props": [{"kind": "pulley", "id": "p1", "at": {"x": 102.7, "y": 6}}, {"kind": "cable", "from": "p1", "to": "hands"}, {"kind": "rope", "at": "hands"}], "alt": "Figura de lado, de pie ante una polea alta con una cuerda: estira los codos llevando las manos hacia abajo con los codos pegados al cuerpo y las sube con control."},
+    "bar": {"props": [{"kind": "pulley", "id": "p1", "at": {"x": 102.7, "y": 6}}, {"kind": "cable", "from": "p1", "to": "hands"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, de pie ante una polea alta con una barra: estira los codos empujando la barra hacia abajo con los codos pegados al cuerpo y la sube con control."},
+    "single": {"props": [{"kind": "pulley", "id": "p1", "at": {"x": 102.7, "y": 6}}, {"kind": "cable", "from": "p1", "to": "handL"}, {"kind": "handle", "at": "handL"}], "alt": "Figura de lado, de pie ante una polea alta: estira el codo de un brazo empujando la manija hacia abajo con el codo pegado al cuerpo y la sube con control."},
+    "reverse": {"props": [{"kind": "pulley", "id": "p1", "at": {"x": 102.7, "y": 6}}, {"kind": "cable", "from": "p1", "to": "hands"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, de pie ante una polea alta con agarre invertido: estira los codos empujando la barra hacia abajo con los codos pegados y la sube con control."},
+    "band": {"props": [{"kind": "band", "from": {"x": 102.7, "y": 6}, "to": "handL"}, {"kind": "band", "from": {"x": 102.7, "y": 6}, "to": "handR"}], "alt": "Figura de lado, de pie con una banda elástica anclada arriba: estira los codos empujando las manos hacia abajo con los codos pegados y las sube con control."},
+    "oh-db": {"pose": [{"shoulderR": 170, "elbowR": 140, "shoulderL": 170, "elbowL": 140}, {"elbowR": 5, "elbowL": 5}], "props": [{"kind": "dumbbell", "at": "hands"}], "alt": "Figura de lado, de pie con una mancuerna tras la cabeza: estira los codos hasta llevar el peso sobre la cabeza con los brazos arriba y lo baja con control."},
+    "oh-cable": {"pose": [{"shoulderR": 170, "elbowR": 140, "shoulderL": 170, "elbowL": 140}, {"elbowR": 5, "elbowL": 5}], "props": [{"kind": "pulley", "id": "p2", "at": {"x": 26, "y": 84}}, {"kind": "cable", "from": "p2", "to": "hands"}, {"kind": "rope", "at": "hands"}], "alt": "Figura de lado, de pie de espaldas a una polea baja: estira los codos llevando la cuerda sobre la cabeza con los brazos arriba y la baja con control."},
+    "skull": {"pose": [{"hipL": -5, "shoulderR": 100, "kneeL": 85, "elbowR": 120, "hipR": -5, "rootY": 72.3, "shoulderL": 100, "rootX": 70, "kneeR": 85, "elbowL": 120, "rootRot": -90}, {"elbowR": 5, "elbowL": 5}], "props": [{"kind": "bench", "at": {"x": 42, "y": 77.8}, "length": 44, "angle": 0}, {"kind": "ezbar", "at": "hands"}], "alt": "Figura de lado, acostada en un banco: dobla los codos llevando la barra hacia la frente con los brazos en alto y los estira hasta subir el peso."},
+    "skull-db": {"pose": [{"hipL": -5, "shoulderR": 100, "kneeL": 85, "elbowR": 120, "hipR": -5, "rootY": 72.3, "shoulderL": 100, "rootX": 70, "kneeR": 85, "elbowL": 120, "rootRot": -90}, {"elbowR": 5, "elbowL": 5}], "props": [{"kind": "bench", "at": {"x": 42, "y": 77.8}, "length": 44, "angle": 0}, {"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, acostada en un banco: dobla los codos llevando dos mancuernas hacia la frente con los brazos en alto y los estira hasta subir el peso."},
+    "lying-db": {"pose": [{"hipL": -5, "shoulderR": 100, "kneeL": 85, "elbowR": 120, "hipR": -5, "rootY": 72.3, "shoulderL": 100, "rootX": 70, "kneeR": 85, "elbowL": 120, "rootRot": -90}, {"elbowR": 5, "elbowL": 5}], "props": [{"kind": "bench", "at": {"x": 42, "y": 77.8}, "length": 44, "angle": 0}, {"kind": "dumbbell", "at": "hands"}], "alt": "Figura de lado, acostada en un banco con una mancuerna sujeta con ambas manos: dobla los codos llevándola tras la cabeza y los estira hasta subirla."},
+    "tate": {"pose": [{"hipL": -5, "shoulderR": 130, "kneeL": 85, "elbowR": 140, "hipR": -5, "rootY": 72.3, "shoulderL": 130, "rootX": 70, "kneeR": 85, "elbowL": 140, "rootRot": -90}, {"shoulderR": 100, "elbowR": 5, "shoulderL": 100, "elbowL": 5}], "props": [{"kind": "bench", "at": {"x": 42, "y": 77.8}, "length": 44, "angle": 0}, {"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, acostada en un banco con los codos abiertos y las mancuernas sobre el pecho: estira los codos subiendo las mancuernas y las baja al pecho."},
+    "kick": {"pose": [{"hipL": 82, "ankleR": 5, "ankleL": 5, "shoulderR": -30, "kneeL": 25, "elbowR": 90, "hipR": 82, "rootY": 56.2, "shoulderL": -30, "rootX": 75.1, "kneeR": 25, "elbowL": 90, "rootRot": 62}, {"elbowR": 5, "elbowL": 5}], "props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, con el tronco inclinado y los codos pegados al cuerpo: estira los codos llevando las mancuernas hacia atrás hasta alinear los brazos y las baja."},
+    "machine": {"pose": [{"hipL": 87, "kneeL": 90, "hipR": 87, "rootY": 74.0, "rootX": 61.0, "kneeR": 90, "rootRot": -3}], "props": [{"kind": "pad", "at": {"x": 52.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 56.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "pad", "at": {"x": 54.5, "y": 40.0}, "w": 38, "h": 4, "angle": 88}, {"kind": "lever", "pivot": {"x": 79.0, "y": 50.0}, "to": "hands"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, sentada en la máquina de tríceps con los codos pegados: estira los codos empujando las manijas hacia abajo y las sube con control."}
+  },
+  "exercises": [
+    {"nameEn": "Skull crusher", "setup": "skull", "status": "draft"},
+    {"nameEn": "Dumbbell skull crusher", "setup": "skull-db", "status": "draft"},
+    {"nameEn": "Cable rope pushdown", "setup": "rope", "status": "draft"},
+    {"nameEn": "Cable bar pushdown", "setup": "bar", "status": "draft"},
+    {"nameEn": "Single-arm cable pushdown", "setup": "single", "status": "draft"},
+    {"nameEn": "Overhead dumbbell triceps extension", "setup": "oh-db", "status": "draft"},
+    {"nameEn": "Overhead cable triceps extension", "setup": "oh-cable", "status": "draft"},
+    {"nameEn": "Triceps kickback", "setup": "kick", "status": "draft"},
+    {"nameEn": "Machine triceps extension", "setup": "machine", "status": "draft"},
+    {"nameEn": "Banded triceps pushdown", "setup": "band", "status": "draft"},
+    {"nameEn": "Tate press", "setup": "tate", "status": "draft"},
+    {"nameEn": "Reverse-grip pushdown", "setup": "reverse", "status": "draft"},
+    {"nameEn": "Lying dumbbell triceps extension", "setup": "lying-db", "status": "draft"}
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "frontal-shoulder",
+  "view": "front",
+  "author": "ai-assistant",
+  "anchor": "ankles",
+  "base": {"shoulderL": 8, "shoulderR": 8, "elbowL": 10, "elbowR": 10, "rootX": 80, "rootY": 55},
+  "keyframes": [
+    {"pose": {}, "holdMs": 300, "toNextMs": 1100, "phase": "concentric"},
+    {"pose": {"shoulderL": 90, "shoulderR": 90, "elbowL": 10, "elbowR": 10}, "holdMs": 300, "holdPhase": "isometric", "toNextMs": 1500, "phase": "eccentric"}
+  ],
+  "contacts": [{"at": "ankles"}],
+  "alt": "Figura de frente, de pie: sube los brazos con el peso hasta la altura de los hombros y los baja con control.",
+  "setups": {
+    "db": {"props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}]},
+    "cable": {"pose": [{}, {"shoulderR": 8}], "props": [{"kind": "pulley", "id": "c1", "at": {"x": 44, "y": 86}}, {"kind": "cable", "from": "c1", "to": "handL"}, {"kind": "handle", "at": "handL"}], "alt": "Figura de frente, de pie junto a una polea baja: sube un brazo casi estirado hacia el lado hasta la altura del hombro y lo baja con control."},
+    "machine": {"pose": [{"kneeL": -40, "rootY": 59.4, "kneeR": -40, "hipR": 40, "hipL": 40}], "props": [{"kind": "pad", "at": {"x": 70, "y": 66}, "w": 20, "h": 3, "angle": 0}, {"kind": "pad", "at": {"x": 71, "y": 34}, "w": 18, "h": 32, "angle": 0}, {"kind": "lever", "pivot": {"x": 46, "y": 44}, "to": "handL"}, {"kind": "lever", "pivot": {"x": 114, "y": 44}, "to": "handR"}], "alt": "Figura de frente, sentada en la máquina de elevaciones laterales: sube los brazos hacia los lados hasta la altura de los hombros y los baja con control."},
+    "band": {"props": [{"kind": "band", "from": {"x": 80, "y": 91}, "to": "handL"}, {"kind": "band", "from": {"x": 80, "y": 91}, "to": "handR"}], "alt": "Figura de frente, de pie sobre una banda elástica: sube los brazos casi estirados hacia los lados hasta la altura de los hombros y los baja con control."},
+    "urow": {"pose": [{"shoulderR": 5, "elbowL": 0, "shoulderL": 5, "elbowR": 0}, {"shoulderR": 70, "elbowL": 135, "shoulderL": 70, "elbowR": 135}], "props": [{"kind": "barbell", "at": "hands"}], "alt": "Figura de frente, de pie con una barra en las manos: la sube pegada al cuerpo hasta el pecho con los codos hacia arriba y la baja con control."},
+    "urowdb": {"pose": [{"shoulderR": 5, "elbowL": 0, "shoulderL": 5, "elbowR": 0}, {"shoulderR": 70, "elbowL": 135, "shoulderL": 70, "elbowR": 135}], "props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de frente, de pie con dos mancuernas: las sube pegadas al cuerpo hasta el pecho con los codos hacia arriba y las baja con control."},
+    "shrugbb": {"pose": [{"shoulderR": 5, "elbowL": 0, "shoulderL": 5, "elbowR": 0}, {"clavL": 30, "clavR": 30}], "props": [{"kind": "barbell", "at": "hands"}], "alt": "Figura de frente, de pie con una barra en las manos y los brazos estirados: sube los hombros hacia las orejas y los baja con control."},
+    "shrugdb": {"pose": [{"shoulderR": 5, "elbowL": 0, "shoulderL": 5, "elbowR": 0}, {"clavL": 30, "clavR": 30}], "props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de frente, de pie con dos mancuernas y los brazos estirados: sube los hombros hacia las orejas y los baja con control."},
+    "shrugback": {"pose": [{"shoulderR": 5, "elbowL": 0, "shoulderL": 5, "elbowR": 0}, {"clavL": 30, "clavR": 30}], "props": [{"kind": "barbell", "at": "hands"}], "alt": "Figura de frente, de pie con una barra detrás de los muslos: sube los hombros hacia las orejas y los baja con control."},
+    "rotdb": {"pose": [{"shoulderR": 5, "elbowL": -85, "shoulderL": 5, "elbowR": 5}, {"elbowL": 20}], "props": [{"kind": "dumbbell", "at": "handL"}], "alt": "Figura de frente, con el codo pegado al costado y doblado: gira el antebrazo hacia afuera con una mancuerna y lo devuelve con control."},
+    "rotcable": {"pose": [{"elbowL": -90, "shoulderL": 90}, {"shoulderR": 8, "elbowL": 90}], "props": [{"kind": "pulley", "id": "c2", "at": {"x": 140, "y": 40}}, {"kind": "cable", "from": "c2", "to": "handL"}, {"kind": "handle", "at": "handL"}], "alt": "Figura de frente, con el brazo abierto a la altura del hombro y el codo doblado: gira el antebrazo hacia arriba contra el cable y lo devuelve con control."}
+  },
+  "exercises": [
+    {"nameEn": "Dumbbell lateral raise", "setup": "db", "status": "draft"},
+    {"nameEn": "Cable lateral raise", "setup": "cable", "status": "draft"},
+    {"nameEn": "Machine lateral raise", "setup": "machine", "status": "draft"},
+    {"nameEn": "Banded lateral raise", "setup": "band", "status": "draft"},
+    {"nameEn": "Upright row", "setup": "urow", "status": "draft"},
+    {"nameEn": "Dumbbell upright row", "setup": "urowdb", "status": "draft"},
+    {"nameEn": "Barbell shrug", "setup": "shrugbb", "status": "draft"},
+    {"nameEn": "Dumbbell shrug", "setup": "shrugdb", "status": "draft"},
+    {"nameEn": "Behind-the-back barbell shrug", "setup": "shrugback", "status": "draft"},
+    {"nameEn": "Dumbbell external rotation", "setup": "rotdb", "status": "draft"},
+    {"nameEn": "Cable external rotation", "setup": "rotcable", "status": "draft"}
+  ]
+}

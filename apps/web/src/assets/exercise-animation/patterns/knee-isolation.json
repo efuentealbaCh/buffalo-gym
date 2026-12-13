@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "id": "knee-isolation",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "root",
+  "base": {
+    "rootX": 52,
+    "rootY": 62,
+    "shoulderL": 20,
+    "shoulderR": 20,
+    "elbowL": 60,
+    "elbowR": 60,
+    "hipL": 90,
+    "hipR": 90
+  },
+  "keyframes": [
+    {
+      "pose": {
+        "kneeL": 90,
+        "kneeR": 90,
+        "ankleL": 0,
+        "ankleR": 0
+      },
+      "holdMs": 200,
+      "holdPhase": "rest",
+      "toNextMs": 1200,
+      "phase": "concentric"
+    },
+    {
+      "pose": {
+        "kneeL": 5,
+        "kneeR": 5,
+        "ankleL": 0,
+        "ankleR": 0
+      },
+      "holdMs": 400,
+      "holdPhase": "isometric",
+      "toNextMs": 1500,
+      "phase": "eccentric"
+    }
+  ],
+  "alt": "Figura de lado, sentada en una máquina: estira las rodillas levantando el rodillo con las piernas hasta dejarlas rectas y las baja con control.",
+  "setups": {
+    "seated-extension": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 38,
+            "y": 40
+          },
+          "w": 4,
+          "h": 26,
+          "angle": 0
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 40,
+            "y": 67
+          },
+          "w": 28,
+          "h": 4,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 71,
+            "y": 72
+          },
+          "to": "ankles"
+        }
+      ]
+    },
+    "seated-curl": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 38,
+            "y": 40
+          },
+          "w": 4,
+          "h": 26,
+          "angle": 0
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 40,
+            "y": 67
+          },
+          "w": 28,
+          "h": 4,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 71,
+            "y": 72
+          },
+          "to": "ankles"
+        }
+      ],
+      "pose": [
+        {
+          "kneeL": 5,
+          "kneeR": 5
+        },
+        {
+          "kneeL": 100,
+          "kneeR": 100
+        }
+      ]
+    },
+    "lying-curl": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 22,
+            "y": 80
+          },
+          "w": 40,
+          "h": 4,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 14,
+            "y": 70
+          },
+          "to": "ankles"
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 62,
+          "rootY": 74.5,
+          "rootRot": 90,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 5,
+          "kneeR": 5,
+          "ankleL": -10,
+          "ankleR": -10,
+          "shoulderL": 70,
+          "shoulderR": 70,
+          "elbowL": 100,
+          "elbowR": 100
+        },
+        {
+          "kneeL": 100,
+          "kneeR": 100
+        }
+      ]
+    },
+    "standing-curl": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 89,
+            "y": 24
+          },
+          "w": 5,
+          "h": 18,
+          "angle": 0
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 96,
+            "y": 54
+          },
+          "w": 4,
+          "h": 40,
+          "angle": 0
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 80,
+          "rootY": 55,
+          "rootRot": 15,
+          "hipL": 15,
+          "hipR": 15,
+          "ankleL": 0,
+          "ankleR": 0,
+          "shoulderL": 20,
+          "shoulderR": 20,
+          "elbowL": 60,
+          "elbowR": 60,
+          "kneeL": 5,
+          "kneeR": 0
+        },
+        {
+          "kneeL": 100
+        }
+      ]
+    },
+    "nordic": {
+      "anchor": "knees",
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 60,
+            "y": 89
+          },
+          "w": 20,
+          "h": 4,
+          "angle": 0
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 44,
+            "y": 80
+          },
+          "w": 14,
+          "h": 3,
+          "angle": 0
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 70,
+          "rootY": 68,
+          "rootRot": 0,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 90,
+          "kneeR": 90,
+          "ankleL": -50,
+          "ankleR": -50,
+          "shoulderL": 10,
+          "shoulderR": 10,
+          "elbowL": 90,
+          "elbowR": 90
+        },
+        {
+          "rootRot": 80,
+          "kneeL": 10,
+          "kneeR": 10,
+          "shoulderL": 80,
+          "shoulderR": 80,
+          "elbowL": 90,
+          "elbowR": 90
+        }
+      ]
+    },
+    "bridge-heels": {
+      "props": [],
+      "pose": [
+        {
+          "rootX": 67.8,
+          "rootY": 80.5,
+          "rootRot": -107,
+          "hipL": -29,
+          "hipR": -29,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -15,
+          "ankleR": -15,
+          "neck": -10
+        },
+        {
+          "hipL": 8,
+          "hipR": 8,
+          "kneeL": 125,
+          "kneeR": 125,
+          "ankleL": 11,
+          "ankleR": 11
+        }
+      ]
+    },
+    "bridge-ball": {
+      "props": [
+        {
+          "kind": "medball",
+          "at": "ankles"
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 67.8,
+          "rootY": 80.5,
+          "rootRot": -107,
+          "hipL": -29,
+          "hipR": -29,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -15,
+          "ankleR": -15,
+          "neck": -10
+        },
+        {
+          "hipL": 8,
+          "hipR": 8,
+          "kneeL": 125,
+          "kneeR": 125,
+          "ankleL": 11,
+          "ankleR": 11
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Leg extension",
+      "setup": "seated-extension",
+      "status": "draft"
+    },
+    {
+      "nameEn": "Single-leg extension",
+      "setup": "seated-extension",
+      "status": "draft",
+      "pose": [
+        {
+          "kneeR": 90
+        },
+        {
+          "kneeR": 90
+        }
+      ],
+      "alt": "Figura de lado, sentada en una máquina: estira una sola rodilla levantando el rodillo, mientras la otra pierna queda doblada, y la baja con control."
+    },
+    {
+      "nameEn": "Lying leg curl",
+      "setup": "lying-curl",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca abajo en una máquina: dobla las rodillas llevando los talones hacia los glúteos y vuelve a estirar las piernas con control."
+    },
+    {
+      "nameEn": "Seated leg curl",
+      "setup": "seated-curl",
+      "status": "draft",
+      "alt": "Figura de lado, sentada en una máquina con las piernas estiradas: dobla las rodillas llevando los talones hacia atrás y debajo del asiento, y vuelve a estirar."
+    },
+    {
+      "nameEn": "Standing leg curl",
+      "setup": "standing-curl",
+      "status": "draft",
+      "alt": "Figura de lado, de pie y apoyada en una máquina: dobla una rodilla llevando el talón hacia el glúteo mientras la otra pierna sostiene el cuerpo, y la baja con control."
+    },
+    {
+      "nameEn": "Single-leg curl",
+      "setup": "lying-curl",
+      "status": "draft",
+      "pose": [
+        {
+          "kneeR": 90,
+          "hipR": 0
+        },
+        {
+          "kneeR": 90
+        }
+      ],
+      "alt": "Figura de lado, acostada boca abajo en una máquina: dobla una sola rodilla llevando el talón hacia el glúteo y vuelve a estirar la pierna con control."
+    },
+    {
+      "nameEn": "Nordic hamstring curl",
+      "setup": "nordic",
+      "status": "draft",
+      "alt": "Figura de lado, de rodillas con los tobillos sujetos: se deja caer hacia delante con el cuerpo recto, frenando con la parte posterior de los muslos, y se impulsa de vuelta."
+    },
+    {
+      "nameEn": "Slider leg curl",
+      "setup": "bridge-heels",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con la cadera elevada y los talones sobre deslizadores: dobla las rodillas llevando los talones hacia los glúteos y vuelve a estirar."
+    },
+    {
+      "nameEn": "Stability ball leg curl",
+      "setup": "bridge-ball",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con la cadera elevada y los talones sobre un balón: dobla las rodillas llevando el balón hacia los glúteos y vuelve a estirar."
+    }
+  ]
+}

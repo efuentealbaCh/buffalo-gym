@@ -21,7 +21,8 @@ describe('loadAnimationLibrary', () => {
     setLibrarySource(async () => [active(curl)]);
     const load = await loadAnimationLibrary();
     expect(load.status).toBe('ok');
-    expect([...load.index.keys()]).toEqual(['Dumbbell curl']);
+    expect([...load.index.keys()].sort()).toEqual(curl.exercises.map((e) => e.nameEn).sort());
+    expect(load.index.has('Dumbbell curl')).toBe(true);
     expect(load.library).toHaveLength(1);
   });
 
@@ -52,6 +53,8 @@ describe('loadAnimationLibrary', () => {
   it('el origen por defecto trae los patrones semilla del repositorio', async () => {
     const load = await loadAnimationLibrary();
     expect(load.status).toBe('ok');
-    expect(load.library.map((p) => p.id).sort()).toEqual(['elbow-flexion', 'squat']);
+    const ids = load.library.map((p) => p.id);
+    expect(ids).toEqual(expect.arrayContaining(['elbow-flexion', 'squat']));
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

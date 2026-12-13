@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "id": "calf-raise",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "toeL",
+  "base": {
+    "rootX": 80,
+    "rootY": 55
+  },
+  "keyframes": [
+    {
+      "pose": {
+        "ankleL": 0,
+        "ankleR": 0
+      },
+      "holdMs": 300,
+      "holdPhase": "rest",
+      "toNextMs": 900,
+      "phase": "concentric"
+    },
+    {
+      "pose": {
+        "ankleL": -45,
+        "ankleR": -45
+      },
+      "holdMs": 400,
+      "holdPhase": "isometric",
+      "toNextMs": 1400,
+      "phase": "eccentric"
+    }
+  ],
+  "alt": "Figura de lado, de pie: sube los talones apoyándose en la punta de los pies hasta quedar de puntillas y los baja con control.",
+  "setups": {
+    "bodyweight": {},
+    "machine-standing": {
+      "props": [
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 112,
+            "y": 24
+          },
+          "to": "chestTop"
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 108,
+            "y": 24
+          },
+          "w": 5,
+          "h": 40,
+          "angle": 0
+        }
+      ]
+    },
+    "dumbbells": {
+      "props": [
+        {
+          "kind": "dumbbell",
+          "at": "handL"
+        },
+        {
+          "kind": "dumbbell",
+          "at": "handR"
+        }
+      ]
+    },
+    "step": {
+      "offset": {
+        "rootY": -10.2
+      },
+      "props": [
+        {
+          "kind": "box",
+          "at": {
+            "x": 79,
+            "y": 82
+          },
+          "w": 22,
+          "h": 12
+        }
+      ],
+      "pose": [
+        {
+          "ankleL": 15,
+          "ankleR": 15
+        },
+        {}
+      ]
+    },
+    "step-single": {
+      "offset": {
+        "rootY": -10.2
+      },
+      "props": [
+        {
+          "kind": "box",
+          "at": {
+            "x": 79,
+            "y": 82
+          },
+          "w": 22,
+          "h": 12
+        }
+      ],
+      "pose": [
+        {
+          "ankleL": 15,
+          "ankleR": 15,
+          "hipR": 0,
+          "kneeR": 90
+        },
+        {}
+      ]
+    },
+    "smith": {
+      "props": [
+        {
+          "kind": "rails",
+          "x": 84,
+          "top": 6,
+          "bottom": 94
+        },
+        {
+          "kind": "barbell",
+          "at": "chestTop"
+        }
+      ],
+      "pose": [
+        {
+          "clavL": -18,
+          "clavR": -18,
+          "shoulderL": -30,
+          "shoulderR": -30,
+          "elbowL": 150,
+          "elbowR": 150
+        },
+        {}
+      ]
+    },
+    "seated": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 62,
+            "y": 79
+          },
+          "w": 24,
+          "h": 4,
+          "angle": 0
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 60,
+            "y": 46
+          },
+          "w": 4,
+          "h": 30,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 124,
+            "y": 58
+          },
+          "to": "knees"
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 80,
+          "rootY": 74,
+          "hipL": 90,
+          "hipR": 90,
+          "kneeL": 90,
+          "kneeR": 90,
+          "ankleL": 0,
+          "ankleR": 0,
+          "shoulderL": 20,
+          "shoulderR": 20,
+          "elbowL": 70,
+          "elbowR": 70
+        },
+        {}
+      ]
+    },
+    "leg-press": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 36.6,
+            "y": 79.8
+          },
+          "w": 28,
+          "h": 4,
+          "angle": -145
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 34,
+            "y": 80
+          },
+          "w": 16,
+          "h": 3,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 52,
+            "y": 91
+          },
+          "to": "toes"
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 42,
+          "rootY": 72,
+          "rootRot": -55,
+          "neck": 20,
+          "hipL": 72,
+          "hipR": 72,
+          "kneeL": 10,
+          "kneeR": 10,
+          "ankleL": 12,
+          "ankleR": 12,
+          "shoulderL": 15,
+          "shoulderR": 15,
+          "elbowL": 70,
+          "elbowR": 70
+        },
+        {
+          "ankleL": -35,
+          "ankleR": -35
+        }
+      ]
+    },
+    "wall": {
+      "anchor": "ankleL",
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 64,
+            "y": 24
+          },
+          "w": 4,
+          "h": 40,
+          "angle": 0
+        }
+      ],
+      "pose": [
+        {
+          "rootY": 55.8,
+          "rootRot": -12,
+          "neck": 8,
+          "ankleL": -12,
+          "ankleR": -12
+        },
+        {
+          "ankleL": 18,
+          "ankleR": 18
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Standing calf raise",
+      "setup": "machine-standing",
+      "status": "draft",
+      "alt": "Figura de lado, de pie con el rodillo de la máquina sobre los hombros: sube los talones hasta quedar de puntillas y los baja con control."
+    },
+    {
+      "nameEn": "Seated calf raise",
+      "setup": "seated",
+      "status": "draft",
+      "alt": "Figura de lado, sentada en una máquina con el rodillo sobre los muslos: sube los talones apoyándose en la punta de los pies y los baja con control."
+    },
+    {
+      "nameEn": "Calf press",
+      "setup": "leg-press",
+      "status": "draft",
+      "alt": "Figura de lado, sentada y reclinada en la prensa con las piernas estiradas: empuja la plataforma solo con la punta de los pies y vuelve con los talones hacia atrás."
+    },
+    {
+      "nameEn": "Dumbbell calf raise",
+      "setup": "dumbbells",
+      "status": "draft",
+      "alt": "Figura de lado, de pie con una mancuerna en cada mano: sube los talones hasta quedar de puntillas y los baja con control."
+    },
+    {
+      "nameEn": "Step calf raise",
+      "setup": "step",
+      "status": "draft",
+      "alt": "Figura de lado, con la punta de los pies sobre un escalón y los talones al aire: baja los talones bajo el escalón y sube hasta quedar de puntillas."
+    },
+    {
+      "nameEn": "Smith machine calf raise",
+      "setup": "smith",
+      "status": "draft",
+      "alt": "Figura de lado, de pie con la barra de la máquina Smith sobre los hombros: sube los talones hasta quedar de puntillas y los baja con control."
+    },
+    {
+      "nameEn": "Single-leg calf raise",
+      "setup": "step-single",
+      "status": "draft",
+      "alt": "Figura de lado, sobre un escalón y apoyada en un solo pie, con la otra pierna doblada: baja el talón bajo el escalón y sube hasta quedar de puntillas."
+    },
+    {
+      "nameEn": "Tibialis raise",
+      "setup": "wall",
+      "status": "draft",
+      "alt": "Figura de lado, apoyada con la espalda en la pared y los talones en el suelo: levanta las puntas de los pies lo más alto posible y las baja con control."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "push-up",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "hands",
+  "base": { "rootRot": 67, "rootX": 90, "rootY": 70.5, "shoulderL": 67, "shoulderR": 67, "elbowL": 3, "elbowR": 3, "ankleL": -4, "ankleR": -4 },
+  "keyframes": [
+    { "pose": {}, "holdMs": 300, "toNextMs": 1500, "phase": "eccentric" },
+    { "pose": { "rootRot": 80, "shoulderL": 10, "shoulderR": 10, "elbowL": 110, "elbowR": 110, "ankleL": 9, "ankleR": 9 }, "holdMs": 200, "holdPhase": "isometric", "toNextMs": 1100, "phase": "concentric" }
+  ],
+  "contacts": [{ "at": "hands" }],
+  "alt": "Figura de lado, boca abajo apoyada en las manos y las puntas de los pies: baja el cuerpo recto doblando los codos hasta acercar el pecho al suelo y sube estirándolos.",
+  "setups": {
+    "floor": {},
+    "decline": { "offset": { "rootX": -1.7, "rootY": -6.2 }, "pose": [{ "rootRot": 83, "shoulderL": 83, "shoulderR": 83, "ankleL": 12, "ankleR": 12 }, { "rootRot": 95, "shoulderL": 37, "shoulderR": 37, "ankleL": 24, "ankleR": 24 }], "props": [{ "kind": "box", "at": { "x": 45, "y": 77 }, "w": 15, "h": 17 }], "alt": "Figura de lado, boca abajo con los pies sobre un cajón y las manos en el suelo: baja el cuerpo recto hasta acercar el pecho al suelo y sube estirando los codos." },
+    "incline": { "offset": { "rootX": 3.8, "rootY": -9.9 }, "pose": [{ "rootRot": 49, "shoulderL": 49, "shoulderR": 49, "ankleL": -22, "ankleR": -22 }, { "rootRot": 66, "shoulderL": -25, "shoulderR": -25, "ankleL": -5, "ankleR": -5 }], "props": [{ "kind": "box", "at": { "x": 98, "y": 76.5 }, "w": 24, "h": 17.5 }], "alt": "Figura de lado, boca abajo con las manos sobre un banco elevado: baja el cuerpo recto hasta acercar el pecho al banco y sube estirando los codos." },
+    "ring": { "offset": { "rootX": 1.1, "rootY": -3.7 }, "pose": [{ "rootRot": 60.7, "shoulderL": 60.7, "shoulderR": 60.7, "ankleL": -10, "ankleR": -10 }, { "rootRot": 74.5, "shoulderL": -2, "shoulderR": -2, "ankleL": 4, "ankleR": 4 }], "props": [{ "kind": "pulley", "id": "r1", "at": { "x": 112, "y": 4 } }, { "kind": "cable", "from": "r1", "to": "hands" }, { "kind": "handle", "at": "hands" }], "alt": "Figura de lado, boca abajo con las manos en dos anillas colgantes: baja el cuerpo recto doblando los codos hasta acercar el pecho a las anillas y sube estirándolos." },
+    "fast": { "tempo": 0.75 }
+  },
+  "exercises": [
+    { "nameEn": "Push-up", "setup": "floor", "status": "draft" },
+    { "nameEn": "Decline push-up", "setup": "decline", "status": "draft" },
+    { "nameEn": "Incline push-up", "setup": "incline", "status": "draft" },
+    { "nameEn": "Diamond push-up", "setup": "floor", "status": "draft", "alt": "Figura de lado, boca abajo con las manos juntas bajo el pecho: baja el cuerpo recto con los codos pegados al tronco y sube estirándolos." },
+    { "nameEn": "Clap push-up", "setup": "fast", "status": "draft", "alt": "Figura de lado, boca abajo: baja el cuerpo recto y sube con fuerza estirando los codos para despegar las manos del suelo y volver a apoyarlas." },
+    { "nameEn": "Rotational push-up", "setup": "floor", "status": "draft", "alt": "Figura de lado, boca abajo: baja el cuerpo recto doblando los codos y al subir gira el tronco para abrir un brazo hacia el techo, luego vuelve." },
+    { "nameEn": "Ring push-up", "setup": "ring", "status": "draft" }
+  ]
+}

@@ -4,15 +4,53 @@
   "view": "side",
   "author": "ai-assistant",
   "anchor": "ankles",
-  "base": { "shoulderL": 3, "shoulderR": 3, "elbowL": 5, "elbowR": 5 },
+  "base": {"shoulderL": 3, "shoulderR": 3, "elbowL": 5, "elbowR": 5},
   "keyframes": [
-    { "pose": {}, "holdMs": 300, "toNextMs": 900, "phase": "concentric" },
-    { "pose": { "shoulderL": 8, "shoulderR": 8, "elbowL": 140, "elbowR": 140 }, "holdMs": 400, "holdPhase": "isometric", "toNextMs": 1700, "phase": "eccentric" }
+    {"pose": {}, "holdMs": 300, "toNextMs": 900, "phase": "concentric"},
+    {"pose": {"shoulderL": 8, "shoulderR": 8, "elbowL": 140, "elbowR": 140}, "holdMs": 400, "holdPhase": "isometric", "toNextMs": 1700, "phase": "eccentric"}
   ],
-  "contacts": [{ "at": "ankles" }],
+  "contacts": [{"at": "ankles"}],
   "alt": "Figura de lado, de pie: dobla los codos para subir el peso hacia los hombros y lo vuelve a bajar hasta estirar los brazos.",
   "setups": {
-    "dumbbells": { "props": [{ "kind": "dumbbell", "at": "handL" }, { "kind": "dumbbell", "at": "handR" }] }
+    "dumbbells": {"props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}]},
+    "barbell": {"props": [{"kind": "barbell", "at": "hands"}], "alt": "Figura de lado, de pie con una barra: dobla los codos para subirla hacia los hombros sin mover los codos y la baja hasta estirar los brazos."},
+    "ezbar": {"props": [{"kind": "ezbar", "at": "hands"}], "alt": "Figura de lado, de pie con una barra Z: dobla los codos para subirla hacia los hombros sin mover los codos y la baja hasta estirar los brazos."},
+    "hammer": {"props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, de pie con dos mancuernas con las palmas enfrentadas: dobla los codos para subirlas hacia los hombros y las baja con control."},
+    "band": {"props": [{"kind": "band", "from": {"x": 80, "y": 91}, "to": "handL"}, {"kind": "band", "from": {"x": 80, "y": 91}, "to": "handR"}], "alt": "Figura de lado, de pie sobre una banda elástica: dobla los codos para subir las manos hacia los hombros estirando la banda y las baja con control."},
+    "cable": {"props": [{"kind": "pulley", "id": "c1", "at": {"x": 128, "y": 86}}, {"kind": "cable", "from": "c1", "to": "hands"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, de pie ante una polea baja: dobla los codos para subir la manija hacia los hombros y la baja con control."},
+    "rope": {"props": [{"kind": "pulley", "id": "c1", "at": {"x": 128, "y": 86}}, {"kind": "cable", "from": "c1", "to": "hands"}, {"kind": "rope", "at": "hands"}], "alt": "Figura de lado, de pie ante una polea baja con una cuerda: dobla los codos para subirla hacia los hombros y la baja con control."},
+    "rope-h": {"props": [{"kind": "pulley", "id": "c1", "at": {"x": 128, "y": 86}}, {"kind": "cable", "from": "c1", "to": "hands"}, {"kind": "rope", "at": "hands"}], "alt": "Figura de lado, de pie ante una polea baja con una cuerda y las palmas enfrentadas: dobla los codos para subirla hacia los hombros y la baja."},
+    "cable2": {"pose": [{"shoulderR": 90, "shoulderL": 90}, {"elbowR": 135, "elbowL": 135}], "view": "front", "props": [{"kind": "pulley", "id": "l1", "at": {"x": 26, "y": 30}}, {"kind": "pulley", "id": "r1", "at": {"x": 134, "y": 30}}, {"kind": "cable", "from": "r1", "to": "handL"}, {"kind": "cable", "from": "l1", "to": "handR"}, {"kind": "handle", "at": "handL"}, {"kind": "handle", "at": "handR"}], "alt": "Figura de frente, de pie entre dos poleas altas con los brazos abiertos: dobla los codos llevando las manos hacia la cabeza y los estira con control."},
+    "incline": {"pose": [{"rootY": 75.7, "shoulderR": -35, "rootRot": -35, "shoulderL": -35, "hipR": 60, "kneeR": 90, "rootX": 74.5, "hipL": 60, "kneeL": 90}], "props": [{"kind": "pad", "at": {"x": 65.5, "y": 81.2}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 69.5, "y": 85.2}, "w": 14, "h": 8.8}, {"kind": "pad", "at": {"x": 58.5, "y": 52.7}, "w": 38, "h": 4, "angle": 55}, {"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, recostada en un banco inclinado con los brazos colgando: dobla los codos para subir las mancuernas sin mover los codos y las baja hasta estirar los brazos."},
+    "concentration": {"pose": [{"rootY": 74.0, "shoulderR": 40, "rootRot": 40, "shoulderL": 40, "hipR": 130, "kneeR": 90, "rootX": 76.0, "hipL": 130, "kneeL": 90}, {"elbowR": 5}], "props": [{"kind": "pad", "at": {"x": 67.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 71.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "dumbbell", "at": "handL"}], "alt": "Figura de lado, sentada e inclinada al frente con el codo apoyado en el muslo: dobla el codo para subir la mancuerna hacia el hombro y la baja sin balanceo."},
+    "preacher-ez": {"pose": [{"rootY": 74.0, "shoulderR": 40, "rootRot": -3, "shoulderL": 40, "hipR": 87, "kneeR": 90, "rootX": 81.0, "hipL": 87, "kneeL": 90}], "props": [{"kind": "pad", "at": {"x": 72.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 76.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "pad", "at": {"x": 76.6, "y": 51.1}, "w": 30, "h": 5, "angle": 50.0}, {"kind": "ezbar", "at": "hands"}], "alt": "Figura de lado, sentada con los brazos apoyados en un banco predicador: dobla los codos para subir la barra hacia los hombros y la baja hasta estirar los brazos."},
+    "preacher-db": {"pose": [{"rootY": 74.0, "shoulderR": 40, "rootRot": -3, "shoulderL": 40, "hipR": 87, "kneeR": 90, "rootX": 81.0, "hipL": 87, "kneeL": 90}], "props": [{"kind": "pad", "at": {"x": 72.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 76.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "pad", "at": {"x": 76.6, "y": 51.1}, "w": 30, "h": 5, "angle": 50.0}, {"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, sentada con los brazos apoyados en un banco predicador: dobla los codos para subir las mancuernas hacia los hombros y las baja con control."},
+    "preacher-m": {"pose": [{"rootY": 74.0, "shoulderR": 40, "rootRot": -3, "shoulderL": 40, "hipR": 87, "kneeR": 90, "rootX": 81.0, "hipL": 87, "kneeL": 90}], "props": [{"kind": "pad", "at": {"x": 72.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 76.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "pad", "at": {"x": 76.6, "y": 51.1}, "w": 30, "h": 5, "angle": 50.0}, {"kind": "lever", "pivot": {"x": 81.8, "y": 61.0}, "to": "hands"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, sentada en la máquina de predicador con los brazos apoyados: dobla los codos para subir las manijas hacia los hombros y las baja con control."},
+    "spider": {"pose": [{"shoulderR": 45, "rootRot": 45, "shoulderL": 45, "hipR": 45, "hipL": 45}], "props": [{"kind": "pad", "at": {"x": 82.4, "y": 55.4}, "w": 30, "h": 6, "angle": -45}, {"kind": "rails", "x": 98.0, "top": 46, "bottom": 94}, {"kind": "ezbar", "at": "hands"}], "alt": "Figura de lado, con el pecho apoyado en un banco inclinado y los brazos colgando: dobla los codos para subir la barra hacia los hombros y la baja hasta estirar los brazos."},
+    "wrist": {"pose": [{"rootY": 74.0, "shoulderR": 20, "elbowR": 90, "elbowL": 90, "rootRot": 20, "wristL": -45, "shoulderL": 20, "hipR": 110, "wristR": -45, "kneeR": 90, "rootX": 81.0, "hipL": 110, "kneeL": 90}, {"wristL": 60, "wristR": 60}], "props": [{"kind": "pad", "at": {"x": 72.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 76.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "barbell", "at": "hands"}], "alt": "Figura de lado, sentada con los antebrazos apoyados en los muslos y las palmas hacia arriba: baja las manos con la barra y las sube doblando solo las muñecas."},
+    "wrist-r": {"pose": [{"rootY": 74.0, "shoulderR": 20, "elbowR": 90, "elbowL": 90, "rootRot": 20, "wristL": -60, "shoulderL": 20, "hipR": 110, "wristR": -60, "kneeR": 90, "rootX": 81.0, "hipL": 110, "kneeL": 90}, {"wristL": 40, "wristR": 40}], "props": [{"kind": "pad", "at": {"x": 72.0, "y": 79.5}, "w": 24, "h": 4, "angle": 0}, {"kind": "box", "at": {"x": 76.0, "y": 83.5}, "w": 14, "h": 10.5}, {"kind": "barbell", "at": "hands"}], "alt": "Figura de lado, sentada con los antebrazos en los muslos y las palmas hacia abajo: baja las manos con la barra y las sube doblando solo las muñecas."}
   },
-  "exercises": [{ "nameEn": "Dumbbell curl", "setup": "dumbbells", "status": "draft" }]
+  "exercises": [
+    {"nameEn": "Barbell curl", "setup": "barbell", "status": "draft"},
+    {"nameEn": "EZ-bar curl", "setup": "ezbar", "status": "draft"},
+    {"nameEn": "Dumbbell curl", "setup": "dumbbells", "status": "draft"},
+    {"nameEn": "Hammer curl", "setup": "hammer", "status": "draft"},
+    {"nameEn": "Cable rope hammer curl", "setup": "rope-h", "status": "draft"},
+    {"nameEn": "Incline dumbbell curl", "setup": "incline", "status": "draft"},
+    {"nameEn": "Concentration curl", "setup": "concentration", "status": "draft"},
+    {"nameEn": "Preacher curl", "setup": "preacher-ez", "status": "draft"},
+    {"nameEn": "Dumbbell preacher curl", "setup": "preacher-db", "status": "draft"},
+    {"nameEn": "Machine preacher curl", "setup": "preacher-m", "status": "draft"},
+    {"nameEn": "Cable curl", "setup": "cable", "status": "draft"},
+    {"nameEn": "Cable double biceps curl", "setup": "cable2", "status": "draft"},
+    {"nameEn": "Spider curl", "setup": "spider", "status": "draft"},
+    {"nameEn": "Reverse curl", "setup": "barbell", "status": "draft", "alt": "Figura de lado, de pie con una barra y las palmas hacia abajo: dobla los codos para subirla hacia los hombros y la baja hasta estirar los brazos."},
+    {"nameEn": "Banded biceps curl", "setup": "band", "status": "draft"},
+    {"nameEn": "Zottman curl", "setup": "dumbbells", "status": "draft", "alt": "Figura de lado, de pie con dos mancuernas: las sube con las palmas hacia arriba y las baja girando las muñecas con las palmas hacia abajo."},
+    {"nameEn": "21s curl", "setup": "barbell", "status": "draft", "alt": "Figura de lado, de pie con una barra: sube y baja en tres tramos de siete repeticiones, la mitad inferior, la mitad superior y el recorrido completo."},
+    {"nameEn": "Cable rope curl", "setup": "rope", "status": "draft"},
+    {"nameEn": "Cross-body hammer curl", "setup": "hammer", "status": "draft", "alt": "Figura de lado, de pie con dos mancuernas: sube cada una hacia el hombro contrario cruzando el pecho con las palmas enfrentadas y la baja."},
+    {"nameEn": "Wrist curl", "setup": "wrist", "status": "draft"},
+    {"nameEn": "Reverse wrist curl", "setup": "wrist-r", "status": "draft"}
+  ]
 }

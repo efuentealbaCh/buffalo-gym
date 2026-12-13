@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "id": "crunch",
+  "view": "side",
+  "author": "ai-assistant",
+  "anchor": "root",
+  "base": {
+    "rootX": 66,
+    "rootY": 87.9,
+    "rootRot": -90,
+    "neck": -5,
+    "hipL": 47,
+    "hipR": 47,
+    "kneeL": 137,
+    "kneeR": 137,
+    "ankleL": 0,
+    "ankleR": 0,
+    "shoulderL": 97,
+    "shoulderR": 97,
+    "elbowL": 142,
+    "elbowR": 142
+  },
+  "keyframes": [
+    {
+      "pose": {},
+      "holdMs": 300,
+      "holdPhase": "rest",
+      "toNextMs": 900,
+      "phase": "concentric"
+    },
+    {
+      "pose": {
+        "spine": 20,
+        "chest": 25,
+        "neck": 20,
+        "shoulderL": 86,
+        "shoulderR": 86,
+        "elbowL": 143,
+        "elbowR": 143
+      },
+      "holdMs": 300,
+      "holdPhase": "isometric",
+      "toNextMs": 1200,
+      "phase": "eccentric"
+    }
+  ],
+  "alt": "Figura de lado, acostada boca arriba con las rodillas dobladas y las manos tras la cabeza: curva el tronco levantando los hombros del suelo y lo baja con control.",
+  "setups": {
+    "floor": {},
+    "floor-plate": {
+      "props": [
+        {
+          "kind": "plate",
+          "at": "hands"
+        }
+      ],
+      "pose": [
+        {
+          "shoulderL": 35,
+          "shoulderR": 35,
+          "elbowL": 110,
+          "elbowR": 110
+        },
+        {
+          "shoulderL": 35,
+          "shoulderR": 35,
+          "elbowL": 110,
+          "elbowR": 110
+        }
+      ]
+    },
+    "legs-up": {
+      "pose": [
+        {
+          "hipL": 90,
+          "hipR": 90,
+          "kneeL": 0,
+          "kneeR": 0,
+          "shoulderL": 90,
+          "shoulderR": 90,
+          "elbowL": 0,
+          "elbowR": 0
+        },
+        {
+          "shoulderL": 135,
+          "shoulderR": 135,
+          "elbowL": 0,
+          "elbowR": 0
+        }
+      ]
+    },
+    "bicycle": {
+      "pose": [
+        {
+          "spine": 15,
+          "chest": 20,
+          "neck": 15,
+          "shoulderL": 88,
+          "shoulderR": 88,
+          "elbowL": 143,
+          "elbowR": 143,
+          "hipL": 95,
+          "kneeL": 100,
+          "hipR": 25,
+          "kneeR": 5
+        },
+        {
+          "spine": 15,
+          "chest": 20,
+          "neck": 15,
+          "hipL": 25,
+          "kneeL": 5,
+          "hipR": 95,
+          "kneeR": 100
+        }
+      ]
+    },
+    "v-up": {
+      "pose": [
+        {
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 0,
+          "kneeR": 0,
+          "ankleL": -10,
+          "ankleR": -10,
+          "shoulderL": 180,
+          "shoulderR": 180,
+          "elbowL": 0,
+          "elbowR": 0,
+          "neck": 0
+        },
+        {
+          "rootRot": -45,
+          "spine": 10,
+          "chest": 10,
+          "neck": 10,
+          "hipL": 90,
+          "hipR": 90,
+          "kneeL": 0,
+          "kneeR": 0,
+          "shoulderL": 110,
+          "shoulderR": 110,
+          "elbowL": 0,
+          "elbowR": 0
+        }
+      ]
+    },
+    "kneeling-cable": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 60,
+            "y": 89
+          },
+          "w": 20,
+          "h": 4,
+          "angle": 0
+        },
+        {
+          "kind": "pulley",
+          "id": "top",
+          "at": {
+            "x": 88,
+            "y": 8
+          }
+        },
+        {
+          "kind": "cable",
+          "from": "top",
+          "to": "hands"
+        },
+        {
+          "kind": "rope",
+          "at": "hands"
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 70,
+          "rootY": 68,
+          "rootRot": 0,
+          "neck": 0,
+          "hipL": 0,
+          "hipR": 0,
+          "kneeL": 90,
+          "kneeR": 90,
+          "ankleL": -50,
+          "ankleR": -50,
+          "shoulderL": 60,
+          "shoulderR": 60,
+          "elbowL": 150,
+          "elbowR": 150
+        },
+        {
+          "rootRot": 12,
+          "spine": 35,
+          "chest": 35,
+          "neck": 20,
+          "hipL": 12,
+          "hipR": 12,
+          "shoulderL": 73,
+          "shoulderR": 73,
+          "elbowL": 135,
+          "elbowR": 135
+        }
+      ]
+    },
+    "machine": {
+      "props": [
+        {
+          "kind": "pad",
+          "at": {
+            "x": 50,
+            "y": 42
+          },
+          "w": 4,
+          "h": 30,
+          "angle": 0
+        },
+        {
+          "kind": "pad",
+          "at": {
+            "x": 50,
+            "y": 78
+          },
+          "w": 28,
+          "h": 4,
+          "angle": 0
+        },
+        {
+          "kind": "lever",
+          "pivot": {
+            "x": 84,
+            "y": 44
+          },
+          "to": "chestTop"
+        }
+      ],
+      "pose": [
+        {
+          "rootX": 60,
+          "rootY": 74,
+          "rootRot": 0,
+          "neck": 0,
+          "hipL": 90,
+          "hipR": 90,
+          "kneeL": 90,
+          "kneeR": 90,
+          "ankleL": 0,
+          "ankleR": 0,
+          "shoulderL": 45,
+          "shoulderR": 45,
+          "elbowL": 110,
+          "elbowR": 110
+        },
+        {
+          "rootRot": 0,
+          "spine": 30,
+          "chest": 25,
+          "neck": 10,
+          "shoulderL": 45,
+          "shoulderR": 45,
+          "elbowL": 110,
+          "elbowR": 110
+        }
+      ]
+    },
+    "ball": {
+      "props": [
+        {
+          "kind": "ball",
+          "at": {
+            "x": 63,
+            "y": 83
+          },
+          "r": 11
+        }
+      ],
+      "pose": [
+        {
+          "rootY": 67,
+          "spine": -12,
+          "chest": -12,
+          "neck": -8,
+          "hipL": -22,
+          "hipR": -22,
+          "kneeL": 68,
+          "kneeR": 68,
+          "ankleL": 0,
+          "ankleR": 0
+        },
+        {
+          "hipL": -22,
+          "hipR": -22,
+          "kneeL": 68,
+          "kneeR": 68,
+          "ankleL": 0,
+          "ankleR": 0
+        }
+      ]
+    }
+  },
+  "exercises": [
+    {
+      "nameEn": "Crunch",
+      "setup": "floor",
+      "status": "draft"
+    },
+    {
+      "nameEn": "Cable crunch",
+      "setup": "kneeling-cable",
+      "status": "draft",
+      "alt": "Figura de lado, de rodillas frente a una polea alta, con la cuerda junto a la cabeza: curva el tronco hacia el suelo acercando el pecho a la cadera y vuelve a erguirse."
+    },
+    {
+      "nameEn": "Machine crunch",
+      "setup": "machine",
+      "status": "draft",
+      "alt": "Figura de lado, sentada en una máquina con el rodillo sobre el pecho: curva el tronco hacia delante acercando el pecho a la cadera y vuelve a erguirse."
+    },
+    {
+      "nameEn": "Bicycle crunch",
+      "setup": "bicycle",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con las manos tras la cabeza y el tronco levantado: lleva una rodilla al pecho mientras estira la otra pierna y alterna el movimiento."
+    },
+    {
+      "nameEn": "V-up",
+      "setup": "v-up",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con brazos y piernas estirados: levanta a la vez el tronco y las piernas formando una V y baja con control."
+    },
+    {
+      "nameEn": "Weighted crunch",
+      "setup": "floor-plate",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con un disco sobre el pecho: curva el tronco levantando los hombros del suelo y lo baja con control."
+    },
+    {
+      "nameEn": "Toe touch crunch",
+      "setup": "legs-up",
+      "status": "draft",
+      "alt": "Figura de lado, acostada boca arriba con las piernas estiradas hacia el techo: levanta los hombros llevando las manos hacia los pies y baja con control."
+    },
+    {
+      "nameEn": "Stability ball crunch",
+      "setup": "ball",
+      "status": "draft",
+      "alt": "Figura de lado, con la zona lumbar apoyada en un balón y las manos tras la cabeza: curva el tronco desde atrás hacia delante levantando los hombros y lo baja con control."
+    }
+  ]
+}
