@@ -456,6 +456,16 @@ describe('isDemoEligible', () => {
       expect(isDemoEligible({ ...row, nameEn }), nameEn).toBe(false);
     }
   });
+  it("excluye Child's pose y Cat-cow (estiramiento y movilidad), sin distinguir mayúsculas", () => {
+    for (const nameEn of ["Child's pose", "child's pose", 'Cat-cow', 'CAT-COW']) {
+      expect(isDemoEligible({ ...row, bodyPart: 'back', primaryMuscle: 'spinal_erectors', nameEn }), nameEn).toBe(false);
+    }
+  });
+  it('no excluye nombres que solo contienen esos textos', () => {
+    for (const nameEn of ["Child's pose row", 'Cat-cow bridge', 'Bobcat-cow']) {
+      expect(isDemoEligible({ ...row, nameEn }), nameEn).toBe(true);
+    }
+  });
   it('no confunde palabras parecidas', () => {
     for (const nameEn of ['Stretcher Carry', 'Immobility Hold']) {
       expect(isDemoEligible({ ...row, nameEn }), nameEn).toBe(true);

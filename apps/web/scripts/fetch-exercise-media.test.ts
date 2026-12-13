@@ -556,7 +556,7 @@ describe('repository files', () => {
     const r = checkManifest({ manifestText: read(manifestPath), catalogCsv, techniqueCsv, coreMarkdown, fileExists });
     assert.deepEqual(r.errors, []);
     assert.deepEqual(JSON.parse(read(manifestPath)), EMPTY_MEDIA_MANIFEST);
-    assert.match(r.line, /^elegibles 264 \| con poses 0 \| con clip 0 \(≤ 30\) \| núcleo elegible con demostración 0\/58 \| biblioteca 0\.0 MB de 25$/u);
+    assert.match(r.line, /^elegibles 262 \| con poses 0 \| con clip 0 \(≤ 30\) \| núcleo elegible con demostración 0\/58 \| biblioteca 0\.0 MB de 25$/u);
   });
 
   it('the pending manifest is rejected on purpose until a human approves the legal opinion', () => {

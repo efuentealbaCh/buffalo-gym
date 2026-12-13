@@ -214,12 +214,16 @@ export function activeMediaFiles(manifest: ExerciseMediaManifest): Set<string> {
   return new Set(manifest.items.filter((it) => it.status === 'active').flatMap((it) => it.files.map((f) => f.file)));
 }
 
+/** Estiramiento y movilidad que la regla por nombre no atrapa (ADR 0016, PC-6). Nombre completo, sin distinguir mayúsculas. */
+export const DEMO_EXCLUDED_NAMES: readonly string[] = ["child's pose", 'cat-cow'];
+
 /** Alcance del usuario: fuera cardio, movilidad y estiramientos. */
 export const DEMO_EXCLUDED_PRIMARY: readonly Muscle[] = ['cardiovascular', 'thoracic_spine', 'ankle'];
 export function isDemoEligible(row: { bodyPart: BodyPart; primaryMuscle: Muscle; nameEn: string }): boolean {
   return (
     row.bodyPart !== 'cardio' &&
     !DEMO_EXCLUDED_PRIMARY.includes(row.primaryMuscle) &&
-    !/\b(stretch|mobility)\b/iu.test(row.nameEn)
+    !/\b(stretch|mobility)\b/iu.test(row.nameEn) &&
+    !DEMO_EXCLUDED_NAMES.includes(row.nameEn.toLowerCase())
   );
 }
