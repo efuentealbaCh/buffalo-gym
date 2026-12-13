@@ -66,7 +66,7 @@ Núcleo elegible sin pose (18): Cable fly, Chin-up, Lat pulldown, Barbell row, O
 
 - `nameEn`: el del catálogo, sin editar.
 - Archivo: `<slug>-pose1.<sha256[0:12]>.png` y `<slug>-pose2.<sha256[0:12]>.png`; la ruta upstream queda en `upstreamPath`.
-- Crédito común `everkinetic`: autor «Everkinetic», CC BY-SA 4.0 con su URL, origen `https://github.com/everkinetic/data`, cambios «Sin cambios en las imágenes; se muestran alternadas (posición 1 y 2)» (lo pide el dictamen de `legal`, §1.4).
+- Crédito común `everkinetic`: autor «Everkinetic», CC BY-SA 4.0 con su URL, origen `https://github.com/everkinetic/data`, cambios «Sin cambios» (la alternancia ya la dice el texto del crédito, `docs/ux/textos/ejecucion.md`).
 - `legalApproval` de la fuente: **no hay aprobación todavía**. El manifiesto activo sigue vacío. El de ejemplo (`…manifest.pending.json`) lleva `humanReviewer: "PENDIENTE"` y fecha `1970-01-01`, y `--check` lo rechaza por eso, a propósito.
 
 Para activarlas, cuando el usuario dé la revisión humana del dictamen (PC-4):

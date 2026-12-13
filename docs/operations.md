@@ -45,6 +45,17 @@ pnpm db:up && pnpm smoke:prod # migrate && start sobre una base VACÍA + /api/he
 
 `smoke:prod` solo corre contra una base local, y falla si la base ya tiene el esquema (comprueba que migra desde cero). Para repetirla: `pnpm db:down` y `pnpm db:up` con el volumen vacío, o `DROP SCHEMA public CASCADE; CREATE SCHEMA public;` en la base local.
 
+### Medios de «Ver ejecución» antes de publicar (S-01, S-03)
+
+`apps/web/public/exercise-media/` no se versiona. Si `exercise-media.manifest.json` tiene ítems activos, antes de `pnpm build` y del despliegue de la web:
+
+```bash
+pnpm media:fetch                      # descarga y verifica sha256 de lo activo
+pnpm media:fetch -- --check-files     # valida el manifiesto y falla (código 1) si falta algún archivo activo o LICENSES.txt
+```
+
+Con el manifiesto vacío ambos pasan sin descargar nada. `--check` sigue validando sin red ni archivos (es lo que corre el CI). `--out` debe terminar en `exercise-media`; la descarga solo borra medios con nombre `<slug>.<hash12>.(png|webp|mp4)`, temporales `.*.tmp` y `LICENSES.txt`, y deja intacto cualquier otro archivo o carpeta (los informa como «ajenos intactos»).
+
 ### Primer despliegue (requiere ✅producción y las cuentas del usuario)
 
 1. Crear las cuentas gratuitas (Cloudflare, Render, Neon) sin tarjeta. Si Cloudflare la pide, parar y consultar al usuario (ADR 0003, «Revisar si»).
