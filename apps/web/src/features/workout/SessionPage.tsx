@@ -18,6 +18,7 @@ import { formatCount } from '../../i18n/format.ts';
 import { t } from '../../i18n/index.ts';
 import { useOnline } from '../../pwa/online.ts';
 import { ExercisePicker } from '../catalog/ExercisePicker.tsx';
+import { ExecutionButton } from '../execution/ExecutionButton.tsx';
 import { useExercises } from '../catalog/useExercises.ts';
 import { useUserData } from '../user-data/UserData.tsx';
 import { useSettings } from '../user-data/useSettings.ts';
@@ -31,6 +32,7 @@ import {
   discardWorkout,
   finishWorkout,
   findActiveWorkout,
+  getRestEnd,
   loadLastTimeEntries,
   loadWorkout,
   recordsInWorkout,
@@ -56,6 +58,8 @@ function weekday(iso: string): string {
 /** Sesión de entrenamiento (HU-08, HU-09, HU-10): todo se registra en IndexedDB, sin esperar a la red. */
 export function SessionPage() {
   const { db, deps } = useUserData();
+  // La hoja «Ver ejecución» muestra el descanso que sigue corriendo (UX §3.3).
+  const restEndsAt = useLiveQuery(() => getRestEnd(db), [db]);
   const navigate = useNavigate();
   const toast = useToast();
   const online = useOnline();
@@ -281,8 +285,13 @@ export function SessionPage() {
                 {exercise.exerciseName}
               </h2>
               {view?.note ? <p className="muted sm">{t('session.note', { nota: view.note })}</p> : null}
-              {lastSet && lastSet.reps !== null ? (
-                <p className="muted sm">{t('session.last', { peso: lastSet.weight ? `${formatWeight(toNanoKg(lastSet.weight), unit)} ${unit}` : '—', reps: lastSet.reps })}</p>
+              {view || (lastSet && lastSet.reps !== null) ? (
+                <div className="exec-inline-row">
+                  {view ? <ExecutionButton exercise={view} variant="inline" restEndsAt={restEndsAt} /> : null}
+                  {lastSet && lastSet.reps !== null ? (
+                    <p className="muted sm">{t('session.last', { peso: lastSet.weight ? `${formatWeight(toNanoKg(lastSet.weight), unit)} ${unit}` : '—', reps: lastSet.reps })}</p>
+                  ) : null}
+                </div>
               ) : null}
               <ol>
                 {sets.map((set, i) => {

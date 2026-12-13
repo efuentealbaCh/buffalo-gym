@@ -315,6 +315,31 @@ describe('R9 y licencias', () => {
   });
 });
 
+describe('S-02: las URL solo admiten https', () => {
+  const bad = ['javascript:alert(1)', 'data:text/html,<script>1</script>', 'file:///etc/passwd', 'http://example.com/x', 'ftp://example.com/x'];
+  const credit = (over: Record<string, unknown>) => {
+    const m = manifest();
+    return { ...m, credits: [{ ...m.credits[0], ...over }] };
+  };
+  const source = (over: Record<string, unknown>) => {
+    const m = manifest();
+    return { ...m, sources: [{ ...m.sources[0], ...over }] };
+  };
+  it.each(bad)('originUrl rechaza %s', (u) => {
+    expect(ok(credit({ originUrl: u })).success).toBe(false);
+  });
+  it.each(bad)('licenseUrl rechaza %s', (u) => {
+    expect(ok(credit({ licenseUrl: u })).success).toBe(false);
+  });
+  it.each(bad)('repoUrl rechaza %s', (u) => {
+    expect(ok(source({ repoUrl: u })).success).toBe(false);
+  });
+  it('acepta https en originUrl, licenseUrl y repoUrl', () => {
+    expect(ok(credit({ originUrl: 'https://commons.wikimedia.org/wiki/File:X.png', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' })).success).toBe(true);
+    expect(ok(source({ repoUrl: 'https://github.com/owner/repo' })).success).toBe(true);
+  });
+});
+
 describe('R10: file único en todo el manifiesto', () => {
   it('rechaza el mismo file en dos ejercicios activos', () => {
     expect(failsWith(manifest([item('Squat', 'squat', 'a'), item('Lunge', 'squat', 'a')]), 'R10')).toBe(true);

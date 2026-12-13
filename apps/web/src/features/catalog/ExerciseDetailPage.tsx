@@ -21,6 +21,7 @@ import { useUserData } from '../user-data/UserData.tsx';
 import { NotSyncedError, savePref } from '../user-data/settings.ts';
 import { useSettings } from '../user-data/useSettings.ts';
 import { bodyPartLabel, equipmentLabel, trackingLabel } from './labels.ts';
+import { ExecutionButton } from '../execution/ExecutionButton.tsx';
 import { MuscleMap } from './muscle-map/MuscleMap.tsx';
 import { TechniqueTips } from './muscle-map/TechniqueTips.tsx';
 import { useExercises } from './useExercises.ts';
@@ -87,6 +88,8 @@ export function ExerciseDetailPage({ exerciseId }: { exerciseId: string }) {
           <Star className={exercise.favorite ? 'fav' : ''} fill={exercise.favorite ? 'currentColor' : 'none'} aria-hidden="true" />
         </button>
       </div>
+
+      <ExecutionButton exercise={exercise} variant="poster" />
 
       <MuscleMap exerciseName={exercise.name} primary={exercise.primaryMuscle} secondary={exercise.secondaryMuscles} />
 

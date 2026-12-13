@@ -13,6 +13,7 @@ import { t } from '../../i18n/index.ts';
 import { applyWrites } from '../../local-db/writes.ts';
 import { ExercisePicker } from '../catalog/ExercisePicker.tsx';
 import { useExercises } from '../catalog/useExercises.ts';
+import { ExecutionButton } from '../execution/ExecutionButton.tsx';
 import { useUserData } from '../user-data/UserData.tsx';
 import { MAX_ROUTINE_ITEMS, ROUTINE_NAME_MAX, defaultItem, moveItem, validateRoutine } from './routines.ts';
 
@@ -192,6 +193,7 @@ export function RoutineEditorPage({ routineId }: { routineId: string | null }) {
               <li key={`${item.exerciseId}-${index}`} className="item-card">
                 <div role="group" aria-labelledby={`rt-item-${index}`}>
                   <b id={`rt-item-${index}`}>{view?.name ?? t('routines.exercise.unavailable')}</b>
+                  {view ? <ExecutionButton exercise={view} variant="pill" /> : null}
                   <div className="item-fields">
                     <NumberField label={t('routines.field.sets')} value={item.target?.sets} min={1} max={99} onChange={(v) => updateTarget(index, { sets: v })} onValidity={markInvalid} />
                     {tracking === 'weight_reps' || tracking === 'reps' ? (
