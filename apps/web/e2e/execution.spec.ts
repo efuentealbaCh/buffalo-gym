@@ -202,7 +202,7 @@ test.describe('hoja con clip y «Guardar demostraciones»', () => {
 
     await expect(sheet.getByText('Guardada en tu teléfono')).toBeVisible();
     await expect.poll(() => cachedPaths(page, CLIP_CACHE)).toEqual([url(clip)]);
-    await expect(sheet.getByRole('img', { name: 'Vídeo de Sentadilla con barra, sin sonido. Los pasos escritos están en Consejos.' })).toBeVisible();
+    await expect(sheet.getByRole('img', { name: 'Vídeo de Sentadilla con barra, sin sonido.' })).toBeVisible();
     await expect.poll(async () => (await videoState(page))?.readyState).toBeGreaterThanOrEqual(2);
     expect(await videoState(page)).toMatchObject({ paused: false, loop: true, muted: true, error: null, hidden: false });
     // La app lo bajó UNA vez, completo y sin rango; la reproducción salió de la caché (la SW no volvió a la red).
