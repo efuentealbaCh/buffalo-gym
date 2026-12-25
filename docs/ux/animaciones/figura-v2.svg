@@ -1,0 +1,287 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 940" width="980" height="940" role="img" aria-labelledby="t d">
+<title id="t">Figura v2: lámina de la figura en vista lateral y frontal, tres poses, tema oscuro y claro</title>
+<desc id="d">Propuesta de ux (sin renderizar). Figura de ilustración plana con formas anatómicas simplificadas: cabeza con cuello, torso en tres piezas, brazo en dos segmentos con mano, pierna en dos segmentos con pie de talón y puntera, sin círculos en las articulaciones y con un borde fino. Filas: de pie, sentadilla profunda y press por encima de la cabeza. Columnas: lateral y frontal en tema oscuro, lateral y frontal en tema claro. Músculo principal en relleno sólido y secundario en franjas. Coordenadas en unidades del escenario del motor (160 por 100, figura de 75).</desc>
+<defs>
+<!-- Piezas rígidas, en el marco local de su segmento (x a lo largo del segmento desde la articulación proximal; y hacia la cara anterior; pie: y hacia arriba; cabeza y torso: x hacia arriba). Las mismas cadenas d van a figure.ts como constantes. -->
+<path id="s-ua" d="M-2.3 0C-2.3 1.7-1.2 2.8 0.8 2.8C4 2.8 6.5 2.5 9 2.1C11.5 1.8 13.4 1.7 14.6 1.3C15.9 0.7 15.8-1.3 14.5-1.8C12-2.3 9-2.7 6-2.7C3-2.7 0.8-2.9-0.8-2.2C-1.8-1.7-2.3-0.9-2.3 0Z"/>
+<path id="s-fa" d="M-1.5 0C-1.5 1.5-0.4 2.3 1.2 2.4C4 2.5 7 1.9 10 1.35C11.3 1.15 12.4 1 12.5 0.2C12.6-0.7 12-1.1 11.5-1.15C9-1.4 5-1.9 2-2C0.3-2-1.5-1.5-1.5 0Z"/>
+<path id="s-ho" d="M-0.4 1.1C1 1.6 2.6 1.8 3.5 1.4C4.4 1 4.6-0.5 3.9-1.1C3-1.6 1.2-1.5-0.4-1.2C-0.9-0.6-0.9 0.6-0.4 1.1Z"/>
+<path id="s-hg" d="M-0.4 1.2C1 1.7 2.4 2.1 3.7 2C5 1.9 5.4 0.6 5.3-0.4C5.2-1.6 4.2-1.9 3-1.8C1.6-1.7 0.6-1.4-0.4-1.1C-0.9-0.5-0.9 0.6-0.4 1.2Z"/>
+<path id="s-th" d="M-2.6 0C-2.6 2.3-1.6 3.6 0 3.8C4 4.2 9 4.1 13 3.3C15.5 2.8 17.6 2.4 19.3 2.1C20.8 1.6 21.1-0.7 19.8-1.9C17-2.7 14-3 11-3.5C7-4.1 3-4.5 0.2-4.3C-1.7-4.1-2.6-2.3-2.6 0Z"/>
+<path id="s-sh" d="M-1.6 0.4C-1.4 1.8 0 2.2 2 2.2C6 2.1 11 1.5 16.5 1.05C18 0.95 18.9 0.7 18.9-0.1C18.9-0.9 18.1-1.15 17-1.15C14.5-1.3 11.5-1.9 8.5-2.7C6-3.4 3.4-3.5 1.2-2.9C-0.6-2.3-1.8-1.1-1.6 0.4Z"/>
+<path id="s-ft" d="M-0.8 1.7C1.4 1.8 3.6 0.9 5.6-0.2C6.8-0.8 7.9-1 8-1.5C8.1-2 7.5-2 6.9-2L0-2C-1.2-2-2-1.6-2-0.6C-2 0.4-1.5 1.3-0.8 1.7Z"/>
+<path id="s-pv" d="M-3.2 2.6C-1.8 3.8 0 4.1 1.2 4C2.8 3.9 3.6 3.6 4.2 3.4L4.4-3.6C3-4.2 1.4-5.2-0.6-5.3C-2.6-5.3-3.8-4.3-4.2-3C-4.6-1.6-4.4-0.2-4.2 0.6C-4 1.6-3.6 2.2-3.2 2.6Z"/>
+<path id="s-ab" d="M0.5 3.9C3.5 3.8 7 3.4 11.5 3.7L11.5-3.7C8.5-3.1 5.5-3.1 2.5-3.8L0.5-4.2Z"/>
+<path id="s-ch" d="M-2 3.6C1 3.7 3.5 3.9 5.5 4.2C7.5 4.6 9 4.9 10.2 4.5C11.4 4.1 12.4 3.5 13.2 2.8C13.9 2.2 14.6 1.6 14.8 1L15-1.2C14.6-2.4 13.5-3.4 12.2-3.9C10.4-4.6 8.4-4.8 6.5-4.5C4-4.1 1.5-3.5-2-3.5Z"/>
+<path id="s-nk" d="M-8.6-2.4L-2.4-2.3C-1.6-1-1.4 0.8-1.8 2.1L-8.4 2.4Z"/>
+<path id="s-hd" d="M4.7-0.3C4.7 1.8 3.9 3.2 2.6 3.8C1.9 4.1 1.4 4.2 1 4.3L-0.1 4.85C-0.4 4.95-0.6 4.6-0.7 4.3C-1.1 4.2-1.6 4.1-2 4.05C-2.8 3.95-3.3 3.6-3.6 3.1C-4 2.6-4.3 2-4.1 1.4C-3.6 0.5-2.8 0.2-2.5-0.4C-2.3-1.5-2.2-2.8-1.6-3.5C-0.8-4.2 0.8-4.3 2-3.9C3.8-3.3 4.7-2 4.7-0.3Z"/>
+<path id="f-ua" d="M-2.4 0.3C-2.4 2.3-1 3.3 1 3.1C4 2.8 6 2.4 9 2.1C11.5 1.9 13.6 1.8 14.6 1.2C15.4 0.4 15.4-0.6 14.6-1.3C13-1.9 10-2 7-2.1C4-2.2 1-2.4-0.6-2.1C-1.8-1.8-2.4-1-2.4 0.3Z"/>
+<path id="f-fa" d="M-1.4 0C-1.4 1.6-0.2 2.3 1.4 2.3C4.5 2.3 7.5 1.6 10.2 1.25C11.6 1.1 12.5 0.8 12.5 0C12.5-0.8 11.6-1.1 10.2-1.2C7.5-1.5 4.5-2.1 1.4-2.1C-0.2-2.1-1.4-1.5-1.4 0Z"/>
+<path id="f-th" d="M-2.6 0C-2.6 2.2-1.4 3.4 0.5 3.5C4.5 3.9 9 3.6 13 3C15.6 2.5 17.8 2.3 19.4 2C20.8 1.5 20.8-1.5 19.4-1.9C17.5-2.2 15-2.3 12-2.6C8-3 4-3.6 0.5-3.6C-1.4-3.5-2.6-2.4-2.6 0Z"/>
+<path id="f-sh" d="M-1.5 0C-1.5 1.8 0 2.6 2.5 2.7C5.5 2.8 9 2 13 1.5C15.5 1.2 17.5 1.1 18.6 0.9C19.2 0.4 19.2-0.4 18.6-0.9C17.5-1.1 15.5-1.2 13-1.4C9-1.8 5.5-2.5 2.5-2.5C0-2.4-1.5-1.7-1.5 0Z"/>
+<path id="f-ft" d="M-1.4 1.6C0.4 1.8 1.8 1 2.6-0.6C2.9-1.3 2.9-2 2.4-2L-1.6-2C-2.1-2-2.3-1.4-2.2-0.4C-2.1 0.6-1.9 1.3-1.4 1.6Z"/>
+<path id="f-pv" d="M4.4-5.8C2-6.4 0.2-6.9-1-6.6C-2.8-6-4.2-3.6-4.8-1.4L-4.8 1.4C-4.2 3.6-2.8 6-1 6.6C0.2 6.9 2 6.4 4.4 5.8Z"/>
+<path id="f-ab" d="M0.5-6C4-5.3 7.5-4.9 11.5-5.7L11.5 5.7C7.5 4.9 4 5.3 0.5 6Z"/>
+<path id="f-ch" d="M-2-5.2C2-5.6 6-6.6 10-7.6C11.8-8 13.2-7.6 14.2-6.4L15.2-2.2C15.4-1 15.4 1 15.2 2.2L14.2 6.4C13.2 7.6 11.8 8 10 7.6C6 6.6 2 5.6-2 5.2Z"/>
+<path id="f-nk" d="M-8.6-2.3L-2.2-1.9L-2.2 1.9L-8.6 2.3Z"/>
+<path id="f-hd" d="M4.7 0C4.7 2.4 3.2 3.9 0.8 3.9C-1.2 3.9-3 3-4 1.6C-4.5 0.8-4.5-0.8-4-1.6C-3-3-1.2-3.9 0.8-3.9C3.2-3.9 4.7-2.4 4.7 0Z"/>
+<!-- Sombras (volumen): regiones amplias que se recortan con la silueta de su pieza. -->
+<path id="s-ua-s" d="M-3-1.4C3-1.8 9-1.6 16-0.6L16-4L-3-4Z"/>
+<path id="s-fa-s" d="M-2-1C3-1 8-0.6 13-0.3L13-3L-2-3Z"/>
+<path id="s-th-s" d="M-3-2C5-2.6 13-1.8 21-0.8L21-6L-3-6Z"/>
+<path id="s-sh-s" d="M-2-1.4C4-1.9 10-1 19-0.5L19-5L-2-5Z"/>
+<path id="s-ft-s" d="M-3-1.3L9-1.3L9-3L-3-3Z"/>
+<path id="s-pv-s" d="M-5-0.6C-3-2.8-0.6-3.8 4.6-4L4.6-7L-5-7Z"/>
+<path id="s-ab-s" d="M-1-1.9C4-2.1 8-2 12-2.3L12-5L-1-5Z"/>
+<path id="s-ch-s" d="M-3-2.6C3-2.8 9-3.2 16-1.6L16-6L-3-6Z"/>
+<path id="s-hd-s" d="M6 5L3.4 5C2.6 2.6 1.6 0 0.8-1.6C0-2.8-1-3.4-2-4L-2-6L6-6ZM0.9-0.8C0.9-0.2 0.4 0.1-0.2 0.1C-0.8 0.1-1.2-0.3-1.2-0.8C-1.2-1.4-0.8-1.7-0.2-1.7C0.4-1.7 0.9-1.4 0.9-0.8Z"/>
+<path id="f-ua-s" d="M-3-0.9C4-1.1 10-0.9 16-0.5L16-4L-3-4Z"/>
+<path id="f-fa-s" d="M-2-0.6L13-0.4L13-3L-2-3Z"/>
+<path id="f-th-s" d="M-3-1.4C5-1.6 13-1 21-0.6L21-5L-3-5Z"/>
+<path id="f-sh-s" d="M-2-1L19-0.4L19-4L-2-4Z"/>
+<path id="f-ab-s" d="M-1 3.6L13 3.6L13 7L-1 7ZM-1-3.6L13-3.6L13-7L-1-7Z"/>
+<path id="f-ch-s" d="M-3 4.4C3 4.8 9 5.8 16 5.4L16 9L-3 9ZM-3-4.4C3-4.8 9-5.8 16-5.4L16-9L-3-9Z"/>
+<path id="f-hd-s" d="M6-6L6 6L2.6 6C3.2 3 3.4 1 3.4 0C3.4-1 3.2-3 2.6-6Z"/>
+<!-- Recortes en espacio local (clipPathUnits por defecto = userSpaceOnUse del grupo transformado). -->
+<clipPath id="c-s-ua"><use href="#s-ua"/></clipPath>
+<clipPath id="c-s-fa"><use href="#s-fa"/></clipPath>
+<clipPath id="c-s-th"><use href="#s-th"/></clipPath>
+<clipPath id="c-s-sh"><use href="#s-sh"/></clipPath>
+<clipPath id="c-s-ft"><use href="#s-ft"/></clipPath>
+<clipPath id="c-s-pv"><use href="#s-pv"/></clipPath>
+<clipPath id="c-s-ab"><use href="#s-ab"/></clipPath>
+<clipPath id="c-s-ch"><use href="#s-ch"/></clipPath>
+<clipPath id="c-s-hd"><use href="#s-hd"/></clipPath>
+<clipPath id="c-f-ua"><use href="#f-ua"/></clipPath>
+<clipPath id="c-f-fa"><use href="#f-fa"/></clipPath>
+<clipPath id="c-f-th"><use href="#f-th"/></clipPath>
+<clipPath id="c-f-sh"><use href="#f-sh"/></clipPath>
+<clipPath id="c-f-ab"><use href="#f-ab"/></clipPath>
+<clipPath id="c-f-ch"><use href="#f-ch"/></clipPath>
+<clipPath id="c-f-hd"><use href="#f-hd"/></clipPath>
+<!-- Trama del músculo secundario (franjas a 45° en el marco local: giran con el segmento). -->
+<pattern id="hD" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.6" height="1.4" fill="#C8460E"/></pattern>
+<pattern id="hL" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.6" height="1.4" fill="#A63D0F"/></pattern>
+<!-- ===== Poses laterales. Cada grupo = piezas con su matriz (U.x U.y V.x V.y O.x O.y) calculada con forwardKinematics. Lado lejano: origen + (-2.75, -2.14). ===== -->
+<!-- Piernas de pie (A y C). -->
+<g id="L0"><use href="#s-th" transform="matrix(0 1 1 0 80 55)"/><use href="#s-sh" transform="matrix(0 1 1 0 80 74)"/><use href="#s-ft" transform="matrix(1 0 0 -1 80 92)"/></g>
+<g id="L0s"><g transform="matrix(0 1 1 0 80 55)"><g clip-path="url(#c-s-th)"><use href="#s-th-s"/></g></g><g transform="matrix(0 1 1 0 80 74)"><g clip-path="url(#c-s-sh)"><use href="#s-sh-s"/></g></g><g transform="matrix(1 0 0 -1 80 92)"><g clip-path="url(#c-s-ft)"><use href="#s-ft-s"/></g></g></g>
+<g id="L0f"><use href="#s-th" transform="matrix(0 1 1 0 77.25 52.86)"/><use href="#s-sh" transform="matrix(0 1 1 0 77.25 71.86)"/><use href="#s-ft" transform="matrix(1 0 0 -1 77.25 89.86)"/></g>
+<g id="L0fs"><g transform="matrix(0 1 1 0 77.25 52.86)"><g clip-path="url(#c-s-th)"><use href="#s-th-s"/></g></g><g transform="matrix(0 1 1 0 77.25 71.86)"><g clip-path="url(#c-s-sh)"><use href="#s-sh-s"/></g></g></g>
+<!-- Torso erguido (A y C comparten pelvis, abdomen y pecho). -->
+<g id="T0"><use href="#s-pv" transform="matrix(0 -1 1 0 80 55)"/><use href="#s-ab" transform="matrix(0 -1 1 0 80 55)"/><use href="#s-ch" transform="matrix(0 -1 1 0 80 45)"/></g>
+<g id="T0s"><g transform="matrix(0 -1 1 0 80 55)"><g clip-path="url(#c-s-pv)"><use href="#s-pv-s"/></g><g clip-path="url(#c-s-ab)"><use href="#s-ab-s"/></g></g><g transform="matrix(0 -1 1 0 80 45)"><g clip-path="url(#c-s-ch)"><use href="#s-ch-s"/></g></g></g>
+<!-- A: de pie (S 5, E 12; lejano S -10, E 12). -->
+<g id="A-t"><use href="#T0"/><use href="#s-nk" transform="matrix(0 -1 1 0 80 24)"/><use href="#s-hd" transform="matrix(0 -1 1 0 80 24)"/></g>
+<g id="A-ts"><use href="#T0s"/><g transform="matrix(0 -1 1 0 80 24)"><g clip-path="url(#c-s-hd)"><use href="#s-hd-s"/></g></g></g>
+<g id="A-a"><use href="#s-ua" transform="matrix(0.0872 0.9962 0.9962 -0.0872 80 32)"/><use href="#s-fa" transform="matrix(0.2924 0.9563 0.9563 -0.2924 81.22 45.95)"/><use href="#s-ho" transform="matrix(0.2924 0.9563 0.9563 -0.2924 84.73 57.43)"/></g>
+<g id="A-as"><g transform="matrix(0.0872 0.9962 0.9962 -0.0872 80 32)"><g clip-path="url(#c-s-ua)"><use href="#s-ua-s"/></g></g><g transform="matrix(0.2924 0.9563 0.9563 -0.2924 81.22 45.95)"><g clip-path="url(#c-s-fa)"><use href="#s-fa-s"/></g></g></g>
+<g id="A-fa"><use href="#s-ua" transform="matrix(-0.1736 0.9848 0.9848 0.1736 77.25 29.86)"/><use href="#s-fa" transform="matrix(0.0349 0.9994 0.9994 -0.0349 74.82 43.65)"/><use href="#s-ho" transform="matrix(0.0349 0.9994 0.9994 -0.0349 75.24 55.64)"/></g>
+<g id="A-fas"><g transform="matrix(-0.1736 0.9848 0.9848 0.1736 77.25 29.86)"><g clip-path="url(#c-s-ua)"><use href="#s-ua-s"/></g></g><g transform="matrix(0.0349 0.9994 0.9994 -0.0349 74.82 43.65)"><g clip-path="url(#c-s-fa)"><use href="#s-fa-s"/></g></g></g>
+<!-- A músculos (ejemplo: elevación de talones): gemelos principal, sóleo secundario. -->
+<g id="A-m1l"><g transform="matrix(0 1 1 0 80 74)"><g clip-path="url(#c-s-sh)"><ellipse cx="5.6" cy="-2.8" rx="5.6" ry="1.9"/></g></g></g>
+<g id="A-m2l"><g transform="matrix(0 1 1 0 80 74)"><g clip-path="url(#c-s-sh)"><ellipse cx="11.5" cy="-1.7" rx="4.2" ry="1.1"/></g></g></g>
+<!-- B: sentadilla profunda (rootRot 30, spine 8, neck -20, S 123, H 130, K 130, A 30; tobillo anclado en 80,92). -->
+<g id="B-t"><use href="#s-pv" transform="matrix(0.5 -0.866 0.866 0.5 70.29 79.71)"/><use href="#s-ab" transform="matrix(0.6157 -0.788 0.788 0.6157 70.29 79.71)"/><use href="#s-ch" transform="matrix(0.6157 -0.788 0.788 0.6157 76.45 71.83)"/><use href="#s-nk" transform="matrix(0.309 -0.951 0.951 0.309 86.92 53.98)"/><use href="#s-hd" transform="matrix(0.309 -0.951 0.951 0.309 86.92 53.98)"/></g>
+<g id="B-ts"><g transform="matrix(0.5 -0.866 0.866 0.5 70.29 79.71)"><g clip-path="url(#c-s-pv)"><use href="#s-pv-s"/></g></g><g transform="matrix(0.6157 -0.788 0.788 0.6157 70.29 79.71)"><g clip-path="url(#c-s-ab)"><use href="#s-ab-s"/></g></g><g transform="matrix(0.6157 -0.788 0.788 0.6157 76.45 71.83)"><g clip-path="url(#c-s-ch)"><use href="#s-ch-s"/></g></g><g transform="matrix(0.309 -0.951 0.951 0.309 86.92 53.98)"><g clip-path="url(#c-s-hd)"><use href="#s-hd-s"/></g></g></g>
+<g id="B-l1"><use href="#s-th" transform="matrix(0.9848 -0.1736 -0.1736 -0.9848 70.29 79.71)"/></g>
+<g id="B-l1s"><g transform="matrix(0.9848 -0.1736 -0.1736 -0.9848 70.29 79.71)"><g clip-path="url(#c-s-th)"><use href="#s-th-s"/></g></g></g>
+<g id="B-l2"><use href="#s-sh" transform="matrix(-0.5 0.866 0.866 0.5 89 76.41)"/><use href="#s-ft" transform="matrix(1 0 0 -1 80 92)"/></g>
+<g id="B-l2s"><g transform="matrix(-0.5 0.866 0.866 0.5 89 76.41)"><g clip-path="url(#c-s-sh)"><use href="#s-sh-s"/></g></g><g transform="matrix(1 0 0 -1 80 92)"><g clip-path="url(#c-s-ft)"><use href="#s-ft-s"/></g></g></g>
+<g id="B-a"><use href="#s-ua" transform="matrix(0.9962 0.0872 0.0872 -0.9962 84.45 61.59)"/><use href="#s-fa" transform="matrix(0.9962 0.0872 0.0872 -0.9962 98.4 62.81)"/><use href="#s-ho" transform="matrix(0.9962 0.0872 0.0872 -0.9962 110.36 63.86)"/></g>
+<g id="B-as"><g transform="matrix(0.9962 0.0872 0.0872 -0.9962 84.45 61.59)"><g clip-path="url(#c-s-ua)"><use href="#s-ua-s"/></g></g><g transform="matrix(0.9962 0.0872 0.0872 -0.9962 98.4 62.81)"><g clip-path="url(#c-s-fa)"><use href="#s-fa-s"/></g></g></g>
+<g id="B-fa"><use href="#s-ua" transform="matrix(0.9962 0.0872 0.0872 -0.9962 81.7 59.45)"/><use href="#s-fa" transform="matrix(0.9962 0.0872 0.0872 -0.9962 95.65 60.67)"/><use href="#s-ho" transform="matrix(0.9962 0.0872 0.0872 -0.9962 107.61 61.72)"/></g>
+<g id="B-fl"><use href="#s-th" transform="matrix(0.9848 -0.1736 -0.1736 -0.9848 67.54 77.57)"/><use href="#s-sh" transform="matrix(-0.5 0.866 0.866 0.5 86.25 74.27)"/><use href="#s-ft" transform="matrix(1 0 0 -1 77.25 89.86)"/></g>
+<g id="B-fls"><g transform="matrix(-0.5 0.866 0.866 0.5 86.25 74.27)"><g clip-path="url(#c-s-sh)"><use href="#s-sh-s"/></g></g></g>
+<!-- B músculos: cuádriceps y glúteos principal, isquiotibiales secundario. -->
+<g id="B-m1t"><g transform="matrix(0.5 -0.866 0.866 0.5 70.29 79.71)"><g clip-path="url(#c-s-pv)"><ellipse cx="-1.4" cy="-4.4" rx="3.2" ry="2"/></g></g></g>
+<g id="B-m1l"><g transform="matrix(0.9848 -0.1736 -0.1736 -0.9848 70.29 79.71)"><g clip-path="url(#c-s-th)"><ellipse cx="10" cy="3.4" rx="9.6" ry="2.6"/></g></g></g>
+<g id="B-m2l"><g transform="matrix(0.9848 -0.1736 -0.1736 -0.9848 70.29 79.71)"><g clip-path="url(#c-s-th)"><ellipse cx="10" cy="-3.6" rx="9.4" ry="2.4"/></g></g></g>
+<!-- C: press por encima de la cabeza (neck 12, S 178, E 4, W -12; mano de agarre). -->
+<g id="C-t"><use href="#T0"/><use href="#s-nk" transform="matrix(0.2079 -0.9781 0.9781 0.2079 81.66 24.18)"/><use href="#s-hd" transform="matrix(0.2079 -0.9781 0.9781 0.2079 81.66 24.18)"/></g>
+<g id="C-ts"><use href="#T0s"/><g transform="matrix(0.2079 -0.9781 0.9781 0.2079 81.66 24.18)"><g clip-path="url(#c-s-hd)"><use href="#s-hd-s"/></g></g></g>
+<g id="C-a"><use href="#s-ua" transform="matrix(0.0349 -0.9994 -0.9994 -0.0349 80 32)"/><use href="#s-fa" transform="matrix(-0.0349 -0.9994 -0.9994 0.0349 80.49 18.01)"/><use href="#s-hg" transform="matrix(0.1736 -0.9848 -0.9848 -0.1736 80.07 6.02)"/></g>
+<g id="C-as"><g transform="matrix(0.0349 -0.9994 -0.9994 -0.0349 80 32)"><g clip-path="url(#c-s-ua)"><use href="#s-ua-s"/></g></g><g transform="matrix(-0.0349 -0.9994 -0.9994 0.0349 80.49 18.01)"><g clip-path="url(#c-s-fa)"><use href="#s-fa-s"/></g></g></g>
+<g id="C-fa"><use href="#s-ua" transform="matrix(0.0349 -0.9994 -0.9994 -0.0349 77.25 29.86)"/><use href="#s-fa" transform="matrix(-0.0349 -0.9994 -0.9994 0.0349 77.74 15.87)"/><use href="#s-hg" transform="matrix(0.1736 -0.9848 -0.9848 -0.1736 77.32 3.88)"/></g>
+<!-- C músculos: deltoides lateral principal; abdomen (core) secundario. -->
+<g id="C-m1a"><g transform="matrix(0.0349 -0.9994 -0.9994 -0.0349 80 32)"><g clip-path="url(#c-s-ua)"><ellipse cx="0.2" cy="0" rx="2.8" ry="2.6"/></g></g></g>
+<g id="C-m2t"><g transform="matrix(0 -1 1 0 80 45)"><g clip-path="url(#c-s-ch)"><ellipse cx="2.2" cy="3.3" rx="3.2" ry="1"/></g></g><g transform="matrix(0 -1 1 0 80 55)"><g clip-path="url(#c-s-ab)"><ellipse cx="4.6" cy="3.2" rx="4.8" ry="1"/></g></g></g>
+<!-- ===== Poses frontales. V = cara lateral (afuera) en brazos y piernas: L (U.y, -U.x), R (-U.y, U.x). ===== -->
+<g id="L1"><use href="#f-th" transform="matrix(0 1 1 0 84.5 55)"/><use href="#f-sh" transform="matrix(0 1 1 0 84.5 74)"/><use href="#f-ft" transform="matrix(1 0 0 -1 84.5 92)"/><use href="#f-th" transform="matrix(0 1 -1 0 75.5 55)"/><use href="#f-sh" transform="matrix(0 1 -1 0 75.5 74)"/><use href="#f-ft" transform="matrix(-1 0 0 -1 75.5 92)"/></g>
+<g id="L1s"><g transform="matrix(0 1 1 0 84.5 55)"><g clip-path="url(#c-f-th)"><use href="#f-th-s"/></g></g><g transform="matrix(0 1 1 0 84.5 74)"><g clip-path="url(#c-f-sh)"><use href="#f-sh-s"/></g></g><g transform="matrix(0 1 -1 0 75.5 55)"><g clip-path="url(#c-f-th)"><use href="#f-th-s"/></g></g><g transform="matrix(0 1 -1 0 75.5 74)"><g clip-path="url(#c-f-sh)"><use href="#f-sh-s"/></g></g></g>
+<g id="T1"><use href="#f-pv" transform="matrix(0 -1 1 0 80 55)"/><use href="#f-ab" transform="matrix(0 -1 1 0 80 55)"/><use href="#f-ch" transform="matrix(0 -1 1 0 80 45)"/><use href="#f-nk" transform="matrix(0 -1 1 0 80 24)"/><use href="#f-hd" transform="matrix(0 -1 1 0 80 24)"/></g>
+<g id="T1s"><g transform="matrix(0 -1 1 0 80 55)"><g clip-path="url(#c-f-ab)"><use href="#f-ab-s"/></g></g><g transform="matrix(0 -1 1 0 80 45)"><g clip-path="url(#c-f-ch)"><use href="#f-ch-s"/></g></g><g transform="matrix(0 -1 1 0 80 24)"><g clip-path="url(#c-f-hd)"><use href="#f-hd-s"/></g></g></g>
+<!-- D: de pie (S 8 a cada lado). -->
+<g id="D-a"><use href="#f-ua" transform="matrix(0.1392 0.9903 0.9903 -0.1392 88 32)"/><use href="#f-fa" transform="matrix(0.1392 0.9903 0.9903 -0.1392 89.95 45.86)"/><use href="#s-ho" transform="matrix(0.1392 0.9903 0.9903 -0.1392 91.62 57.74)"/><use href="#f-ua" transform="matrix(-0.1392 0.9903 -0.9903 -0.1392 72 32)"/><use href="#f-fa" transform="matrix(-0.1392 0.9903 -0.9903 -0.1392 70.05 45.86)"/><use href="#s-ho" transform="matrix(-0.1392 0.9903 -0.9903 -0.1392 68.38 57.74)"/></g>
+<g id="D-as"><g transform="matrix(0.1392 0.9903 0.9903 -0.1392 88 32)"><g clip-path="url(#c-f-ua)"><use href="#f-ua-s"/></g></g><g transform="matrix(0.1392 0.9903 0.9903 -0.1392 89.95 45.86)"><g clip-path="url(#c-f-fa)"><use href="#f-fa-s"/></g></g><g transform="matrix(-0.1392 0.9903 -0.9903 -0.1392 72 32)"><g clip-path="url(#c-f-ua)"><use href="#f-ua-s"/></g></g><g transform="matrix(-0.1392 0.9903 -0.9903 -0.1392 70.05 45.86)"><g clip-path="url(#c-f-fa)"><use href="#f-fa-s"/></g></g></g>
+<!-- E: sentadilla profunda en frontal (sin escorzo: H 55 de abducción, K -65, A 10; raíz en 80, 63.37). -->
+<g id="E-t"><use href="#f-pv" transform="matrix(0 -1 1 0 80 63.37)"/><use href="#f-ab" transform="matrix(0 -1 1 0 80 63.37)"/><use href="#f-ch" transform="matrix(0 -1 1 0 80 53.37)"/><use href="#f-nk" transform="matrix(0 -1 1 0 80 32.37)"/><use href="#f-hd" transform="matrix(0 -1 1 0 80 32.37)"/></g>
+<g id="E-ts"><g transform="matrix(0 -1 1 0 80 63.37)"><g clip-path="url(#c-f-ab)"><use href="#f-ab-s"/></g></g><g transform="matrix(0 -1 1 0 80 53.37)"><g clip-path="url(#c-f-ch)"><use href="#f-ch-s"/></g></g><g transform="matrix(0 -1 1 0 80 32.37)"><g clip-path="url(#c-f-hd)"><use href="#f-hd-s"/></g></g></g>
+<g id="E-l"><use href="#f-th" transform="matrix(0.8192 0.5736 0.5736 -0.8192 84.5 63.37)"/><use href="#f-sh" transform="matrix(-0.1736 0.9848 0.9848 0.1736 100.06 74.27)"/><use href="#f-ft" transform="matrix(1 0 0 -1 96.93 92)"/><use href="#f-th" transform="matrix(-0.8192 0.5736 -0.5736 -0.8192 75.5 63.37)"/><use href="#f-sh" transform="matrix(0.1736 0.9848 -0.9848 0.1736 59.94 74.27)"/><use href="#f-ft" transform="matrix(-1 0 0 -1 63.07 92)"/></g>
+<g id="E-ls"><g transform="matrix(0.8192 0.5736 0.5736 -0.8192 84.5 63.37)"><g clip-path="url(#c-f-th)"><use href="#f-th-s"/></g></g><g transform="matrix(-0.1736 0.9848 0.9848 0.1736 100.06 74.27)"><g clip-path="url(#c-f-sh)"><use href="#f-sh-s"/></g></g><g transform="matrix(-0.8192 0.5736 -0.5736 -0.8192 75.5 63.37)"><g clip-path="url(#c-f-th)"><use href="#f-th-s"/></g></g><g transform="matrix(0.1736 0.9848 -0.9848 0.1736 59.94 74.27)"><g clip-path="url(#c-f-sh)"><use href="#f-sh-s"/></g></g></g>
+<g id="E-a"><use href="#f-ua" transform="matrix(0.2588 0.9659 0.9659 -0.2588 88 40.37)"/><use href="#f-fa" transform="matrix(0.2588 0.9659 0.9659 -0.2588 91.62 53.89)"/><use href="#s-ho" transform="matrix(0.2588 0.9659 0.9659 -0.2588 94.73 65.48)"/><use href="#f-ua" transform="matrix(-0.2588 0.9659 -0.9659 -0.2588 72 40.37)"/><use href="#f-fa" transform="matrix(-0.2588 0.9659 -0.9659 -0.2588 68.38 53.89)"/><use href="#s-ho" transform="matrix(-0.2588 0.9659 -0.9659 -0.2588 65.27 65.48)"/></g>
+<g id="E-as"><g transform="matrix(0.2588 0.9659 0.9659 -0.2588 88 40.37)"><g clip-path="url(#c-f-ua)"><use href="#f-ua-s"/></g></g><g transform="matrix(-0.2588 0.9659 -0.9659 -0.2588 72 40.37)"><g clip-path="url(#c-f-ua)"><use href="#f-ua-s"/></g></g></g>
+<g id="E-m1l"><g transform="matrix(0.8192 0.5736 0.5736 -0.8192 84.5 63.37)"><g clip-path="url(#c-f-th)"><ellipse cx="9.6" cy="1" rx="9" ry="2.6"/></g></g><g transform="matrix(-0.8192 0.5736 -0.5736 -0.8192 75.5 63.37)"><g clip-path="url(#c-f-th)"><ellipse cx="9.6" cy="1" rx="9" ry="2.6"/></g></g></g>
+<g id="E-m2l"><g transform="matrix(0.8192 0.5736 0.5736 -0.8192 84.5 63.37)"><g clip-path="url(#c-f-th)"><ellipse cx="4.6" cy="-2.6" rx="5.4" ry="1.4"/></g></g><g transform="matrix(-0.8192 0.5736 -0.5736 -0.8192 75.5 63.37)"><g clip-path="url(#c-f-th)"><ellipse cx="4.6" cy="-2.6" rx="5.4" ry="1.4"/></g></g></g>
+<!-- F: press por encima de la cabeza en frontal (S 165, E 15, mano de agarre). -->
+<g id="F-a"><use href="#f-ua" transform="matrix(0.2588 -0.9659 -0.9659 -0.2588 88 32)"/><use href="#f-fa" transform="matrix(0 -1 -1 0 91.62 18.48)"/><use href="#s-hg" transform="matrix(0 -1 -1 0 91.62 6.48)"/><use href="#f-ua" transform="matrix(-0.2588 -0.9659 0.9659 -0.2588 72 32)"/><use href="#f-fa" transform="matrix(0 -1 1 0 68.38 18.48)"/><use href="#s-hg" transform="matrix(0 -1 1 0 68.38 6.48)"/></g>
+<g id="F-as"><g transform="matrix(0.2588 -0.9659 -0.9659 -0.2588 88 32)"><g clip-path="url(#c-f-ua)"><use href="#f-ua-s"/></g></g><g transform="matrix(0 -1 -1 0 91.62 18.48)"><g clip-path="url(#c-f-fa)"><use href="#f-fa-s"/></g></g><g transform="matrix(-0.2588 -0.9659 0.9659 -0.2588 72 32)"><g clip-path="url(#c-f-ua)"><use href="#f-ua-s"/></g></g><g transform="matrix(0 -1 1 0 68.38 18.48)"><g clip-path="url(#c-f-fa)"><use href="#f-fa-s"/></g></g></g>
+<g id="F-m1a"><g transform="matrix(0.2588 -0.9659 -0.9659 -0.2588 88 32)"><g clip-path="url(#c-f-ua)"><ellipse cx="0.4" cy="1.4" rx="3" ry="2.2"/><ellipse cx="1" cy="-0.8" rx="3" ry="1.6"/></g></g><g transform="matrix(-0.2588 -0.9659 0.9659 -0.2588 72 32)"><g clip-path="url(#c-f-ua)"><ellipse cx="0.4" cy="1.4" rx="3" ry="2.2"/><ellipse cx="1" cy="-0.8" rx="3" ry="1.6"/></g></g></g>
+<g id="F-m2t"><g transform="matrix(0 -1 1 0 80 45)"><g clip-path="url(#c-f-ch)"><ellipse cx="14.6" cy="4.2" rx="1" ry="2"/><ellipse cx="14.6" cy="-4.2" rx="1" ry="2"/></g></g></g>
+</defs>
+<rect width="980" height="940" fill="#F6F1E8"/>
+<g font-family="Barlow, system-ui, sans-serif" fill="#1A1412">
+<text x="20" y="34" font-size="22" font-weight="700">Figura v2: ilustración plana con formas anatómicas simplificadas (mismo rig de 21 canales)</text>
+<text x="20" y="58" font-size="13">Propuesta de ux sin renderizar. Escala común: 1 u del escenario = 2 px (figura de pie 75 u = 8,3 cabezas). Sin círculos de articulación; borde de 0,5 u.</text>
+<text x="20" y="88" font-size="14" font-weight="700">Lateral · oscuro</text><text x="260" y="88" font-size="14" font-weight="700">Frontal · oscuro</text><text x="500" y="88" font-size="14" font-weight="700">Lateral · claro</text><text x="740" y="88" font-size="14" font-weight="700">Frontal · claro</text>
+<text x="20" y="342" font-size="13">1. De pie (ejemplo de resaltado: gemelos principal, sóleo secundario)</text>
+<text x="20" y="592" font-size="13">2. Sentadilla profunda (cuádriceps y glúteos principal; isquiotibiales y aductores secundario). En frontal, sin escorzo: abducción de cadera</text>
+<text x="20" y="842" font-size="13">3. Press por encima de la cabeza con barra (deltoides principal; abdomen y trapecio superior secundario)</text>
+</g>
+<!-- Marcos de panel. -->
+<g stroke="#DDD3C4" stroke-width="1"><rect x="20" y="100" width="220" height="220" fill="#2A211D"/><rect x="260" y="100" width="220" height="220" fill="#2A211D"/><rect x="500" y="100" width="220" height="220" fill="#FFFFFF"/><rect x="740" y="100" width="220" height="220" fill="#FFFFFF"/><rect x="20" y="350" width="220" height="220" fill="#2A211D"/><rect x="260" y="350" width="220" height="220" fill="#2A211D"/><rect x="500" y="350" width="220" height="220" fill="#FFFFFF"/><rect x="740" y="350" width="220" height="220" fill="#FFFFFF"/><rect x="20" y="600" width="220" height="220" fill="#2A211D"/><rect x="260" y="600" width="220" height="220" fill="#2A211D"/><rect x="500" y="600" width="220" height="220" fill="#FFFFFF"/><rect x="740" y="600" width="220" height="220" fill="#FFFFFF"/></g>
+
+<!-- ===== Fila 1: de pie ===== -->
+<svg x="20" y="100" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#8A7A6E" stroke-width="0.6" stroke-linecap="round"/>
+<use href="#A-fa" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#A-fa" fill="#9C9086"/><use href="#A-fas" fill="#847970"/>
+<use href="#L0f" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#L0f" fill="#9C9086"/><use href="#L0fs" fill="#847970"/>
+<use href="#A-t" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#L0" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#A-a" fill="#2A211D" stroke="#2A211D" stroke-width="1"/>
+<use href="#A-t" fill="#DCD3CA"/><use href="#A-ts" fill="#B5A99E"/>
+<use href="#L0" fill="#DCD3CA"/><use href="#L0s" fill="#B5A99E"/>
+<use href="#A-m1l" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#A-m2l" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#A-m1l" fill="#C8460E" stroke="#C8460E" stroke-width="0.35"/><use href="#A-m2l" fill="url(#hD)" stroke="#C8460E" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#A-a" fill="none" stroke="#2A211D" stroke-width="1"/><use href="#A-a" fill="#DCD3CA"/><use href="#A-as" fill="#B5A99E"/>
+</svg>
+<svg x="260" y="100" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#8A7A6E" stroke-width="0.6" stroke-linecap="round"/>
+<use href="#T1" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#L1" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#D-a" fill="#2A211D" stroke="#2A211D" stroke-width="1"/>
+<use href="#L1" fill="#DCD3CA"/><use href="#L1s" fill="#B5A99E"/>
+<use href="#T1" fill="#DCD3CA"/><use href="#T1s" fill="#B5A99E"/>
+<use href="#D-a" fill="none" stroke="#2A211D" stroke-width="1"/><use href="#D-a" fill="#DCD3CA"/><use href="#D-as" fill="#B5A99E"/>
+</svg>
+<svg x="500" y="100" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#857568" stroke-width="0.6" stroke-linecap="round"/>
+<use href="#A-fa" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#A-fa" fill="#94877C"/><use href="#A-fas" fill="#85786D"/>
+<use href="#L0f" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#L0f" fill="#94877C"/><use href="#L0fs" fill="#85786D"/>
+<use href="#A-t" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#L0" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#A-a" fill="#75685E" stroke="#75685E" stroke-width="1"/>
+<use href="#A-t" fill="#E6DDD3"/><use href="#A-ts" fill="#CBBFB3"/>
+<use href="#L0" fill="#E6DDD3"/><use href="#L0s" fill="#CBBFB3"/>
+<use href="#A-m1l" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#A-m2l" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#A-m1l" fill="#A63D0F" stroke="#A63D0F" stroke-width="0.35"/><use href="#A-m2l" fill="url(#hL)" stroke="#A63D0F" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#A-a" fill="none" stroke="#75685E" stroke-width="1"/><use href="#A-a" fill="#E6DDD3"/><use href="#A-as" fill="#CBBFB3"/>
+</svg>
+<svg x="740" y="100" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#857568" stroke-width="0.6" stroke-linecap="round"/>
+<use href="#T1" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#L1" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#D-a" fill="#75685E" stroke="#75685E" stroke-width="1"/>
+<use href="#L1" fill="#E6DDD3"/><use href="#L1s" fill="#CBBFB3"/>
+<use href="#T1" fill="#E6DDD3"/><use href="#T1s" fill="#CBBFB3"/>
+<use href="#D-a" fill="none" stroke="#75685E" stroke-width="1"/><use href="#D-a" fill="#E6DDD3"/><use href="#D-as" fill="#CBBFB3"/>
+</svg>
+
+<!-- ===== Fila 2: sentadilla profunda (pliegue de cadera y de rodilla al 100 %) ===== -->
+<svg x="20" y="350" width="220" height="220" viewBox="34 -12 110 110">
+<line x1="39" y1="94.3" x2="139" y2="94.3" stroke="#8A7A6E" stroke-width="0.6" stroke-linecap="round"/>
+<use href="#B-fa" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#B-fa" fill="#9C9086"/>
+<use href="#B-fl" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#B-fl" fill="#9C9086"/><use href="#B-fls" fill="#847970"/>
+<use href="#B-t" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#B-l1" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#B-l2" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#B-a" fill="#2A211D" stroke="#2A211D" stroke-width="1"/>
+<use href="#B-t" fill="#DCD3CA"/><use href="#B-ts" fill="#B5A99E"/>
+<use href="#B-m1t" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#B-m1t" fill="#C8460E" stroke="#C8460E" stroke-width="0.35"/>
+<use href="#B-l1" fill="none" stroke="#2A211D" stroke-width="1"/><use href="#B-l1" fill="#DCD3CA"/><use href="#B-l1s" fill="#B5A99E"/>
+<use href="#B-m1l" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#B-m2l" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#B-m1l" fill="#C8460E" stroke="#C8460E" stroke-width="0.35"/><use href="#B-m2l" fill="url(#hD)" stroke="#C8460E" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#B-l2" fill="none" stroke="#2A211D" stroke-width="1"/><use href="#B-l2" fill="#DCD3CA"/><use href="#B-l2s" fill="#B5A99E"/>
+<use href="#B-a" fill="none" stroke="#2A211D" stroke-width="1"/><use href="#B-a" fill="#DCD3CA"/><use href="#B-as" fill="#B5A99E"/>
+</svg>
+<svg x="260" y="350" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#8A7A6E" stroke-width="0.6" stroke-linecap="round"/>
+<use href="#E-t" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#E-l" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#E-a" fill="#2A211D" stroke="#2A211D" stroke-width="1"/>
+<use href="#E-l" fill="#DCD3CA"/><use href="#E-ls" fill="#B5A99E"/>
+<use href="#E-m1l" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#E-m2l" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#E-m1l" fill="#C8460E" stroke="#C8460E" stroke-width="0.35"/><use href="#E-m2l" fill="url(#hD)" stroke="#C8460E" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#E-t" fill="#DCD3CA"/><use href="#E-ts" fill="#B5A99E"/>
+<use href="#E-a" fill="none" stroke="#2A211D" stroke-width="1"/><use href="#E-a" fill="#DCD3CA"/><use href="#E-as" fill="#B5A99E"/>
+</svg>
+<svg x="500" y="350" width="220" height="220" viewBox="34 -12 110 110">
+<line x1="39" y1="94.3" x2="139" y2="94.3" stroke="#857568" stroke-width="0.6" stroke-linecap="round"/>
+<use href="#B-fa" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#B-fa" fill="#94877C"/>
+<use href="#B-fl" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#B-fl" fill="#94877C"/><use href="#B-fls" fill="#85786D"/>
+<use href="#B-t" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#B-l1" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#B-l2" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#B-a" fill="#75685E" stroke="#75685E" stroke-width="1"/>
+<use href="#B-t" fill="#E6DDD3"/><use href="#B-ts" fill="#CBBFB3"/>
+<use href="#B-m1t" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#B-m1t" fill="#A63D0F" stroke="#A63D0F" stroke-width="0.35"/>
+<use href="#B-l1" fill="none" stroke="#75685E" stroke-width="1"/><use href="#B-l1" fill="#E6DDD3"/><use href="#B-l1s" fill="#CBBFB3"/>
+<use href="#B-m1l" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#B-m2l" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#B-m1l" fill="#A63D0F" stroke="#A63D0F" stroke-width="0.35"/><use href="#B-m2l" fill="url(#hL)" stroke="#A63D0F" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#B-l2" fill="none" stroke="#75685E" stroke-width="1"/><use href="#B-l2" fill="#E6DDD3"/><use href="#B-l2s" fill="#CBBFB3"/>
+<use href="#B-a" fill="none" stroke="#75685E" stroke-width="1"/><use href="#B-a" fill="#E6DDD3"/><use href="#B-as" fill="#CBBFB3"/>
+</svg>
+<svg x="740" y="350" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#857568" stroke-width="0.6" stroke-linecap="round"/>
+<use href="#E-t" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#E-l" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#E-a" fill="#75685E" stroke="#75685E" stroke-width="1"/>
+<use href="#E-l" fill="#E6DDD3"/><use href="#E-ls" fill="#CBBFB3"/>
+<use href="#E-m1l" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#E-m2l" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#E-m1l" fill="#A63D0F" stroke="#A63D0F" stroke-width="0.35"/><use href="#E-m2l" fill="url(#hL)" stroke="#A63D0F" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#E-t" fill="#E6DDD3"/><use href="#E-ts" fill="#CBBFB3"/>
+<use href="#E-a" fill="none" stroke="#75685E" stroke-width="1"/><use href="#E-a" fill="#E6DDD3"/><use href="#E-as" fill="#CBBFB3"/>
+</svg>
+
+<!-- ===== Fila 3: press por encima de la cabeza con barra (perspectiva oblicua en lateral) ===== -->
+<svg x="20" y="600" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#8A7A6E" stroke-width="0.6" stroke-linecap="round"/>
+<ellipse cx="73.94" cy="-3.31" rx="2.14" ry="7.96" fill="#8C98A4" stroke="#2A211D" stroke-width="1"/><ellipse cx="74.72" cy="-2.69" rx="2.14" ry="7.96" fill="#6E7A86"/><ellipse cx="74.72" cy="-2.69" rx="0.8" ry="1.6" fill="#AEBAC4"/>
+<line x1="73.17" y1="-3.91" x2="85.09" y2="5.55" stroke="#2A211D" stroke-width="2.3" stroke-linecap="round"/><line x1="73.17" y1="-3.91" x2="85.09" y2="5.55" stroke="#AEBAC4" stroke-width="1.3" stroke-linecap="round"/>
+<use href="#C-fa" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#C-fa" fill="#9C9086"/>
+<use href="#L0f" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#L0f" fill="#9C9086"/><use href="#L0fs" fill="#847970"/>
+<use href="#C-t" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#L0" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#C-a" fill="#2A211D" stroke="#2A211D" stroke-width="1"/>
+<use href="#C-t" fill="#DCD3CA"/><use href="#C-ts" fill="#B5A99E"/>
+<use href="#C-m2t" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#C-m2t" fill="url(#hD)" stroke="#C8460E" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#L0" fill="#DCD3CA"/><use href="#L0s" fill="#B5A99E"/>
+<use href="#C-a" fill="none" stroke="#2A211D" stroke-width="1"/><use href="#C-a" fill="#DCD3CA"/><use href="#C-as" fill="#B5A99E"/>
+<use href="#C-m1a" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#C-m1a" fill="#C8460E" stroke="#C8460E" stroke-width="0.35"/>
+<ellipse cx="84.04" cy="4.71" rx="2.14" ry="7.96" fill="#8C98A4" stroke="#2A211D" stroke-width="1"/><ellipse cx="84.82" cy="5.33" rx="2.14" ry="7.96" fill="#6E7A86"/><ellipse cx="84.82" cy="5.33" rx="0.8" ry="1.6" fill="#AEBAC4"/>
+</svg>
+<svg x="260" y="600" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#8A7A6E" stroke-width="0.6" stroke-linecap="round"/>
+<line x1="62" y1="2.48" x2="98" y2="2.48" stroke="#2A211D" stroke-width="2.3" stroke-linecap="round"/><line x1="62" y1="2.48" x2="98" y2="2.48" stroke="#AEBAC4" stroke-width="1.3" stroke-linecap="round"/>
+<use href="#T1" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#L1" fill="#2A211D" stroke="#2A211D" stroke-width="1"/><use href="#F-a" fill="#2A211D" stroke="#2A211D" stroke-width="1"/>
+<use href="#L1" fill="#DCD3CA"/><use href="#L1s" fill="#B5A99E"/>
+<use href="#T1" fill="#DCD3CA"/><use href="#T1s" fill="#B5A99E"/>
+<use href="#F-m2t" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#F-m2t" fill="url(#hD)" stroke="#C8460E" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#F-a" fill="none" stroke="#2A211D" stroke-width="1"/><use href="#F-a" fill="#DCD3CA"/><use href="#F-as" fill="#B5A99E"/>
+<use href="#F-m1a" fill="none" stroke="#DCD3CA" stroke-width="1"/><use href="#F-m1a" fill="#C8460E" stroke="#C8460E" stroke-width="0.35"/>
+<ellipse cx="62.2" cy="2.48" rx="1.6" ry="6" fill="#8C98A4" stroke="#2A211D" stroke-width="1"/><ellipse cx="63" cy="2.48" rx="1.6" ry="6" fill="#6E7A86"/><ellipse cx="63" cy="2.48" rx="0.55" ry="1.3" fill="#AEBAC4"/>
+<ellipse cx="97.8" cy="2.48" rx="1.6" ry="6" fill="#8C98A4" stroke="#2A211D" stroke-width="1"/><ellipse cx="97" cy="2.48" rx="1.6" ry="6" fill="#6E7A86"/><ellipse cx="97" cy="2.48" rx="0.55" ry="1.3" fill="#AEBAC4"/>
+</svg>
+<svg x="500" y="600" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#857568" stroke-width="0.6" stroke-linecap="round"/>
+<ellipse cx="73.94" cy="-3.31" rx="2.14" ry="7.96" fill="#6B7782" stroke="#75685E" stroke-width="1"/><ellipse cx="74.72" cy="-2.69" rx="2.14" ry="7.96" fill="#4F5A65"/><ellipse cx="74.72" cy="-2.69" rx="0.8" ry="1.6" fill="#6B7782"/>
+<line x1="73.17" y1="-3.91" x2="85.09" y2="5.55" stroke="#75685E" stroke-width="2.3" stroke-linecap="round"/><line x1="73.17" y1="-3.91" x2="85.09" y2="5.55" stroke="#6B7782" stroke-width="1.3" stroke-linecap="round"/>
+<use href="#C-fa" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#C-fa" fill="#94877C"/>
+<use href="#L0f" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#L0f" fill="#94877C"/><use href="#L0fs" fill="#85786D"/>
+<use href="#C-t" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#L0" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#C-a" fill="#75685E" stroke="#75685E" stroke-width="1"/>
+<use href="#C-t" fill="#E6DDD3"/><use href="#C-ts" fill="#CBBFB3"/>
+<use href="#C-m2t" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#C-m2t" fill="url(#hL)" stroke="#A63D0F" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#L0" fill="#E6DDD3"/><use href="#L0s" fill="#CBBFB3"/>
+<use href="#C-a" fill="none" stroke="#75685E" stroke-width="1"/><use href="#C-a" fill="#E6DDD3"/><use href="#C-as" fill="#CBBFB3"/>
+<use href="#C-m1a" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#C-m1a" fill="#A63D0F" stroke="#A63D0F" stroke-width="0.35"/>
+<ellipse cx="84.04" cy="4.71" rx="2.14" ry="7.96" fill="#6B7782" stroke="#75685E" stroke-width="1"/><ellipse cx="84.82" cy="5.33" rx="2.14" ry="7.96" fill="#4F5A65"/><ellipse cx="84.82" cy="5.33" rx="0.8" ry="1.6" fill="#6B7782"/>
+</svg>
+<svg x="740" y="600" width="220" height="220" viewBox="25 -12 110 110">
+<line x1="30" y1="94.3" x2="130" y2="94.3" stroke="#857568" stroke-width="0.6" stroke-linecap="round"/>
+<line x1="62" y1="2.48" x2="98" y2="2.48" stroke="#75685E" stroke-width="2.3" stroke-linecap="round"/><line x1="62" y1="2.48" x2="98" y2="2.48" stroke="#6B7782" stroke-width="1.3" stroke-linecap="round"/>
+<use href="#T1" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#L1" fill="#75685E" stroke="#75685E" stroke-width="1"/><use href="#F-a" fill="#75685E" stroke="#75685E" stroke-width="1"/>
+<use href="#L1" fill="#E6DDD3"/><use href="#L1s" fill="#CBBFB3"/>
+<use href="#T1" fill="#E6DDD3"/><use href="#T1s" fill="#CBBFB3"/>
+<use href="#F-m2t" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#F-m2t" fill="url(#hL)" stroke="#A63D0F" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>
+<use href="#F-a" fill="none" stroke="#75685E" stroke-width="1"/><use href="#F-a" fill="#E6DDD3"/><use href="#F-as" fill="#CBBFB3"/>
+<use href="#F-m1a" fill="none" stroke="#E6DDD3" stroke-width="1"/><use href="#F-m1a" fill="#A63D0F" stroke="#A63D0F" stroke-width="0.35"/>
+<ellipse cx="62.2" cy="2.48" rx="1.6" ry="6" fill="#6B7782" stroke="#75685E" stroke-width="1"/><ellipse cx="63" cy="2.48" rx="1.6" ry="6" fill="#4F5A65"/><ellipse cx="63" cy="2.48" rx="0.55" ry="1.3" fill="#6B7782"/>
+<ellipse cx="97.8" cy="2.48" rx="1.6" ry="6" fill="#6B7782" stroke="#75685E" stroke-width="1"/><ellipse cx="97" cy="2.48" rx="1.6" ry="6" fill="#4F5A65"/><ellipse cx="97" cy="2.48" rx="0.55" ry="1.3" fill="#6B7782"/>
+</svg>
+
+<!-- Leyenda de tokens (los ratios están en figura-v2.md §5). -->
+<g font-family="Barlow, system-ui, sans-serif" font-size="12" fill="#1A1412">
+<text x="20" y="872" font-weight="700">Oscuro (sobre surface #2A211D)</text>
+<g stroke="#5E524B" stroke-width="0.5"><rect x="20" y="880" width="14" height="14" fill="#DCD3CA"/><rect x="128" y="880" width="14" height="14" fill="#B5A99E"/><rect x="236" y="880" width="14" height="14" fill="#9C9086"/><rect x="344" y="880" width="14" height="14" fill="#C8460E"/><rect x="20" y="902" width="14" height="14" fill="#AEBAC4"/><rect x="128" y="902" width="14" height="14" fill="#6E7A86"/><rect x="236" y="902" width="14" height="14" fill="#8C98A4"/><rect x="344" y="902" width="14" height="14" fill="#7C8794"/></g>
+<text x="40" y="892">skin 10,7:1</text><text x="148" y="892">skin-shade 6,8</text><text x="256" y="892">far 5,1</text><text x="364" y="892">muscle 3,3</text>
+<text x="40" y="914">metal 8,0</text><text x="148" y="914">plate 3,6</text><text x="256" y="914">plate-edge 5,4</text><text x="364" y="914">pad 4,3</text>
+<text x="500" y="872" font-weight="700">Claro (sobre surface #FFFFFF; silueta por borde rim)</text>
+<g stroke="#5E524B" stroke-width="0.5"><rect x="500" y="880" width="14" height="14" fill="#75685E"/><rect x="608" y="880" width="14" height="14" fill="#E6DDD3"/><rect x="716" y="880" width="14" height="14" fill="#94877C"/><rect x="824" y="880" width="14" height="14" fill="#A63D0F"/><rect x="500" y="902" width="14" height="14" fill="#6B7782"/><rect x="608" y="902" width="14" height="14" fill="#4F5A65"/><rect x="716" y="902" width="14" height="14" fill="#7C8794"/><rect x="824" y="902" width="14" height="14" fill="#85786D"/></g>
+<text x="520" y="892">rim 5,4:1</text><text x="628" y="892">skin (rim 4,0)</text><text x="736" y="892">far 3,5</text><text x="844" y="892">muscle 6,4</text>
+<text x="520" y="914">metal 4,6</text><text x="628" y="914">plate 7,0</text><text x="736" y="914">pad 3,7</text><text x="844" y="914">far-shade 4,3</text>
+</g>
+</svg>

@@ -22,6 +22,12 @@ Declaración honesta de cómo se hizo este material, para que `legal` y `reviewe
 - No se calcó, vectorizó ni copió ninguna animación, imagen o captura de otras apps o bancos de ejercicios (Hevy, RepCount, Pump, MuscleWiki, openGym, Everkinetic y similares). No se abrieron ni consultaron sus animaciones para esta tarea.
 - No se descargó ningún activo externo; no hay fuentes ni librerías de animación nuevas ni dependencias npm.
 
+## Figura v2 de la app (ilustración plana, 2026-12-25)
+
+- **Dibujo:** las siluetas de la figura v2 (22 piezas, lateral y frontal), sus sombras, la tabla de músculos por región y el restyle del equipo los dibujó **a mano el agente `ux`** como coordenadas en el marco del rig del ADR 0016, con proporciones de canon genéricas (cabezas). Sin calco, sin imágenes de referencia, sin IA generativa de imagen y sin consultar animaciones de otras apps. Especificación y lámina: [figura-v2.md](figura-v2.md) y [figura-v2.svg](figura-v2.svg).
+- **Implementación:** el agente `frontend` copió esas cadenas `d` tal cual en `apps/web/src/features/execution/animation/figure.ts`. Cambios propios, también escritos a mano como coordenadas: la sombra de flanco del abdomen frontal (`f-ab-s`, borde interior curvo) y una sombra de flanco nueva para la pelvis frontal (`f-pv-s`), para que el sombreado lateral sea continuo; las formas del equipo (kettlebell, asa, cuerda) y el ajuste de datos del patrón `push-up` (muñeca y giro del cuerpo para que la mano abierta apoye plana).
+- **Verificación:** esta vez sí se ejecutó: pruebas de geometría (CAV-01 a CAV-14 automatizables), contraste de los tokens `--an-*` reales (`figure-tokens.test.ts`) y hojas de contacto renderizadas con el código de la app en [antes-despues/despues/](antes-despues/despues/).
+
 ## Límite de esta declaración
 
 Una IA no puede garantizar que su salida no se parezca a obras vistas durante su entrenamiento. Se afirma el proceso seguido (arriba), no la ausencia absoluta de parecido. Los esquemas de «figura de personaje con articulaciones» y de barra, mancuerna o banco son formas genéricas del dominio.

@@ -19,6 +19,8 @@ La maqueta v1, ya renderizada, mostró cinco fallos. Cada uno tiene su correcci�
 
 ## 2. Escenario, segmentos y proporciones
 
+> **Obsoleta (2026-12-25):** el dibujo de esta sección lo sustituye la figura v2, ya implementada en la app; ver [figura-v2.md](figura-v2.md#2-proporciones).
+
 | Dato | Valor |
 |---|---|
 | Lienzo | `viewBox="0 0 320 320"` (1:1, el recuadro de 320 px de la hoja). Unidad de mundo ≈ 0,75 cm: la figura de pie mide ~245 u ≈ 1,8 m con la cabeza |
@@ -67,6 +69,8 @@ Pose plana y compacta: `{ t, c?, S, E, r?, g?, H, K, P? }`; `S2, E2, r2, H2, K2,
 
 ## 5. Color y contraste
 
+> **Obsoleta (2026-12-25):** el dibujo de esta sección lo sustituye la figura v2, ya implementada en la app; ver [figura-v2.md](figura-v2.md#5-paleta-y-contraste).
+
 El componente solo lee `--an-*`; los respaldos de `rig.js` son los del tema claro (y, con `prefers-color-scheme: dark`, los del oscuro). `contraste.mjs` mide cada par con la fórmula WCAG y falla bajo 3:1 (1.4.11). **Los números que siguen son estimaciones a mano; no se ejecutó el script.** Los pares marcados se confirman al correrlo.
 
 | Token | Claro | Oscuro | Contra el fondo (`surface`) claro / oscuro |
@@ -90,6 +94,8 @@ El componente solo lee `--an-*`; los respaldos de `rig.js` son los del tema clar
 
 ## 6. Capas, de atrás hacia delante
 
+> **Obsoleta (2026-12-25):** el dibujo de esta sección lo sustituye la figura v2, ya implementada en la app; ver [figura-v2.md](figura-v2.md#9-capas-de-atrás-hacia-delante).
+
 1. Suelo (línea de 3 u).
 2. Equipo posterior: banco y lado lejano de barra y mancuernas (disco, tubo).
 3. Brazo y pierna del lado lejano.
@@ -101,6 +107,8 @@ El componente solo lee `--an-*`; los respaldos de `rig.js` son los del tema clar
 9. Equipo anterior (disco cercano de barra o mancuerna) y flecha de dirección en las vistas de fases.
 
 ## 7. Músculos
+
+> **Obsoleta (2026-12-25):** el dibujo de esta sección lo sustituye la figura v2, ya implementada en la app; ver [figura-v2.md](figura-v2.md#7-músculos-sobre-la-figura).
 
 `ZONAS` define cada región como un huso `[segmento, u0, u1, v, semiancho]` en el marco del segmento (`u` por el eje, `v` hacia la cara anterior), con los mismos ids que el [mapa muscular](../mapa-muscular/regiones.md). Principal: relleno sólido; secundario: franjas diagonales. Las regiones que no se ven de lado se nombran en el texto, no se dibujan. La región, la fase y la intensidad salen de los mismos datos que la pose: no se desfasan.
 
