@@ -4,18 +4,18 @@
   "view": "side",
   "author": "ai-assistant",
   "anchor": "hands",
-  "base": { "rootRot": 67, "rootX": 90, "rootY": 70.5, "shoulderL": 67, "shoulderR": 67, "elbowL": 3, "elbowR": 3, "ankleL": -4, "ankleR": -4 },
+  "base": { "rootRot": 71.5, "rootX": 90, "rootY": 73.1, "shoulderL": 71.5, "shoulderR": 71.5, "elbowL": 3, "elbowR": 3, "wristL": 80, "wristR": 80, "ankleL": -4, "ankleR": -4 },
   "keyframes": [
     { "pose": {}, "holdMs": 300, "toNextMs": 1500, "phase": "eccentric" },
-    { "pose": { "rootRot": 80, "shoulderL": 10, "shoulderR": 10, "elbowL": 110, "elbowR": 110, "ankleL": 9, "ankleR": 9 }, "holdMs": 200, "holdPhase": "isometric", "toNextMs": 1100, "phase": "concentric" }
+    { "pose": { "rootRot": 84, "shoulderL": 14, "shoulderR": 14, "elbowL": 110, "elbowR": 110, "wristL": 50, "wristR": 50, "ankleL": 9, "ankleR": 9 }, "holdMs": 200, "holdPhase": "isometric", "toNextMs": 1100, "phase": "concentric" }
   ],
   "contacts": [{ "at": "hands" }],
   "alt": "Figura de lado, boca abajo apoyada en las manos y las puntas de los pies: baja el cuerpo recto doblando los codos hasta acercar el pecho al suelo y sube estirándolos.",
   "setups": {
     "floor": {},
-    "decline": { "offset": { "rootX": -1.7, "rootY": -6.2 }, "pose": [{ "rootRot": 83, "shoulderL": 83, "shoulderR": 83, "ankleL": 12, "ankleR": 12 }, { "rootRot": 95, "shoulderL": 37, "shoulderR": 37, "ankleL": 24, "ankleR": 24 }], "props": [{ "kind": "box", "at": { "x": 45, "y": 77 }, "w": 15, "h": 17 }], "alt": "Figura de lado, boca abajo con los pies sobre un cajón y las manos en el suelo: baja el cuerpo recto hasta acercar el pecho al suelo y sube estirando los codos." },
-    "incline": { "offset": { "rootX": 3.8, "rootY": -9.9 }, "pose": [{ "rootRot": 49, "shoulderL": 49, "shoulderR": 49, "ankleL": -22, "ankleR": -22 }, { "rootRot": 66, "shoulderL": -25, "shoulderR": -25, "ankleL": -5, "ankleR": -5 }], "props": [{ "kind": "box", "at": { "x": 98, "y": 76.5 }, "w": 24, "h": 17.5 }], "alt": "Figura de lado, boca abajo con las manos sobre un banco elevado: baja el cuerpo recto hasta acercar el pecho al banco y sube estirando los codos." },
-    "ring": { "offset": { "rootX": 1.1, "rootY": -3.7 }, "pose": [{ "rootRot": 60.7, "shoulderL": 60.7, "shoulderR": 60.7, "ankleL": -10, "ankleR": -10 }, { "rootRot": 74.5, "shoulderL": -2, "shoulderR": -2, "ankleL": 4, "ankleR": 4 }], "props": [{ "kind": "pulley", "id": "r1", "at": { "x": 112, "y": 4 } }, { "kind": "cable", "from": "r1", "to": "hands" }, { "kind": "handle", "at": "hands" }], "alt": "Figura de lado, boca abajo con las manos en dos anillas colgantes: baja el cuerpo recto doblando los codos hasta acercar el pecho a las anillas y sube estirándolos." },
+    "decline": { "offset": { "rootX": -1.7, "rootY": -6.3 }, "pose": [{ "rootRot": 87.5, "shoulderL": 87.5, "shoulderR": 87.5, "ankleL": 12, "ankleR": 12 }, { "rootRot": 98.5, "shoulderL": 40.5, "shoulderR": 40.5, "wristL": 38, "wristR": 38, "ankleL": 24, "ankleR": 24 }], "props": [{ "kind": "box", "at": { "x": 45, "y": 77 }, "w": 15, "h": 17 }], "alt": "Figura de lado, boca abajo con los pies sobre un cajón y las manos en el suelo: baja el cuerpo recto hasta acercar el pecho al suelo y sube estirando los codos." },
+    "incline": { "offset": { "rootX": 3.8, "rootY": -10.8 }, "pose": [{ "rootRot": 52.5, "shoulderL": 52.5, "shoulderR": 52.5, "ankleL": -22, "ankleR": -22 }, { "rootRot": 69.5, "shoulderL": -21.5, "shoulderR": -21.5, "wristL": 71, "wristR": 71, "ankleL": -5, "ankleR": -5 }], "props": [{ "kind": "box", "at": { "x": 98, "y": 76.5 }, "w": 24, "h": 17.5 }], "alt": "Figura de lado, boca abajo con las manos sobre un banco elevado: baja el cuerpo recto hasta acercar el pecho al banco y sube estirando los codos." },
+    "ring": { "offset": { "rootX": 1.1, "rootY": -6.3 }, "pose": [{ "rootRot": 60.7, "shoulderL": 60.7, "shoulderR": 60.7, "wristL": 0, "wristR": 0, "ankleL": -10, "ankleR": -10 }, { "rootRot": 74.5, "shoulderL": -2, "shoulderR": -2, "wristL": 0, "wristR": 0, "ankleL": 4, "ankleR": 4 }], "props": [{ "kind": "pulley", "id": "r1", "at": { "x": 112, "y": 4 } }, { "kind": "cable", "from": "r1", "to": "hands" }, { "kind": "handle", "at": "hands" }], "alt": "Figura de lado, boca abajo con las manos en dos anillas colgantes: baja el cuerpo recto doblando los codos hasta acercar el pecho a las anillas y sube estirándolos." },
     "fast": { "tempo": 0.75 }
   },
   "exercises": [

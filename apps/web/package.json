@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test --pass-with-no-tests",
+    "animations:sheet": "node scripts/animation-contact-sheet.ts",
     "test:e2e:real": "node --env-file-if-exists=../../.env node_modules/@playwright/test/cli.js test -c playwright.real.config.ts"
   },
   "dependencies": {

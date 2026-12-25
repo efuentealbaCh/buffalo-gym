@@ -1,9 +1,10 @@
 /**
- * Geometría de dibujo de la figura (ADR 0016 D2; diseño de `ux` en docs/ux/animaciones). Funciones puras, sin DOM.
+ * Geometría de dibujo de la figura v2 (ADR 0016 D2; diseño de `ux` en docs/ux/animaciones/figura-v2.md). Funciones puras, sin DOM.
  *
  * El motor compartido (`forwardKinematics`) manda para los ángulos y los puntos del cuerpo, en el escenario de 160 × 100.
- * Aquí se pone solo el dibujo (grosores, tonos, cabeza, equipo y músculos en forma de huso), que viene de `rig.js` de `ux`:
- * sus medidas están en «unidades de mundo» (figura de pie de 245 u) y se llevan al escenario del motor (75 u) con `K`.
+ * Aquí va solo el dibujo: cada pieza del cuerpo es una silueta fija (`SHAPES`, en el marco local de su segmento) a la que
+ * por cuadro solo se le cambia la matriz. Las uniones salen de los solapes, el borde es una capa inferior del color `--an-rim`
+ * y los pliegues son trazos de ese borde cuyo ancho depende del ángulo. Los músculos son elipses recortadas por su pieza.
  * La cámara es un recuadro cuadrado (1:1) por animación: contiene todas las poses, el equipo y el suelo.
  */
 import {
@@ -11,38 +12,150 @@ import {
   type Effector,
   type ExerciseMap,
   type FigureFrame,
+  HELD_PROPS,
   type ResolvedAnimation,
   type Vec,
-  frameAt,
   STAGE,
+  frameAt,
+  sampleAt,
 } from '@app/shared';
 
-/** Unidades de mundo de `rig.js` (figura de 245 u) → unidades del escenario del motor (figura de 75 u). */
-export const K = 0.306;
-/** Contorno negro: 3 u por lado. */
-const OUT = 6 * K;
-/** Desplazamiento del lado lejano (da profundidad en la vista lateral). */
-const FAR: Vec = { x: -9 * K, y: -7 * K };
+/** Desplazamiento del lado lejano en lateral (da profundidad). */
+const FAR: Vec = { x: -2.75, y: -2.14 };
 /** Margen de la cámara a cada lado, como fracción del lado del recuadro (la figura llena 92 %). */
 export const CAMERA_PAD = 0.04;
+/** Lo que el borde (0,5 u visibles) agranda cada pieza. */
+const RIM = 0.5;
 
-/** Grosores del esqueleto. */
-const W = { torso: 34 * K, torsoFront: 14, neck: 12 * K, arm: 17 * K, fore: 15 * K, hand: 15 * K, thigh: 26 * K, shin: 20 * K, foot: 2.6, pelvisR: 18 * K, headR: 5.6, noseR: 5.5 * K, eyeR: 2.8 * K } as const;
-const JOINT_R = { shoulder: 8 * K, elbow: 6.5 * K, wrist: 5.5 * K, hip: 8 * K, knee: 7.5 * K, ankle: 6 * K } as const;
+/** Siluetas (figura-v2.svg, `s-*` lateral y `f-*` frontal) y sombras (`*-s`), en el marco local de su segmento. */
+export const SHAPES = {
+  's-ua': 'M-2.3 0C-2.3 1.7-1.2 2.8 0.8 2.8C4 2.8 6.5 2.5 9 2.1C11.5 1.8 13.4 1.7 14.6 1.3C15.9 0.7 15.8-1.3 14.5-1.8C12-2.3 9-2.7 6-2.7C3-2.7 0.8-2.9-0.8-2.2C-1.8-1.7-2.3-0.9-2.3 0Z',
+  's-fa': 'M-1.5 0C-1.5 1.5-0.4 2.3 1.2 2.4C4 2.5 7 1.9 10 1.35C11.3 1.15 12.4 1 12.5 0.2C12.6-0.7 12-1.1 11.5-1.15C9-1.4 5-1.9 2-2C0.3-2-1.5-1.5-1.5 0Z',
+  's-ho': 'M-0.4 1.1C1 1.6 2.6 1.8 3.5 1.4C4.4 1 4.6-0.5 3.9-1.1C3-1.6 1.2-1.5-0.4-1.2C-0.9-0.6-0.9 0.6-0.4 1.1Z',
+  's-hg': 'M-0.4 1.2C1 1.7 2.4 2.1 3.7 2C5 1.9 5.4 0.6 5.3-0.4C5.2-1.6 4.2-1.9 3-1.8C1.6-1.7 0.6-1.4-0.4-1.1C-0.9-0.5-0.9 0.6-0.4 1.2Z',
+  's-th': 'M-2.6 0C-2.6 2.3-1.6 3.6 0 3.8C4 4.2 9 4.1 13 3.3C15.5 2.8 17.6 2.4 19.3 2.1C20.8 1.6 21.1-0.7 19.8-1.9C17-2.7 14-3 11-3.5C7-4.1 3-4.5 0.2-4.3C-1.7-4.1-2.6-2.3-2.6 0Z',
+  's-sh': 'M-1.6 0.4C-1.4 1.8 0 2.2 2 2.2C6 2.1 11 1.5 16.5 1.05C18 0.95 18.9 0.7 18.9-0.1C18.9-0.9 18.1-1.15 17-1.15C14.5-1.3 11.5-1.9 8.5-2.7C6-3.4 3.4-3.5 1.2-2.9C-0.6-2.3-1.8-1.1-1.6 0.4Z',
+  's-ft': 'M-0.8 1.7C1.4 1.8 3.6 0.9 5.6-0.2C6.8-0.8 7.9-1 8-1.5C8.1-2 7.5-2 6.9-2L0-2C-1.2-2-2-1.6-2-0.6C-2 0.4-1.5 1.3-0.8 1.7Z',
+  's-pv': 'M-3.2 2.6C-1.8 3.8 0 4.1 1.2 4C2.8 3.9 3.6 3.6 4.2 3.4L4.4-3.6C3-4.2 1.4-5.2-0.6-5.3C-2.6-5.3-3.8-4.3-4.2-3C-4.6-1.6-4.4-0.2-4.2 0.6C-4 1.6-3.6 2.2-3.2 2.6Z',
+  's-ab': 'M0.5 3.9C3.5 3.8 7 3.4 11.5 3.7L11.5-3.7C8.5-3.1 5.5-3.1 2.5-3.8L0.5-4.2Z',
+  's-ch': 'M-2 3.6C1 3.7 3.5 3.9 5.5 4.2C7.5 4.6 9 4.9 10.2 4.5C11.4 4.1 12.4 3.5 13.2 2.8C13.9 2.2 14.6 1.6 14.8 1L15-1.2C14.6-2.4 13.5-3.4 12.2-3.9C10.4-4.6 8.4-4.8 6.5-4.5C4-4.1 1.5-3.5-2-3.5Z',
+  's-nk': 'M-8.6-2.4L-2.4-2.3C-1.6-1-1.4 0.8-1.8 2.1L-8.4 2.4Z',
+  's-hd': 'M4.7-0.3C4.7 1.8 3.9 3.2 2.6 3.8C1.9 4.1 1.4 4.2 1 4.3L-0.1 4.85C-0.4 4.95-0.6 4.6-0.7 4.3C-1.1 4.2-1.6 4.1-2 4.05C-2.8 3.95-3.3 3.6-3.6 3.1C-4 2.6-4.3 2-4.1 1.4C-3.6 0.5-2.8 0.2-2.5-0.4C-2.3-1.5-2.2-2.8-1.6-3.5C-0.8-4.2 0.8-4.3 2-3.9C3.8-3.3 4.7-2 4.7-0.3Z',
+  'f-ua': 'M-2.4 0.3C-2.4 2.3-1 3.3 1 3.1C4 2.8 6 2.4 9 2.1C11.5 1.9 13.6 1.8 14.6 1.2C15.4 0.4 15.4-0.6 14.6-1.3C13-1.9 10-2 7-2.1C4-2.2 1-2.4-0.6-2.1C-1.8-1.8-2.4-1-2.4 0.3Z',
+  'f-fa': 'M-1.4 0C-1.4 1.6-0.2 2.3 1.4 2.3C4.5 2.3 7.5 1.6 10.2 1.25C11.6 1.1 12.5 0.8 12.5 0C12.5-0.8 11.6-1.1 10.2-1.2C7.5-1.5 4.5-2.1 1.4-2.1C-0.2-2.1-1.4-1.5-1.4 0Z',
+  'f-th': 'M-2.6 0C-2.6 2.2-1.4 3.4 0.5 3.5C4.5 3.9 9 3.6 13 3C15.6 2.5 17.8 2.3 19.4 2C20.8 1.5 20.8-1.5 19.4-1.9C17.5-2.2 15-2.3 12-2.6C8-3 4-3.6 0.5-3.6C-1.4-3.5-2.6-2.4-2.6 0Z',
+  'f-sh': 'M-1.5 0C-1.5 1.8 0 2.6 2.5 2.7C5.5 2.8 9 2 13 1.5C15.5 1.2 17.5 1.1 18.6 0.9C19.2 0.4 19.2-0.4 18.6-0.9C17.5-1.1 15.5-1.2 13-1.4C9-1.8 5.5-2.5 2.5-2.5C0-2.4-1.5-1.7-1.5 0Z',
+  'f-ft': 'M-1.4 1.6C0.4 1.8 1.8 1 2.6-0.6C2.9-1.3 2.9-2 2.4-2L-1.6-2C-2.1-2-2.3-1.4-2.2-0.4C-2.1 0.6-1.9 1.3-1.4 1.6Z',
+  'f-pv': 'M4.4-5.8C2-6.4 0.2-6.9-1-6.6C-2.8-6-4.2-3.6-4.8-1.4L-4.8 1.4C-4.2 3.6-2.8 6-1 6.6C0.2 6.9 2 6.4 4.4 5.8Z',
+  'f-ab': 'M0.5-6C4-5.3 7.5-4.9 11.5-5.7L11.5 5.7C7.5 4.9 4 5.3 0.5 6Z',
+  'f-ch': 'M-2-5.2C2-5.6 6-6.6 10-7.6C11.8-8 13.2-7.6 14.2-6.4L15.2-2.2C15.4-1 15.4 1 15.2 2.2L14.2 6.4C13.2 7.6 11.8 8 10 7.6C6 6.6 2 5.6-2 5.2Z',
+  'f-nk': 'M-8.6-2.3L-2.2-1.9L-2.2 1.9L-8.6 2.3Z',
+  'f-hd': 'M4.7 0C4.7 2.4 3.2 3.9 0.8 3.9C-1.2 3.9-3 3-4 1.6C-4.5 0.8-4.5-0.8-4-1.6C-3-3-1.2-3.9 0.8-3.9C3.2-3.9 4.7-2.4 4.7 0Z',
+  's-ua-s': 'M-3-1.4C3-1.8 9-1.6 16-0.6L16-4L-3-4Z',
+  's-fa-s': 'M-2-1C3-1 8-0.6 13-0.3L13-3L-2-3Z',
+  's-th-s': 'M-3-2C5-2.6 13-1.8 21-0.8L21-6L-3-6Z',
+  's-sh-s': 'M-2-1.4C4-1.9 10-1 19-0.5L19-5L-2-5Z',
+  's-ft-s': 'M-3-1.3L9-1.3L9-3L-3-3Z',
+  's-pv-s': 'M-5-0.6C-3-2.8-0.6-3.8 4.6-4L4.6-7L-5-7Z',
+  's-ab-s': 'M-1-1.9C4-2.1 8-2 12-2.3L12-5L-1-5Z',
+  's-ch-s': 'M-3-2.6C3-2.8 9-3.2 16-1.6L16-6L-3-6Z',
+  's-hd-s': 'M6 5L3.4 5C2.6 2.6 1.6 0 0.8-1.6C0-2.8-1-3.4-2-4L-2-6L6-6ZM0.9-0.8C0.9-0.2 0.4 0.1-0.2 0.1C-0.8 0.1-1.2-0.3-1.2-0.8C-1.2-1.4-0.8-1.7-0.2-1.7C0.4-1.7 0.9-1.4 0.9-0.8Z',
+  'f-ua-s': 'M-3-0.9C4-1.1 10-0.9 16-0.5L16-4L-3-4Z',
+  'f-fa-s': 'M-2-0.6L13-0.4L13-3L-2-3Z',
+  'f-th-s': 'M-3-1.4C5-1.6 13-1 21-0.6L21-5L-3-5Z',
+  'f-sh-s': 'M-2-1L19-0.4L19-4L-2-4Z',
+  'f-ab-s': 'M-1 4.4C4 3.6 8 3.6 13 4.6L13 7L-1 7ZM-1-4.4C4-3.6 8-3.6 13-4.6L13-7L-1-7Z',
+  'f-pv-s': 'M-5 3C-2 4.4 2 4.8 5.5 4.4L5.5 8L-5 8ZM-5-3C-2-4.4 2-4.8 5.5-4.4L5.5-8L-5-8Z',
+  'f-ch-s': 'M-3 4.4C3 4.8 9 5.8 16 5.4L16 9L-3 9ZM-3-4.4C3-4.8 9-5.8 16-5.4L16-9L-3-9Z',
+  'f-hd-s': 'M6-6L6 6L2.6 6C3.2 3 3.4 1 3.4 0C3.4-1 3.2-3 2.6-6Z',
+} as const;
+export type ShapeId = keyof typeof SHAPES;
+
+export interface Box {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+const EMPTY: Box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+function grow(box: Box, x: number, y: number, m: number): void {
+  box.minX = Math.min(box.minX, x - m);
+  box.maxX = Math.max(box.maxX, x + m);
+  box.minY = Math.min(box.minY, y - m);
+  box.maxY = Math.max(box.maxY, y + m);
+}
+
+/** Puntos del contorno de cada silueta (M, L y C absolutos): los vértices y 4 muestras por curva. */
+function outline(d: string): Vec[] {
+  const pts: Vec[] = [];
+  let at: Vec = { x: 0, y: 0 };
+  for (const [, cmd, args] of d.matchAll(/([MLCZ])([^MLCZ]*)/gu)) {
+    const n = (args?.match(/-?\d*\.?\d+/gu) ?? []).map(Number);
+    if (cmd === 'C') {
+      for (let i = 0; i + 5 < n.length; i += 6) {
+        const [x1, y1, x2, y2, x, y] = n.slice(i, i + 6) as [number, number, number, number, number, number];
+        for (const t of [0.2, 0.4, 0.6, 0.8, 1]) {
+          const a = (1 - t) ** 3;
+          const b = 3 * (1 - t) ** 2 * t;
+          const c = 3 * (1 - t) * t * t;
+          const e = t ** 3;
+          pts.push({ x: a * at.x + b * x1 + c * x2 + e * x, y: a * at.y + b * y1 + c * y2 + e * y });
+        }
+        at = { x, y };
+      }
+    } else if (cmd !== 'Z') {
+      for (let i = 0; i + 1 < n.length; i += 2) {
+        at = { x: n[i]!, y: n[i + 1]! };
+        pts.push(at);
+      }
+    }
+  }
+  return pts;
+}
+const POINTS = Object.fromEntries(Object.entries(SHAPES).map(([id, d]) => [id, outline(d)])) as Record<ShapeId, Vec[]>;
+const BOXES = Object.fromEntries(
+  Object.entries(POINTS).map(([id, pts]) => {
+    const box: Box = { ...EMPTY };
+    for (const pt of pts) grow(box, pt.x, pt.y, 0);
+    return [id, box];
+  }),
+) as Record<ShapeId, Box>;
+export const shapeBox = (id: ShapeId): Box => BOXES[id];
 
 export type Attrs = Record<string, string>;
 export interface ElementSpec {
   /** Estable entre cuadros de una misma animación: el reproductor actualiza el elemento por esta clave. */
   key: string;
-  tag: 'line' | 'circle' | 'ellipse' | 'polygon' | 'path';
+  tag: 'line' | 'circle' | 'ellipse' | 'polygon' | 'path' | 'use' | 'g';
   className: string;
+  /** Atributos que se escriben (los que cambian por cuadro y los fijos de geometría). */
   attrs: Attrs;
+  /** `<use>` de una silueta (FigureSvg pone el prefijo de la instancia). */
+  ref?: ShapeId;
+  /** `<g>` recortado por una silueta, en su espacio local. */
+  clip?: ShapeId;
+  /** Relleno con la trama del músculo secundario. */
+  hatch?: boolean;
+  children?: ElementSpec[];
+  /** Puntos en pantalla que ocupa el elemento (cámara y pruebas; se calculan solo si se piden). Los hijos no cuentan. */
+  extent?: () => readonly Vec[];
 }
 export interface Layer {
   id: string;
-  /** Tono del grupo (`an-near`, `an-torso`, `an-far`) o vacío. */
+  /** Tono del grupo (`an-skin`, `an-far`) o vacío. */
   className: string;
   items: ElementSpec[];
+}
+
+/** Todos los elementos, en orden de dibujo (incluidos los hijos). */
+export function flatItems(layers: readonly Layer[]): ElementSpec[] {
+  const out: ElementSpec[] = [];
+  const walk = (spec: ElementSpec) => {
+    out.push(spec);
+    spec.children?.forEach(walk);
+  };
+  for (const l of layers) l.items.forEach(walk);
+  return out;
 }
 
 export interface FigureMuscle {
@@ -50,7 +163,17 @@ export interface FigureMuscle {
   level: 'primary' | 'secondary';
 }
 
-const f = (n: number): string => String(Math.round(n * 100) / 100);
+/** Cuadro de dibujo: el de la cinemática más el giro de la pelvis (`rootRot`), que los puntos no dan en lateral. */
+export interface DrawFrame extends FigureFrame {
+  rootRot?: number;
+}
+/** Cuadro de dibujo en `tMs` (sin canal nuevo: `rootRot` sale del mismo muestreo que usa `frameAt`). */
+export function drawFrameAt(anim: ResolvedAnimation, tMs: number): DrawFrame {
+  return { ...frameAt(anim, tMs).frame, rootRot: sampleAt(anim, tMs).pose.rootRot };
+}
+
+const f = (n: number): string => String(Math.round(n * 100) / 100 + 0);
+const f3 = (n: number): string => String(Math.round(n * 1000) / 1000 + 0);
 const add = (a: Vec, b: Vec): Vec => ({ x: a.x + b.x, y: a.y + b.y });
 const mul = (a: Vec, k: number): Vec => ({ x: a.x * k, y: a.y * k });
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y });
@@ -58,107 +181,137 @@ const unit = (a: Vec): Vec => {
   const len = Math.hypot(a.x, a.y) || 1;
   return { x: a.x / len, y: a.y / len };
 };
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+/** Ángulo sin signo entre dos direcciones, en grados. */
+const angle = (a: Vec, b: Vec) => (Math.acos(Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y))) * 180) / Math.PI;
 
-function line(key: string, className: string, a: Vec, b: Vec, width: number): ElementSpec {
-  return { key, tag: 'line', className, attrs: { x1: f(a.x), y1: f(a.y), x2: f(b.x), y2: f(b.y), 'stroke-width': f(width) } };
-}
-function circle(key: string, className: string, c: Vec, r: number): ElementSpec {
-  return { key, tag: 'circle', className, attrs: { cx: f(c.x), cy: f(c.y), r: f(r) } };
-}
-function ellipse(key: string, className: string, c: Vec, rx: number, ry: number): ElementSpec {
-  return { key, tag: 'ellipse', className, attrs: { cx: f(c.x), cy: f(c.y), rx: f(rx), ry: f(ry) } };
-}
-function polygon(key: string, className: string, points: Vec[]): ElementSpec {
-  return { key, tag: 'polygon', className, attrs: { points: points.map((p) => `${f(p.x)},${f(p.y)}`).join(' ') } };
-}
+// ------------------------------------------------------------------ marcos de las piezas (figura-v2 §3.1)
 
-type Part = readonly [Vec, Vec, number];
-/** Contornos primero y rellenos después: la unión entre trazos no deja costuras (figura.md §2). */
-function stroked(id: string, parts: readonly Part[], circles: readonly (readonly [Vec, number])[] = []): ElementSpec[] {
-  return [
-    ...parts.map(([a, b, w], i) => line(`${id}:ol${i}`, 'an-ol', a, b, w + OUT)),
-    ...circles.map(([c, r], i) => circle(`${id}:oc${i}`, 'an-oc', c, r + OUT / 2)),
-    ...parts.map(([a, b, w], i) => line(`${id}:cf${i}`, 'an-cf', a, b, w)),
-    ...circles.map(([c, r], i) => circle(`${id}:cc${i}`, 'an-cc', c, r)),
-  ];
+interface Fr {
+  u: Vec;
+  v: Vec;
+  o: Vec;
 }
-
-// ------------------------------------------------------------------ músculos (husos)
-
-type Seg = 't' | 'a' | 'f' | 'm' | 'p';
-/** `[segmento, u0, u1, v, semiancho]` en unidades de mundo del marco del segmento (`rig.js`, ZONAS). Solo las regiones que se ven de lado. */
-const SHAPES: Record<string, readonly [Seg, number, number, number, number]> = {
-  'pectoral-upper': ['t', 42, 62, 9, 8], 'pectoral-lower': ['t', 28, 48, 10, 7],
-  'abs-upper': ['t', 24, 42, 10, 6], 'abs-lower': ['t', 6, 26, 9, 6], obliques: ['t', 16, 40, 0, 7],
-  'lower-back': ['t', 4, 28, -11, 5], lats: ['t', 20, 52, -9, 7],
-  'trapezius-upper': ['t', 50, 68, -9, 6], 'trapezius-mid': ['t', 34, 56, -11, 5],
-  glutes: ['t', -4, 16, -12, 8], 'glute-medius': ['t', 4, 18, -8, 6], 'hip-front': ['t', 0, 14, 12, 6],
-  'deltoid-front': ['a', 0, 22, 3, 6], 'deltoid-side': ['a', 0, 22, 0, 6.5], 'deltoid-rear': ['a', 0, 22, -3, 6],
-  biceps: ['a', 10, 36, 3.5, 5.5], triceps: ['a', 10, 36, -3.5, 5.5], brachialis: ['a', 26, 42, 4, 3.5],
-  'forearm-front': ['f', 4, 30, 3, 5], 'forearm-back': ['f', 4, 30, -3, 5], brachioradialis: ['f', 2, 22, 3.5, 4],
-  quadriceps: ['m', 8, 54, 4, 8.5], hamstrings: ['m', 8, 54, -4, 8.5],
-  calves: ['p', 8, 42, -3.5, 7], soleus: ['p', 22, 48, -3, 5], tibialis: ['p', 10, 46, 4.5, 4.5],
+/** Cara anterior en lateral y lado L en frontal (`V = (U.y, -U.x)`). */
+const sideV = (u: Vec): Vec => ({ x: u.y, y: -u.x });
+/** Tronco y cabeza (delante) y lado R en frontal (`V = (-U.y, U.x)`). */
+const ccwV = (u: Vec): Vec => ({ x: -u.y, y: u.x });
+const frameOf = (a: Vec, b: Vec, rule: (u: Vec) => Vec, offset: Vec = { x: 0, y: 0 }): Fr => {
+  const u = unit(sub(b, a));
+  return { u, v: rule(u), o: add(a, offset) };
 };
-/** Largo del segmento en `rig.js`: lleva el eje `u` de la zona al largo del segmento del motor. */
-const RIG_LENGTH: Record<Seg, number> = { t: 60, a: 44, f: 38, m: 60, p: 58 };
+const matrixOf = ({ u, v, o }: Fr): string => `matrix(${f3(u.x)} ${f3(u.y)} ${f3(v.x)} ${f3(v.y)} ${f(o.x)} ${f(o.y)})`;
+const toScreen = ({ u, v, o }: Fr, p: Vec): Vec => ({ x: o.x + u.x * p.x + v.x * p.y, y: o.y + u.y * p.x + v.y * p.y });
+const pointsOf = (fr: Fr, shape: ShapeId) => (): Vec[] => POINTS[shape].map((pt) => toScreen(fr, pt));
 
-/** Regiones del mapa (catálogo) que la figura de lado sabe dibujar. La principal gana sobre la secundaria. */
+type PieceName = 'pv' | 'ab' | 'ch' | 'nk' | 'hd' | 'ua' | 'fa' | 'hn' | 'th' | 'sh' | 'ft';
+
+// ------------------------------------------------------------------ músculos (figura-v2 §7)
+
+type MusclePiece = 'pv' | 'ab' | 'ch' | 'ua' | 'fa' | 'th' | 'sh';
+/** `[pieza, cx, cy, rx, ry]` en el marco local de la pieza; en frontal, `mirror` = una elipse a cada lado del tronco (±cy). */
+type MuscleShape = readonly [MusclePiece, number, number, number, number, mirror?: true];
+const SIDE_MUSCLES: Record<string, MuscleShape> = {
+  'deltoid-front': ['ua', 1.2, 2, 3.4, 1.7], 'deltoid-side': ['ua', 0.2, 0, 2.8, 2.6], 'deltoid-rear': ['ua', 1.2, -2, 3.4, 1.7],
+  biceps: ['ua', 7.8, 2, 4.8, 1.4], triceps: ['ua', 7.4, -2.1, 5.8, 1.5], brachialis: ['ua', 11.8, 1.4, 2.4, 1],
+  'forearm-front': ['fa', 5, 1.6, 5.4, 1.1], 'forearm-back': ['fa', 5, -1.5, 5.4, 1], brachioradialis: ['fa', 2.6, 1.7, 3.4, 1],
+  quadriceps: ['th', 10, 3.4, 9.6, 2.6], hamstrings: ['th', 10, -3.6, 9.4, 2.4],
+  calves: ['sh', 5.6, -2.8, 5.6, 1.9], soleus: ['sh', 11.5, -1.7, 4.2, 1.1], tibialis: ['sh', 8, 1.9, 6.5, 0.9],
+  'pectoral-upper': ['ch', 10.8, 3.9, 2.6, 1.6], 'pectoral-lower': ['ch', 7.6, 3.8, 2.4, 1.4], 'abs-upper': ['ch', 2.2, 3.3, 3.2, 1],
+  'abs-lower': ['ab', 4.6, 3.2, 4.8, 1], obliques: ['ab', 6, 0.6, 4.2, 1.8], 'lower-back': ['ab', 6, -3, 4.8, 1.1],
+  lats: ['ch', 6.6, -3.9, 5.6, 1.5], 'trapezius-upper': ['ch', 13.8, -2.2, 1.6, 1.6], 'trapezius-mid': ['ch', 10.6, -3.6, 2.8, 1],
+  glutes: ['pv', -1.4, -4.4, 3.2, 2], 'glute-medius': ['pv', 2.4, -2.8, 2.2, 1.6], 'hip-front': ['pv', 1.6, 3.4, 2.4, 1],
+};
+const FRONT_MUSCLES: Record<string, MuscleShape> = {
+  'pectoral-upper': ['ch', 11.4, 3.6, 1.8, 3.2, true], 'pectoral-lower': ['ch', 8.6, 3.8, 1.8, 3.4, true], 'trapezius-upper': ['ch', 14.6, 4.2, 1, 2, true],
+  'abs-upper': ['ab', 9.4, 0, 2.6, 2.4], 'abs-lower': ['ab', 3.6, 0, 3.2, 2.4], obliques: ['ab', 6, 4.4, 4.4, 1.2, true], 'hip-front': ['pv', 1.2, 4.4, 1.6, 1.4, true],
+  'deltoid-side': ['ua', 0.4, 1.4, 3, 2.2], 'deltoid-front': ['ua', 1, -0.8, 3, 1.6], biceps: ['ua', 7.8, 0.2, 4.8, 1.6], brachialis: ['ua', 11.8, 1.3, 2.2, 0.9],
+  'forearm-front': ['fa', 5, -0.3, 5.2, 1.4], brachioradialis: ['fa', 2.4, 1.3, 3.2, 1],
+  quadriceps: ['th', 9.6, 1, 9, 2.6], adductors: ['th', 4.6, -2.6, 5.4, 1.4], tibialis: ['sh', 8, 1, 6.4, 1],
+};
+/** En lateral, con el hombro por encima de 135° la cara anterior del brazo queda atrás: bíceps y tríceps se ocultan (siguen en el mini mapa). */
+const ARM_FACES = new Set(['biceps', 'triceps']);
+const OVERHEAD = 135;
+
+/** Regiones del mapa (catálogo) que la figura sabe dibujar en alguna vista. La principal gana sobre la secundaria. */
 export function figureMuscles(map: ExerciseMap): FigureMuscle[] {
   if (map.mode !== 'highlight') return [];
   const levels = new Map<string, 'primary' | 'secondary'>();
   for (const [region, level] of [...Object.entries(map.front), ...Object.entries(map.back)] as [string, 'primary' | 'secondary'][]) {
-    if (!(region in SHAPES)) continue;
+    if (!(region in SIDE_MUSCLES) && !(region in FRONT_MUSCLES)) continue;
     if (levels.get(region) !== 'primary') levels.set(region, level);
   }
   return [...levels].map(([region, level]) => ({ region, level })).sort((a, b) => a.region.localeCompare(b.region));
 }
 
-function spindle([, u0, u1, v, h]: readonly [Seg, number, number, number, number]): string {
-  const a = u0 + (u1 - u0) * 0.28;
-  const b = u0 + (u1 - u0) * 0.72;
-  const k = h * 1.33;
-  return `M${f(u0)} ${f(v)}C${f(a)} ${f(v + k)} ${f(b)} ${f(v + k)} ${f(u1)} ${f(v)}C${f(b)} ${f(v - k)} ${f(a)} ${f(v - k)} ${f(u0)} ${f(v)}Z`;
-}
+// ------------------------------------------------------------------ piezas
 
-function segmentMatrix(frame: FigureFrame, seg: Seg): string {
-  const p = frame.points;
-  const ends: Record<Seg, readonly [Vec, Vec]> = { t: [p.root, p.chestTop], a: [p.shoulderL, p.elbowL], f: [p.elbowL, p.wristL], m: [p.hipL, p.kneeL], p: [p.kneeL, p.ankleL] };
-  const [from, to] = ends[seg];
-  const u = unit(sub(to, from));
-  const v = seg === 't' ? { x: -u.y, y: u.x } : { x: u.y, y: -u.x };
-  const su = Math.hypot(to.x - from.x, to.y - from.y) / RIG_LENGTH[seg];
-  return `matrix(${[u.x * su, u.y * su, v.x * K, v.y * K, from.x, from.y].map(f).join(' ')})`;
-}
+const spec = (key: string, tag: ElementSpec['tag'], className: string, attrs: Attrs = {}, extra: Partial<ElementSpec> = {}): ElementSpec => ({ key, tag, className, attrs, ...extra });
 
-// ------------------------------------------------------------------ equipo
+/** Relleno de la pieza y, recortados por su silueta, la sombra y los músculos (figura-v2 §3.3). */
+function piece(key: string, shape: ShapeId, fr: Fr, muscles: ElementSpec[] = []): ElementSpec {
+  const shade = `${shape}-s`;
+  const inner = [...(shade in SHAPES ? [spec(`${key}:s`, 'use', 'an-shade', {}, { ref: shade as ShapeId })] : []), ...muscles];
+  return spec(key, 'g', '', { transform: matrixOf(fr) }, {
+    children: [spec(`${key}:f`, 'use', '', {}, { ref: shape }), ...(inner.length ? [spec(`${key}:c`, 'g', '', {}, { clip: shape, children: inner })] : [])],
+    extent: pointsOf(fr, shape),
+  });
+}
+/** Capa inferior del borde: la silueta con relleno y trazo `--an-rim` de ancho `w` (deja `w / 2` visibles por fuera). */
+const rim = (key: string, shape: ShapeId, fr: Fr, w: number): ElementSpec =>
+  spec(`${key}:r`, 'use', 'an-rim-u', { transform: matrixOf(fr), 'stroke-width': f(w) }, { ref: shape, extent: pointsOf(fr, shape) });
+/** Pliegue: el contorno de las piezas distales encima de la proximal; solo cambia su ancho (0 = no se ve). */
+const crease = (key: string, parts: readonly (readonly [ShapeId, Fr])[], width: number): ElementSpec =>
+  spec(`${key}:k`, 'g', 'an-crease', { 'stroke-width': f(width) }, {
+    children: parts.map(([shape, fr], i) => spec(`${key}:k${i}`, 'use', '', { transform: matrixOf(fr) }, { ref: shape })),
+  });
+
+// ------------------------------------------------------------------ equipo (figura-v2 §8)
 
 interface PropParts {
   behind: ElementSpec[];
   front: ElementSpec[];
 }
-const BAR = { far: mul({ x: -21, y: -16.6 }, K), near: mul({ x: 12, y: 9.6 }, K), r: 26 * K, rx: 7 * K, tube: 8 * K };
-const DUMBBELL = { far: mul({ x: -9, y: -8 }, K), near: mul({ x: 8, y: 7 }, K), r: 16 * K, rx: 6 * K, tube: 7 * K };
+const BAR = { far: { x: -6.43, y: -5.08 }, near: { x: 3.67, y: 2.94 }, r: 7.96, rx: 2.14, tube: 1.3 };
+const DUMBBELL = { far: { x: -2.75, y: -2.45 }, near: { x: 2.45, y: 2.14 }, r: 4.9, rx: 1.8, tube: 1.6 };
 
-function disc(key: string, c: Vec, rx: number, ry: number): ElementSpec[] {
-  return [ellipse(`${key}:d`, 'an-disc', c, rx, ry), ellipse(`${key}:h`, 'an-hub', c, rx * 0.45, ry * 0.28)];
+function line(key: string, className: string, a: Vec, b: Vec, width: number): ElementSpec {
+  return spec(key, 'line', className, { x1: f(a.x), y1: f(a.y), x2: f(b.x), y2: f(b.y), 'stroke-width': f(width) });
 }
+/** Tubo con borde: el trazo `--an-rim` 1 u más ancho va debajo. */
+const tube = (key: string, className: string, a: Vec, b: Vec, width: number, border = 1): ElementSpec[] => [line(`${key}o`, 'an-rim-l', a, b, width + border), line(key, className, a, b, width)];
+const circle = (key: string, className: string, c: Vec, r: number): ElementSpec => spec(key, 'circle', className, { cx: f(c.x), cy: f(c.y), r: f(r) });
+const ellipse = (key: string, className: string, c: Vec, rx: number, ry: number): ElementSpec => spec(key, 'ellipse', className, { cx: f(c.x), cy: f(c.y), rx: f(rx), ry: f(ry) });
+const polygon = (key: string, className: string, points: readonly Vec[]): ElementSpec => spec(key, 'polygon', className, { points: points.map((p) => `${f(p.x)},${f(p.y)}`).join(' ') });
+/** Grupo trasladado con hijos fijos (kettlebell, balón, asa, cuerda): por cuadro solo cambia el `transform`. */
+const moved = (key: string, c: Vec, box: Box, children: ElementSpec[]): ElementSpec =>
+  spec(key, 'g', '', { transform: `translate(${f(c.x)} ${f(c.y)})` }, {
+    children,
+    extent: () => [add(c, { x: box.minX, y: box.minY }), add(c, { x: box.maxX, y: box.maxY })],
+  });
+const pulleyWheel = (key: string, c: Vec): ElementSpec[] => [circle(`${key}w`, 'an-pulley', c, 2.4), circle(`${key}b`, 'an-plate', c, 0.9)];
 
-/** Barra o mancuerna: el eje va en profundidad, así que se dibuja en perspectiva oblicua (props.md). */
-function weight(key: string, c: Vec, k: typeof BAR | typeof DUMBBELL, scale = 1): PropParts {
-  const a = add(c, mul(k.far, 1.18 * scale));
-  const b = add(c, mul(k.near, 1.18 * scale));
+/** Disco: canto 0,5 u hacia el fondo por el eje, cara 0,5 u hacia la cámara y buje. */
+function disc(key: string, c: Vec, axis: Vec, rx: number, ry: number): ElementSpec[] {
+  const face = add(c, mul(axis, 0.5));
+  return [ellipse(`${key}:e`, 'an-edge', sub(c, mul(axis, 0.5)), rx, ry), ellipse(`${key}:d`, 'an-plate', face, rx, ry), ellipse(`${key}:h`, 'an-hub', face, Math.min(0.8, rx * 0.4), 1.6 * (ry / BAR.r))];
+}
+/** Barra o mancuerna de lado: el eje va en profundidad, en perspectiva oblicua (props.md). */
+function weight(key: string, c: Vec, k: typeof BAR, scale = 1): PropParts {
+  const axis = unit(sub(k.near, k.far));
   return {
-    behind: [line(`${key}:to`, 'an-ol', a, b, k.tube + OUT), line(`${key}:t`, 'an-tube', a, b, k.tube), ...disc(`${key}:f`, add(c, mul(k.far, scale)), k.rx * scale, k.r * scale)],
-    front: disc(`${key}:n`, add(c, mul(k.near, scale)), k.rx * scale, k.r * scale),
+    behind: [...tube(`${key}:t`, 'an-tube', add(c, mul(k.far, 1.18 * scale)), add(c, mul(k.near, 1.18 * scale)), k.tube), ...disc(`${key}:f`, add(c, mul(k.far, scale)), axis, k.rx * scale, k.r * scale)],
+    front: disc(`${key}:n`, add(c, mul(k.near, scale)), axis, k.rx * scale, k.r * scale),
   };
 }
-/** En vista frontal el eje va a lo ancho de la pantalla. */
-function weightFront(key: string, c: Vec, half: number, r: number): PropParts {
+/** De frente, el eje va a lo ancho de la pantalla; el canto de cada disco mira hacia afuera. */
+function weightFront(key: string, c: Vec, half: number, r: number, width: number): PropParts {
   const a = { x: c.x - half, y: c.y };
   const b = { x: c.x + half, y: c.y };
+  const rx = Math.max(1, r * 0.27);
   return {
-    behind: [line(`${key}:to`, 'an-ol', a, b, 8 * K + OUT), line(`${key}:t`, 'an-tube', a, b, 8 * K)],
-    front: [...disc(`${key}:a`, a, 1.8, r), ...disc(`${key}:b`, b, 1.8, r)],
+    behind: tube(`${key}:t`, 'an-tube', { x: a.x - 1.2, y: a.y }, { x: b.x + 1.2, y: b.y }, width),
+    front: [...disc(`${key}:a`, a, { x: 1.6, y: 0 }, rx, r), ...disc(`${key}:b`, b, { x: -1.6, y: 0 }, rx, r)],
   };
 }
 
@@ -170,22 +323,31 @@ function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationP
   const place = (at: Effector): Vec => (farHand(at) ? add(e[at], FAR) : e[at]);
   const behind: ElementSpec[] = [];
   const front: ElementSpec[] = [];
+  const zero = { x: 0, y: 0 };
   switch (prop.kind) {
     case 'bench': {
       const a = { x: prop.at.x, y: prop.at.y };
       const rad = (prop.angle * Math.PI) / 180;
       const b = { x: a.x + Math.cos(rad) * prop.length, y: a.y + Math.sin(rad) * prop.length };
-      const t = 4.9;
-      const n = { x: -Math.sin(rad) * t, y: Math.cos(rad) * t };
-      const legAt = (p: Vec, o: Vec, cls: string, k: string) => line(k, cls, add(p, o), { x: p.x + o.x, y: STAGE.floorY }, 2.7);
+      const n = { x: -Math.sin(rad) * 4.9, y: Math.cos(rad) * 4.9 };
+      const lip = mul(n, 1 - 1 / 4.9);
+      const legAt = (p: Vec, o: Vec, k: string, far: boolean) =>
+        far ? [line(k, 'an-legfar', add(p, o), { x: p.x + o.x, y: STAGE.floorY }, 1.2)] : tube(k, 'an-tube', p, { x: p.x, y: STAGE.floorY }, 1.2);
       const board = (o: Vec, cls: string, k: string) => polygon(k, cls, [add(a, o), add(b, o), add(add(b, n), o), add(add(a, n), o)]);
-      behind.push(legAt(a, FAR, 'an-padfar', `${key}:lf0`), legAt(b, FAR, 'an-padfar', `${key}:lf1`), board(FAR, 'an-padfar', `${key}:bf`));
-      behind.push(legAt(add(a, n), { x: 0, y: 0 }, 'an-leg', `${key}:l0`), legAt(add(b, n), { x: 0, y: 0 }, 'an-leg', `${key}:l1`), board({ x: 0, y: 0 }, 'an-pad', `${key}:b`));
+      behind.push(...legAt(add(a, n), FAR, `${key}:lf0`, true), ...legAt(add(b, n), FAR, `${key}:lf1`, true), board(FAR, 'an-padfar', `${key}:bf`));
+      behind.push(...legAt(add(add(a, n), mul(sub(b, a), 0.12)), zero, `${key}:l0`, false), ...legAt(add(add(b, n), mul(sub(a, b), 0.12)), zero, `${key}:l1`, false));
+      behind.push(board(zero, 'an-pad', `${key}:b`), polygon(`${key}:e`, 'an-pad-e', [add(a, lip), add(b, lip), add(b, n), add(a, n)]));
       break;
     }
-    case 'box':
-      behind.push(polygon(`${key}:b`, 'an-pad', [prop.at, { x: prop.at.x + prop.w, y: prop.at.y }, { x: prop.at.x + prop.w, y: prop.at.y + prop.h }, { x: prop.at.x, y: prop.at.y + prop.h }]));
+    case 'box': {
+      const { x, y } = prop.at;
+      const lip = Math.min(1.2, prop.h * 0.25);
+      behind.push(
+        polygon(`${key}:b`, 'an-pad', [prop.at, { x: x + prop.w, y }, { x: x + prop.w, y: y + prop.h }, { x, y: y + prop.h }]),
+        polygon(`${key}:e`, 'an-pad-e', [{ x, y: y + prop.h - lip }, { x: x + prop.w, y: y + prop.h - lip }, { x: x + prop.w, y: y + prop.h }, { x, y: y + prop.h }]),
+      );
       break;
+    }
     case 'pad': {
       const rad = (prop.angle * Math.PI) / 180;
       const u = { x: Math.cos(rad), y: Math.sin(rad) };
@@ -194,172 +356,231 @@ function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationP
       const p1 = add(p0, mul(u, prop.w));
       const p2 = add(p1, mul(v, prop.h));
       const p3 = add(p0, mul(v, prop.h));
-      behind.push(polygon(`${key}:b`, 'an-pad', [p0, p1, p2, p3]));
+      const lip = mul(v, prop.h - Math.min(1, prop.h * 0.3));
+      behind.push(polygon(`${key}:b`, 'an-pad', [p0, p1, p2, p3]), polygon(`${key}:e`, 'an-pad-e', [add(p0, lip), add(p1, lip), p2, p3]));
       break;
     }
-    case 'bar':
-      behind.push(line(`${key}:post`, 'an-leg', { x: prop.at.x + 9, y: prop.at.y }, { x: prop.at.x + 9, y: STAGE.floorY }, 2.7), line(`${key}:arm`, 'an-tube', prop.at, { x: prop.at.x + 9, y: prop.at.y }, 1.6), circle(`${key}:r`, 'an-hub', prop.at, 2));
+    case 'bar': {
+      const post = { x: prop.at.x + 9, y: prop.at.y };
+      behind.push(...tube(`${key}:post`, 'an-tube', post, { x: post.x, y: STAGE.floorY }, 1.2), ...tube(`${key}:arm`, 'an-tube', prop.at, post, 1.4), circle(`${key}:r`, 'an-hub', prop.at, 1.2));
       break;
+    }
     case 'rails':
-      behind.push(line(`${key}:r`, 'an-leg', { x: prop.x, y: prop.top }, { x: prop.x, y: prop.bottom }, 1.4));
+      behind.push(...tube(`${key}:r`, 'an-tube', { x: prop.x, y: prop.top }, { x: prop.x, y: prop.bottom }, 1.2));
       break;
     case 'ball':
-      behind.push(circle(`${key}:b`, 'an-disc', prop.at, prop.r));
+      behind.push(circle(`${key}:b`, 'an-pad', prop.at, prop.r), ellipse(`${key}:s`, 'an-pad-e', { x: prop.at.x, y: prop.at.y + prop.r * 0.62 }, prop.r * 0.62, prop.r * 0.22));
       break;
     case 'pulley':
-      behind.push(line(`${key}:m`, 'an-leg', { x: prop.at.x, y: 0 }, prop.at, 1), circle(`${key}:p`, 'an-hub', prop.at, 3.6));
+      behind.push(...tube(`${key}:m`, 'an-tube', { x: prop.at.x, y: 0 }, prop.at, 1.2), ...pulleyWheel(`${key}:p`, prop.at));
       break;
     case 'cable': {
       const pulley = anim.props.find((p) => p.kind === 'pulley' && p.id === prop.from);
-      if (pulley && pulley.kind === 'pulley') behind.push(line(`${key}:c`, 'an-cable', pulley.at, place(prop.to), 0.7));
+      if (pulley && pulley.kind === 'pulley') behind.push(...tube(`${key}:c`, 'an-cable', pulley.at, place(prop.to), 0.5, 0.6));
       break;
     }
     case 'band':
-      behind.push(line(`${key}:b`, 'an-cable', prop.from, place(prop.to), 0.9));
+      behind.push(...tube(`${key}:b`, 'an-band', prop.from, place(prop.to), 0.8, 0.6));
       break;
     case 'lever':
-      behind.push(line(`${key}:lo`, 'an-ol', prop.pivot, place(prop.to), 2.2 + OUT), line(`${key}:l`, 'an-tube', prop.pivot, place(prop.to), 2.2), circle(`${key}:pv`, 'an-hub', prop.pivot, 2));
+      behind.push(...tube(`${key}:l`, 'an-tube', prop.pivot, place(prop.to), 1.6), ...pulleyWheel(`${key}:pv`, prop.pivot));
       break;
     case 'barbell':
     case 'ezbar':
     case 'trapbar': {
       const c = place(prop.at);
-      const parts = side ? weight(key, c, BAR, prop.kind === 'barbell' ? 1 : 0.85) : weightFront(key, c, 17, BAR.r * 0.75);
+      const parts = side ? weight(key, c, BAR, prop.kind === 'barbell' ? 1 : 0.85) : weightFront(key, c, 17, 6, BAR.tube);
       (farHand(prop.at) ? behind : front).push(...parts.front);
       behind.push(...parts.behind);
       break;
     }
     case 'dumbbell': {
       const c = place(prop.at);
-      const parts = side ? weight(key, c, DUMBBELL) : weightFront(key, c, 3.2, DUMBBELL.r * 0.75);
+      const parts = side ? weight(key, c, DUMBBELL) : weightFront(key, c, 3.2, 3.7, DUMBBELL.tube);
       // La mancuerna del lado lejano queda detrás de todo el cuerpo.
       behind.push(...parts.behind, ...(farHand(prop.at) ? parts.front : []));
       if (!farHand(prop.at)) front.push(...parts.front);
       break;
     }
-    case 'kettlebell': {
-      const c = add(place(prop.at), { x: 0, y: 4.5 });
-      behind.push(circle(`${key}:b`, 'an-disc', c, 4.5), line(`${key}:h`, 'an-tube', add(c, { x: -2.6, y: -4 }), add(c, { x: 2.6, y: -4 }), 1.4));
+    case 'kettlebell':
+      behind.push(
+        moved(`${key}:k`, add(place(prop.at), { x: 0, y: 4.5 }), { minX: -5, minY: -5.4, maxX: 5, maxY: 4.6 }, [
+          spec(`${key}:kh`, 'path', 'an-grip', { d: 'M-2.4-2.6C-2.4-5.6 2.4-5.6 2.4-2.6' }),
+          spec(`${key}:kb`, 'path', 'an-plate', { d: 'M-2.6 4.2C-5.6 3.2-5.6-3.6 0-3.8C5.6-3.6 5.6 3.2 2.6 4.2Z' }),
+        ]),
+      );
+      break;
+    case 'plate': {
+      const c = place(prop.at);
+      front.push(...disc(key, c, side ? unit(sub(BAR.near, BAR.far)) : { x: 0.5, y: 0 }, side ? 1.9 : 6.4, 7));
       break;
     }
-    case 'plate':
-      front.push(...disc(key, place(prop.at), 1.9, 7));
-      break;
     case 'medball':
-      front.push(circle(`${key}:b`, 'an-disc', place(prop.at), 5.5));
+      front.push(
+        moved(`${key}:m`, place(prop.at), { minX: -5.8, minY: -5.8, maxX: 5.8, maxY: 5.8 }, [
+          spec(`${key}:mb`, 'circle', 'an-plate', { r: '5.5' }),
+          spec(`${key}:ms`, 'ellipse', 'an-stripe', { rx: '5.3', ry: '1.1' }),
+        ]),
+      );
       break;
-    case 'handle': {
-      const c = place(prop.at);
-      front.push(line(`${key}:h`, 'an-tube', add(c, { x: -2.6, y: 0 }), add(c, { x: 2.6, y: 0 }), 1.6));
+    case 'handle':
+      front.push(
+        moved(`${key}:h`, place(prop.at), { minX: -3, minY: -3.4, maxX: 3, maxY: 0.6 }, [spec(`${key}:hd`, 'path', 'an-grip', { d: 'M-2.6 0L2.6 0M-2.2 0C-2.2-3.2 2.2-3.2 2.2 0' })]),
+      );
       break;
-    }
-    case 'rope': {
-      const c = place(prop.at);
-      front.push(line(`${key}:a`, 'an-tube', c, add(c, { x: -2.2, y: 3.2 }), 1.2), line(`${key}:b`, 'an-tube', c, add(c, { x: 2.2, y: 3.2 }), 1.2));
+    case 'rope':
+      front.push(
+        moved(`${key}:r`, place(prop.at), { minX: -2.8, minY: -0.6, maxX: 2.8, maxY: 3.8 }, [
+          spec(`${key}:ro`, 'path', 'an-rope-r', { d: 'M0 0L-2.2 3.2M0 0L2.2 3.2' }),
+          spec(`${key}:ri`, 'path', 'an-rope', { d: 'M0 0L-2.2 3.2M0 0L2.2 3.2' }),
+        ]),
+      );
       break;
-    }
   }
   return { behind, front };
 }
 
+/** Manos que sujetan equipo (figura-v2 §4.1). Se decide una vez por animación: la estructura del SVG no cambia entre cuadros. */
+const GRIPS = new WeakMap<ResolvedAnimation, { L: boolean; R: boolean }>();
+const HELD = new Set<string>(HELD_PROPS);
+function gripsOf(anim: ResolvedAnimation): { L: boolean; R: boolean } {
+  const cached = GRIPS.get(anim);
+  if (cached) return cached;
+  const grips = { L: false, R: false };
+  const hold = (at: Effector) => {
+    if (at === 'handL' || at === 'hands') grips.L = true;
+    if (at === 'handR' || at === 'hands') grips.R = true;
+  };
+  const first = anim.props.some((p) => p.kind === 'bar') ? frameAt(anim, 0).frame : null;
+  for (const p of anim.props) {
+    if (HELD.has(p.kind) && 'at' in p && typeof p.at === 'string') hold(p.at);
+    else if ((p.kind === 'cable' || p.kind === 'band' || p.kind === 'lever') && typeof p.to === 'string') hold(p.to);
+    else if (p.kind === 'bar' && first) {
+      for (const s of ['L', 'R'] as const) if (Math.hypot(first.points[`handTip${s}`].x - p.at.x, first.points[`handTip${s}`].y - p.at.y) <= 2) grips[s] = true;
+    }
+  }
+  GRIPS.set(anim, grips);
+  return grips;
+}
+
 // ------------------------------------------------------------------ figura
 
-function limbArm(id: string, p: FigureFrame['points'], s: 'L' | 'R', o: Vec): ElementSpec[] {
-  const sh = add(p[`shoulder${s}`], o);
-  const el = add(p[`elbow${s}`], o);
-  const wr = add(p[`wrist${s}`], o);
-  const hd = add(p[`handTip${s}`], o);
-  return stroked(id, [[sh, el, W.arm], [el, wr, W.fore], [wr, hd, W.hand]]);
-}
-function limbLeg(id: string, p: FigureFrame['points'], s: 'L' | 'R', o: Vec, side: boolean): ElementSpec[] {
-  const hip = add(p[`hip${s}`], o);
-  const kn = add(p[`knee${s}`], o);
-  const an = add(p[`ankle${s}`], o);
-  const toe = add(p[`toe${s}`], o);
-  // Talón: en lateral, un cuarto del largo del pie detrás del tobillo.
-  const heel = side ? sub(an, mul(sub(toe, an), 0.25)) : an;
-  return stroked(id, [[hip, kn, W.thigh], [kn, an, W.shin], [heel, toe, W.foot]]);
-}
-
 /**
- * Capas de la figura en un cuadro, de atrás hacia delante (figura.md §6). La estructura (capas, claves y número
- * de elementos) depende solo de la animación y de los músculos: lo que cambia entre cuadros son los atributos.
+ * Capas de la figura en un cuadro, de atrás hacia delante (figura-v2 §9). La estructura (capas, claves y número de
+ * elementos) depende solo de la animación y de los músculos: entre cuadros cambian `transform`, el ancho de los pliegues
+ * y la visibilidad de bíceps y tríceps.
  */
-export function buildLayers(anim: ResolvedAnimation, frame: FigureFrame, muscles: readonly FigureMuscle[] = []): Layer[] {
+export function buildLayers(anim: ResolvedAnimation, frame: DrawFrame, muscles: readonly FigureMuscle[] = [], rimWidth = 1): Layer[] {
   const p = frame.points;
   const side = anim.view === 'side';
-  const none: Vec = { x: 0, y: 0 };
   const props = anim.props.map((prop, i) => propParts(anim, frame, prop, i));
   const layer = (id: string, className: string, items: ElementSpec[]): Layer => ({ id, className, items });
+  const grips = gripsOf(anim);
+  const shapeOf = (name: PieceName, s?: 'L' | 'R'): ShapeId => (name === 'hn' ? (grips[s ?? 'L'] ? 's-hg' : 's-ho') : (`${side ? 's' : 'f'}-${name}` as ShapeId));
 
-  const headDir = unit(sub(p.headCenter, p.chestTop));
-  const face = { x: -headDir.y, y: headDir.x };
-  const head = (): ElementSpec[] => {
-    const parts = stroked('head', [[p.chestTop, p.headCenter, W.neck]], [[p.headCenter, W.headR]]);
-    if (!side) return parts;
-    const nose = sub(add(p.headCenter, mul(face, W.headR - 0.3)), mul(headDir, 0.6));
-    const eye = add(add(p.headCenter, mul(face, 2.75)), mul(headDir, 1.2));
-    return [...parts, ...stroked('nose', [], [[nose, W.noseR]]), circle('eye', 'an-ey', eye, W.eyeR)];
+  // Tronco y cabeza.
+  const across = unit(sub(p.hipL, p.hipR));
+  const pelvisU = side ? (frame.rootRot === undefined ? unit(sub(p.waist, p.root)) : { x: Math.sin((frame.rootRot * Math.PI) / 180), y: -Math.cos((frame.rootRot * Math.PI) / 180) }) : { x: across.y, y: -across.x };
+  const trunk: Record<'pv' | 'ab' | 'ch' | 'nk' | 'hd', Fr> = {
+    pv: { u: pelvisU, v: ccwV(pelvisU), o: p.root },
+    ab: frameOf(p.root, p.waist, ccwV),
+    ch: frameOf(p.waist, p.chestTop, ccwV),
+    nk: frameOf(p.chestTop, p.headCenter, ccwV),
+    hd: frameOf(p.chestTop, p.headCenter, ccwV),
   };
-  const torso = (): ElementSpec[] =>
-    side
-      ? stroked('torso', [[p.root, p.waist, W.torso], [p.waist, p.chestTop, W.torso]], [[p.root, W.pelvisR]])
-      : stroked('torso', [[p.root, p.chestTop, W.torsoFront], [p.shoulderL, p.shoulderR, W.arm], [p.hipL, p.hipR, W.thigh * 0.8]]);
+  trunk.nk.o = p.headCenter;
+  trunk.hd.o = p.headCenter;
 
-  const muscleLayer = (id: string, segs: readonly Seg[]): Layer =>
-    layer(
-      id,
-      '',
-      side
-        ? muscles
-            .filter((m) => segs.includes(SHAPES[m.region]![0]))
-            .map((m): ElementSpec => {
-              const shape = SHAPES[m.region]!;
-              return {
-                key: `m:${m.region}`,
-                tag: 'path',
-                className: m.level === 'primary' ? 'an-m1' : 'an-m2',
-                attrs: { d: spindle(shape), transform: segmentMatrix(frame, shape[0]), 'data-region': m.region },
-              };
-            })
-        : [],
-    );
+  // Miembros: en frontal `+V` es la cara lateral de cada lado; en lateral, la anterior (y el lado lejano, desplazado).
+  const limbs = (s: 'L' | 'R') => {
+    const rule = side || s === 'L' ? sideV : ccwV;
+    const o = side && s === 'R' ? FAR : { x: 0, y: 0 };
+    return {
+      ua: frameOf(p[`shoulder${s}`], p[`elbow${s}`], rule, o),
+      fa: frameOf(p[`elbow${s}`], p[`wrist${s}`], rule, o),
+      hn: frameOf(p[`wrist${s}`], p[`handTip${s}`], rule, o),
+      th: frameOf(p[`hip${s}`], p[`knee${s}`], rule, o),
+      sh: frameOf(p[`knee${s}`], p[`ankle${s}`], rule, o),
+      ft: frameOf(p[`ankle${s}`], p[`toe${s}`], rule, o),
+    };
+  };
+  const L = limbs('L');
+  const R = limbs('R');
 
-  const joint = (id: string, c: Vec, r: number): ElementSpec => circle(id, 'an-jt', c, r);
-  const jointsOf = (s: 'L' | 'R', o: Vec): ElementSpec[] => [
-    joint(`j:sh${s}`, add(p[`shoulder${s}`], o), JOINT_R.shoulder),
-    joint(`j:el${s}`, add(p[`elbow${s}`], o), JOINT_R.elbow),
-    joint(`j:wr${s}`, add(p[`wrist${s}`], o), JOINT_R.wrist),
-    joint(`j:hi${s}`, add(p[`hip${s}`], o), JOINT_R.hip),
-    joint(`j:kn${s}`, add(p[`knee${s}`], o), JOINT_R.knee),
-    joint(`j:an${s}`, add(p[`ankle${s}`], o), JOINT_R.ankle),
+  // Músculos de una pieza (solo lado cercano en lateral).
+  const table = side ? SIDE_MUSCLES : FRONT_MUSCLES;
+  const overhead = side && angle(unit(sub(p.waist, p.chestTop)), L.ua.u) > OVERHEAD;
+  const musclesOf = (name: PieceName, suffix: string): ElementSpec[] =>
+    muscles.flatMap((m) => {
+      const shape = table[m.region];
+      if (!shape || shape[0] !== name) return [];
+      const [, cx, cy, rx, ry, mirror] = shape;
+      return (mirror ? [cy, -cy] : [cy]).flatMap((y, i) => {
+        const k = `m:${m.region}${suffix}${mirror ? `:${i}` : ''}`;
+        const geo: Attrs = { cx: f(cx), cy: f(y), rx: f(rx), ry: f(ry) };
+        if (side && ARM_FACES.has(m.region)) geo.visibility = overhead ? 'hidden' : 'visible';
+        return [
+          spec(`${k}:h`, 'ellipse', 'an-mh', { ...geo }),
+          spec(k, 'ellipse', m.level === 'primary' ? 'an-m1' : 'an-m2', { ...geo, 'data-region': m.region }, m.level === 'primary' ? {} : { hatch: true }),
+        ];
+      });
+    });
+
+  // Pliegues progresivos (figura-v2 §4.4).
+  const kneeW = (l: typeof L) => clamp01((angle(l.th.u, l.sh.u) - 60) / 40);
+  const elbowW = (l: typeof L) => clamp01((angle(l.ua.u, l.fa.u) - 60) / 40);
+  const hipW = clamp01((angle({ x: -pelvisU.x, y: -pelvisU.y }, L.th.u) - 45) / 35);
+
+  const torsoNames = ['pv', 'ab', 'ch', 'nk', 'hd'] as const;
+  const torsoRims = torsoNames.map((n) => rim(`T:${n}`, shapeOf(n), trunk[n], rimWidth));
+  // El tronco va en dos pasadas (rellenos y luego sombras y músculos) para que las piezas se fundan sin costuras.
+  const torsoItems = [
+    ...torsoNames.map((n) => spec(`T:${n}:f`, 'use', '', { transform: matrixOf(trunk[n]) }, { ref: shapeOf(n), extent: pointsOf(trunk[n], shapeOf(n)) })),
+    ...(['pv', 'ab', 'ch', 'hd'] as const).map((n) => {
+      const full = piece(`T:${n}`, shapeOf(n), trunk[n], musclesOf(n, ''));
+      return { ...full, children: full.children!.slice(1) };
+    }),
+  ];
+  const armRims = (s: 'L' | 'R', l: typeof L) => (['ua', 'fa', 'hn'] as const).map((n) => rim(`${s}:${n}`, shapeOf(n, s), l[n], rimWidth));
+  const legRims = (s: 'L' | 'R', l: typeof L) => (['th', 'sh', 'ft'] as const).map((n) => rim(`${s}:${n}`, shapeOf(n, s), l[n], rimWidth));
+  const withMuscles = (s: 'L' | 'R') => !side || s === 'L';
+  const arm = (s: 'L' | 'R', l: typeof L, shoulderCrease: boolean): ElementSpec[] => [
+    ...(shoulderCrease ? [crease(`${s}:shoulder`, [[shapeOf('ua', s), l.ua], [shapeOf('fa', s), l.fa], [shapeOf('hn', s), l.hn]], rimWidth)] : []),
+    piece(`${s}:ua`, shapeOf('ua', s), l.ua, withMuscles(s) ? musclesOf('ua', side ? '' : `:${s}`) : []),
+    crease(`${s}:elbow`, [[shapeOf('fa', s), l.fa], [shapeOf('hn', s), l.hn]], elbowW(l) * rimWidth),
+    piece(`${s}:fa`, shapeOf('fa', s), l.fa, withMuscles(s) ? musclesOf('fa', side ? '' : `:${s}`) : []),
+    piece(`${s}:hn`, shapeOf('hn', s), l.hn),
+  ];
+  const leg = (s: 'L' | 'R', l: typeof L, hipCrease: boolean): ElementSpec[] => [
+    ...(hipCrease ? [crease(`${s}:hip`, [[shapeOf('th', s), l.th]], hipW * rimWidth)] : []),
+    piece(`${s}:th`, shapeOf('th', s), l.th, withMuscles(s) ? musclesOf('th', side ? '' : `:${s}`) : []),
+    crease(`${s}:knee`, [[shapeOf('sh', s), l.sh], [shapeOf('ft', s), l.ft]], kneeW(l) * rimWidth),
+    piece(`${s}:sh`, shapeOf('sh', s), l.sh, withMuscles(s) ? musclesOf('sh', side ? '' : `:${s}`) : []),
+    piece(`${s}:ft`, shapeOf('ft', s), l.ft),
   ];
 
+  const behind = layer('props-behind', '', props.flatMap((x) => x.behind));
+  const before = layer('props-front', '', props.flatMap((x) => x.front));
   if (side) {
     return [
-      layer('props-behind', '', props.flatMap((x) => x.behind)),
-      layer('far-arm', 'an-far', limbArm('farArm', p, 'R', FAR)),
-      layer('far-leg', 'an-far', limbLeg('farLeg', p, 'R', FAR, true)),
-      layer('torso', 'an-torso', torso()),
-      layer('head', 'an-near', head()),
-      layer('near-leg', 'an-near', limbLeg('nearLeg', p, 'L', none, true)),
-      muscleLayer('muscles-body', ['t', 'm', 'p']),
-      layer('near-arm', 'an-near', limbArm('nearArm', p, 'L', none)),
-      muscleLayer('muscles-arm', ['a', 'f']),
-      layer('joints', '', jointsOf('L', none)),
-      layer('props-front', '', props.flatMap((x) => x.front)),
+      behind,
+      layer('far-arm', 'an-far', [...armRims('R', R), ...arm('R', R, false)]),
+      layer('far-leg', 'an-far', [...legRims('R', R), ...leg('R', R, false)]),
+      layer('body-rim', '', [...torsoRims, ...legRims('L', L), ...armRims('L', L)]),
+      layer('torso', 'an-skin', torsoItems),
+      layer('near-leg', 'an-skin', leg('L', L, true)),
+      layer('near-arm', 'an-skin', arm('L', L, true)),
+      before,
     ];
   }
   return [
-    layer('props-behind', '', props.flatMap((x) => x.behind)),
-    layer('leg-r', 'an-near', limbLeg('legR', p, 'R', none, false)),
-    layer('leg-l', 'an-near', limbLeg('legL', p, 'L', none, false)),
-    layer('torso', 'an-torso', torso()),
-    layer('arm-r', 'an-near', limbArm('armR', p, 'R', none)),
-    layer('arm-l', 'an-near', limbArm('armL', p, 'L', none)),
-    layer('head', 'an-near', head()),
-    layer('joints', '', [...jointsOf('L', none), ...jointsOf('R', none)]),
-    layer('props-front', '', props.flatMap((x) => x.front)),
+    behind,
+    layer('body-rim', '', [...legRims('R', R), ...legRims('L', L), ...torsoRims]),
+    layer('legs', 'an-skin', [...leg('R', R, false), ...leg('L', L, false)]),
+    layer('torso', 'an-skin', torsoItems),
+    layer('arm-rim', '', [...armRims('R', R), ...armRims('L', L)]),
+    layer('arms', 'an-skin', [...arm('R', R, false), ...arm('L', L, true)]),
+    before,
   ];
 }
 
@@ -375,33 +596,29 @@ export interface Camera {
   fillWidth: number;
   fillHeight: number;
   floorY: number;
+  /** Ancho del trazo del borde (u): 1, o más si el recuadro es grande, para que el borde visible mida ≥ 1 px en el póster de 164 px (CAV-06). */
+  rim: number;
 }
+/** Lado del póster más pequeño (px) en que el borde visible (la mitad del trazo) debe medir al menos 1 px. */
+const POSTER_PX = 164;
 
-interface Box {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
-}
-const EMPTY: Box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-function grow(box: Box, x: number, y: number, m: number): void {
-  box.minX = Math.min(box.minX, x - m);
-  box.maxX = Math.max(box.maxX, x + m);
-  box.minY = Math.min(box.minY, y - m);
-  box.maxY = Math.max(box.maxY, y + m);
-}
-function growLayers(box: Box, layers: readonly Layer[]): void {
+/** Caja en pantalla: las piezas por sus esquinas (más el borde), el resto por su geometría. Los hijos no cuentan. */
+function growLayers(box: Box, layers: readonly Layer[], rimMargin: number): void {
   for (const l of layers) {
-    for (const { tag, attrs } of l.items) {
+    for (const { tag, attrs, extent } of l.items) {
+      if (extent) {
+        for (const pt of extent()) grow(box, pt.x, pt.y, rimMargin);
+        continue;
+      }
       const n = (k: string) => Number(attrs[k] ?? 0);
       if (tag === 'line') {
         const m = n('stroke-width') / 2;
         grow(box, n('x1'), n('y1'), m);
         grow(box, n('x2'), n('y2'), m);
-      } else if (tag === 'circle') grow(box, n('cx'), n('cy'), n('r'));
+      } else if (tag === 'circle') grow(box, n('cx'), n('cy'), n('r') + 0.25);
       else if (tag === 'ellipse') {
-        grow(box, n('cx') - n('rx'), n('cy') - n('ry'), 0);
-        grow(box, n('cx') + n('rx'), n('cy') + n('ry'), 0);
+        grow(box, n('cx') - n('rx'), n('cy') - n('ry'), 0.25);
+        grow(box, n('cx') + n('rx'), n('cy') + n('ry'), 0.25);
       } else if (tag === 'polygon') {
         for (const pair of (attrs.points ?? '').split(' ')) {
           const [x, y] = pair.split(',').map(Number);
@@ -428,7 +645,7 @@ function sampleTimes(anim: ResolvedAnimation): number[] {
 /** Cámara de la animación: la caja de todas las poses, el equipo y el suelo, en un recuadro cuadrado que se llena al 92 %. */
 export function cameraFor(anim: ResolvedAnimation): Camera {
   const box: Box = { ...EMPTY };
-  for (const t of sampleTimes(anim)) growLayers(box, buildLayers(anim, frameAt(anim, t).frame));
+  for (const t of sampleTimes(anim)) growLayers(box, buildLayers(anim, drawFrameAt(anim, t)), RIM);
   const floorY = STAGE.floorY + 0.2;
   grow(box, (box.minX + box.maxX) / 2, floorY, 0.5);
   const width = box.maxX - box.minX;
@@ -436,12 +653,13 @@ export function cameraFor(anim: ResolvedAnimation): Camera {
   const size = Math.max(width, height) / (1 - 2 * CAMERA_PAD);
   const x = (box.minX + box.maxX) / 2 - size / 2;
   const y = box.maxY + CAMERA_PAD * size - size;
-  return { x, y, size, viewBox: `${f(x)} ${f(y)} ${f(size)} ${f(size)}`, fillWidth: width / size, fillHeight: height / size, floorY };
+  const rim = Math.max(1, Math.ceil(((2 * size) / POSTER_PX) * 100) / 100);
+  return { x, y, size, viewBox: `${f(x)} ${f(y)} ${f(size)} ${f(size)}`, fillWidth: width / size, fillHeight: height / size, floorY, rim };
 }
 
-/** Recuadro de lo dibujado en un cuadro (para pruebas de encuadre). */
-export function boundsOf(layers: readonly Layer[]): Box {
+/** Recuadro de lo dibujado en un cuadro (pruebas de encuadre). `rimMargin` = 0 da la caja de las siluetas sin borde. */
+export function boundsOf(layers: readonly Layer[], rimMargin = RIM): Box {
   const box: Box = { ...EMPTY };
-  growLayers(box, layers);
+  growLayers(box, layers, rimMargin);
   return box;
 }

@@ -1,10 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { animationPatternSchema, exerciseMap, frameAt, indexAnimations } from '@app/shared';
+import { animationPatternSchema, exerciseMap, indexAnimations } from '@app/shared';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { FigureSvg } from './FigureSvg.tsx';
-import { buildLayers, cameraFor, figureMuscles } from './figure.ts';
+import { buildLayers, cameraFor, drawFrameAt, figureMuscles } from './figure.ts';
 import { GALLERY_MUSCLES } from './DevAnimationGallery.tsx';
 
 /**
@@ -15,7 +15,7 @@ import { GALLERY_MUSCLES } from './DevAnimationGallery.tsx';
 const patternsDir = path.join(process.cwd(), 'src/assets/exercise-animation/patterns');
 const styles = readFileSync(path.join(process.cwd(), 'src/styles/features.css'), 'utf8');
 const css = styles.slice(styles.indexOf('/* Animaciones propias de ejecución'));
-const standalone = `:root{--border:#8a7a6e;--text:#f6f1e8;--line:#45372f;--dur:160ms}${css.replace(/\/\*[\s\S]*?\*\//gu, '')}`;
+const standalone = `:root{--surface:#2a211d;--border:#8a7a6e;--text:#f6f1e8;--line:#45372f;--dur:160ms}${css.replace(/\/\*[\s\S]*?\*\//gu, '')}`;
 
 const SIZE = 160;
 function sheet(file: string): string {
@@ -31,7 +31,7 @@ function sheet(file: string): string {
     return start;
   });
   const frames = starts.map((t, i) => {
-    const markup = renderToStaticMarkup(<FigureSvg camera={camera} layers={buildLayers(anim, frameAt(anim, t).frame, muscles)} hatchId={`h${i}`} />);
+    const markup = renderToStaticMarkup(<FigureSvg camera={camera} layers={buildLayers(anim, drawFrameAt(anim, t), muscles, camera.rim)} hatchId={`h${i}`} />);
     return markup.replace('<svg ', `<svg x="${i * SIZE}" y="0" width="${SIZE}" height="${SIZE}" `);
   });
   const width = SIZE * frames.length;

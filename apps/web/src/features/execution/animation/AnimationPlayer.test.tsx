@@ -35,7 +35,8 @@ function stubFrames() {
   };
 }
 
-const headX = (container: HTMLElement) => Number(container.querySelector('[data-k="head:cc0"]')?.getAttribute('cx'));
+/** La cabeza es una pieza rígida: el origen de su matriz es el centro de la cabeza del motor. */
+const headX = (container: HTMLElement) => Number(/matrix\((?:\S+ ){4}(\S+) /u.exec(container.querySelector('[data-k="T:hd"]')?.getAttribute('transform') ?? '')?.[1]);
 const expectedHeadX = (anim: typeof squat, t: number) => Math.round(frameAt(anim, t).frame.points.headCenter.x * 100) / 100;
 
 const props = { exerciseName: 'Sentadilla con barra', anim: squat, active: true, showNotice: true, reduced: false, muscles: { primary: 'quadriceps' as const, secondary: ['glutes' as const] } };
@@ -54,12 +55,12 @@ describe('AnimationPlayer: reproducción', () => {
   it('arranca sola y mueve la figura escribiendo atributos (sin volver a montar el SVG)', () => {
     const { container } = render(<AnimationPlayer {...props} />);
     const svg = container.querySelector('svg.an');
-    const head = container.querySelector('[data-k="head:cc0"]');
+    const head = container.querySelector('[data-k="T:hd"]');
     expect(headX(container)).toBe(expectedHeadX(squat, 0));
     frames.step(1000);
     expect(headX(container)).toBe(expectedHeadX(squat, 1000));
     expect(container.querySelector('svg.an')).toBe(svg);
-    expect(container.querySelector('[data-k="head:cc0"]')).toBe(head);
+    expect(container.querySelector('[data-k="T:hd"]')).toBe(head);
   });
 
   it('Pausar deja de pedir cuadros y el botón pasa a Reanudar; al reanudar sigue donde iba', () => {
