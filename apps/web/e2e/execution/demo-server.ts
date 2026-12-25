@@ -17,6 +17,8 @@ export interface DemoOptions {
   tamperClip?: boolean;
   /** No reemplaza el chunk del manifiesto: la app usa el del repositorio (hoy vacío). */
   realManifest?: boolean;
+  /** Sustituye el chunk diferido de la biblioteca de animaciones (p. ej. con ejercicios activados). */
+  animationSource?: string;
 }
 
 export interface DemoServer {
@@ -28,6 +30,8 @@ export interface DemoServer {
   allPaths: string[];
   /** Cuántas veces se sirvió el chunk del manifiesto. */
   manifestServed: () => number;
+  /** Cuántas veces se sirvió la biblioteca de animaciones sintética. */
+  animationServed: () => number;
   /** Mientras no sea 200, los medios responden con ese estado (error de carga). */
   setMediaStatus: (status: number) => void;
   /** Retiene las respuestas de `/exercise-media/*` hasta llamar a la función devuelta (estado «cargando» determinista). */
@@ -36,6 +40,7 @@ export interface DemoServer {
 }
 
 const MANIFEST_CHUNK = /^\/assets\/exercise-media\.manifest-[\w-]+\.js$/u;
+const ANIMATION_CHUNK = /^\/assets\/library-data-[\w-]+\.js$/u;
 const SKIP_RESPONSE_HEADERS = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'connection', 'keep-alive']);
 
 /**
@@ -49,6 +54,7 @@ export async function startDemoServer(upstream: string, options: DemoOptions): P
   const mediaRequests: MediaRequest[] = [];
   const allPaths: string[] = [];
   let manifestHits = 0;
+  let animationHits = 0;
   let mediaStatus = 200;
   let gate: Promise<void> | null = null;
 
@@ -111,6 +117,11 @@ export async function startDemoServer(upstream: string, options: DemoOptions): P
       res.writeHead(200, { ...baseHeaders, 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable' }).end(source);
       return;
     }
+    if (options.animationSource !== undefined && ANIMATION_CHUNK.test(path)) {
+      animationHits += 1;
+      res.writeHead(200, { ...baseHeaders, 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable' }).end(options.animationSource);
+      return;
+    }
     forward(req, res, url).catch((failure: unknown) => {
       res.writeHead(502, { 'content-type': 'text/plain' }).end(`proxy: ${String(failure)}`);
     });
@@ -124,6 +135,7 @@ export async function startDemoServer(upstream: string, options: DemoOptions): P
     mediaRequests,
     allPaths,
     manifestServed: () => manifestHits,
+    animationServed: () => animationHits,
     setMediaStatus: (status) => {
       mediaStatus = status;
     },
