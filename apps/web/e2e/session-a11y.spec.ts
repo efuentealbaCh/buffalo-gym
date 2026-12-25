@@ -89,11 +89,22 @@ test('con poca altura la barra de descanso es compacta (M7)', async ({ page }) =
 });
 
 test('el foco de «Deshacer» se ve sobre la barra clara en ambos temas (M2)', async ({ page }) => {
+  await page.clock.install();
   await createOwner(page);
   await createRoutine(page);
   await page.getByRole('button', { name: 'Rutina: Empuje' }).click();
   await page.getByRole('button', { name: 'Eliminar' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
+  // «Deshacer» solo dura 10 s y con la máquina cargada el recorrido tarda más: se detiene el reloj de la página
+  // antes de eliminar (+60 s porque pauseAt solo avanza hacia delante).
+  await page.clock.pauseAt(Date.now() + 60_000);
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Eliminar' }).click();
+  // El cierre de la hoja espera fotogramas, que con el reloj detenido solo avanzan a pedido.
+  await expect(async () => {
+    await page.clock.runFor(100);
+    await expect(dialog).toHaveCount(0, { timeout: 100 });
+  }).toPass();
+  await page.clock.runFor(100); // y devuelve el foco en el fotograma siguiente
   const undo = page.getByRole('button', { name: 'Deshacer' });
   await expect(undo).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Rutinas' })).toBeFocused();
