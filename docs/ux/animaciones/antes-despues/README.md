@@ -14,7 +14,7 @@ La figura se dibuja con el render real (`buildLayers` de `figure.ts` y `FigureSv
 ## Carpetas
 
 - `antes/`: capturadas en `develop` a la altura de 1770fab, antes de mejorar la calidad visual.
-- `despues/`: se generan con el mismo comando cuando termine la mejora.
+- `despues/`: destino por defecto del comando; se regeneran cuando cambie la figura o un patrón.
 
 ## Regenerar
 
@@ -22,8 +22,8 @@ Desde la raíz del repositorio:
 
 ```sh
 pnpm --filter @app/shared build
-pnpm --filter @app/web animations:sheet                                          # escribe en antes/
-pnpm --filter @app/web animations:sheet docs/ux/animaciones/antes-despues/despues  # escribe en despues/
+pnpm --filter @app/web animations:sheet               # escribe en despues/
+pnpm --filter @app/web animations:sheet /tmp/hojas     # escribe en otra carpeta
 ```
 
-El script (`apps/web/scripts/animation-contact-sheet.ts`) no abre puertos: carga `contact-sheet.tsx` con Vite en modo middleware y hace la captura con el Chromium de Playwright (`pnpm --filter @app/web exec playwright install chromium` si falta). Solo reemplaza los `hoja-NN.png` de la carpeta de destino. La lógica de las hojas está cubierta por `contact-sheet.test.tsx`.
+El script (`apps/web/scripts/animation-contact-sheet.ts`) no abre puertos: carga `contact-sheet.tsx` con Vite en modo middleware y hace la captura con el Chromium de Playwright (`pnpm --filter @app/web exec playwright install chromium` si falta). Solo reemplaza los `hoja-NN.png` de la carpeta de destino y rechaza `antes/` como destino: es la referencia original y ya no se puede regenerar. La lógica de las hojas está cubierta por `contact-sheet.test.tsx`.
