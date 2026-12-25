@@ -87,7 +87,9 @@ test.describe('animación propia', () => {
     await sheet.getByRole('button', { name: 'Reanudar' }).click();
     await moves(sheet);
 
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    // El reloj falso sigue corriendo entre la lectura y la pausa: con un margen corto, una máquina cargada deja el destino
+    // en el pasado y `pauseAt` falla. El salto adelante no importa: cada medida empieza con «Reiniciar».
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 60_000);
     const restart = sheet.getByRole('button', { name: 'Reiniciar' });
     /** Reinicia (en el instante 0 exacto), avanza `ms` de reloj falso y devuelve el dibujo. */
     const poseAfter = async (ms: number) => {
@@ -200,12 +202,17 @@ test.describe('animación propia', () => {
     const sheet = await openAnimation(page, PULLUP);
     await moves(sheet);
     await expect(sheet.getByRole('button', { name: /Descargar/u })).toHaveCount(0);
-    expect(demo.allPaths.length).toBe(served);
+    // La comprobación de actualización del service worker la hace el navegador y `setOffline` no la corta: bajo carga llega
+    // tarde al servidor. No es una petición de la app; cualquier otra ruta sí hace fallar la prueba.
+    expect(demo.allPaths.slice(served).filter((path) => !/^\/(?:sw|workbox-[\w-]+)\.js$/u.test(path))).toEqual([]);
     expect(problems).toEqual([]);
   });
 
   test('un ejercicio con la animación en borrador no la muestra', async ({ page }) => {
     await bootApp(page);
+    // Primero un positivo: con el póster de BENCH pintado, la biblioteca ya cargó y la ausencia posterior significa algo.
+    await openFicha(page, BENCH);
+    await expect(viewButton(page, BENCH).locator('svg.an')).toBeVisible();
     await openFicha(page, CURL); // «Dumbbell Curl»: no activado, sin medio y sin consejos
     await settle(page);
     await expect(page.getByRole('button', { name: /^Ver ejecución/u })).toHaveCount(0);

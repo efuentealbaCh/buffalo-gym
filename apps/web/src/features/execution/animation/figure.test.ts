@@ -9,16 +9,12 @@ const squat = seed('Barbell back squat');
 const curl = seed('Dumbbell curl');
 
 const patternsDir = path.join(process.cwd(), 'src/assets/exercise-animation/patterns');
+const library = readdirSync(patternsDir)
+  .filter((f) => f.endsWith('.json'))
+  .sort()
+  .map((f) => animationPatternSchema.parse(JSON.parse(readFileSync(path.join(patternsDir, f), 'utf8'))));
 /** Primer ejercicio de cada patrón (como las hojas de contacto y los goldens). */
-const firsts = new Map<string, ResolvedAnimation>(
-  readdirSync(patternsDir)
-    .filter((f) => f.endsWith('.json'))
-    .sort()
-    .map((f) => {
-      const pattern = animationPatternSchema.parse(JSON.parse(readFileSync(path.join(patternsDir, f), 'utf8')));
-      return [pattern.id, [...indexAnimations([pattern], { includeDraft: true }).values()][0]!];
-    }),
-);
+const firsts = new Map<string, ResolvedAnimation>(library.map((p) => [p.id, [...indexAnimations([p], { includeDraft: true }).values()][0]!]));
 const pattern = (id: string): ResolvedAnimation => firsts.get(id)!;
 
 /** De pie, sin equipo: todos los canales en 0 (la pose de reposo del rig). */
@@ -54,6 +50,55 @@ const peak = (anim: ResolvedAnimation, channel: keyof typeof REST_POSE, sign = 1
   return best.t;
 };
 const width = (spec: ElementSpec) => Number(spec.attrs['stroke-width']);
+
+/** CAV-04: margen bajo el suelo que admite la especificación. */
+const FLOOR_SLACK = 0.1;
+/**
+ * Incumplimientos conocidos de CAV-04 (ejercicios en `draft`): nombre → cuánto baja hoy bajo `STAGE.floorY`, redondeado
+ * hacia arriba. Todos se deben corregir en Ola B; al corregir uno, el test obliga a quitarlo de aquí.
+ */
+const CAV04_KNOWN_EXCEPTIONS: Record<string, number> = {
+  // Puentes de glúteo: la cabeza se hunde en el suelo. Corregir en Ola B.
+  'Glute bridge': 2.72,
+  'Banded glute bridge': 2.72,
+  'Single-leg glute bridge': 2.72,
+  // Brazo bajo el suelo. Corregir en Ola B.
+  'Clam shell': 2.11,
+  'Nordic hamstring curl': 1.71,
+  // Pie bajo el suelo. Corregir en Ola B.
+  'Banded pulldown': 1.91,
+  'Slider leg curl': 1.58,
+  'Stability ball leg curl': 1.58,
+  'Standing leg curl': 1.37,
+  // Colgados de barra: los pies rozan por debajo. Corregir en Ola B.
+  'Dead hang': 0.96,
+  'Hanging leg raise': 0.96,
+  'Hanging knee raise': 0.96,
+  'Ring leg raise': 0.96,
+  // Desviaciones pequeñas del pie. Corregir en Ola B.
+  'Inverted row': 0.21,
+  'Ring row': 0.21,
+  'Tibialis raise': 0.16,
+  'Stability ball crunch': 0.12,
+};
+/** Cuánto baja el cuerpo (sin equipo) bajo el suelo en el peor instante: 40 muestras más el inicio de cada tramo. */
+function belowFloor(anim: ResolvedAnimation): { depth: number; part: string } {
+  const times = instants(anim);
+  let acc = 0;
+  for (const k of anim.keyframes) {
+    times.push(acc, acc + k.holdMs);
+    acc += k.holdMs + k.toNextMs;
+  }
+  let worst = { depth: -Infinity, part: '' };
+  for (const t of times) {
+    for (const spec of flatItems(bodyLayers(layersAt(anim, t, [])))) {
+      if (!spec.extent) continue;
+      const depth = boundsOf([{ id: 'x', className: '', items: [spec] }], 0).maxY - STAGE.floorY;
+      if (depth > worst.depth) worst = { depth, part: spec.key };
+    }
+  }
+  return worst;
+}
 
 describe('buildLayers: estructura (figura-v2 §9)', () => {
   it('lateral: suelo, equipo de atrás, miembros lejanos, borde del grupo, tronco, pierna y brazo cercanos y equipo de delante', () => {
@@ -129,16 +174,28 @@ describe('proporciones y apoyo (CAV-01, CAV-02, CAV-04)', () => {
     expect(ratio).toBeLessThanOrEqual(1.5);
   });
 
-  it('CAV-04: de pie la planta queda en y = 94 ± 0,1 y en ningún cuadro baja de 94,1', () => {
+  it('CAV-04: de pie la planta queda en y = 94 ± 0,1', () => {
     expect(boxOf(layersAt(standing('side'), 0, []), 'L:ft').maxY).toBeCloseTo(STAGE.floorY, 1);
     expect(boxOf(layersAt(standing('front'), 0, []), 'L:ft').maxY).toBeCloseTo(STAGE.floorY, 1);
-    for (const id of ['squat', 'deadlift', 'lunge', 'calf-raise', 'overhead-press']) {
-      const anim = pattern(id);
-      for (const t of instants(anim)) {
-        const layers = layersAt(anim, t, []);
-        expect(Math.max(boxOf(layers, 'L:ft').maxY, boxOf(layers, 'R:ft').maxY), `${id} t=${t}`).toBeLessThanOrEqual(STAGE.floorY + 0.1);
-      }
+  });
+
+  it('CAV-04: en ningún cuadro de ningún ejercicio de la biblioteca el cuerpo baja de 94,1 (salvo excepciones conocidas)', () => {
+    const all = indexAnimations(library, { includeDraft: true });
+    const expected = library.flatMap((p) => p.exercises).filter((e) => e.status !== 'retired');
+    expect(all.size).toBe(expected.length);
+    expect(all.size).toBeGreaterThanOrEqual(232);
+
+    const regressions: string[] = [];
+    const obsolete: string[] = [];
+    for (const [name, anim] of all) {
+      const { depth, part } = belowFloor(anim);
+      const known = CAV04_KNOWN_EXCEPTIONS[name];
+      if (depth > (known ?? FLOOR_SLACK)) regressions.push(`${name}: ${part} baja ${depth.toFixed(3)} u (admite ${known ?? FLOOR_SLACK})`);
+      if (known !== undefined && depth <= FLOOR_SLACK) obsolete.push(`${name}: ya cumple, quitar de CAV04_KNOWN_EXCEPTIONS`);
     }
+    obsolete.push(...Object.keys(CAV04_KNOWN_EXCEPTIONS).filter((name) => !all.has(name)).map((name) => `${name}: no está en la biblioteca`));
+    expect(regressions).toEqual([]);
+    expect(obsolete).toEqual([]);
   });
 });
 
