@@ -1,6 +1,6 @@
 # Figura v2: ilustración plana con formas anatómicas
 
-- Estado: propuesta de `ux`, **sin renderizar ni ejecutar** (este paso no tuvo shell). Lámina: [figura-v2.svg](figura-v2.svg). Sustituye el dibujo de [figura.md](figura.md) §2, §5, §6 y §7. **No cambia el rig.**
+- Estado: **implementada (v2)** en [figure.ts](../../../apps/web/src/features/execution/animation/figure.ts) (commit `262851c`) y renderizada en [antes-despues/despues/](antes-despues/despues/). La diseñó `ux` sin shell y la implementó y renderizó `frontend`. Lámina: [figura-v2.svg](figura-v2.svg). Sustituye el dibujo de [figura.md](figura.md) §2, §5, §6 y §7. **No cambia el rig.**
 - Fecha: 2026-12-25. ADR: [0016](../../adr/0016-animaciones-propias-por-patron.md) (D1 rig, D2 motor). Requisitos: [animaciones-ejercicios.md](../../requisitos/animaciones-ejercicios.md) (NF-25, NF-26, NF-28, NF-29). Regiones: [mapa-muscular/regiones.md](../mapa-muscular/regiones.md).
 - Código afectado (lo cambia `frontend`, no `ux`): `apps/web/src/features/execution/animation/figure.ts`, `FigureSvg.tsx` y el bloque `--an-*` de `apps/web/src/styles/features.css`.
 - Unidades: todo está en **unidades del escenario del motor** (160 × 100; figura de pie de 75 u; `ANIMATION_RIG`). Ya no hace falta el factor `K` de `rig.js`.
@@ -147,7 +147,7 @@ En frontal se usan `|K|` y `|E|`, y la cadera no lleva pliegue (las piernas van 
 
 ## 5. Paleta y contraste
 
-Fórmula WCAG 2.x: `L = 0,2126 R + 0,7152 G + 0,0722 B`, con cada canal linealizado (`c ≤ 0,04045 ? c/12,92 : ((c + 0,055)/1,055)^2,4`), y ratio = `(L1 + 0,05)/(L2 + 0,05)`. Calculado a mano con 3 o 4 decimales de `L`. Al implementar hay que pasarlo por `docs/ux/verificacion/contraste.mjs`. El escenario usa `--surface` (oscuro `#2A211D`, L = 0,0167; claro `#FFFFFF`, L = 1). También se anota contra `--bg` (`#1A1412`, L = 0,0076; `#F6F1E8`, L = 0,8834).
+Fórmula WCAG 2.x: `L = 0,2126 R + 0,7152 G + 0,0722 B`, con cada canal linealizado (`c ≤ 0,04045 ? c/12,92 : ((c + 0,055)/1,055)^2,4`), y ratio = `(L1 + 0,05)/(L2 + 0,05)`. Las cifras de estas tablas se calcularon a mano con 3 o 4 decimales de `L`; los tokens `--an-*` reales se comprueban en `figure-tokens.test.ts` (CAV-05). El escenario usa `--surface` (oscuro `#2A211D`, L = 0,0167; claro `#FFFFFF`, L = 1). También se anota contra `--bg` (`#1A1412`, L = 0,0076; `#F6F1E8`, L = 0,8834).
 
 | Token nuevo | Uso | Oscuro | L | vs surface / vs bg | Claro | L | vs surface / vs bg |
 |---|---|---|---|---|---|---|---|
@@ -254,9 +254,9 @@ Frontal: suelo → equipo posterior (tubo) → borde de todo → piernas R y L (
 
 ## 10. Peso y rendimiento
 
-- **Datos (NF-25, ADR):** el JSON de patrones **no cambia**: cada animación resuelta sigue ≤ 3 072 B y la biblioteca ≤ 163 840 B, como hoy. **Ningún canal nuevo.**
-- **Código compartido (figura + equipo ≤ 25 KB):** 22 siluetas + 16 sombras ≈ 4,6 KB de cadenas `d`, más ≈ 1,5 KB de la tabla de músculos. Se estima que `figure.ts` queda por debajo de 14 KB sin comprimir; hay que medirlo en la compilación.
-- **SVG resuelto de un ejercicio (DOM, no se guarda):** las `defs` por instancia pesan ≈ 6 KB (formas una sola vez, con `<use>`); el cuerpo, ≈ 45 elementos de ≈ 70 B, unos 3 KB. Si el objetivo de 3 KB del DOM se exige literal, hay una alternativa: un único `<svg>` oculto de `defs` compartido por la página, con ids estables, que dejaría el SVG por ejercicio en ≈ 3 KB. Necesita aprobación (§13).
+- **Datos (NF-25, ADR):** el formato del JSON de patrones **no cambia** y **no hay ningún canal nuevo**: cada animación resuelta sigue ≤ 3 072 B y la biblioteca ≤ 163 840 B. **Excepción en los valores:** se ajustó `patterns/push-up.json` para que la mano abierta apoye (muñeca, `rootRot`, `shoulder` y `rootY` en la pose base y en las variantes inclinada y declinada; en anillas, muñeca 0).
+- **Código compartido (figura + equipo ≤ 25 KB):** medido, el chunk de `figure.ts` + `FigureSvg` minificados pesa 19 238 B ([ADR 0016](../../adr/0016-animaciones-propias-por-patron.md), «Actualización 2026-12-25»).
+- **SVG resuelto de un ejercicio (DOM, solo en memoria, no se guarda):** medido, las `defs` pesan de 3,0 a 3,4 KB por instancia y el SVG completo, de 10,2 a 13,0 kB (ver ADR 0016, «Actualización 2026-12-25»). El límite de 3 KB se aplica al JSON resuelto, no a este SVG.
 - **Por cuadro:** unas 34 escrituras de `transform`, 3 de `stroke-width` (pliegues) y el `fill-opacity` de la fase. Hoy son unas 60 líneas con 4 atributos cada una. Los recortes no cambian por cuadro.
 - **Cámara:** `growLayers` ya no puede leer `x1`/`cx`. Cada pieza lleva su caja local precalculada (constante); se transforman sus 4 esquinas con la matriz y se suman a la caja (es conservador y suficiente).
 - Nota 2: la pelvis necesita `rootRot` muestreado, que hoy `FigureFrame` no expone. Se obtiene sin canal nuevo con `frameAt`/`sampleAt` (la pose ya está en el muestreo), o se agrega `pelvisDir` a `FigureFrame` en `@app/shared` (cambio de tipo, no de datos). Elegirlo es cosa de `frontend` con `arquitecto`.
@@ -293,11 +293,11 @@ Se comprueban con pruebas puras sobre `buildLayers` (geometría) y con capturas 
 1. **Sin escorzo en frontal.** El rig tiene largos fijos, así que una sentadilla frontal se ve como abducción de cadera (rodillas afuera). Es una limitación del rig, no del dibujo; la sentadilla ya se muestra de lado (`squat.json`).
 2. **Cara anterior del brazo por encima de la cabeza.** Con el giro rígido, a `shoulder` > 120° en lateral la cara anterior del brazo queda atrás. Eso es correcto para elevaciones frontales, pero en un press el tríceps aparecería delante. Por eso la lámina resalta el deltoides lateral y no el tríceps. Opción sin datos nuevos: en lateral, con `shoulder` > 135°, ocultar `biceps`/`triceps` de la figura (siguen en el mini mapa). Requiere decisión.
 3. **Músculo en oscuro `#C8460E` ≠ `--primary` del mini mapa.** El mini mapa del rincón sigue con su propio tono. Hay que verlo en captura y decidir si se alinea.
-4. **Contrastes a mano**: margen justo en el músculo oscuro (3,25 y 3,28) y en el lejano claro contra `--bg` (3,10). Hay que confirmarlos con el script antes de implementar.
-5. **`defs` por instancia** frente a `defs` compartidas por página (§10): decisión de `frontend`/`arquitecto`.
-6. **Hoja obsoleta:** cuando se implemente, `figura.svg` y §2, §5, §6 y §7 de `figura.md` quedan reemplazadas por este documento.
+4. **Contrastes con margen justo** en el músculo oscuro (3,25 y 3,28) y en el lejano claro contra `--bg` (3,10): cualquier cambio de tokens debe pasar `figure-tokens.test.ts`.
+5. **`defs` por instancia:** así quedó implementado (§10).
+6. **Hoja obsoleta:** `figura.svg` y §2, §5, §6 y §7 de `figura.md` quedan reemplazadas por este documento.
 
-**Procedencia (NF-29):** formas trazadas a mano por `ux` (agente de IA) como coordenadas a partir del rig del ADR 0016 y de proporciones de canon genéricas (cabezas). Sin calcar, sin imágenes de referencia, sin IA generativa de imágenes y sin consultar animaciones de otras apps. No se usaron fuentes externas en este paso. Falta agregar la entrada en [PROCEDENCIA.md](PROCEDENCIA.md) (no se tocó: queda fuera del encargo).
+**Procedencia (NF-29):** formas trazadas a mano por `ux` (agente de IA) como coordenadas a partir del rig del ADR 0016 y de proporciones de canon genéricas (cabezas). Sin calcar, sin imágenes de referencia, sin IA generativa de imágenes y sin consultar animaciones de otras apps. No se usaron fuentes externas en este paso. La entrada está en [PROCEDENCIA.md](PROCEDENCIA.md).
 
 **Textos:** no hay textos nuevos de interfaz (las descripciones `alt` no cambian). Las etiquetas de la lámina son internas; no hay claves pendientes para `redactor-ux`.
 

@@ -26,7 +26,9 @@ Declaración honesta de cómo se hizo este material, para que `legal` y `reviewe
 
 - **Dibujo:** las siluetas de la figura v2 (22 piezas, lateral y frontal), sus sombras, la tabla de músculos por región y el restyle del equipo los dibujó **a mano el agente `ux`** como coordenadas en el marco del rig del ADR 0016, con proporciones de canon genéricas (cabezas). Sin calco, sin imágenes de referencia, sin IA generativa de imagen y sin consultar animaciones de otras apps. Especificación y lámina: [figura-v2.md](figura-v2.md) y [figura-v2.svg](figura-v2.svg).
 - **Implementación:** el agente `frontend` copió esas cadenas `d` tal cual en `apps/web/src/features/execution/animation/figure.ts`. Cambios propios, también escritos a mano como coordenadas: la sombra de flanco del abdomen frontal (`f-ab-s`, borde interior curvo) y una sombra de flanco nueva para la pelvis frontal (`f-pv-s`), para que el sombreado lateral sea continuo; las formas del equipo (kettlebell, asa, cuerda) y el ajuste de datos del patrón `push-up` (muñeca y giro del cuerpo para que la mano abierta apoye plana).
-- **Verificación:** esta vez sí se ejecutó: pruebas de geometría (CAV-01 a CAV-14 automatizables), contraste de los tokens `--an-*` reales (`figure-tokens.test.ts`) y hojas de contacto renderizadas con el código de la app en [antes-despues/despues/](antes-despues/despues/).
+- **Modelo:** en esta fase, `ux` y `frontend` usaron Claude Opus 5.5.
+- **Everkinetic:** en la figura v2 **no se abrieron ni se usaron** las poses de Everkinetic.
+- **Verificación:** `ux` dibujó la v2 sin Bash (no pudo ejecutar ni renderizar nada); `frontend` la implementó y la renderizó, y ahí sí se ejecutó: pruebas de geometría (CAV-01 a CAV-14 automatizables), contraste de los tokens `--an-*` reales (`figure-tokens.test.ts`) y hojas de contacto renderizadas con el código de la app en [antes-despues/despues/](antes-despues/despues/).
 
 ## Límite de esta declaración
 
@@ -34,7 +36,7 @@ Una IA no puede garantizar que su salida no se parezca a obras vistas durante su
 
 ## Estado de verificación
 
-En la sesión que hizo el rediseño v2 **no se pudo ejecutar nada** (el agente no tenía shell ni navegador): no se renderizó la maqueta, no se corrieron `construir.mjs`, `animaciones.mjs` ni `contraste.mjs`, y los contrastes y porcentajes de encuadre que figuran en `figura.md` son cálculos a mano. La sesión principal debe ejecutarlos y renderizar capturas antes de dar el material por bueno.
+Esta sección se refiere a la maqueta (rediseño v2 del 2026-12-12), no a la figura v2 de la app (arriba). En la sesión que hizo aquel rediseño **no se pudo ejecutar nada** (el agente no tenía shell ni navegador): no se renderizó la maqueta, no se corrieron `construir.mjs`, `animaciones.mjs` ni `contraste.mjs`, y los contrastes y porcentajes de encuadre que figuran en `figura.md` son cálculos a mano. La sesión principal debe ejecutarlos y renderizar capturas antes de dar el material por bueno.
 
 ## SVG obsoletos (v1)
 

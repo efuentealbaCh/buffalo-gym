@@ -599,7 +599,7 @@ El dibujo de la figura y del equipo sigue ahora la especificación [figura-v2.md
 | Biblioteca de patrones (23 archivos de la ola 1) | 151 405 B | 163 840 B (`libraryMaxBytes`) |
 | JSON de una animación resuelta | Cumple en todos los ejercicios (`library.data.test.ts`) | 3 072 B (`resolvedMaxBytes`) |
 | SVG resuelto por instancia | ~11 a 12 KB, de ellos 3,4 KB de `defs` | Sin límite propio: solo existe en memoria |
-| Chunk del reproductor (`ExecutionButton`; no incluye `figure.ts`, que queda en un chunk compartido) | 18,21 kB | 25 KB |
+| Chunk del reproductor (`figure.ts` + `FigureSvg`, minificados en el chunk real; con reproductor, reloj, minimapa y crédito, 23 445 B; con `PlayerControls`, 25 457 B) | 19 238 B | 25 KB |
 | Precache | 1277,35 KiB | - |
 
 El límite de 3 KB por animación se aplica al JSON resuelto, no al SVG que se genera a partir de él.
