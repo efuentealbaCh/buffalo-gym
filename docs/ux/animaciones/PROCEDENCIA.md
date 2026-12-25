@@ -22,15 +22,31 @@ Declaración honesta de cómo se hizo este material, para que `legal` y `reviewe
 - No se calcó, vectorizó ni copió ninguna animación, imagen o captura de otras apps o bancos de ejercicios (Hevy, RepCount, Pump, MuscleWiki, openGym, Everkinetic y similares). No se abrieron ni consultaron sus animaciones para esta tarea.
 - No se descargó ningún activo externo; no hay fuentes ni librerías de animación nuevas ni dependencias npm.
 
+## Figura v2 de la app (ilustración plana, 2026-12-25)
+
+- **Dibujo:** las siluetas de la figura v2 (22 piezas, lateral y frontal), sus sombras, la tabla de músculos por región y el restyle del equipo los dibujó **a mano el agente `ux`** como coordenadas en el marco del rig del ADR 0016, con proporciones de canon genéricas (cabezas). Sin calco, sin imágenes de referencia, sin IA generativa de imagen y sin consultar animaciones de otras apps. Especificación y lámina: [figura-v2.md](figura-v2.md) y [figura-v2.svg](figura-v2.svg).
+- **Implementación:** el agente `frontend` copió esas cadenas `d` tal cual en `apps/web/src/features/execution/animation/figure.ts`. Cambios propios, también escritos a mano como coordenadas: la sombra de flanco del abdomen frontal (`f-ab-s`, borde interior curvo) y una sombra de flanco nueva para la pelvis frontal (`f-pv-s`), para que el sombreado lateral sea continuo; las formas del equipo (kettlebell, asa, cuerda) y el ajuste de datos del patrón `push-up` (muñeca y giro del cuerpo para que la mano abierta apoye plana).
+- **Modelo:** en esta fase, `ux` y `frontend` usaron Claude Opus 5.5.
+- **Everkinetic:** en la figura v2 **no se abrieron ni se usaron** las poses de Everkinetic.
+- **Verificación:** `ux` dibujó la v2 sin Bash (no pudo ejecutar ni renderizar nada); `frontend` la implementó y la renderizó, y ahí sí se ejecutó: pruebas de geometría (CAV-01 a CAV-14 automatizables), contraste de los tokens `--an-*` reales (`figure-tokens.test.ts`) y hojas de contacto renderizadas con el código de la app en [antes-despues/despues/](antes-despues/despues/).
+
 ## Límite de esta declaración
 
 Una IA no puede garantizar que su salida no se parezca a obras vistas durante su entrenamiento. Se afirma el proceso seguido (arriba), no la ausencia absoluta de parecido. Los esquemas de «figura de personaje con articulaciones» y de barra, mancuerna o banco son formas genéricas del dominio.
 
 ## Estado de verificación
 
-En la sesión que hizo el rediseño v2 **no se pudo ejecutar nada** (el agente no tenía shell ni navegador): no se renderizó la maqueta, no se corrieron `construir.mjs`, `animaciones.mjs` ni `contraste.mjs`, y los contrastes y porcentajes de encuadre que figuran en `figura.md` son cálculos a mano. La sesión principal debe ejecutarlos y renderizar capturas antes de dar el material por bueno.
+Esta sección se refiere a la maqueta (rediseño v2 del 2026-12-12), no a la figura v2 de la app (arriba). En la sesión que hizo aquel rediseño **no se pudo ejecutar nada** (el agente no tenía shell ni navegador): no se renderizó la maqueta, no se corrieron `construir.mjs`, `animaciones.mjs` ni `contraste.mjs`, y los contrastes y porcentajes de encuadre que figuran en `figura.md` son cálculos a mano. La sesión principal debe ejecutarlos y renderizar capturas antes de dar el material por bueno.
 
-Los archivos `figura.svg`, `props.svg` y `ejemplos/*.svg` son de la v1, no coinciden con el rig actual y se proponen para borrar.
+## SVG obsoletos (v1)
+
+**Recomendación de `ux`: borrar** `figura.svg`, `props.svg` y `ejemplos/*.svg` (10 archivos). Pendiente de la aprobación del propietario; no se ha borrado nada.
+
+- No coinciden con el rig ni con la figura v2; conservarlos con una cabecera «obsoleto» no evita que alguien los tome como referencia.
+- El historial de git los conserva, así que la procedencia descrita arriba sigue siendo comprobable.
+- La app no los usa. `animaciones.mjs` (bloque 6) solo los revisa si la carpeta `ejemplos/` existe.
+- Al borrarlos quedan menciones en texto (no enlaces) en `figura.md`, `patrones.md`, `props.md` y `figura-v2.md`; se entienden como referencias históricas.
+- `figura-v2.svg` **no** es obsoleto: es la fuente de las siluetas.
 
 ## Pendiente de revisión
 

@@ -1,6 +1,6 @@
 # 0016. Animaciones de ejecución propias por patrón de movimiento: figura vectorial con rig 2D, motor SVG y datos JSON en la web
 
-- Estado: **Propuesto** (pendiente de ✅arquitectura).
+- Estado: **Aceptado** (2026-12-25). Aprobado por el usuario (✅arquitectura): «pasa la arquitectura a lo que recomiendas», transmitido por la sesión principal.
 - Fecha: 2026-12-12
 - Revisa: el **[ADR 0015](0015-ver-ejecucion.md)** en tres puntos:
   - la fuente principal de la hoja «Cómo se hace» pasa a ser la animación propia; las poses y los clips quedan como reserva (D4);
@@ -589,3 +589,86 @@ Numeración propia de esta feature (AN-*). `scrum` la lleva a `docs/tareas/`.
 - se quiere resaltar en la propia figura el segmento que trabaja: hace falta una tabla músculo → segmento, que duplicaría el mapa;
 - la biblioteca pasa de 160 KB o de 32 patrones: dividir el chunk por patrón (`import.meta.glob` diferido por archivo);
 - se retiran todos los medios de terceros (PC-3 b): simplificar `ExecutionPlayer` y retirar `media:fetch`.
+
+## Actualización 2026-12-25: figura v2
+
+El dibujo de la figura y del equipo sigue ahora la especificación [figura-v2.md](../ux/animaciones/figura-v2.md): siluetas fijas por segmento que se mueven con `transform`.
+
+- **No cambian** el contrato (formato y esquema del JSON) ni el motor de `packages/shared`.
+- **Sí cambian los valores de un patrón:** en `patterns/push-up.json` se ajustaron la muñeca, `rootRot`, `shoulder` y `rootY` para que la mano abierta apoye. Los otros 22 archivos quedan igual.
+
+| Medida (2026-12-25) | Valor | Límite |
+|---|---|---|
+| Biblioteca de patrones (23 archivos de la ola 1, tal como están en el repositorio) | 151 405 B | 163 840 B (`libraryMaxBytes`); ver la decisión pendiente |
+| JSON de una animación resuelta | Cumple en todos los ejercicios (`library.data.test.ts`) | 3 072 B (`resolvedMaxBytes`) |
+| `defs` del SVG, por instancia | 3,0 a 3,4 KB | Sin límite propio: solo en memoria |
+| SVG resuelto completo, por instancia | 10,2 a 13,0 kB (media 11,3) | Sin límite propio: solo en memoria |
+| Código compartido de figura y equipo (`figure.ts` + `FigureSvg`, minificado) | 19 238 B | 25 KB (NF-25): cumple |
+| Lo anterior más reproductor, reloj, minimapa y crédito | 23 445 B | Sin límite propio |
+| Lo anterior más `PlayerControls` | 25 457 B | Sin límite propio. Si el límite de 25 KB se aplicara al conjunto, estaría agotado: quedan 143 B con 25 600 B y se pasa por 457 B con 25 000 B |
+| Precache frente a `develop` | 1268,05 → 1277,35 KiB (+9,30 KiB); 1277,67 KiB en la última medición | + 60 KB (D6); ver la decisión pendiente |
+
+El límite de 3 KB por animación se aplica al JSON resuelto, no al SVG que se genera a partir de él.
+
+## Decisión pendiente: presupuesto de la biblioteca para la ola 2
+
+**Estado: sin decidir. Decide el usuario.** Bloquea la ola 2 (AN-3c), no la ola 1.
+
+### Situación
+
+Cifras medidas sobre el commit `f998715`. Hay una corrección de `push-up.json` en curso, sin commit, que en este momento suma 1 241 B a la fuente (152 646 B) y 1 067 B al JSON minificado (114 318 B). No cambia la recomendación; hay que volver a medir al cerrarla.
+
+| Dato | Valor |
+|---|---|
+| Biblioteca en `f998715` | 151 405 B de 163 840 B (margen 12 435 B); 232 ejercicios, media 653 B |
+| Ola 2 | 29 ejercicios ≈ +18,9 KB → **170 331 B, 6 491 B sobre el límite** |
+| Margen por archivo (máximo 10 240 B) | `row.json` 49 B; `elbow-flexion.json` 79 B |
+| NF-25 y CA-122 («conjunto ≤ 150 KB») | Con 153 600 B (KB de 1 024) quedan 2 195 B; con 150 000 B (decimal) ya se supera por 1 405 B |
+
+- La estimación de la ola 2 es optimista. Son 7 patrones nuevos con pocos ejercicios, y los 5 archivos actuales de 4 a 6 ejercicios promedian 818 B por ejercicio. Con esa media se llega a unos 175 KB.
+- Los 29 ejercicios van en archivos nuevos. El margen de `row.json` y `elbow-flexion.json` no frena la ola 2, pero sí cualquier corrección de esos dos patrones.
+
+**Se mide el archivo fuente, no lo que se descarga.** El límite cuenta espacios y saltos de línea que el build elimina:
+
+| Medida de los mismos 23 archivos | En `f998715` | Con la ola 2 (estimado) |
+|---|---|---|
+| Fuente en el repositorio (lo que mide la prueba) | 151 405 B | 170 a 175 KB |
+| JSON minificado (`JSON.stringify`) | 113 251 B | ≈ 127,5 KB |
+| Chunk `library-data` compilado | 102 932 B (17 425 B con gzip) | ≈ 116 KB |
+
+CA-122 dice «Given la compilación, When se mide», así que la medida que pide el requisito es la del build.
+
+### Opciones
+
+| Opción | Efecto en el presupuesto | Sin conexión (NF-27, CA-121) | Costo |
+|---|---|---|---|
+| **a1. Un chunk por patrón, todos en la precache** | **Ninguno:** los bytes totales son los mismos o algo más. Con gzip empeora: unos 29 KB en 23 piezas frente a 17,5 KB juntas (medido sobre el JSON minificado) | Cumple | Hace falta un índice `nameEn` → patrón y estado, porque `ExecutionButton` decide con la biblioteca completa si se muestra. La carga pasa a ser por ejercicio. A favor: se interpreta solo lo que se abre, y una versión nueva solo baja los patrones que cambiaron |
+| **a2. Un chunk por patrón, con precache selectiva** | Baja la precache | **No cumple:** una animación no vista no existiría sin conexión. NF-27 exige el 100 % desde la primera apertura | Lo de a1, más una caché en tiempo de ejecución (que NF-27 excluye) y cambiar los requisitos |
+| **b1. Compactar los archivos del repositorio** | Ahorra 38 154 B (25,2 %): 113 251 B hoy y ≈ 127,5 KB con la ola 2. **No cambia lo que se descarga** | Cumple | Los diffs quedan en una línea por archivo y la revisión de ángulos se vuelve impracticable |
+| **b2. Medir el JSON minificado y dejar la fuente legible** | Las mismas cifras que b1. `row.json` pasa a 9 017 B y `elbow-flexion.json` a 9 047 B (margen de unos 1,2 KB cada uno) | Cumple | Dos líneas en `library.data.test.ts` y el valor de `libraryMaxBytes` |
+| **c. Subir `libraryMaxBytes`** | Cabe con unos 180 KB | Cumple | Se aleja más de los 150 KB de NF-25 y habría que cambiar el requisito. No arregla el máximo por archivo |
+
+### Precache (D6: ≤ + 60 KB)
+
+- Los +9,30 KiB se miden contra `develop`, que ya incluye la ola 1. No miden el costo total de las animaciones.
+- D6 no dice si los 60 KB son con o sin compresión. Sin comprimir, el chunk de la biblioteca (102 932 B) ya los supera por sí solo. Con gzip, la biblioteca y el chunk de `ExecutionButton` suman unos 23 KB y cumplen.
+- La ola 2 agrega unos 13 KB sin comprimir, cerca de 2 KB con gzip.
+- Solo a2 bajaría la precache, y no cumple NF-27.
+
+### Recomendación
+
+**b2, con el límite bajado a 153 600 B** (150 KB de 1 024 B, la misma unidad que `resolvedMaxBytes` y `patternFileMaxBytes`).
+
+- Es el cambio más pequeño: no toca la carga, el service worker ni los datos, y la ola 2 cabe con unos 26 KB de margen.
+- Deja una sola cifra en los requisitos y en el código.
+- Cambia la vara de medir, no el peso. Es legítimo porque CA-122 pide medir la compilación y el límite baja en vez de subir, pero el usuario debe aceptarlo a sabiendas.
+- **a1 no se recomienda como solución al presupuesto**, porque no reduce el total. Conviene retomarla si interpretar la biblioteca resulta lento en un teléfono de gama media (sin medir hoy) o si se supera el límite nuevo.
+
+### Qué debe decidir el usuario
+
+1. La opción: b2 (recomendada), a1, b1 o c.
+2. La unidad de NF-25 y CA-122: 153 600 B (recomendada) o 150 000 B. Con b2, la ola 2 cabe en las dos.
+3. Si «conjunto» incluye el código de la figura. Con b2 y la ola 2, sumar los 25 457 B del reproductor da ≈ 152,9 KB: casi sin margen con 153 600 B y por encima de 150 000 B. Se recomienda mantenerlos separados, porque ese código ya tiene su propio límite de 25 KB.
+4. Si los + 60 KB de D6 se miden con gzip (recomendado) o sin comprimir.
+
+Si se elige b2, `frontend` cambia la prueba, `backend` cambia `libraryMaxBytes` en `packages/shared` y `pm` precisa NF-25 y CA-122. Hasta entonces siguen vigentes los límites actuales y el criterio de «Revisar si».

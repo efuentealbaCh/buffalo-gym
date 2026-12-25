@@ -1,4 +1,4 @@
-import { type AnimationPhase, type Muscle, type ResolvedAnimation, exerciseMap, frameAt, phaseIntensity, sampleAt } from '@app/shared';
+import { type AnimationPhase, type Muscle, type ResolvedAnimation, exerciseMap, phaseIntensity, sampleAt } from '@app/shared';
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { t } from '../../../i18n/index.ts';
 import type { MessageKey } from '../../../i18n/index.ts';
@@ -9,7 +9,7 @@ import { PlayerControls, ReducedControls } from '../PlayerControls.tsx';
 import { AnimationCredit } from './AnimationCredit.tsx';
 import { FigureSvg, applyLayers, indexFigure } from './FigureSvg.tsx';
 import { PhaseMiniMap } from './PhaseMiniMap.tsx';
-import { buildLayers, cameraFor, figureMuscles } from './figure.ts';
+import { buildLayers, cameraFor, drawFrameAt, figureMuscles } from './figure.ts';
 import { useAnimationClock } from './useAnimationClock.ts';
 
 const Figure = memo(FigureSvg);
@@ -65,7 +65,7 @@ export function AnimationPlayer({ anim, exerciseName, muscles, reduced, active, 
   const map = useMemo(() => (muscles ? exerciseMap(muscles.primary, muscles.secondary.filter((m) => m !== muscles.primary)) : null), [muscles]);
   const figure = useMemo(() => (map ? figureMuscles(map) : []), [map]);
   const camera = useMemo(() => cameraFor(anim), [anim]);
-  const initial = useMemo(() => buildLayers(anim, frameAt(anim, 0).frame, figure), [anim, figure]);
+  const initial = useMemo(() => buildLayers(anim, drawFrameAt(anim, 0), figure, camera.rim), [anim, figure, camera]);
   const times = useMemo(() => positionTimes(anim), [anim]);
 
   useEffect(() => {
@@ -73,8 +73,8 @@ export function AnimationPlayer({ anim, exerciseName, muscles, reduced, active, 
   }, [initial]);
 
   const onFrame = (tMs: number) => {
-    const { frame, phase: next } = frameAt(anim, tMs);
-    applyLayers(index.current, buildLayers(anim, frame, figure));
+    const next = sampleAt(anim, tMs).phase;
+    applyLayers(index.current, buildLayers(anim, drawFrameAt(anim, tMs), figure, camera.rim));
     setPhase((current) => (current === next ? current : next));
   };
   const onCycleEnd = useCallback(() => {

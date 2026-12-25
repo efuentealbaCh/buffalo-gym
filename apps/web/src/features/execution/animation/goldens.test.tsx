@@ -1,10 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { animationPatternSchema, exerciseMap, frameAt, indexAnimations } from '@app/shared';
+import { animationPatternSchema, exerciseMap, indexAnimations } from '@app/shared';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { FigureSvg } from './FigureSvg.tsx';
-import { buildLayers, cameraFor, figureMuscles } from './figure.ts';
+import { buildLayers, cameraFor, drawFrameAt, figureMuscles } from './figure.ts';
 import { GALLERY_MUSCLES } from './DevAnimationGallery.tsx';
 
 /**
@@ -14,8 +14,38 @@ import { GALLERY_MUSCLES } from './DevAnimationGallery.tsx';
  */
 const patternsDir = path.join(process.cwd(), 'src/assets/exercise-animation/patterns');
 const styles = readFileSync(path.join(process.cwd(), 'src/styles/features.css'), 'utf8');
-const css = styles.slice(styles.indexOf('/* Animaciones propias de ejecución'));
-const standalone = `:root{--border:#8a7a6e;--text:#f6f1e8;--line:#45372f;--dur:160ms}${css.replace(/\/\*[\s\S]*?\*\//gu, '')}`;
+
+/** Solo lo que pinta la figura: reglas cuyos selectores son `.an*` y tokens `--an-*`, para que el resto de la hoja no toque los goldens. */
+function figureCss(source: string): string {
+  const css = source.replace(/\/\*[\s\S]*?\*\//gu, '');
+  const rules: string[] = [];
+  let depth = 0;
+  let start = 0;
+  let open = 0;
+  for (let i = 0; i < css.length; i++) {
+    if (css[i] === '{' && depth++ === 0) open = i;
+    if (css[i] !== '}' || --depth > 0) continue;
+    const prelude = css.slice(start, open).trim();
+    const body = css.slice(open + 1, i);
+    start = i + 1;
+    if (prelude.startsWith('@media')) {
+      const inner = figureCss(body);
+      if (inner) rules.push(`${prelude} {\n${inner}\n}`);
+      continue;
+    }
+    const tokens = body.match(/--an-[\w-]+:[^;]+;/gu);
+    if (prelude === ':root' || prelude.startsWith('[data-theme')) {
+      if (tokens) rules.push(`${prelude} { ${tokens.join(' ')} }`);
+      continue;
+    }
+    const selectors = prelude.split(',').map((x) => x.trim()).filter((x) => /^\.an(?![\w])/u.test(x));
+    if (selectors.length > 0) rules.push(`${selectors.join(', ')} {${body}}`);
+  }
+  return rules.join('\n');
+}
+
+const standaloneFor = (source: string) => `:root{--surface:#2a211d;--border:#8a7a6e;--text:#f6f1e8;--line:#45372f;--dur:160ms}${figureCss(source)}`;
+const standalone = standaloneFor(styles);
 
 const SIZE = 160;
 function sheet(file: string): string {
@@ -31,7 +61,7 @@ function sheet(file: string): string {
     return start;
   });
   const frames = starts.map((t, i) => {
-    const markup = renderToStaticMarkup(<FigureSvg camera={camera} layers={buildLayers(anim, frameAt(anim, t).frame, muscles)} hatchId={`h${i}`} />);
+    const markup = renderToStaticMarkup(<FigureSvg camera={camera} layers={buildLayers(anim, drawFrameAt(anim, t), muscles, camera.rim)} hatchId={`h${i}`} />);
     return markup.replace('<svg ', `<svg x="${i * SIZE}" y="0" width="${SIZE}" height="${SIZE}" `);
   });
   const width = SIZE * frames.length;
@@ -42,6 +72,18 @@ describe('goldens visuales (texto)', () => {
   const files = readdirSync(patternsDir).filter((f) => f.endsWith('.json')).sort();
   it.each(files)('%s coincide con su hoja SVG', async (file) => {
     await expect(sheet(file)).toMatchFileSnapshot(`./__goldens__/${file.replace(/\.json$/u, '')}.svg`);
+  });
+
+  it('una regla ajena a la figura no cambia el estilo incrustado', () => {
+    const changed = `${styles}\n.exec-speed { gap: 99px; }\n@media (forced-colors: active) { .exec-speed { color: Highlight; } }\n`;
+    expect(standaloneFor(changed)).toBe(standalone);
+  });
+
+  it('el estilo incrustado conserva tokens, reglas y medios de la figura', () => {
+    expect(standalone).toContain('--an-skin: #dcd3ca');
+    expect(standalone).toContain('.an-far .an-shade');
+    expect(standalone).toMatch(/@media \(forced-colors: active\)[\s\S]*\.an-m1/u);
+    expect(standalone).not.toContain('.exec-');
   });
 
   it('la hoja trae un recuadro por fotograma clave y es un SVG bien formado', () => {

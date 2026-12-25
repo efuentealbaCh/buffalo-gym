@@ -1,10 +1,10 @@
 # 0015. «Ver ejecución»: poses y clips abiertos como estáticos del mismo origen, manifiesto de medios y caché acotada
 
-- Estado: **Propuesto** (pendiente de ✅arquitectura).
+- Estado: **Aceptado** (2026-12-25). Aprobado por el usuario (✅arquitectura): «pasa la arquitectura a lo que recomiendas», transmitido por la sesión principal.
 - Fecha: 2026-12-12
 - Revisa: la **D5 (fase 2) del [ADR 0014](0014-ficha-visual-mapa-consejos-imagenes.md)**, en cinco puntos: forma del manifiesto (varios archivos por ejercicio y varias fuentes), ruta (`/exercise-images/` pasa a `/exercise-media/`), ubicación del esquema zod (pasa a `packages/shared`), nombre del comando (`images:fetch` pasa a `media:fetch`) y lugar de la imagen en la ficha (es el póster del botón «Ver ejecución»). El resto del ADR 0014 sigue vigente, incluidos el retiro de imágenes y la exigencia de aprobación de `legal`.
 - **Sin migración.** No cambian el esquema de PostgreSQL, la API, la versión de Dexie ni la CSP. **No se agregan dependencias npm.**
-- **Revisado en parte por el [ADR 0016](0016-animaciones-propias-por-patron.md)** (animaciones propias, propuesto el 2026-12-12). Si se aprueba, cambian tres cosas:
+- **Revisado en parte por el [ADR 0016](0016-animaciones-propias-por-patron.md)** (animaciones propias, aceptado el 2026-12-25). Cambian tres cosas:
   - la animación propia pasa a ser la fuente principal de la hoja, y las poses y los clips de este ADR quedan como reserva (su retiro es el punto de control PC-3 del 0016);
   - la D8 gana la fila «con animación propia»;
   - se agrega el crédito propio (`execution.credit.ai` o `.own`).

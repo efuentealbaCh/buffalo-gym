@@ -179,6 +179,9 @@
 .exec-speed { display: flex; align-items: center; gap: var(--s3); margin-top: 10px; }
 .exec-speed .seg { flex: 1; background: var(--raised); }
 .exec-speed .seg button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+@media (forced-colors: active) {
+  .exec-speed .seg button[aria-pressed='true'] { background: Highlight; color: HighlightText; }
+}
 .exec-note { font-size: 14px; color: var(--muted); margin-top: var(--s3); }
 .exec-credit { display: flex; align-items: flex-start; gap: var(--s2); font-size: 13px; color: var(--muted); margin-top: 10px; }
 .exec-credit svg { flex: none; margin-top: 1px; }
@@ -202,18 +205,17 @@
 .credits-media > * + * { margin-top: var(--s3); }
 .credits-media a { color: var(--accent-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
-/* Animaciones propias de ejecución (ADR 0016; docs/ux/animaciones/figura.md §5 y §6). Los tokens --an-* se miden en docs/ux/verificacion/contraste.mjs:
-   figura, equipo y músculo >= 3:1 contra `surface` y `bg` (1.4.11). Oscuro en :root y claro en [data-theme='light'], como el resto de tokens. */
+/* Animaciones propias de ejecución (ADR 0016; figura v2 en docs/ux/animaciones/figura-v2.md §5 y §6). Los tokens --an-* se miden en
+   figure-tokens.test.ts: figura, equipo y músculo >= 3:1 contra `surface` y `bg` (1.4.11) y músculo / piel >= 3:1. En oscuro el borde
+   (`rim`) es un hueco del color del escenario; en claro, un trazo marrón suave. Oscuro en :root y claro en [data-theme='light']. */
 :root {
-  --an-ink: #000000; --an-halo: #ffffff;
-  --an-near: #9e9083; --an-torso: #877a6e; --an-far: #7a6d61;
-  --an-plate: #6e7a86; --an-pad: #8793a0; --an-metal: #aebac4;
-  --an-line: var(--border); --an-primary: #f26a21; --an-secondary: #f26a21; --an-arrow: var(--text);
+  --an-rim: #2a211d; --an-skin: #dcd3ca; --an-skin-shade: #b5a99e; --an-far: #9c9086; --an-far-shade: #847970;
+  --an-primary: #c8460e; --an-metal: #aebac4; --an-plate: #6e7a86; --an-plate-edge: #8c98a4; --an-pad: #7c8794; --an-pad-shade: #6e7a86;
+  --an-line: var(--border); --an-arrow: var(--text);
 }
 [data-theme='light'] {
-  --an-near: #877a6e; --an-torso: #66594f; --an-far: #473c34;
-  --an-plate: #5c6670; --an-pad: #6b7782; --an-metal: #7b8791;
-  --an-primary: #e8590c; --an-secondary: #e8590c;
+  --an-rim: #75685e; --an-skin: #e6ddd3; --an-skin-shade: #cbbfb3; --an-far: #94877c; --an-far-shade: #85786d;
+  --an-primary: #a63d0f; --an-metal: #6b7782; --an-plate: #4f5a65; --an-plate-edge: #6b7782; --an-pad: #7c8794; --an-pad-shade: #6b7782;
 }
 .exec-stage.own { background: var(--surface); aspect-ratio: 1 / 1; width: 100%; max-width: min(100%, 440px); margin-inline: auto; }
 .exec-stage.own > .an { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -223,40 +225,48 @@
 .exec-mini[data-intensity='normal'] .mm .r[data-state='primary'] { fill-opacity: 0.6; }
 .exec-poster .pv.own { background: var(--surface); }
 .exec-poster .pv.own .an { display: block; width: 100%; height: 100%; }
-.an { --_ink: var(--an-ink); --_halo: var(--an-halo); --_near: var(--an-near); --_torso: var(--an-torso); --_far: var(--an-far); --_plate: var(--an-plate); --_pad: var(--an-pad); --_metal: var(--an-metal); --_line: var(--an-line); --_pri: var(--an-primary); --_sec: var(--an-secondary); }
-.an-ol { fill: none; stroke: var(--_ink); stroke-linecap: round; stroke-linejoin: round; }
-.an-cf { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
-.an-tube { fill: none; stroke: var(--_metal); stroke-linecap: round; }
-.an-oc, .an-ey { fill: var(--_ink); }
-.an-cc { fill: currentColor; }
-.an-near { color: var(--_near); }
-.an-torso { color: var(--_torso); }
-.an-far { color: var(--_far); }
-.an-jt { fill: var(--_near); stroke: var(--_ink); stroke-width: 0.7; }
-.an-disc, .an-hub, .an-pad, .an-padfar { stroke: var(--_ink); stroke-width: 0.9; stroke-linejoin: round; }
-.an-disc { fill: var(--_plate); }
-.an-pad { fill: var(--_pad); }
-.an-hub { fill: var(--_metal); }
-.an-padfar { fill: var(--_far); }
-.an-leg { fill: none; stroke: var(--_metal); stroke-linecap: round; }
-.an-cable { fill: none; stroke: var(--_metal); stroke-linecap: round; }
-.an-floor { stroke: var(--_line); stroke-width: 0.9; stroke-linecap: round; }
-.an-m1 { fill: var(--_pri); stroke: var(--_halo); stroke-width: 3; stroke-linejoin: round; transition: fill-opacity var(--dur) linear; }
-.an-m2 { stroke: var(--_halo); stroke-width: 2.4; stroke-dasharray: 5 3; }
-.an-ph { fill: var(--_sec); }
+.an { --_rim: var(--an-rim); --_skin: var(--an-skin); --_skin-shade: var(--an-skin-shade); --_far: var(--an-far); --_far-shade: var(--an-far-shade); --_pri: var(--an-primary); --_metal: var(--an-metal); --_plate: var(--an-plate); --_plate-edge: var(--an-plate-edge); --_pad: var(--an-pad); --_pad-shade: var(--an-pad-shade); --_line: var(--an-line); }
+/* Figura: borde inferior, pliegues (su ancho lo pone el reproductor), tonos de pieza, sombra y músculo con halo. */
+.an-rim-u { fill: var(--_rim); stroke: var(--_rim); stroke-linejoin: round; }
+.an-crease { fill: none; stroke: var(--_rim); stroke-linejoin: round; }
+.an-skin { fill: var(--_skin); }
+.an-far { fill: var(--_far); }
+.an-shade { fill: var(--_skin-shade); }
+.an-far .an-shade { fill: var(--_far-shade); }
+.an-mh { fill: none; stroke: var(--_skin); stroke-width: 1; }
+.an-m1 { fill: var(--_pri); stroke: var(--_pri); stroke-width: 0.35; transition: fill-opacity var(--dur) linear; }
+.an-m2 { stroke: var(--_pri); stroke-width: 0.35; stroke-dasharray: 0.9 0.5; }
+.an-ph { fill: var(--_pri); }
 .an[data-intensity='normal'] .an-m1 { fill-opacity: 0.6; }
+/* Equipo: rellenos planos con el mismo borde; los tubos llevan su ancho como atributo. */
+.an-rim-l { fill: none; stroke: var(--_rim); stroke-linecap: round; }
+.an-tube, .an-cable { fill: none; stroke: var(--_metal); stroke-linecap: round; }
+.an-band { fill: none; stroke: var(--_plate-edge); stroke-linecap: round; }
+.an-legfar { fill: none; stroke: var(--_pad-shade); stroke-linecap: round; }
+.an-grip { fill: none; stroke: var(--_metal); stroke-width: 1.1; stroke-linecap: round; }
+.an-rope-r { fill: none; stroke: var(--_rim); stroke-width: 1.8; stroke-linecap: round; }
+.an-rope { fill: none; stroke: var(--_plate-edge); stroke-width: 1; stroke-linecap: round; }
+.an-plate, .an-edge, .an-hub, .an-pulley, .an-pad, .an-padfar { stroke: var(--_rim); stroke-width: 0.5; stroke-linejoin: round; }
+/* El canto va dentro del tapizado, sin borde propio: el contorno es el del tapizado. */
+.an-plate { fill: var(--_plate); }
+.an-edge, .an-stripe { fill: var(--_plate-edge); }
+.an-hub, .an-pulley { fill: var(--_metal); }
+.an-pad { fill: var(--_pad); }
+.an-pad-e, .an-padfar { fill: var(--_pad-shade); }
+.an-floor { stroke: var(--_line); stroke-width: 0.6; stroke-linecap: round; }
 @media (prefers-reduced-motion: reduce) {
   .an-m1, .exec-mini .mm .r[data-state='primary'] { transition: none; }
 }
 @media (forced-colors: active) {
-  .an-ol, .an-disc, .an-pad, .an-padfar, .an-jt { stroke: CanvasText; }
-  .an-oc, .an-ey { fill: CanvasText; }
-  .an-near, .an-torso, .an-far { color: Canvas; }
-  .an-disc, .an-pad, .an-padfar, .an-jt { fill: Canvas; }
-  .an-tube, .an-leg, .an-cable, .an-hub { stroke: GrayText; }
-  .an-hub { fill: GrayText; }
-  .an-floor { stroke: CanvasText; }
+  .an-rim-u { fill: CanvasText; stroke: CanvasText; }
+  .an-crease, .an-rim-l, .an-rope-r { stroke: CanvasText; }
+  .an-skin, .an-far, .an-shade, .an-far .an-shade { fill: Canvas; }
+  .an-mh { stroke: Canvas; }
   .an-m1 { fill: Highlight; stroke: CanvasText; }
   .an-m2 { stroke: Highlight; }
   .an-ph { fill: Highlight; }
+  .an-tube, .an-cable, .an-band, .an-legfar, .an-grip, .an-rope { stroke: GrayText; }
+  .an-plate, .an-edge, .an-hub, .an-pulley, .an-pad, .an-pad-e, .an-padfar { fill: Canvas; stroke: GrayText; }
+  .an-stripe { fill: GrayText; }
+  .an-floor { stroke: CanvasText; }
 }
