@@ -179,6 +179,9 @@
 .exec-speed { display: flex; align-items: center; gap: var(--s3); margin-top: 10px; }
 .exec-speed .seg { flex: 1; background: var(--raised); }
 .exec-speed .seg button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+@media (forced-colors: active) {
+  .exec-speed .seg button[aria-pressed='true'] { background: Highlight; color: HighlightText; }
+}
 .exec-note { font-size: 14px; color: var(--muted); margin-top: var(--s3); }
 .exec-credit { display: flex; align-items: flex-start; gap: var(--s2); font-size: 13px; color: var(--muted); margin-top: 10px; }
 .exec-credit svg { flex: none; margin-top: 1px; }
