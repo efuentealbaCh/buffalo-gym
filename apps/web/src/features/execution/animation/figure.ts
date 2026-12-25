@@ -85,7 +85,7 @@ function grow(box: Box, x: number, y: number, m: number): void {
   box.maxY = Math.max(box.maxY, y + m);
 }
 
-/** Puntos del contorno de cada silueta (M, L y C absolutos): los vértices y 4 muestras por curva. */
+/** Puntos del contorno de cada silueta (M, L y C absolutos): los vértices y 5 muestras por curva. */
 function outline(d: string): Vec[] {
   const pts: Vec[] = [];
   let at: Vec = { x: 0, y: 0 };
@@ -642,8 +642,13 @@ function sampleTimes(anim: ResolvedAnimation): number[] {
   return [...times].filter((t) => t < anim.cycleMs);
 }
 
+/** Muestrear todas las poses es caro y póster y reproductor piden la misma cámara: se calcula una vez por animación. */
+const CAMERAS = new WeakMap<ResolvedAnimation, Camera>();
+
 /** Cámara de la animación: la caja de todas las poses, el equipo y el suelo, en un recuadro cuadrado que se llena al 92 %. */
 export function cameraFor(anim: ResolvedAnimation): Camera {
+  const cached = CAMERAS.get(anim);
+  if (cached) return cached;
   const box: Box = { ...EMPTY };
   for (const t of sampleTimes(anim)) growLayers(box, buildLayers(anim, drawFrameAt(anim, t)), RIM);
   const floorY = STAGE.floorY + 0.2;
@@ -654,7 +659,9 @@ export function cameraFor(anim: ResolvedAnimation): Camera {
   const x = (box.minX + box.maxX) / 2 - size / 2;
   const y = box.maxY + CAMERA_PAD * size - size;
   const rim = Math.max(1, Math.ceil(((2 * size) / POSTER_PX) * 100) / 100);
-  return { x, y, size, viewBox: `${f(x)} ${f(y)} ${f(size)} ${f(size)}`, fillWidth: width / size, fillHeight: height / size, floorY, rim };
+  const camera: Camera = { x, y, size, viewBox: `${f(x)} ${f(y)} ${f(size)} ${f(size)}`, fillWidth: width / size, fillHeight: height / size, floorY, rim };
+  CAMERAS.set(anim, camera);
+  return camera;
 }
 
 /** Recuadro de lo dibujado en un cuadro (pruebas de encuadre). `rimMargin` = 0 da la caja de las siluetas sin borde. */

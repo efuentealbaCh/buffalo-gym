@@ -3,7 +3,7 @@
  * y uno en claro, dibujados con el render real (`contact-sheet.tsx` → `FigureSvg`/`figure.ts`) y la hoja de estilos de la app.
  * Sin servidor: Vite carga el módulo TSX en modo middleware (sin puerto) y Chromium de Playwright captura cada hoja con `setContent`.
  *
- * Uso: `pnpm --filter @app/web animations:sheet [carpeta]` (por defecto docs/ux/animaciones/antes-despues/antes).
+ * Uso: `pnpm --filter @app/web animations:sheet [carpeta]` (por defecto docs/ux/animaciones/antes-despues/despues; `antes/` se rechaza).
  * Requiere `pnpm --filter @app/shared build` y el Chromium de Playwright instalado.
  */
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { type AnimationLibrary, animationLibrarySchema } from '@app/shared';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
+import { sheetOutDir } from './animation-sheet-dir.ts';
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = path.resolve(webRoot, '../..');
@@ -31,7 +32,7 @@ interface SheetModule {
 const read = (...parts: string[]) => readFileSync(path.join(...parts), 'utf8');
 
 async function main(): Promise<void> {
-  const outDir = path.resolve(repoRoot, process.argv[2] ?? 'docs/ux/animaciones/antes-despues/antes');
+  const outDir = sheetOutDir(repoRoot, process.argv[2]);
   const patternsDir = path.join(webRoot, 'src/assets/exercise-animation/patterns');
   const library = animationLibrarySchema.parse(
     readdirSync(patternsDir)
