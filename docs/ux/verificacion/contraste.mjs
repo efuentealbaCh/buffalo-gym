@@ -1,4 +1,4 @@
-// Verifica los pares de contraste de docs/ux/sistema-diseno.md con la fórmula WCAG 2.x.
+// Verifica los pares de contraste de docs/ux/sistema-diseno.md y de la figura v2 (tokens de apps/web/src/styles) con la fórmula WCAG 2.x.
 // Uso: node docs/ux/verificacion/contraste.mjs   (sale con código 1 si algún par no llega a su mínimo)
 // Sin dependencias. Mínimos: 4.5 texto normal, 3 texto grande y componentes de interfaz.
 import { readFileSync, readdirSync } from 'node:fs';
@@ -105,57 +105,75 @@ for (const archivo of ['mapa-frontal.svg', 'mapa-posterior.svg']) {
   }
 }
 
-// Animaciones de ejecución v2 (docs/ux/animaciones, WCAG 1.4.11, mínimo 3). Tokens --an-*. El fondo del escenario es `surface`
-// (y la hoja puede verse sobre `bg`). Los rellenos de la figura y del equipo se miden contra el fondo, porque la figura ya no
-// depende solo del contorno: cercano / torso / lejano / disco / banco / metal / suelo / músculo / flecha, todos >= 3 contra surface y bg.
-// El halo blanco del músculo se mide contra los rellenos sobre los que se dibuja; el contorno negro, contra los rellenos que separa.
-const AN = {
-  light: { ink: '#000000', halo: '#FFFFFF', near: '#877A6E', torso: '#66594F', far: '#473C34', plate: '#5C6670', pad: '#6B7782', metal: '#7B8791', line: T.light.border, primary: '#E8590C', secondary: '#E8590C', arrow: T.light.text },
-  dark: { ink: '#000000', halo: '#FFFFFF', near: '#9E9083', torso: '#877A6E', far: '#7A6D61', plate: '#6E7A86', pad: '#8793A0', metal: '#AEBAC4', line: T.dark.border, primary: '#F26A21', secondary: '#F26A21', arrow: T.dark.text },
+// Animaciones de ejecución, figura v2 (docs/ux/animaciones/figura-v2.md §5, WCAG 1.4.11, mínimo 3).
+// Los tokens se LEEN de la app (features.css y theme.css): aquí no hay ninguna tabla de colores que se pueda desfasar.
+// La maqueta y rig.js son de la v1 y ya no se comparan con estos tokens.
+const css = (nombre) => readFileSync(new URL(`../../../apps/web/src/styles/${nombre}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const features = css('features.css');
+const theme = css('theme.css');
+const mapaCss = css('muscle-map.css');
+const vars = (cuerpo) => Object.fromEntries([...cuerpo.matchAll(/--([\w-]+):\s*([^;}]+)/g)].map(([, k, v]) => [k, v.trim()]));
+const bloque = (texto, selector) => {
+  const ini = texto.indexOf(`${selector} {`);
+  if (ini < 0) throw new Error(`No se encontró el bloque ${selector}`);
+  return vars(texto.slice(ini, texto.indexOf('}', ini)));
 };
-const CONTRA_FONDO = ['near', 'torso', 'far', 'plate', 'pad', 'metal', 'line', 'primary', 'secondary', 'arrow'];
-const PARES_AN = [
-  ...CONTRA_FONDO.flatMap((t) => [[t, 'surface', 'fondo del escenario'], [t, 'bg', 'fondo de la pantalla']]),
-  ['halo', 'near', 'borde del músculo sobre miembro cercano'], ['halo', 'torso', 'borde del músculo sobre tronco'],
-  ['ink', 'near', 'contorno / miembro cercano'], ['ink', 'torso', 'contorno / tronco'], ['ink', 'plate', 'contorno / disco'],
-  ['ink', 'pad', 'contorno / banco'], ['ink', 'metal', 'contorno / barra'],
-];
-console.log('\n== Animaciones de ejecución v2 (figura, equipo y músculo, mínimo 3) ==');
-for (const tema of Object.keys(AN)) {
-  for (const [fg, bg, nota] of PARES_AN) {
-    const c1 = AN[tema][fg];
-    const c2 = AN[tema][bg] ?? T[tema][bg];
-    const r = ratio(c1, c2);
-    const ok = r >= 3;
-    if (!ok) fallos++;
-    console.log(`${ok ? 'OK   ' : 'FALLA'} ${r.toFixed(2).padStart(6)}  (mín 3)  ${tema}: --an-${fg} sobre ${bg}  ${c1} sobre ${c2}  // ${nota}`);
+const CLARO = "[data-theme='light']";
+const oscuro = { ...bloque(theme, ':root'), ...bloque(mapaCss, ':root'), ...bloque(features, ':root') };
+const APP = { dark: oscuro, light: { ...oscuro, ...bloque(theme, CLARO), ...bloque(features, CLARO) } };
+// Sigue las referencias var(--x) hasta llegar a un hexadecimal.
+const color = (tabla, nombre) => {
+  let v = tabla[nombre];
+  for (let i = 0; i < 6 && v?.startsWith('var('); i++) v = tabla[v.slice(6, -1)];
+  if (!/^#[0-9a-f]{6}$/i.test(v ?? '')) throw new Error(`--${nombre} no resuelve a un color (${v})`);
+  return v.toUpperCase();
+};
+const mide = (etiqueta, c1, c2, nota) => {
+  const r = ratio(c1, c2);
+  const ok = r >= 3;
+  if (!ok) fallos++;
+  console.log(`${ok ? 'OK   ' : 'FALLA'} ${r.toFixed(2).padStart(6)}  (mín 3)  ${etiqueta}  ${c1} sobre ${c2}${nota ? '  // ' + nota : ''}`);
+};
+
+// En oscuro la silueta la dan los rellenos (el borde es un hueco); en claro, la piel no llega sobre blanco y la da el borde.
+const CONTRA_FONDO = {
+  dark: ['an-skin', 'an-skin-shade', 'an-far', 'an-far-shade', 'an-primary', 'an-metal', 'an-plate', 'an-plate-edge', 'an-pad', 'an-pad-shade', 'an-line', 'an-arrow'],
+  light: ['an-rim', 'an-far', 'an-far-shade', 'an-primary', 'an-metal', 'an-plate', 'an-plate-edge', 'an-pad', 'an-pad-shade', 'an-line', 'an-arrow'],
+};
+const INTERNOS = { dark: [['an-primary', 'an-skin']], light: [['an-primary', 'an-skin'], ['an-rim', 'an-skin']] };
+console.log('\n== Figura v2: figura, equipo y músculo (tokens reales de features.css) ==');
+for (const tema of Object.keys(APP)) {
+  const t = APP[tema];
+  for (const fg of CONTRA_FONDO[tema]) {
+    for (const bg of ['surface', 'bg']) mide(`${tema}: --${fg} sobre ${bg}`, color(t, fg), color(t, bg), bg === 'surface' ? 'fondo del escenario' : 'fondo de pantalla');
   }
+  for (const [fg, bg] of INTERNOS[tema]) mide(`${tema}: --${fg} sobre --${bg}`, color(t, fg), color(t, bg), 'par interno');
 }
-// Informativos (no fallan): separación entre tonos vecinos de la figura y contorno sobre el miembro lejano.
-for (const tema of Object.keys(AN)) {
-  const par = (a, b) => ratio(AN[tema][a], AN[tema][b]).toFixed(2);
-  console.log(`Informativo ${tema}: cercano/lejano ${par('near', 'far')}, cercano/tronco ${par('near', 'torso')}, tronco/lejano ${par('torso', 'far')}, contorno/lejano ${par('ink', 'far')}, músculo/halo ${par('primary', 'halo')}`);
+const huecoOk = color(APP.dark, 'an-rim') === color(APP.dark, 'surface');
+if (!huecoOk) fallos++;
+console.log(`${huecoOk ? 'OK   ' : 'FALLA'} dark: --an-rim es el color del escenario (hueco)`);
+// Informativos (no fallan): los separa el borde o el halo, o son el relleno atenuado de la fase normal.
+const mezcla = (a, b, alfa) => `#${[1, 3, 5].map((i) => Math.round(alfa * parseInt(a.slice(i, i + 2), 16) + (1 - alfa) * parseInt(b.slice(i, i + 2), 16)).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+for (const tema of Object.keys(APP)) {
+  const t = APP[tema];
+  const par = (a, b) => ratio(color(t, a), color(t, b)).toFixed(2);
+  const atenuado = ratio(mezcla(color(t, 'an-primary'), color(t, 'an-skin'), 0.6), color(t, 'an-skin')).toFixed(2);
+  console.log(`Informativo ${tema}: piel/lejano ${par('an-skin', 'an-far')}, músculo/sombra ${par('an-primary', 'an-skin-shade')}, músculo al 60 %/piel ${atenuado}`);
 }
-// Los valores de respaldo de rig.js (ESTILO) y los de la maqueta deben coincidir con estos tokens.
-const rigTexto = readFileSync(new URL('../animaciones/herramientas/rig.js', import.meta.url), 'utf8');
-const maquetaTexto = readFileSync(new URL('../animaciones/maqueta.html', import.meta.url), 'utf8');
-const TOKENS_RESPALDO = { ink: 'ink', halo: 'halo', near: 'near', torso: 'torso', far: 'far', plate: 'plate', pad: 'pad', metal: 'metal', primary: 'primary', secondary: 'secondary' };
-for (const tema of Object.keys(AN)) {
-  for (const variable of Object.keys(TOKENS_RESPALDO)) {
-    const esperado = `var(--an-${variable},${AN[tema][variable]})`;
-    const ok = rigTexto.includes(esperado);
-    if (!ok) fallos++;
-    if (!ok) console.log(`FALLA respaldo rig.js ${tema}: ${esperado}`);
-  }
+
+// Mini mapa de la hoja de ejecución (figura-v2.md, anexo v2.1). Valores efectivos: los de muscle-map.css más los `--mm-*`
+// que declare la regla `.exec-mini` de features.css.
+const propios = Object.assign({}, ...[...features.matchAll(/^\.exec-mini\s*\{([^}]*)\}/gm)].map((m) => vars(m[1])));
+console.log('\n== Mini mapa de ejecución (mínimo 3) ==');
+for (const tema of Object.keys(APP)) {
+  const t = { ...APP[tema], ...propios };
+  mide(`${tema}: principal sobre región sin resaltar`, color(t, 'mm-primary'), color(t, 'mm-base'));
+  mide(`${tema}: principal sobre la tarjeta`, color(t, 'mm-primary'), color(t, 'surface'));
+  mide(`${tema}: contorno sobre región sin resaltar`, color(t, 'mm-line'), color(t, 'mm-base'));
+  mide(`${tema}: secundario sobre región sin resaltar`, color(t, 'mm-secondary'), color(t, 'mm-base'));
+  const igual = color(t, 'mm-primary') === color(t, 'an-primary');
+  console.log(`${igual ? 'OK   ' : 'PENDIENTE'} ${tema}: mismo tono de músculo en figura (${color(t, 'an-primary')}) y mini mapa (${color(t, 'mm-primary')})`);
 }
-for (const [tema, sel] of [['dark', ':root{--an-ink'], ['light', 'html[data-theme="light"]{--an-near']]) {
-  const bloque = maquetaTexto.slice(maquetaTexto.indexOf(sel), maquetaTexto.indexOf('\n', maquetaTexto.indexOf(sel)));
-  for (const variable of ['near', 'torso', 'far', 'plate', 'pad', 'metal', 'primary', 'secondary']) {
-    const ok = bloque.includes(`--an-${variable}:${AN[tema][variable]}`);
-    if (!ok) { fallos++; console.log(`FALLA maqueta.html ${tema}: --an-${variable}:${AN[tema][variable]}`); }
-  }
-}
-console.log('Respaldos de rig.js y tokens de maqueta.html comprobados.');
 
 const extra = ratio(T.dark.primary, T.dark.raised);
 console.log(`\nInformativo: primary sobre raised (oscuro) = ${extra.toFixed(2)}; solo texto grande en negrita (>= 18,66 px) o iconos.`);

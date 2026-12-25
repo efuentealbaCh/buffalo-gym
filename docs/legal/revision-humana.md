@@ -28,6 +28,7 @@ BORRADOR. REQUIERE REVISIÓN DE UN ABOGADO HABILITADO EN CHILE. No es asesoría 
 | A-15 | **Datos del responsable en un repositorio público.** El aviso debe identificar al responsable y su contacto; el repositorio es público | Publicar nombre y contacto en git es permanente | Dejar marcadores en el repositorio y completar los datos en el despliegue (D-L01) |
 | A-16 | **Preparar el cambio de régimen** | Desde el 15-10-2027: Agencia, portabilidad, oposición, 30 días de plazo y la información del art. 14 ter | Revisar los textos antes de esa fecha, con versión `2.0` |
 | A-17 | **Ficha visual del ejercicio** (2026-12-12): aviso de técnica, mapa y consejos escritos por un asistente de IA, Créditos y `NOTICE.md`, e imágenes de Everkinetic (CC BY-SA) descargadas al compilar (fase 2). Dictamen completo en [ficha-visual.md](ficha-visual.md) | Un consejo erróneo puede causar una lesión; la Ley 17.336 (arts. 1°, 5° y 7°) parece exigir un autor persona natural, así que lo escrito por IA puede no estar protegido; la fase 2 distribuye imágenes BY-SA con procedencia no confirmada | Cinco dictámenes, todos «apto con cambios» y **pendientes de revisión humana**; decisiones D-FV-L01 a D-FV-L07. El §7 de los términos debe actualizarse (P-L6). Sin la revisión humana no se llena `legalApproval` ni se sigue con la fase 2 (PARADA E) |
+| A-18 | **Animaciones propias con la figura v2** (2026-12-25). Dictamen en [ejecucion.md, actualización con la figura v2](ejecucion.md#animaciones-propias-actualización-con-la-figura-v2-2026-12-25) | Figura y movimientos hechos por asistentes de IA; R1 a R7 revisados solo por el dueño, por decisión del usuario; Everkinetic como reserva | Puntos pendientes en la [sección H](#h-animaciones-propias-pendientes-de-revisión-humana-antes-de-publicar-2026-12-25). Por decisión del usuario, no bloquean el desarrollo y se resuelven antes de publicar la app |
 
 ## B. Qué revisar en cada texto
 
@@ -115,5 +116,23 @@ Todo debe estar cumplido. Mientras tanto, la función de invitar queda deshabili
 - Los datos de entrenamiento se tratan como posiblemente sensibles (A-03).
 - La app de escritorio con Electron (fase 2) no está cubierta. Cuando exista, hay que revisar el aviso (dispositivo `desktop_app`, descargas).
 - Las claves de texto (`legal.*`, `privacy.*`, `share.*`) son propuestas; `redactor-ux` y `frontend` pueden renombrarlas sin cambiar el contenido.
+
+## H. Animaciones propias: pendientes de revisión humana antes de publicar (2026-12-25)
+
+El usuario decidió el 2026-12-25 que lo muy legal, o lo que necesite criterio humano, queda pendiente hasta que la app se haga pública, sin bloquear el desarrollo. Esa decisión está registrada en el [tablero](../tareas/animaciones-ejercicios.md). Estos puntos deben estar resueltos **antes de mostrar la app a personas reales** y se suman a la lista D.
+
+Dictamen completo: [ejecucion.md, actualización con la figura v2](ejecucion.md#animaciones-propias-actualización-con-la-figura-v2-2026-12-25).
+
+| # | Pendiente | Quién decide | Origen |
+|---|---|---|---|
+| H-01 | **Autoría de lo hecho con IA.** ¿Tienen autor protegido en Chile la figura v2 y los patrones (Ley 17.336, arts. 1°, 5° y 7°)? ¿Basta con que el dueño dirija, seleccione y apruebe? ¿Qué efecto tiene el art. 8° en los programas cuando quien produce es un sistema? ¿Conviene declarar en `NOTICE.md` o en `LICENSE` que algunas partes pueden no estar protegidas? | Abogado/a | V2-1 |
+| H-02 | **Responsabilidad en R1 a R7.** ¿Podría considerarse culpa grave publicar animaciones de riesgo escritas por una IA y revisadas solo por el dueño, sin formación (verificar)? ¿Cambia algo su constancia escrita frente a los invitados? | Abogado/a | V2-3b |
+| H-03 | **Constancia escrita del dueño, con sus palabras**, de que en R1 a R7 basta su revisión, sin una persona con formación (en el PR de la ola o en `docs/tareas/`). La fila del tablero la escribió `scrum` y no la sustituye | Dueño | V2-3b, punto 1 |
+| H-04 | **Consejos de R1 a R7 en `revisado=no`:** revisarlos antes de activar las animaciones R, o aceptar de forma expresa que la casilla «coherente con los consejos» se marca sin un texto revisado | Dueño | V2-3b, punto 3 |
+| H-05 | **Olímpicos y `Muscle-up`:** ¿se activan con la sola revisión del dueño o se busca una segunda lectura con formación (recomendación de `legal`)? | Dueño (con el abogado/a si lo desea) | V2-3b, punto 5; D-AN-L04 |
+| H-06 | **Everkinetic como reserva:** revisión humana del §1 y del §4 de `ejecucion.md` y del dictamen de la ficha (fase 2) antes de pasar cualquier pose al manifiesto activo. Hoy hay 88 en `exercise-media.manifest.pending.json` con `humanReviewer: "PENDIENTE"`. O bien decidir PC-3 b y retirar la reserva | Abogado/a y dueño | V2-4b; PARADA E |
+| H-07 | **Textos finales para publicar:** `execution.credit.ai`, `credits.animations`, `execution.credit.own` y `execution.notice.figure` (V2-2 y V2-3a), y los §7 y §11 de los términos con el texto del AN-6 (P-AN-8) | Abogado/a y dueño | V2-2, V2-3a |
+| H-08 | **Deber de declarar el uso de IA:** volver a comprobar, antes de publicar, si el proyecto de ley de IA (boletines 16821-19 y 15869-19) se publicó y si impone deberes de transparencia. El 2026-12-25 no se pudo verificar en una fuente oficial | Abogado/a (o `legal`, en una nueva consulta) | V2-1, fuentes |
+| H-09 | **Vigencia:** volver a comprobar que la Ley 21.719 rige desde el 15-10-2027 y que no hay otra modificación (lista D, punto 1). Usar la URL con `idNorma=141599` para la Ley 19.628: la de `idLey=19628` pidió el 2026-12-25 una clave de API | `legal` o dueño | Régimen al 2026-12-25 |
 
 Borrador: requiere revisión de un abogado humano

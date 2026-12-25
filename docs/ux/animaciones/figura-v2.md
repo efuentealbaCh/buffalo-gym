@@ -302,3 +302,46 @@ Se comprueban con pruebas puras sobre `buildLayers` (geometría) y con capturas 
 **Textos:** no hay textos nuevos de interfaz (las descripciones `alt` no cambian). Las etiquetas de la lámina son internas; no hay claves pendientes para `redactor-ux`.
 
 **Handoff:** `frontend` implementa §3 a §9 en `figure.ts`, `FigureSvg.tsx` y `features.css`, y prueba CAV-01 a CAV-16. `accesibilidad` puede auditar el resultado (1.4.1, 1.4.11, `forced-colors`) en claro y oscuro.
+
+## Anexo v2.1 – tonos
+
+Estado: propuesta de `ux` para la Ola A, sin implementar. Resuelve el punto 3 del §13. Cálculos a mano.
+
+### Problema
+
+La figura usa `--an-primary` (oscuro `#C8460E`) y el mini mapa usa `--primary` (`#F26A21`): el mismo músculo se ve de dos naranjas. Llevar `#C8460E` al mini mapa sin más no sirve, porque sobre su región sin resaltar (`--mm-base` = `--raised`, `#362B25`, L = 0,0265) da (0,1669 + 0,05) / (0,0265 + 0,05) = **2,84:1**, bajo 3. En claro ya coinciden (`#A63D0F`).
+
+### Decisión
+
+**Un solo tono, `--an-primary`, y el mini mapa de ejecución pasa a base `--surface`.** No cambian `--primary` (marca), `--an-primary` ni el mapa grande de la ficha del ejercicio.
+
+| Tema | Músculo | Base del mini mapa | Músculo / base | Músculo / piel de la figura | Contorno (`--border`) / base | Secundario (`--accent-text`) / base |
+|---|---|---|---|---|---|---|
+| Oscuro | `#C8460E` | `--surface` `#2A211D` | **3,25** | 3,28 | 3,81 | 9,99 |
+| Claro | `#A63D0F` | `--surface` `#FFFFFF` | **6,37** | 4,75 | 4,43 | 6,37 |
+
+La silueta del mini mapa queda definida por su contorno (≥ 3:1), no por el relleno de la base, que iguala al fondo de la tarjeta.
+
+### Cambio para `frontend` (`features.css`)
+
+```css
+/* Añadir a la regla .exec-mini existente */
+--mm-primary: var(--an-primary);
+--mm-base: var(--surface);
+
+/* Regla nueva: el límite del músculo queda al 100 % aunque el relleno baje al 60 % */
+.exec-mini .mm .r[data-state='primary'] { stroke: var(--_pri); stroke-width: 1.6; }
+
+/* Dentro del @media (forced-colors: active) existente */
+.exec-mini .mm .r[data-state='primary'] { stroke: CanvasText; }
+```
+
+- Los dos `--mm-*` van en la regla `.exec-mini` (no en otra): de ahí los lee `contraste.mjs`.
+- La última línea es necesaria porque la regla nueva tiene más especificidad que la de `forced-colors` de `muscle-map.css`.
+- En fase normal (`fill-opacity` 0,6) el relleno solo da cerca de 2:1 contra la base; el trazo mantiene 3,25 / 6,37.
+- `PhaseMiniMap.tsx` no cambia.
+- Comprobar en captura, en los dos temas y a 360 px, que el trazo de 1,6 (unidades del SVG, muy fino a 88 px de ancho) se ve.
+
+### Alternativa descartada
+
+Un tono oscuro nuevo, `#D04A10` (L = 0,1835), cumple sin tocar la base: 3,05 sobre `--raised` y 3,05 contra la piel. Queda descartado porque el margen es de 0,05 por los dos lados (cualquier ajuste de piel o de base lo rompe) y obliga a cambiar el token de la figura, ya validado.

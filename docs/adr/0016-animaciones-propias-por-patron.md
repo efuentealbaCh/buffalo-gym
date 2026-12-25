@@ -1,6 +1,6 @@
 # 0016. Animaciones de ejecución propias por patrón de movimiento: figura vectorial con rig 2D, motor SVG y datos JSON en la web
 
-- Estado: **Propuesto** (pendiente de ✅arquitectura).
+- Estado: **Aceptado** (2026-12-25). Aprobado por el usuario (✅arquitectura): «pasa la arquitectura a lo que recomiendas», transmitido por la sesión principal.
 - Fecha: 2026-12-12
 - Revisa: el **[ADR 0015](0015-ver-ejecucion.md)** en tres puntos:
   - la fuente principal de la hoja «Cómo se hace» pasa a ser la animación propia; las poses y los clips quedan como reserva (D4);
@@ -589,3 +589,17 @@ Numeración propia de esta feature (AN-*). `scrum` la lleva a `docs/tareas/`.
 - se quiere resaltar en la propia figura el segmento que trabaja: hace falta una tabla músculo → segmento, que duplicaría el mapa;
 - la biblioteca pasa de 160 KB o de 32 patrones: dividir el chunk por patrón (`import.meta.glob` diferido por archivo);
 - se retiran todos los medios de terceros (PC-3 b): simplificar `ExecutionPlayer` y retirar `media:fetch`.
+
+## Actualización 2026-12-25: figura v2
+
+El dibujo de la figura y del equipo sigue ahora la especificación [figura-v2.md](../ux/animaciones/figura-v2.md): siluetas fijas por segmento que se mueven con `transform`. No cambian el contrato, el motor de `packages/shared` ni el JSON de los patrones.
+
+| Medida (2026-12-25) | Valor | Límite |
+|---|---|---|
+| Biblioteca de patrones (23 archivos de la ola 1) | 151 405 B | 163 840 B (`libraryMaxBytes`) |
+| JSON de una animación resuelta | Cumple en todos los ejercicios (`library.data.test.ts`) | 3 072 B (`resolvedMaxBytes`) |
+| SVG resuelto por instancia | ~11 a 12 KB, de ellos 3,4 KB de `defs` | Sin límite propio: solo existe en memoria |
+| Chunk del reproductor (`ExecutionButton`; no incluye `figure.ts`, que queda en un chunk compartido) | 18,21 kB | 25 KB |
+| Precache | 1277,35 KiB | - |
+
+El límite de 3 KB por animación se aplica al JSON resuelto, no al SVG que se genera a partir de él.

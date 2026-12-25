@@ -36,7 +36,15 @@ Una IA no puede garantizar que su salida no se parezca a obras vistas durante su
 
 En la sesión que hizo el rediseño v2 **no se pudo ejecutar nada** (el agente no tenía shell ni navegador): no se renderizó la maqueta, no se corrieron `construir.mjs`, `animaciones.mjs` ni `contraste.mjs`, y los contrastes y porcentajes de encuadre que figuran en `figura.md` son cálculos a mano. La sesión principal debe ejecutarlos y renderizar capturas antes de dar el material por bueno.
 
-Los archivos `figura.svg`, `props.svg` y `ejemplos/*.svg` son de la v1, no coinciden con el rig actual y se proponen para borrar.
+## SVG obsoletos (v1)
+
+**Recomendación de `ux`: borrar** `figura.svg`, `props.svg` y `ejemplos/*.svg` (10 archivos). Pendiente de la aprobación del propietario; no se ha borrado nada.
+
+- No coinciden con el rig ni con la figura v2; conservarlos con una cabecera «obsoleto» no evita que alguien los tome como referencia.
+- El historial de git los conserva, así que la procedencia descrita arriba sigue siendo comprobable.
+- La app no los usa. `animaciones.mjs` (bloque 6) solo los revisa si la carpeta `ejemplos/` existe.
+- Al borrarlos quedan menciones en texto (no enlaces) en `figura.md`, `patrones.md`, `props.md` y `figura-v2.md`; se entienden como referencias históricas.
+- `figura-v2.svg` **no** es obsoleto: es la fuente de las siluetas.
 
 ## Pendiente de revisión
 
