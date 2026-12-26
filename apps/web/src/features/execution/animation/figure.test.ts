@@ -68,20 +68,9 @@ const width = (spec: ElementSpec) => Number(spec.attrs['stroke-width']);
 const FLOOR_SLACK = 0.1;
 /**
  * Incumplimientos conocidos de CAV-04 (ejercicios en `draft`): nombre → cuánto baja hoy bajo `STAGE.floorY`, redondeado
- * hacia arriba. Todos se deben corregir en Ola B; al corregir uno, el test obliga a quitarlo de aquí.
+ * hacia arriba. Vacía desde la Ola B; solo se añade uno con causa declarada, y el test obliga a quitarlo cuando ya cumple.
  */
-const CAV04_KNOWN_EXCEPTIONS: Record<string, number> = {
-  // Brazo bajo el suelo. Corregir en Ola B.
-  'Clam shell': 2.11,
-  'Nordic hamstring curl': 1.71,
-  // Pie bajo el suelo. Corregir en Ola B.
-  'Slider leg curl': 1.58,
-  'Stability ball leg curl': 1.58,
-  'Standing leg curl': 1.37,
-  // Desviaciones pequeñas del pie. Corregir en Ola B.
-  'Tibialis raise': 0.16,
-  'Stability ball crunch': 0.12,
-};
+const CAV04_KNOWN_EXCEPTIONS: Record<string, number> = {};
 /** Cuánto baja el cuerpo (sin equipo) bajo el suelo en el peor instante: 40 muestras más el inicio de cada tramo. */
 function belowFloor(anim: ResolvedAnimation): { depth: number; part: string } {
   const times = instants(anim);
