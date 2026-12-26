@@ -907,3 +907,27 @@ describe('barra en la espalda, en las manos y en la guía Smith', () => {
     expect(failing).toEqual([]);
   }, 120_000);
 });
+
+describe('cintas de anillas', () => {
+  it('de lado, el cable a la mano cercana (handL) va delante del brazo; el de las dos manos, detrás', () => {
+    const anim = everyAnimation().get('Ring push-up')!;
+    const index = anim.props.findIndex((p) => p.kind === 'cable');
+    const layers = layersAt(anim, 0, []);
+    const front = layers.find((l) => l.id === 'props-front')!.items.map((i) => i.key);
+    expect(front.some((k) => k.startsWith(`p${index}:c`))).toBe(true);
+    const row = everyAnimation().get('Seated cable row')!;
+    const cable = row.props.findIndex((p) => p.kind === 'cable');
+    const behind = layersAt(row, 0, []).find((l) => l.id === 'props-behind')!.items.map((i) => i.key);
+    expect(behind.some((k) => k.startsWith(`p${cable}:c`))).toBe(true);
+  });
+
+  it('la cuerda de la mano lejana (handR) va detrás del cuerpo y la cercana delante (Battle ropes)', () => {
+    const anim = everyAnimation().get('Battle ropes')!;
+    const near = anim.props.findIndex((p) => p.kind === 'rope' && p.at === 'handL');
+    const far = anim.props.findIndex((p) => p.kind === 'rope' && p.at === 'handR');
+    const layers = layersAt(anim, 0, []);
+    const keys = (id: string) => layers.find((l) => l.id === id)!.items.map((i) => i.key);
+    expect(keys('props-front').some((k) => k.startsWith(`p${near}:r`))).toBe(true);
+    expect(keys('props-behind').some((k) => k.startsWith(`p${far}:r`))).toBe(true);
+  });
+});

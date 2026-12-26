@@ -428,7 +428,8 @@ function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationP
       break;
     case 'cable': {
       const pulley = anim.props.find((p) => p.kind === 'pulley' && p.id === prop.from);
-      if (pulley && pulley.kind === 'pulley') behind.push(...tube(`${key}:c`, 'an-cable', pulley.at, place(prop.to), 0.5, 0.6));
+      // De lado, la cinta de la mano cercana (anillas) pasa por delante del brazo; la de las dos manos o la lejana, por detrás.
+      if (pulley && pulley.kind === 'pulley') (side && prop.to === 'handL' ? front : behind).push(...tube(`${key}:c`, 'an-cable', pulley.at, place(prop.to), 0.5, 0.6));
       break;
     }
     case 'band':
@@ -487,7 +488,7 @@ function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationP
       );
       break;
     case 'rope':
-      front.push(
+      (farHand(prop.at) ? behind : front).push(
         moved(`${key}:r`, place(prop.at), { minX: -2.8, minY: -0.6, maxX: 2.8, maxY: 3.8 }, [
           spec(`${key}:ro`, 'path', 'an-rope-r', { d: 'M0 0L-2.2 3.2M0 0L2.2 3.2' }),
           spec(`${key}:ri`, 'path', 'an-rope', { d: 'M0 0L-2.2 3.2M0 0L2.2 3.2' }),

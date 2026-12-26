@@ -51,6 +51,6 @@
     {"nameEn": "Face pull", "setup": "face", "status": "draft"},
     {"nameEn": "Banded face pull", "setup": "faceband", "status": "draft"},
     {"nameEn": "Inverted row", "setup": "inverted", "status": "draft"},
-    {"nameEn": "Ring row", "setup": "inverted", "status": "draft", "props": [{"kind": "pulley", "id": "q1", "at": {"x": 44.5, "y": 22}}, {"kind": "cable", "from": "q1", "to": "hands"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, boca arriba bajo dos anillas con el cuerpo recto y los talones en el suelo: tira del pecho hasta ellas y baja."}
+    {"nameEn": "Ring row", "setup": "inverted", "status": "draft", "props": [{"kind": "pulley", "id": "q1", "at": {"x": 44.5, "y": 22}}, {"kind": "cable", "from": "q1", "to": "handL"}, {"kind": "handle", "at": "hands"}], "alt": "Figura de lado, boca arriba bajo dos anillas con el cuerpo recto y los talones en el suelo: tira del pecho hasta ellas y baja."}
   ]
 }
