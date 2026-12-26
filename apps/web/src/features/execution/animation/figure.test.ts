@@ -586,9 +586,6 @@ const CAV26_KNOWN_EXCEPTIONS: Record<string, readonly [fill: number, size: numbe
   'Seated cable row': [0.572, 88.4],
   'Wide-grip seated cable row': [0.572, 88.4],
   // Máquina, Smith o anillas: el soporte (barra alta, palanca o guía) sobresale de la figura. Corregir en Ola B.
-  'Smith machine bench press': [0.663, 95.9],
-  'Smith machine incline press': [0.704, 95.9],
-  'Smith machine close-grip press': [0.663, 95.9],
   'Smith machine Bulgarian split squat': [0.734, 98.1],
   'Smith machine row': [0.697, 82.9],
   'Smith machine squat': [0.723, 104.6],
