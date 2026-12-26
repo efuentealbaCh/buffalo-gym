@@ -71,10 +71,6 @@ const FLOOR_SLACK = 0.1;
  * hacia arriba. Todos se deben corregir en Ola B; al corregir uno, el test obliga a quitarlo de aquí.
  */
 const CAV04_KNOWN_EXCEPTIONS: Record<string, number> = {
-  // Puentes de glúteo: la cabeza se hunde en el suelo. Corregir en Ola B.
-  'Glute bridge': 2.72,
-  'Banded glute bridge': 2.72,
-  'Single-leg glute bridge': 2.72,
   // Brazo bajo el suelo. Corregir en Ola B.
   'Clam shell': 2.11,
   'Nordic hamstring curl': 1.71,
@@ -600,8 +596,7 @@ const CAV26_KNOWN_EXCEPTIONS: Record<string, readonly [fill: number, size: numbe
   'Chest-supported machine row': [0.6, 84.2],
   'Ring push-up': [0.73, 104.2],
   'Ring row': [0.744, 104.2],
-  // Banda anclada lejos de la figura y cuerdas largas. Corregir en Ola B.
-  'Banded glute bridge': [0.717, 80.3],
+  // Cuerdas largas. Corregir en Ola B.
   'Battle ropes': [0.722, 93.8],
 };
 
@@ -711,6 +706,35 @@ function segmentsCross(p1: Pt, p2: Pt, q1: Pt, q2: Pt): boolean {
   return d1 * d2 < 0 && d3 * d4 < 0;
 }
 const UP_VEC: Pt = { x: 0, y: -1 };
+
+describe('CAV-28: con la pierna hacia arriba el pie va en punta relajada', () => {
+  it('en lateral, con knee→ankle a menos de 45° de la vertical hacia arriba, knee→ankle y ankle→toe forman ≤ 45°', () => {
+    const failing: string[] = [];
+    for (const [name, anim] of everyAnimation()) {
+      if (anim.view !== 'side') continue;
+      let worst = 0;
+      for (const t of sampled(anim)) {
+        const p = frameAt(anim, t).frame.points;
+        for (const s of ['L', 'R'] as const) {
+          const shin = sub(p[`ankle${s}`], p[`knee${s}`]);
+          if (angleBetween(shin, UP_VEC) >= 45) continue;
+          worst = Math.max(worst, angleBetween(shin, sub(p[`toe${s}`], p[`ankle${s}`])));
+        }
+      }
+      if (worst > 45 + 1e-6) failing.push(`${name}: ${worst.toFixed(1)}°`);
+    }
+    expect(failing).toEqual([]);
+  }, 120_000);
+
+  it('la regla detecta el pie en placa (pierna vertical con el tobillo a 0)', () => {
+    const anim = standing('side');
+    const raised = { ...anim, keyframes: anim.keyframes.map((k) => ({ ...k, pose: { ...k.pose, rootRot: -90, hipL: 90, hipR: 90 } })) };
+    const p = frameAt(raised, 0).frame.points;
+    const shin = sub(p.ankleL, p.kneeL);
+    expect(angleBetween(shin, UP_VEC)).toBeLessThan(45);
+    expect(angleBetween(shin, sub(p.toeL, p.ankleL))).toBeGreaterThan(45);
+  });
+});
 
 describe('CAV-29: de frente, de pie o colgado, las piernas no se cruzan', () => {
   /** De pie o colgado: el tronco a menos de 45° de la vertical. */

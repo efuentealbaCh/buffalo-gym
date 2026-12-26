@@ -76,6 +76,8 @@
           "hipR": 90,
           "kneeL": 0,
           "kneeR": 0,
+          "ankleL": -47,
+          "ankleR": -47,
           "shoulderL": 90,
           "shoulderR": 90,
           "elbowL": 0,

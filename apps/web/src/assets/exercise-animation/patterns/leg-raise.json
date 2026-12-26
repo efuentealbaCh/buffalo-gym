@@ -37,7 +37,7 @@
   ],
   "alt": "Figura de lado, acostada boca arriba con las piernas estiradas: sube las piernas juntas hasta la vertical sin doblar las rodillas y las baja con control.",
   "setups": {
-    "floor": {},
+    "floor": {"pose": [{"ankleL": -47, "ankleR": -47}]},
     "reverse-crunch": {
       "pose": [
         {
