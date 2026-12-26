@@ -37,7 +37,14 @@
   ],
   "alt": "Figura de lado, acostada boca arriba con las piernas estiradas: sube las piernas juntas hasta la vertical sin doblar las rodillas y las baja con control.",
   "setups": {
-    "floor": {"pose": [{"ankleL": -47, "ankleR": -47}]},
+    "floor": {
+      "pose": [
+        {
+          "ankleL": -47,
+          "ankleR": -47
+        }
+      ]
+    },
     "reverse-crunch": {
       "pose": [
         {
@@ -79,30 +86,29 @@
       "anchor": "hands",
       "props": [
         {
-          "kind": "ball",
+          "kind": "bar",
           "at": {
             "x": 80,
-            "y": 3.5
-          },
-          "r": 4
+            "y": 8
+          }
         }
       ],
       "pose": [
         {
-          "rootX": 69.6,
-          "rootY": 54.7,
+          "rootX": 78.8,
+          "rootY": 58.9,
           "rootRot": 0,
           "neck": -10,
-          "hipL": 0,
-          "hipR": 0,
-          "kneeL": 40,
-          "kneeR": 40,
-          "ankleL": 25,
-          "ankleR": 25,
-          "shoulderL": 140,
-          "shoulderR": 140,
-          "elbowL": 35,
-          "elbowR": 35
+          "hipL": 25.0,
+          "hipR": 25.0,
+          "kneeL": 90,
+          "kneeR": 90,
+          "ankleL": 30.0,
+          "ankleR": 30.0,
+          "shoulderL": 175,
+          "shoulderR": 175,
+          "elbowL": 5,
+          "elbowR": 5
         },
         {
           "spine": 8,
@@ -120,30 +126,29 @@
       "anchor": "hands",
       "props": [
         {
-          "kind": "ball",
+          "kind": "bar",
           "at": {
             "x": 80,
-            "y": 3.5
-          },
-          "r": 4
+            "y": 8
+          }
         }
       ],
       "pose": [
         {
-          "rootX": 69.6,
-          "rootY": 54.7,
+          "rootX": 78.8,
+          "rootY": 58.9,
           "rootRot": 0,
           "neck": -10,
           "hipL": 0,
           "hipR": 0,
-          "kneeL": 40,
-          "kneeR": 40,
-          "ankleL": 25,
-          "ankleR": 25,
-          "shoulderL": 140,
-          "shoulderR": 140,
-          "elbowL": 35,
-          "elbowR": 35
+          "kneeL": 90,
+          "kneeR": 90,
+          "ankleL": 0,
+          "ankleR": 0,
+          "shoulderL": 175,
+          "shoulderR": 175,
+          "elbowL": 5,
+          "elbowR": 5
         },
         {
           "spine": 8,
@@ -162,8 +167,8 @@
           "kind": "pulley",
           "id": "ring",
           "at": {
-            "x": 82,
-            "y": 3
+            "x": 80,
+            "y": 2
           }
         },
         {
@@ -178,20 +183,20 @@
       ],
       "pose": [
         {
-          "rootX": 69.6,
-          "rootY": 54.7,
+          "rootX": 78.8,
+          "rootY": 58.9,
           "rootRot": 0,
           "neck": -10,
-          "hipL": 0,
-          "hipR": 0,
-          "kneeL": 40,
-          "kneeR": 40,
-          "ankleL": 25,
-          "ankleR": 25,
-          "shoulderL": 140,
-          "shoulderR": 140,
-          "elbowL": 35,
-          "elbowR": 35
+          "hipL": 25.0,
+          "hipR": 25.0,
+          "kneeL": 90,
+          "kneeR": 90,
+          "ankleL": 30.0,
+          "ankleR": 30.0,
+          "shoulderL": 175,
+          "shoulderR": 175,
+          "elbowL": 5,
+          "elbowR": 5
         },
         {
           "spine": 8,

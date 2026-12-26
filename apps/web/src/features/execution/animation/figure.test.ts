@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { type FigureFrame, REST_POSE, type ResolvedAnimation, STAGE, animationPatternSchema, exerciseMap, frameAt, indexAnimations } from '@app/shared';
+import { ANIMATION_RIG, type FigureFrame, REST_POSE, type ResolvedAnimation, STAGE, animationPatternSchema, exerciseMap, frameAt, indexAnimations } from '@app/shared';
 import { describe, expect, it } from 'vitest';
 import {
   type ElementSpec,
@@ -741,5 +741,67 @@ describe('CAV-29: de frente, de pie o colgado, las piernas no se cruzan', () => 
     expect(upright(p)).toBe(true);
     expect(legsProblem(p)).not.toBeNull();
     expect(legsProblem(frameAt(anim, 0).frame.points)).toBeNull();
+  });
+});
+
+describe('agarre fijo y colgados', () => {
+  /** Ejercicios con las manos fijas en la barra, el asa o la anilla (ancla `hands`). */
+  const gripping = () => [...everyAnimation()].filter(([, anim]) => anim.anchor === 'hands');
+  /** Colgados: con las manos ancladas por encima de la cabeza en el fotograma 0. */
+  const hanging = () =>
+    gripping().filter(([, anim]) => {
+      const p = frameAt(anim, 0).frame.points;
+      return Math.max(p.handTipL.y, p.handTipR.y) < p.headCenter.y;
+    });
+
+  it('ninguna mano resbala: cada una queda a ≤ 1 u de su sitio en el fotograma 0', () => {
+    const failing: string[] = [];
+    for (const [name, anim] of gripping()) {
+      const first = frameAt(anim, 0).frame.points;
+      let worst = 0;
+      for (const t of sampled(anim)) {
+        const p = frameAt(anim, t).frame.points;
+        for (const k of ['handTipL', 'handTipR'] as const) worst = Math.max(worst, Math.hypot(p[k].x - first[k].x, p[k].y - first[k].y));
+      }
+      if (worst > 1) failing.push(`${name}: ${worst.toFixed(2)} u`);
+    }
+    expect(failing).toEqual([]);
+  }, 120_000);
+
+  it('colgado, los pies no tocan el suelo en ningún cuadro (punta y tobillo a ≥ 2 u de y = 94)', () => {
+    const failing: string[] = [];
+    for (const [name, anim] of hanging()) {
+      const low = Math.max(...sampled(anim).flatMap((t) => {
+        const p = frameAt(anim, t).frame.points;
+        return [p.toeL.y, p.toeR.y, p.ankleL.y, p.ankleR.y];
+      }));
+      if (low > STAGE.floorY - 2) failing.push(`${name}: ${low.toFixed(1)}`);
+    }
+    expect(hanging().length).toBeGreaterThanOrEqual(8);
+    expect(failing).toEqual([]);
+  }, 120_000);
+
+  it('en las dominadas colgadas la barbilla pasa por encima de la barra (el agarre: mitad de la mano, entre muñeca y punta)', () => {
+    const failing: string[] = [];
+    for (const [name, anim] of hanging()) {
+      if (anim.patternId !== 'vertical-pull') continue;
+      const best = Math.min(...sampled(anim).map((t) => {
+        const p = frameAt(anim, t).frame.points;
+        const grip = (p.wristL.y + p.handTipL.y + p.wristR.y + p.handTipR.y) / 4;
+        return p.headCenter.y + ANIMATION_RIG.headRadius - grip;
+      }));
+      if (best > 0) failing.push(`${name}: barbilla ${best.toFixed(1)} u bajo la barra`);
+    }
+    expect(failing).toEqual([]);
+  }, 120_000);
+
+  it('en los colgados de hold y leg-raise los brazos van estirados (codo ≤ 10°) en el fotograma 0', () => {
+    const failing: string[] = [];
+    for (const [name, anim] of hanging()) {
+      if (anim.patternId !== 'hold' && anim.patternId !== 'leg-raise') continue;
+      const pose = anim.keyframes[0]!.pose;
+      if (pose.elbowL > 10 || pose.elbowR > 10 || pose.shoulderL < 170) failing.push(`${name}: hombro ${pose.shoulderL}, codo ${pose.elbowL}`);
+    }
+    expect(failing).toEqual([]);
   });
 });
