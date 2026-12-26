@@ -98,37 +98,36 @@
       "anchor": "hands",
       "props": [
         {
-          "kind": "ball",
+          "kind": "bar",
           "at": {
             "x": 80,
-            "y": 3.5
-          },
-          "r": 4
+            "y": 8
+          }
         }
       ],
       "pose": [
         {
-          "rootX": 69.6,
-          "rootY": 54.7,
+          "rootX": 78.8,
+          "rootY": 58.9,
           "rootRot": 0,
           "neck": -10,
           "hipL": 0,
           "hipR": 0,
-          "kneeL": 0,
-          "kneeR": 0,
-          "ankleL": -10,
-          "ankleR": -10,
-          "shoulderL": 140,
-          "shoulderR": 140,
-          "elbowL": 35,
-          "elbowR": 35
+          "kneeL": 90,
+          "kneeR": 90,
+          "ankleL": 0,
+          "ankleR": 0,
+          "shoulderL": 175,
+          "shoulderR": 175,
+          "elbowL": 5,
+          "elbowR": 5
         },
         {
           "spine": 3,
           "hipL": 4,
           "hipR": 4,
-          "ankleL": -14,
-          "ankleR": -14
+          "ankleL": 5,
+          "ankleR": 5
         }
       ]
     },

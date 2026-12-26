@@ -25,12 +25,13 @@
   "setups": {
     "bodyweight": {},
     "dumbbells": { "props": [{ "kind": "dumbbell", "at": "handL" }, { "kind": "dumbbell", "at": "handR" }] },
-    "barbell-back": { "props": [{ "kind": "barbell", "at": "chestTop" }] },
+    "barbell-back": { "pose": [{ "shoulderL": -40, "shoulderR": -40, "elbowL": 145, "elbowR": 145 }], "props": [{ "kind": "barbell", "at": "chestTop" }] },
     "bulgarian-dumbbells": {
       "props": [{ "kind": "bench", "at": { "x": 30, "y": 84.5 }, "length": 16, "angle": 0 }, { "kind": "dumbbell", "at": "handL" }, { "kind": "dumbbell", "at": "handR" }]
     },
     "bulgarian-smith": {
-      "props": [{ "kind": "bench", "at": { "x": 30, "y": 84.5 }, "length": 16, "angle": 0 }, { "kind": "rails", "x": 66, "top": 6, "bottom": 94 }, { "kind": "barbell", "at": "chestTop" }]
+      "pose": [{ "shoulderL": -40, "shoulderR": -40, "elbowL": 145, "elbowR": 145 }], 
+      "props": [{ "kind": "bench", "at": { "x": 30, "y": 84.5 }, "length": 16, "angle": 0 }, { "kind": "rails", "x": 62, "top": 20, "bottom": 94 }, { "kind": "barbell", "at": "chestTop" }]
     },
     "box": { "props": [{ "kind": "box", "at": { "x": 66, "y": 81.4 }, "w": 26, "h": 12.6 }] }
   },

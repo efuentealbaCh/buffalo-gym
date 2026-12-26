@@ -119,7 +119,7 @@
       "props": [
         {
           "kind": "rails",
-          "x": 84,
+          "x": 78,
           "top": 6,
           "bottom": 94
         },
@@ -259,7 +259,7 @@
       ],
       "pose": [
         {
-          "rootY": 55.8,
+          "rootY": 55.6,
           "rootRot": -12,
           "neck": 8,
           "ankleL": -12,

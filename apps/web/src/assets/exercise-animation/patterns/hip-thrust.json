@@ -12,7 +12,7 @@
     "hipR": 47,
     "kneeL": 137,
     "kneeR": 137,
-    "neck": -8
+    "neck": 0
   },
   "keyframes": [
     {
@@ -31,7 +31,7 @@
         "kneeR": 127,
         "ankleL": 19,
         "ankleR": 19,
-        "neck": -14
+        "neck": 18
       },
       "holdMs": 400,
       "holdPhase": "isometric",
@@ -46,14 +46,15 @@
   ],
   "alt": "Figura de lado, acostada boca arriba con las rodillas dobladas y los pies en el suelo: levanta la cadera hasta alinear hombros, cadera y rodillas, y la baja con control.",
   "setups": {
-    "floor": {},
+    "floor": {"pose": [{}, {"shoulderL": -18, "shoulderR": -18}]},
     "floor-band": {
+      "pose": [{}, {"shoulderL": -18, "shoulderR": -18}],
       "props": [
         {
           "kind": "band",
           "from": {
-            "x": 104,
-            "y": 86
+            "x": 94,
+            "y": 90
           },
           "to": "knees"
         }
@@ -251,8 +252,8 @@
         {
           "kind": "band",
           "from": {
-            "x": 104,
-            "y": 86
+            "x": 94,
+            "y": 90
           },
           "to": "knees"
         }
@@ -309,12 +310,12 @@
         {
           "hipR": 47,
           "kneeR": 0,
-          "ankleR": 0
+          "ankleR": -47
         },
         {
           "hipR": 0,
           "kneeR": 0,
-          "ankleR": 0
+          "ankleR": -47
         }
       ],
       "alt": "Figura de lado, acostada boca arriba con una pierna estirada en el aire: levanta la cadera empujando con el pie apoyado y la baja con control."

@@ -20,18 +20,18 @@
     },
     {
       "pose": {
-        "rootRot": 62,
+        "rootRot": 52,
         "spine": 4,
         "chest": 2,
         "neck": -25,
-        "hipL": 72,
-        "hipR": 72,
-        "kneeL": 18,
-        "kneeR": 18,
-        "ankleL": 8,
-        "ankleR": 8,
-        "shoulderL": 68,
-        "shoulderR": 68,
+        "hipL": 78,
+        "hipR": 78,
+        "kneeL": 25,
+        "kneeR": 25,
+        "ankleL": 0,
+        "ankleR": 0,
+        "shoulderL": 44,
+        "shoulderR": 44,
         "elbowL": 0,
         "elbowR": 0
       },
@@ -72,7 +72,7 @@
       "props": [
         {
           "kind": "rails",
-          "x": 86,
+          "x": 87.4,
           "top": 8,
           "bottom": 94
         },
@@ -83,6 +83,14 @@
       ]
     },
     "barbell-back": {
+      "pose": [
+        {
+          "shoulderL": -40,
+          "shoulderR": -40,
+          "elbowL": 145,
+          "elbowR": 145
+        }
+      ],
       "props": [
         {
           "kind": "barbell",
@@ -116,6 +124,20 @@
         "rootRot": 45,
         "rootY": 6
       },
+      "pose": [
+        {},
+        {
+          "rootRot": 62,
+          "hipL": 72,
+          "hipR": 72,
+          "kneeL": 18,
+          "kneeR": 18,
+          "ankleL": 8,
+          "ankleR": 8,
+          "shoulderL": 68,
+          "shoulderR": 68
+        }
+      ],
       "props": [
         {
           "kind": "pad",

@@ -38,18 +38,27 @@
         {
           "kind": "pad",
           "at": {
-            "x": 68,
-            "y": 61
+            "x": 66,
+            "y": 56
           },
-          "w": 24,
+          "w": 28,
           "h": 4,
           "angle": 0
+        },
+        {
+          "kind": "box",
+          "at": {
+            "x": 75,
+            "y": 60
+          },
+          "w": 10,
+          "h": 34
         },
         {
           "kind": "lever",
           "pivot": {
             "x": 80,
-            "y": 72
+            "y": 62
           },
           "to": "kneeL"
         },
@@ -57,9 +66,24 @@
           "kind": "lever",
           "pivot": {
             "x": 80,
-            "y": 72
+            "y": 62
           },
           "to": "kneeR"
+        }
+      ],
+      "pose": [
+        {
+          "rootY": 52,
+          "hipL": 5,
+          "hipR": 5,
+          "kneeL": -5,
+          "kneeR": -5
+        },
+        {
+          "hipL": 40,
+          "hipR": 40,
+          "kneeL": -40,
+          "kneeR": -40
         }
       ]
     },
@@ -68,18 +92,27 @@
         {
           "kind": "pad",
           "at": {
-            "x": 68,
-            "y": 61
+            "x": 66,
+            "y": 56
           },
-          "w": 24,
+          "w": 28,
           "h": 4,
           "angle": 0
+        },
+        {
+          "kind": "box",
+          "at": {
+            "x": 75,
+            "y": 60
+          },
+          "w": 10,
+          "h": 34
         },
         {
           "kind": "lever",
           "pivot": {
             "x": 80,
-            "y": 72
+            "y": 62
           },
           "to": "kneeL"
         },
@@ -87,19 +120,24 @@
           "kind": "lever",
           "pivot": {
             "x": 80,
-            "y": 72
+            "y": 62
           },
           "to": "kneeR"
         }
       ],
       "pose": [
         {
-          "hipL": 30,
-          "hipR": 30
+          "rootY": 52,
+          "hipL": 40,
+          "hipR": 40,
+          "kneeL": -40,
+          "kneeR": -40
         },
         {
-          "hipL": 3,
-          "hipR": 3
+          "hipL": 5,
+          "hipR": 5,
+          "kneeL": -5,
+          "kneeR": -5
         }
       ]
     },
@@ -152,7 +190,7 @@
       "pose": [
         {
           "rootX": 64,
-          "rootY": 85,
+          "rootY": 82.8,
           "rootRot": 90,
           "hipL": 0,
           "hipR": 0,

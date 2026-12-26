@@ -76,6 +76,8 @@
           "hipR": 90,
           "kneeL": 0,
           "kneeR": 0,
+          "ankleL": -47,
+          "ankleR": -47,
           "shoulderL": 90,
           "shoulderR": 90,
           "elbowL": 0,
@@ -163,7 +165,7 @@
           "id": "top",
           "at": {
             "x": 88,
-            "y": 8
+            "y": 31
           }
         },
         {
@@ -280,7 +282,7 @@
       ],
       "pose": [
         {
-          "rootY": 67,
+          "rootY": 66.85,
           "spine": -12,
           "chest": -12,
           "neck": -8,

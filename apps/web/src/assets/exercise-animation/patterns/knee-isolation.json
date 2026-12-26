@@ -146,8 +146,8 @@
           "hipR": 0,
           "kneeL": 5,
           "kneeR": 5,
-          "ankleL": -10,
-          "ankleR": -10,
+          "ankleL": -47,
+          "ankleR": -47,
           "shoulderL": 70,
           "shoulderR": 70,
           "elbowL": 100,
@@ -185,7 +185,7 @@
       "pose": [
         {
           "rootX": 80,
-          "rootY": 55,
+          "rootY": 53.7,
           "rootRot": 15,
           "hipL": 15,
           "hipR": 15,
@@ -244,13 +244,13 @@
           "elbowR": 90
         },
         {
-          "rootRot": 80,
+          "rootRot": 74,
           "kneeL": 10,
           "kneeR": 10,
           "shoulderL": 80,
           "shoulderR": 80,
-          "elbowL": 90,
-          "elbowR": 90
+          "elbowL": 110,
+          "elbowR": 110
         }
       ]
     },
@@ -259,7 +259,7 @@
       "pose": [
         {
           "rootX": 67.8,
-          "rootY": 80.5,
+          "rootY": 78.9,
           "rootRot": -107,
           "hipL": -29,
           "hipR": -29,
@@ -289,7 +289,7 @@
       "pose": [
         {
           "rootX": 67.8,
-          "rootY": 80.5,
+          "rootY": 78.9,
           "rootRot": -107,
           "hipL": -29,
           "hipR": -29,
