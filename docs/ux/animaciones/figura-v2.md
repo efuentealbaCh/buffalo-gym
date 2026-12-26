@@ -305,7 +305,7 @@ Se comprueban con pruebas puras sobre `buildLayers` (geometría) y con capturas 
 
 ## Anexo v2.1 – tonos
 
-Estado: propuesta de `ux` para la Ola A, sin implementar. Resuelve el punto 3 del §13. Cálculos a mano.
+Estado: implementado en la Ola A (PR #52), con los ajustes del anexo v2.2 (ancho del trazo y color del secundario). Resuelve el punto 3 del §13. Cálculos a mano.
 
 ### Problema
 
@@ -348,7 +348,12 @@ Un tono oscuro nuevo, `#D04A10` (L = 0,1835), cumple sin tocar la base: 3,05 sob
 
 ## Anexo v2.2 – correcciones de la Ola A (dibujo compartido)
 
-Estado: propuesta de `ux`, sin implementar. Amplía el anexo v2.1 (tonos). Se basa en las hojas [antes-despues/despues/](antes-despues/despues/), en la auditoría de accesibilidad y en la lectura del código. Sin shell: los cálculos son a mano y nada se ha probado en navegador. Las hojas no incluyen el mini mapa; la cifra de unas 66 de 232 animaciones tapadas viene de la auditoría.
+Estado: **implementado en la Ola A** (PR #52): CAV-17 a CAV-27 y CAV-30. Quedan para la **Ola B**:
+
+- CAV-28 y CAV-29 (datos de patrones, §E).
+- Las 25 excepciones de CAV-26, listadas en `CAV26_KNOWN_EXCEPTIONS` de `apps/web/src/features/execution/animation/figure.test.ts`. La regla de CAV-26 está comprobada por test, pero esos ejercicios todavía no la cumplen.
+
+Amplía el anexo v2.1 (tonos). La propuesta se basó en las hojas [antes-despues/despues/](antes-despues/despues/), en la auditoría de accesibilidad y en la lectura del código, con cálculos a mano. Las hojas no incluyen el mini mapa; la cifra de unas 66 de 232 animaciones tapadas viene de la auditoría. El texto de abajo describe lo fusionado; las tablas de criterios siguen siendo la referencia para verificarlo.
 
 «px» son píxeles CSS y «u» unidades del escenario. «Muestreo» son los instantes de `sampleTimes` de `figure.ts`, en todas las animaciones de la biblioteca. Esfuerzo: S (menos de medio día), M (hasta un día), L (más).
 
@@ -373,12 +378,13 @@ Orden dentro de la pestaña «Ejecución»:
 - A 320 px: 280 px útiles = 72 + 12 + 196 de texto.
 - El chip de fase también sale del escenario: hoy tapa la esquina superior izquierda (por ejemplo, el disco del press de banca).
 - Con movimiento reducido, el mismo orden con `ReducedControls` en el lugar de los controles.
+- Los controles, normales o reducidos, van dentro de un único contenedor, `.exec-own-ctl`, para poder moverlos como un bloque.
 
 **M3: ventana baja** (`@media (max-height: 480px)`):
 
 - `.exec-sheet`: `max-height: 100dvh; overflow-y: auto`. Cabecera, pestañas y descanso dejan de estar fijos y se desplazan con el contenido (`.exec-body` sin desplazamiento propio).
 - `.exec-stage.own`: `max-width: min(100%, max(164px, calc(100dvh - 96px)))`.
-- Controles justo debajo del escenario, con 8 px de separación; el chip pasa después de ellos (`order`; es `aria-hidden`, no cambia el foco).
+- `.exec-own-ctl` justo debajo del escenario, con 8 px de separación y antes del chip, también con movimiento reducido (`order`: escenario 0, controles 1, chip 2, resto 3). El chip es `aria-hidden`, así que el foco no cambia.
 - A 320 × 256: 164 (escenario) + 8 + 52 (botón `m`) = 224 px.
 
 | Id | Regla medible | Verificación | Esf. |
@@ -404,15 +410,25 @@ La última regla sustituye el `stroke-width: 1.6` del anexo v2.1 (en unidades de
 | Figura: `--an-primary` / `--an-skin` (halo) | (0,6608 + 0,05) / (0,1669 + 0,05) = **3,28** | (0,7324 + 0,05) / (0,1148 + 0,05) = **4,75** |
 | Mini mapa: `--an-primary` / `--surface` | **3,25** | **6,37** |
 
-**M2. El principal no se pierde bajo el brazo cercano.** No se reordenan las capas (el brazo va físicamente delante). En lateral se añade una capa `near-arm-over`, después de `near-arm` y antes de `props-front`: por cada músculo **principal** de `pv`, `ab`, `ch` o `th`, la misma elipse, sin relleno, recortada por su pieza y con su matriz. Lleva halo `--an-skin` de 4 px y encima línea sólida `--an-primary` de 2 px, ambos `non-scaling-stroke`. Está siempre presente (la estructura no cambia entre cuadros). El secundario no lleva contorno.
+**M2. El principal no se pierde bajo el brazo cercano.** No se reordenan las capas (el brazo va físicamente delante). En lateral se añade una capa `near-arm-over`, después de `near-arm` y antes de `props-front`, con **un solo contorno por pieza** (`pv`, `ab`, `ch` o `th`) que tenga músculo **principal**: una elipse sin relleno, recortada por su pieza y con su matriz.
 
-**Tono único.** Se implementa el anexo v2.1: `--mm-primary: var(--an-primary)` y `--mm-base: var(--surface)` en `.exec-mini`.
+- Con una región principal en la pieza, es la misma elipse del músculo.
+- Con dos o más, es la elipse que envuelve la caja de todas las regiones principales de la pieza, para no dibujar contornos cruzados:
+
+| Músculo principal | Pieza | `cx` | `cy` | `rx` | `ry` |
+|---|---|---|---|---|---|
+| Pectoral (`pectoral-upper` y `pectoral-lower`) | `ch` | 9,3 | 3,9 | 4,1 | 1,6 |
+| Glúteo (`glutes` y `glute-medius`) | `pv` | 0 | -3,8 | 4,6 | 2,6 |
+
+Lleva halo `--an-skin` de **3 px** (`.an-mo-h`; más ancho se leía como doble línea) y encima línea sólida `--an-primary` de 2 px (`.an-mo`), ambos `non-scaling-stroke`. Está siempre presente (la estructura no cambia entre cuadros). El secundario no lleva contorno. En los rellenos de una misma pieza, todos los halos `.an-mh` se dibujan antes que los rellenos, para que el halo de una región no corte la vecina.
+
+**Tono único.** Implementado el anexo v2.1 en `.exec-mini` y en `.exec-muscles` (mini mapa y leyenda): `--mm-primary: var(--an-primary)` y `--mm-base: var(--surface)`. Además, `--mm-secondary: var(--an-primary)`: el secundario usa el mismo tono y lo distingue la trama, no `--accent-text` como en la tabla del v2.1. Contraste sobre `--surface`: 3,25 (oscuro) y 6,37 (claro).
 
 | Id | Regla medible | Verificación | Esf. |
 |---|---|---|---|
 | CAV-20 | `.an-m1` y el principal del mini mapa tienen trazo ≥ 1,5 px y opacidad 1 en fase fuerte y normal; borde / color adyacente ≥ 3:1 | `getComputedStyle` en E2E + `contraste.mjs` + captura en fase excéntrica a 164 y 320 px | S |
 | CAV-21 | En lateral, cada principal de `pv`, `ab`, `ch` o `th` tiene su contorno en una capa posterior a `near-arm`; en `push-up` abajo se ve el contorno del pectoral sobre el brazo | Test de orden de capas sobre `buildLayers` + captura | M |
-| CAV-22 | `--mm-primary` resuelve igual que `--an-primary` en los dos temas | `contraste.mjs`: cambiar la línea `PENDIENTE` por `FALLA` (suma a `fallos`) | S |
+| CAV-22 | `--mm-primary` resuelve igual que `--an-primary` en los dos temas | `contraste.mjs`: si difieren, imprime `FALLA` y suma a `fallos` | S |
 
 ### C. Figura: cabeza, trama y puente de glúteo
 
@@ -428,10 +444,7 @@ La última regla sustituye el `stroke-width: 1.6` del anexo v2.1 (en unidades de
 - Franja ≥ 1,6 px y hueco ≥ 2 px en el póster de 164 px: con `k = camera.size / 164`, el patrón usa periodo `max(1.4, 3.6 * k)` u y franja `max(0.6, 1.6 * k)` u.
 - Borde del secundario: 1 px, discontinuo `3 2`, `non-scaling-stroke`.
 
-**Pierna del puente de glúteo (contorno que parece vacío).** Causa probable, **sin confirmar**: el contorno del hombro (`L:shoulder`, ancho siempre 1) dibuja el brazo entero sobre tronco y muslo; como brazo y cuerpo comparten tono, se lee como una silueta hueca. Primer paso: en las herramientas del navegador, ocultar `near-arm` en `hip-thrust` (`floor`) y mirar si el muslo está relleno.
-
-- Si el muslo está relleno (hipótesis confirmada): en lateral, ensanchar la sombra del brazo (`s-ua-s`, `s-fa-s`) hasta cubrir cerca del 45 % del ancho de la pieza, para que se lea como volumen.
-- Si no lo está: es un fallo de relleno y se corrige en `piece()` o en el recorte antes que nada.
+**Pierna del puente de glúteo (contorno que parece vacío).** Implementado: la sombra de brazo y antebrazo en lateral cubre entre el 40 y el 50 % de la pieza, y hay test de relleno de las piezas cercanas. Diagnóstico original: el contorno del hombro (`L:shoulder`, ancho siempre 1) dibuja el brazo entero sobre tronco y muslo; como brazo y cuerpo comparten tono, se lee como una silueta hueca. La corrección fue ensanchar esa sombra (`s-ua-s`, `s-fa-s`) para que el brazo se lea como volumen.
 
 | Id | Regla medible | Verificación | Esf. |
 |---|---|---|---|
@@ -442,6 +455,8 @@ La última regla sustituye el `stroke-width: 1.6` del anexo v2.1 (en unidades de
 ### D. Cámara y equipo
 
 **Figura pequeña.** La cámara es cuadrada y contiene todo el equipo; el mástil de `pulley` nace en `y = 0` y agranda el recuadro sin aportar nada. Cambio: el mástil va de `y = max(0, at.y - 8)` a la polea.
+
+Con ese cambio, 25 ejercicios siguen sin cumplir CAV-26 (polea lejos de la figura, máquina, Smith o anillas, banda y cuerdas). Están en `CAV26_KNOWN_EXCEPTIONS` y se corrigen en la Ola B; el test falla si alguno empeora, si aparece uno nuevo o si uno ya corregido sigue en la lista.
 
 En plancha, flexión y press de banca la figura ya ocupa casi todo el ancho; su poca altura es propia de un recuadro 1:1 y no se corrige aquí (ver decisiones).
 
@@ -474,18 +489,12 @@ A 320 px el póster mide unos 288 × 147 px: el SVG queda en 147 px, bajo los 16
 |---|---|---|---|
 | CAV-30 | A 320 px, el `svg.an` del póster mide ≥ 164 × 164 px y `(camera.rim / 2) × 164 / camera.size ≥ 1` | E2E con `boundingBox()` + test existente de CAV-06 | S |
 
-### Orden de implementación (`frontend`)
+### Pendiente para la Ola B
 
-1. CAV-25 (diagnóstico del relleno): si es un fallo de dibujo, afecta a todo lo demás.
-2. CAV-17 a CAV-19 (composición; cierra H2 y M3).
-3. CAV-20, CAV-22 y CAV-30 (cambios pequeños de CSS).
-4. CAV-21 y CAV-24 (capas y trama).
-5. CAV-26 (mástil y medición; produce la lista para la Ola B).
-6. CAV-27 (disco translúcido).
-7. CAV-23 (cabeza).
-8. CAV-28 y CAV-29 (datos, Ola B).
+1. CAV-28 y CAV-29 (datos de patrones).
+2. Las 25 excepciones de CAV-26.
 
-Al cambiar el dibujo hay que regenerar `goldens.test.tsx` (revisando la diferencia), las hojas de `despues/` y volver a medir el peso del chunk (§10). CAV-14 sigue vigente. Después, `accesibilidad` puede repetir la auditoría (1.4.1, 1.4.10, 1.4.11, 2.2.2, `forced-colors`).
+Al cambiar el dibujo o los datos hay que regenerar `goldens.test.tsx` (revisando la diferencia) y las hojas de `despues/`, y volver a medir el peso del chunk (§10). CAV-14 sigue vigente. `accesibilidad` puede repetir la auditoría de la Ola A (1.4.1, 1.4.10, 1.4.11, 2.2.2, `forced-colors`).
 
 **Textos:** no hay textos nuevos ni claves para `redactor-ux`.
 

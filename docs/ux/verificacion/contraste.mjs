@@ -172,7 +172,8 @@ for (const tema of Object.keys(APP)) {
   mide(`${tema}: contorno sobre región sin resaltar`, color(t, 'mm-line'), color(t, 'mm-base'));
   mide(`${tema}: secundario sobre región sin resaltar`, color(t, 'mm-secondary'), color(t, 'mm-base'));
   const igual = color(t, 'mm-primary') === color(t, 'an-primary');
-  console.log(`${igual ? 'OK   ' : 'PENDIENTE'} ${tema}: mismo tono de músculo en figura (${color(t, 'an-primary')}) y mini mapa (${color(t, 'mm-primary')})`);
+  if (!igual) fallos++;
+  console.log(`${igual ? 'OK   ' : 'FALLA'} ${tema}: mismo tono de músculo en figura (${color(t, 'an-primary')}) y mini mapa (${color(t, 'mm-primary')})`);
 }
 
 const extra = ratio(T.dark.primary, T.dark.raised);
