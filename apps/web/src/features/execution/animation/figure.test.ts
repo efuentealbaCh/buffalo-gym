@@ -565,31 +565,10 @@ describe('CAV-23: cabeza frontal con rasgos mínimos', () => {
 
 /**
  * CAV-26: ejercicios de la biblioteca (borradores incluidos) que no cumplen «figura ≥ 75 % del recuadro y lado ≤ 120 u» con la
- * cámara actual. Nombre → [relleno, lado]. Se corrigen sus datos en la Ola B; al corregir uno, el test obliga a quitarlo de aquí.
+ * cámara actual. Nombre → [relleno, lado]. Vacía desde la Ola B: un ejercicio nuevo que no cumpla debe corregir sus datos; solo se
+ * añade aquí con una causa declarada, y el test obliga a quitarlo cuando ya cumple.
  */
-const CAV26_KNOWN_EXCEPTIONS: Record<string, readonly [fill: number, size: number]> = {
-  // Polea alta o baja lejos de la figura: el cable alarga el recuadro. Corregir en Ola B.
-  'Cable crunch': [0.593, 104.2],
-  'Cable rope pushdown': [0.726, 104.2],
-  'Cable bar pushdown': [0.726, 104.2],
-  'Single-arm cable pushdown': [0.726, 104.2],
-  'Reverse-grip pushdown': [0.726, 104.2],
-  'Cable double biceps curl': [0.652, 123.2],
-  'Cable fly': [0.668, 118.9],
-  'High-to-low cable crossover': [0.668, 118.9],
-  'Low-to-high cable crossover': [0.637, 118.9],
-  'Cable rear delt fly': [0.668, 118.9],
-  'Cable wood chop': [0.726, 104.2],
-  'Seated cable row': [0.572, 88.4],
-  'Wide-grip seated cable row': [0.572, 88.4],
-  // Máquina, Smith o anillas: el soporte (barra alta, palanca o guía) sobresale de la figura. Corregir en Ola B.
-  'Smith machine Bulgarian split squat': [0.734, 98.1],
-  'Machine row': [0.6, 84.2],
-  'Chest-supported machine row': [0.6, 84.2],
-  'Ring push-up': [0.73, 104.2],
-  // Cuerdas largas. Corregir en Ola B.
-  'Battle ropes': [0.722, 93.8],
-};
+const CAV26_KNOWN_EXCEPTIONS: Record<string, readonly [fill: number, size: number]> = {};
 
 describe('CAV-26: tamaño de la figura en su recuadro', () => {
   it('el mástil de la polea nace 8 u sobre la polea (no en y = 0)', () => {
