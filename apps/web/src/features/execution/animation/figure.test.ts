@@ -820,3 +820,31 @@ describe('abducción de cadera en máquina (P13e)', () => {
     }
   });
 });
+
+describe('remo sentado: polea baja y palanca rígida', () => {
+  it('en el remo en polea el cable sale de una polea a y ≈ 70 sobre una columna que llega al suelo', () => {
+    for (const name of ['Seated cable row', 'Wide-grip seated cable row']) {
+      const anim = everyAnimation().get(name)!;
+      const pulley = anim.props.find((p) => p.kind === 'pulley');
+      if (!pulley || pulley.kind !== 'pulley') throw new Error(`${name} sin polea`);
+      expect(Math.abs(pulley.at.y - 70)).toBeLessThanOrEqual(4);
+      const column = anim.props.find((p) => p.kind === 'box' && Math.abs(p.at.x + p.w / 2 - pulley.at.x) <= 1);
+      if (!column || column.kind !== 'box') throw new Error(`${name} sin columna bajo la polea`);
+      expect(column.at.y).toBeLessThanOrEqual(pulley.at.y);
+      expect(column.at.y + column.h).toBeCloseTo(STAGE.floorY, 1);
+    }
+  });
+
+  it('en el remo en máquina la palanca mide casi lo mismo en todo el ciclo (variación ≤ 5 %)', () => {
+    for (const name of ['Machine row', 'Chest-supported machine row']) {
+      const anim = everyAnimation().get(name)!;
+      const lever = anim.props.find((p) => p.kind === 'lever');
+      if (!lever || lever.kind !== 'lever') throw new Error(`${name} sin palanca`);
+      const lengths = sampled(anim).map((t) => {
+        const e = frameAt(anim, t).frame.effectors[lever.to];
+        return Math.hypot(e.x - lever.pivot.x, e.y - lever.pivot.y);
+      });
+      expect(Math.max(...lengths) / Math.min(...lengths)).toBeLessThanOrEqual(1.05);
+    }
+  });
+});
