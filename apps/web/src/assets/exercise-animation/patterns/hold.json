@@ -114,10 +114,10 @@
           "neck": -10,
           "hipL": 0,
           "hipR": 0,
-          "kneeL": 0,
-          "kneeR": 0,
-          "ankleL": -10,
-          "ankleR": -10,
+          "kneeL": 40,
+          "kneeR": 40,
+          "ankleL": 25,
+          "ankleR": 25,
           "shoulderL": 140,
           "shoulderR": 140,
           "elbowL": 35,
@@ -127,8 +127,8 @@
           "spine": 3,
           "hipL": 4,
           "hipR": 4,
-          "ankleL": -14,
-          "ankleR": -14
+          "ankleL": 21,
+          "ankleR": 21
         }
       ]
     },

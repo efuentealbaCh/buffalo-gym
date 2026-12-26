@@ -78,11 +78,6 @@ const CAV04_KNOWN_EXCEPTIONS: Record<string, number> = {
   'Slider leg curl': 1.58,
   'Stability ball leg curl': 1.58,
   'Standing leg curl': 1.37,
-  // Colgados de barra: los pies rozan por debajo. Corregir en Ola B.
-  'Dead hang': 0.96,
-  'Hanging leg raise': 0.96,
-  'Hanging knee raise': 0.96,
-  'Ring leg raise': 0.96,
   // Desviaciones pequeñas del pie. Corregir en Ola B.
   'Tibialis raise': 0.16,
   'Stability ball crunch': 0.12,
