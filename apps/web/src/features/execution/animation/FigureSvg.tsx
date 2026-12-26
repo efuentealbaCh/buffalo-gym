@@ -1,5 +1,5 @@
 import { type ReactElement, type Ref, createElement } from 'react';
-import { type Camera, type ElementSpec, type Layer, SHAPES, type ShapeId, flatItems } from './figure.ts';
+import { type Camera, type ElementSpec, type Layer, SHAPES, type ShapeId, flatItems, hatchOf } from './figure.ts';
 
 /** Atributos SVG con guion que React escribe en camelCase. */
 const REACT_NAMES: Record<string, string> = { 'stroke-width': 'strokeWidth' };
@@ -36,6 +36,7 @@ interface Props {
 export function FigureSvg({ camera, layers, hatchId, intensity = 'strong', svgRef }: Props) {
   const prefix = `${hatchId}-`;
   const items = flatItems(layers);
+  const hatch = hatchOf(camera);
   const shapes = new Set<ShapeId>();
   const clips = new Set<ShapeId>();
   for (const item of items) {
@@ -48,8 +49,8 @@ export function FigureSvg({ camera, layers, hatchId, intensity = 'strong', svgRe
   return (
     <svg ref={svgRef} className="an" viewBox={camera.viewBox} data-intensity={intensity} aria-hidden="true" focusable="false">
       <defs>
-        <pattern id={hatchId} width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect className="an-ph" width="0.6" height="1.4" />
+        <pattern id={hatchId} width={hatch.period} height={hatch.period} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect className="an-ph" width={hatch.stripe} height={hatch.period} />
         </pattern>
         {[...shapes].sort().map((id) => (
           <path key={id} id={`${prefix}${id}`} d={SHAPES[id]} />

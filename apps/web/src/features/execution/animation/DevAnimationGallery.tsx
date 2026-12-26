@@ -11,6 +11,11 @@ import { useReducedMotion } from '../useMediaQuery.ts';
 export const GALLERY_MUSCLES: Record<string, { primary: Muscle; secondary: readonly Muscle[] }> = {
   'Barbell back squat': { primary: 'quadriceps', secondary: ['glutes', 'adductors', 'spinal_erectors'] },
   'Dumbbell curl': { primary: 'biceps', secondary: ['brachialis', 'brachioradialis', 'forearms'] },
+  'Barbell bench press': { primary: 'pectorals', secondary: ['front_delts', 'triceps'] },
+  'Push-up': { primary: 'pectorals', secondary: ['front_delts', 'triceps', 'core'] },
+  'Barbell row': { primary: 'lats', secondary: ['mid_traps', 'rear_delts', 'biceps', 'spinal_erectors'] },
+  'Glute bridge': { primary: 'glutes', secondary: ['hamstrings'] },
+  'Dumbbell lateral raise': { primary: 'side_delts', secondary: ['traps'] },
 };
 
 function useInView(): [(el: Element | null) => void, boolean] {

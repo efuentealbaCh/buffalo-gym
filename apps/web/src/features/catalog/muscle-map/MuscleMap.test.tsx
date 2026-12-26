@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { MuscleMap } from './MuscleMap.tsx';
+import { MuscleMap, Swatch } from './MuscleMap.tsx';
 
 afterEach(cleanup);
 
@@ -52,6 +52,19 @@ describe('MuscleMap: ejercicio con principal y secundarios (CA-86, CA-87, CA-93,
     expect(legend.querySelector('.sw-p')).not.toBeNull();
     expect(legend.querySelector('.sw-s')).not.toBeNull();
     expect(legend.querySelector('pattern')).not.toBeNull();
+  });
+
+  it('cada muestra de secundario usa su propia trama: con dos leyendas en la página, ids distintos y url() a la suya', () => {
+    render(
+      <>
+        <Swatch kind="secondary" />
+        <Swatch kind="secondary" />
+      </>,
+    );
+    const swatches = [...document.querySelectorAll('svg.mm-sw')];
+    const ids = swatches.map((svg) => svg.querySelector('pattern')!.id);
+    expect(new Set(ids).size).toBe(2);
+    swatches.forEach((svg, i) => expect(svg.querySelector('.sw-s')!.getAttribute('fill')).toBe(`url(#${ids[i]})`));
   });
 });
 

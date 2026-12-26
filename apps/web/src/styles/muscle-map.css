@@ -24,7 +24,7 @@
 .mm .pl, .mm-sw .pl { fill: var(--_sec); }
 @media (forced-colors: active) {
   .mm .sf, .mm .b, .mm .r, .mm .ph, .mm-sw .ph { fill: Canvas; }
-  .mm .so, .mm .b, .mm .d, .mm .r, .mm-sw rect { stroke: CanvasText; }
+  .mm .so, .mm .b, .mm .d, .mm .r, .mm-sw .sw-p, .mm-sw .sw-s { stroke: CanvasText; }
   .mm .r[data-state='primary'], .mm-sw .sw-p { fill: Highlight; }
   .mm .r[data-state='secondary'], .mm-sw .sw-s { stroke: Highlight; }
   .mm .pl, .mm-sw .pl { fill: Highlight; }
@@ -38,7 +38,8 @@
 .mm-legend li { display: inline-flex; align-items: center; gap: var(--s2); }
 .mm-sw { flex: none; width: 28px; height: 16px; }
 .sw-p { fill: var(--_pri); stroke: var(--_line); stroke-width: 1; }
-.sw-s { fill: url(#mm-sw-hatch); stroke: var(--_sec); stroke-width: 1.6; stroke-dasharray: 4 2; }
+/* El relleno (trama) lo pone `Swatch` como atributo `fill`, con un id propio por instancia. */
+.sw-s { stroke: var(--_sec); stroke-width: 1.6; stroke-dasharray: 4 2; }
 .mm-list { margin-top: var(--s3); display: grid; gap: var(--s1); overflow-wrap: anywhere; }
 .mm-list p { margin: 0; }
 .mm-notes { margin-top: var(--s2); display: grid; gap: var(--s1); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }

@@ -219,11 +219,41 @@
 }
 .exec-stage.own { background: var(--surface); aspect-ratio: 1 / 1; width: 100%; max-width: min(100%, 440px); margin-inline: auto; }
 .exec-stage.own > .an { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.exec-mini { position: absolute; right: 8px; top: 8px; width: 22%; max-width: 88px; padding: 4px; border-radius: var(--r-s); border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); pointer-events: none; }
+/* Pestaña «Ejecución» (anexo v2.2 §A): escenario solo con la figura; debajo, chip de fase, controles y el bloque de músculos
+   (mini mapa de 72 px, 88 px si el contenedor mide ≥ 360 px, junto a la leyenda y la lista). El mini mapa usa el tono de la
+   figura sobre `--surface` (anexo v2.1; `contraste.mjs` lee los `--mm-*` de la regla `.exec-mini`). */
+.exec-own { display: flex; flex-direction: column; container: exec-own / inline-size; }
+.exec-own > .exec-chips { position: static; justify-content: center; margin-top: var(--s2); }
+.exec-own > .notice { margin-top: var(--s3); }
+/* Leyenda y mini mapa con el tono de la figura: principal y secundario en `--an-primary` (la trama los distingue). */
+.exec-muscles { --mm-primary: var(--an-primary); --mm-secondary: var(--an-primary); --mm-base: var(--surface); display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; margin-top: var(--s4); }
+.exec-muscles .mm-list { margin-top: var(--s2); }
+.exec-mini {
+  --mm-primary: var(--an-primary); --mm-secondary: var(--an-primary); --mm-base: var(--surface);
+  width: 72px; padding: 4px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--surface); pointer-events: none;
+}
+@container exec-own (min-width: 360px) {
+  .exec-muscles { grid-template-columns: 88px minmax(0, 1fr); }
+  .exec-mini { width: 88px; }
+}
 .exec-mini .mm { width: 100%; height: auto; }
-.exec-mini .mm .r[data-state='primary'] { transition: fill-opacity var(--dur) linear; }
+.exec-mini .mm .r[data-state='primary'] { stroke: var(--_pri); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transition: fill-opacity var(--dur) linear; }
 .exec-mini[data-intensity='normal'] .mm .r[data-state='primary'] { fill-opacity: 0.6; }
-.exec-poster .pv.own { background: var(--surface); }
+/* Ventana baja (anexo v2.2 M3; 320 × 256 equivale a 1280 × 1024 al 400 %): la hoja se desplaza entera, el escenario se limita
+   a lo que cabe con «Pausar» debajo (164 + 8 + 52 px) y el chip pasa detrás de los controles (es aria-hidden: el foco no cambia). */
+@media (max-height: 480px) {
+  .exec-sheet { max-height: 100dvh; overflow-y: auto; }
+  .exec-sheet > * { flex: none; }
+  .exec-body { overflow: visible; min-height: auto; }
+  .exec-stage.own { max-width: min(100%, max(164px, calc(100dvh - 96px))); scroll-margin-top: var(--s2); }
+  .exec-own > * { order: 3; }
+  .exec-own > .exec-stage { order: 0; }
+  .exec-own > .exec-own-ctl { order: 1; }
+  .exec-own > .exec-own-ctl > :first-child { margin-top: var(--s2); }
+  .exec-own > .exec-chips { order: 2; }
+}
+/* Póster propio: alto mínimo para que el SVG mida ≥ 164 px a 320 de ancho (CAV-30; `POSTER_PX` de figure.ts). */
+.exec-poster .pv.own { background: var(--surface); width: 100%; min-height: 166px; }
 .exec-poster .pv.own .an { display: block; width: 100%; height: 100%; }
 .an { --_rim: var(--an-rim); --_skin: var(--an-skin); --_skin-shade: var(--an-skin-shade); --_far: var(--an-far); --_far-shade: var(--an-far-shade); --_pri: var(--an-primary); --_metal: var(--an-metal); --_plate: var(--an-plate); --_plate-edge: var(--an-plate-edge); --_pad: var(--an-pad); --_pad-shade: var(--an-pad-shade); --_line: var(--an-line); }
 /* Figura: borde inferior, pliegues (su ancho lo pone el reproductor), tonos de pieza, sombra y músculo con halo. */
@@ -233,9 +263,13 @@
 .an-far { fill: var(--_far); }
 .an-shade { fill: var(--_skin-shade); }
 .an-far .an-shade { fill: var(--_far-shade); }
-.an-mh { fill: none; stroke: var(--_skin); stroke-width: 1; }
-.an-m1 { fill: var(--_pri); stroke: var(--_pri); stroke-width: 0.35; transition: fill-opacity var(--dur) linear; }
-.an-m2 { stroke: var(--_pri); stroke-width: 0.35; stroke-dasharray: 0.9 0.5; }
+/* Bordes del músculo en px de pantalla (anexo v2.2 §B): el principal, sólido de 1,5 px aunque el relleno baje al 60 %; el halo de
+   3,5 px deja ≥ 1 px de piel por fuera. El contorno `an-mo` (capa near-arm-over) repite el del principal encima del brazo cercano. */
+.an-mh { fill: none; stroke: var(--_skin); stroke-width: 3.5px; vector-effect: non-scaling-stroke; }
+.an-m1 { fill: var(--_pri); stroke: var(--_pri); stroke-width: 1.5px; stroke-opacity: 1; vector-effect: non-scaling-stroke; transition: fill-opacity var(--dur) linear; }
+.an-m2 { stroke: var(--_pri); stroke-width: 1px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.an-mo-h { fill: none; stroke: var(--_skin); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.an-mo { fill: none; stroke: var(--_pri); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .an-ph { fill: var(--_pri); }
 .an[data-intensity='normal'] .an-m1 { fill-opacity: 0.6; }
 /* Equipo: rellenos planos con el mismo borde; los tubos llevan su ancho como atributo. */
@@ -253,6 +287,9 @@
 .an-hub, .an-pulley { fill: var(--_metal); }
 .an-pad { fill: var(--_pad); }
 .an-pad-e, .an-padfar { fill: var(--_pad-shade); }
+/* Disco que taparía la cara (CAV-27): cara y canto casi transparentes, contorno sobre un borde ancho; el buje sigue opaco. */
+.an-ghost { fill-opacity: 0.2; stroke: var(--_plate-edge); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.an-ghost-r { fill: none; stroke: var(--_rim); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .an-floor { stroke: var(--_line); stroke-width: 0.6; stroke-linecap: round; }
 @media (prefers-reduced-motion: reduce) {
   .an-m1, .exec-mini .mm .r[data-state='primary'] { transition: none; }
@@ -261,12 +298,16 @@
   .an-rim-u { fill: CanvasText; stroke: CanvasText; }
   .an-crease, .an-rim-l, .an-rope-r { stroke: CanvasText; }
   .an-skin, .an-far, .an-shade, .an-far .an-shade { fill: Canvas; }
-  .an-mh { stroke: Canvas; }
+  .an-mh, .an-mo-h { stroke: Canvas; }
   .an-m1 { fill: Highlight; stroke: CanvasText; }
+  .an-mo { stroke: Highlight; }
+  .exec-mini .mm .r[data-state='primary'] { stroke: CanvasText; }
   .an-m2 { stroke: Highlight; }
   .an-ph { fill: Highlight; }
   .an-tube, .an-cable, .an-band, .an-legfar, .an-grip, .an-rope { stroke: GrayText; }
   .an-plate, .an-edge, .an-hub, .an-pulley, .an-pad, .an-pad-e, .an-padfar { fill: Canvas; stroke: GrayText; }
   .an-stripe { fill: GrayText; }
+  .an-ghost { fill: none; stroke: GrayText; }
+  .an-ghost-r { stroke: Canvas; }
   .an-floor { stroke: CanvasText; }
 }

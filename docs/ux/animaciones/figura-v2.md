@@ -345,3 +345,155 @@ La silueta del mini mapa queda definida por su contorno (≥ 3:1), no por el rel
 ### Alternativa descartada
 
 Un tono oscuro nuevo, `#D04A10` (L = 0,1835), cumple sin tocar la base: 3,05 sobre `--raised` y 3,05 contra la piel. Queda descartado porque el margen es de 0,05 por los dos lados (cualquier ajuste de piel o de base lo rompe) y obliga a cambiar el token de la figura, ya validado.
+
+## Anexo v2.2 – correcciones de la Ola A (dibujo compartido)
+
+Estado: propuesta de `ux`, sin implementar. Amplía el anexo v2.1 (tonos). Se basa en las hojas [antes-despues/despues/](antes-despues/despues/), en la auditoría de accesibilidad y en la lectura del código. Sin shell: los cálculos son a mano y nada se ha probado en navegador. Las hojas no incluyen el mini mapa; la cifra de unas 66 de 232 animaciones tapadas viene de la auditoría.
+
+«px» son píxeles CSS y «u» unidades del escenario. «Muestreo» son los instantes de `sampleTimes` de `figure.ts`, en todas las animaciones de la biblioteca. Esfuerzo: S (menos de medio día), M (hasta un día), L (más).
+
+### A. Composición de la hoja (H2 y M3)
+
+**Decisión H2: el mini mapa sale del escenario.** Reservar su rectángulo en la cámara encogería la figura (el mini mapa ocupa el 22 % del ancho y, a 280 px de escenario, unos 130 px de alto), justo lo contrario del punto 7.
+
+Orden dentro de la pestaña «Ejecución»:
+
+```
+[ escenario 1:1: solo la figura ]
+[ chip de fase ]
+[ Pausar ] [ Reiniciar ]
+  Velocidad [0,5x | 1x]
+[ mini mapa ] [ leyenda principal / secundario ]
+[  72 x 152 ] [ lista de músculos ]
+  crédito, aviso
+```
+
+- Bloque de músculos: `display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px`. `.exec-mini` pasa a `position: static; width: 72px` (dibujo de unos 62 × 124 px). Con contenedor ≥ 360 px, 88 px.
+- El mini mapa sigue `aria-hidden` y sin interacción: no necesita tamaño táctil. La información está en la lista de texto contigua.
+- A 320 px: 280 px útiles = 72 + 12 + 196 de texto.
+- El chip de fase también sale del escenario: hoy tapa la esquina superior izquierda (por ejemplo, el disco del press de banca).
+- Con movimiento reducido, el mismo orden con `ReducedControls` en el lugar de los controles.
+
+**M3: ventana baja** (`@media (max-height: 480px)`):
+
+- `.exec-sheet`: `max-height: 100dvh; overflow-y: auto`. Cabecera, pestañas y descanso dejan de estar fijos y se desplazan con el contenido (`.exec-body` sin desplazamiento propio).
+- `.exec-stage.own`: `max-width: min(100%, max(164px, calc(100dvh - 96px)))`.
+- Controles justo debajo del escenario, con 8 px de separación; el chip pasa después de ellos (`order`; es `aria-hidden`, no cambia el foco).
+- A 320 × 256: 164 (escenario) + 8 + 52 (botón `m`) = 224 px.
+
+| Id | Regla medible | Verificación | Esf. |
+|---|---|---|---|
+| CAV-17 | A 320, 360 y 1280 px de ancho, los rectángulos de `.exec-mini` y `.exec-chip` no intersectan `.exec-stage` | E2E con `boundingBox()` | M |
+| CAV-18 | El mini mapa mide ≥ 72 px de ancho; no hay desplazamiento horizontal a 320 px | E2E: `scrollWidth <= clientWidth` | S |
+| CAV-19 | A 320 × 256 (equivale a 1280 × 1024 al 400 %), tras `scrollIntoView` del escenario, el escenario (≥ 164 px) y «Pausar» están enteros en el viewport a la vez. El botón de cerrar se alcanza desplazando y con Escape | E2E: `toBeInViewport({ ratio: 1 })` en los dos | M |
+
+### B. Color y músculos (M1, M2 y tono)
+
+**M1.** Con el relleno al 60 %, músculo / piel queda en 2,47 (claro) y 2,09 (oscuro). En oscuro harían falta opacidades de más de 0,9 (con 0,9: 2,96), así que subir la opacidad anula la atenuación. Se conserva `fill-opacity: 0.6` y el límite lo da un **borde sólido, opaco y de ancho fijo en pantalla**:
+
+```css
+.an-m1 { stroke: var(--_pri); stroke-width: 1.5px; stroke-opacity: 1; vector-effect: non-scaling-stroke; }
+.an-mh { stroke-width: 3.5px; vector-effect: non-scaling-stroke; }  /* deja ≥ 1 px de piel fuera del borde */
+.exec-mini .mm .r[data-state='primary'] { stroke: var(--_pri); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+```
+
+La última regla sustituye el `stroke-width: 1.6` del anexo v2.1 (en unidades del SVG serían unos 0,5 px a 72 px de ancho). Se mantiene su `stroke: CanvasText` en `forced-colors`.
+
+| Par (borde al 100 %) | Oscuro | Claro |
+|---|---|---|
+| Figura: `--an-primary` / `--an-skin` (halo) | (0,6608 + 0,05) / (0,1669 + 0,05) = **3,28** | (0,7324 + 0,05) / (0,1148 + 0,05) = **4,75** |
+| Mini mapa: `--an-primary` / `--surface` | **3,25** | **6,37** |
+
+**M2. El principal no se pierde bajo el brazo cercano.** No se reordenan las capas (el brazo va físicamente delante). En lateral se añade una capa `near-arm-over`, después de `near-arm` y antes de `props-front`: por cada músculo **principal** de `pv`, `ab`, `ch` o `th`, la misma elipse, sin relleno, recortada por su pieza y con su matriz. Lleva halo `--an-skin` de 4 px y encima línea sólida `--an-primary` de 2 px, ambos `non-scaling-stroke`. Está siempre presente (la estructura no cambia entre cuadros). El secundario no lleva contorno.
+
+**Tono único.** Se implementa el anexo v2.1: `--mm-primary: var(--an-primary)` y `--mm-base: var(--surface)` en `.exec-mini`.
+
+| Id | Regla medible | Verificación | Esf. |
+|---|---|---|---|
+| CAV-20 | `.an-m1` y el principal del mini mapa tienen trazo ≥ 1,5 px y opacidad 1 en fase fuerte y normal; borde / color adyacente ≥ 3:1 | `getComputedStyle` en E2E + `contraste.mjs` + captura en fase excéntrica a 164 y 320 px | S |
+| CAV-21 | En lateral, cada principal de `pv`, `ab`, `ch` o `th` tiene su contorno en una capa posterior a `near-arm`; en `push-up` abajo se ve el contorno del pectoral sobre el brazo | Test de orden de capas sobre `buildLayers` + captura | M |
+| CAV-22 | `--mm-primary` resuelve igual que `--an-primary` en los dos temas | `contraste.mjs`: cambiar la línea `PENDIENTE` por `FALLA` (suma a `fallos`) | S |
+
+### C. Figura: cabeza, trama y puente de glúteo
+
+**Cabeza frontal.** Rasgos genéricos, sin identidad: sin ojos, boca ni cejas.
+
+- Orejas: dos lóbulos añadidos a `f-hd`, que sobresalen unas 0,75 u. El sentido de giro es el del óvalo, para que el solape no abra huecos: derecha `M1.2 3.6C1.2 5-1 5-1 3.6Z`, izquierda `M-1-3.6C-1-5 1.2-5 1.2-3.6Z`.
+- Nariz: una cuña en tono de sombra añadida a `f-hd-s`: `M0.5-0.2L-1.3-0.55C-1.7-0.3-1.7 0.3-1.3 0.55L0.5 0.2Z`.
+- Lateral: sin cambios (perfil con nariz que sobresale ≥ 0,5 u, oreja y pelo en sombra).
+
+**Trama del secundario.**
+
+- Como máximo **3 regiones secundarias** dibujadas en la figura, las de mayor área (`rx × ry`); el empate se resuelve por id. Las demás siguen en la lista de texto (y en el mini mapa, si están en su vista).
+- Franja ≥ 1,6 px y hueco ≥ 2 px en el póster de 164 px: con `k = camera.size / 164`, el patrón usa periodo `max(1.4, 3.6 * k)` u y franja `max(0.6, 1.6 * k)` u.
+- Borde del secundario: 1 px, discontinuo `3 2`, `non-scaling-stroke`.
+
+**Pierna del puente de glúteo (contorno que parece vacío).** Causa probable, **sin confirmar**: el contorno del hombro (`L:shoulder`, ancho siempre 1) dibuja el brazo entero sobre tronco y muslo; como brazo y cuerpo comparten tono, se lee como una silueta hueca. Primer paso: en las herramientas del navegador, ocultar `near-arm` en `hip-thrust` (`floor`) y mirar si el muslo está relleno.
+
+- Si el muslo está relleno (hipótesis confirmada): en lateral, ensanchar la sombra del brazo (`s-ua-s`, `s-fa-s`) hasta cubrir cerca del 45 % del ancho de la pieza, para que se lea como volumen.
+- Si no lo está: es un fallo de relleno y se corrige en `piece()` o en el recorte antes que nada.
+
+| Id | Regla medible | Verificación | Esf. |
+|---|---|---|---|
+| CAV-23 | `f-hd` tiene dos salientes a \|y\| ≥ 4,5 u y `f-hd-s` incluye la nariz; ningún elemento de ojos o boca | Caja de `shapeBox` y prueba de estructura + captura frontal | S |
+| CAV-24 | Máximo 3 regiones `.an-m2` distintas (`data-region`) por animación; franja ≥ 1,6 px y hueco ≥ 2 px a 164 px | Test sobre `buildLayers` y atributos del `pattern` + captura de `push-up` y `row` | M |
+| CAV-25 | Toda pieza cercana (`th`, `sh`, `ft`, `ua`, `fa`, mano y tronco) tiene un `use` con relleno distinto de `none`; en la captura de `hip-thrust` abajo, el centro del muslo no es color de fondo | Test de estructura + muestreo de píxel en Playwright | S a M |
+
+### D. Cámara y equipo
+
+**Figura pequeña.** La cámara es cuadrada y contiene todo el equipo; el mástil de `pulley` nace en `y = 0` y agranda el recuadro sin aportar nada. Cambio: el mástil va de `y = max(0, at.y - 8)` a la polea.
+
+En plancha, flexión y press de banca la figura ya ocupa casi todo el ancho; su poca altura es propia de un recuadro 1:1 y no se corrige aquí (ver decisiones).
+
+**Disco cercano sobre la cara.** El orden físico se mantiene. Si en **algún** cuadro del muestreo un equipo anterior opaco (disco o disco suelto) cubre más del 15 % de la cabeza, ese disco se dibuja **translúcido en toda la animación**: `fill-opacity: 0.2` en cara y canto, contorno `--an-plate-edge` de 1,5 px sobre `--an-rim` de 3 px (`non-scaling-stroke`), buje opaco. Se decide una vez por animación, como los agarres. En `forced-colors`: sin relleno y contorno `GrayText`.
+
+| Id | Regla medible | Verificación | Esf. |
+|---|---|---|---|
+| CAV-26 | La caja de la figura (capas sin `props-*`, unida en todo el muestreo) tiene `max(ancho, alto) / camera.size ≥ 0,75` y `camera.size ≤ 120`. Si algún patrón no cumple, se listan y se corrigen sus datos (Ola B) | Test sobre `boundsOf` y `cameraFor` en toda la biblioteca | M |
+| CAV-27 | Con equipo anterior opaco, en todo cuadro queda visible ≥ 85 % de la cabeza (`hd`) | Test: rejilla de puntos dentro de `s-hd` transformada contra elipses y círculos de `props-front` sin la marca translúcida + captura de press de banca y sentadilla abajo | M |
+
+### E. Datos de patrones (criterio aquí; se corrigen en la Ola B)
+
+- **Pie con pierna vertical** (`leg-raise`, `floor`): hoy el tobillo queda a 0 y el pie forma una placa horizontal, duplicada por el pie lejano. Con la pierna a menos de 45° de la vertical hacia arriba, el pie va en punta relajada.
+- **Piernas en X** (`vertical-pull`, frontal): `kneeL` y `kneeR` a -40 las cruzan. Quedan paralelas. Con las piernas rectas los pies pueden tocar el suelo: revisar `rootY` o la altura de la barra.
+
+| Id | Regla medible | Verificación | Esf. |
+|---|---|---|---|
+| CAV-28 | En lateral, con `knee→ankle` a menos de 45° de la vertical hacia arriba, el ángulo entre `knee→ankle` y `ankle→toe` es ≤ 45° | Test de geometría sobre los patrones | S |
+| CAV-29 | En frontal y de pie o colgado: `ankleL.x - ankleR.x` tiene el signo de `hipL.x - hipR.x`, con valor absoluto ≥ 4 u, y los segmentos `knee→ankle` no se cortan; pies sin pasar del suelo (CAV-04) | Test de geometría | S |
+
+### F. Póster (B2)
+
+A 320 px el póster mide unos 288 × 147 px: el SVG queda en 147 px, bajo los 164 que supone `POSTER_PX`, y el borde visible baja a unos 0,9 px. Se fija un alto mínimo sin engordar los trazos:
+
+```css
+.exec-poster .pv.own { width: 100%; min-height: 166px; }
+```
+
+| Id | Regla medible | Verificación | Esf. |
+|---|---|---|---|
+| CAV-30 | A 320 px, el `svg.an` del póster mide ≥ 164 × 164 px y `(camera.rim / 2) × 164 / camera.size ≥ 1` | E2E con `boundingBox()` + test existente de CAV-06 | S |
+
+### Orden de implementación (`frontend`)
+
+1. CAV-25 (diagnóstico del relleno): si es un fallo de dibujo, afecta a todo lo demás.
+2. CAV-17 a CAV-19 (composición; cierra H2 y M3).
+3. CAV-20, CAV-22 y CAV-30 (cambios pequeños de CSS).
+4. CAV-21 y CAV-24 (capas y trama).
+5. CAV-26 (mástil y medición; produce la lista para la Ola B).
+6. CAV-27 (disco translúcido).
+7. CAV-23 (cabeza).
+8. CAV-28 y CAV-29 (datos, Ola B).
+
+Al cambiar el dibujo hay que regenerar `goldens.test.tsx` (revisando la diferencia), las hojas de `despues/` y volver a medir el peso del chunk (§10). CAV-14 sigue vigente. Después, `accesibilidad` puede repetir la auditoría (1.4.1, 1.4.10, 1.4.11, 2.2.2, `forced-colors`).
+
+**Textos:** no hay textos nuevos ni claves para `redactor-ux`.
+
+### Decisiones para el usuario
+
+Ninguna bloquea; se indica lo que se aplica si no dices otra cosa.
+
+1. **Mini mapa y chip fuera del escenario** (se aplica). Quedan menos a la vista a la vez que la figura.
+2. **Tope de 3 secundarios en la figura** (se aplica). El resto queda en texto.
+3. **Contorno del principal sobre el brazo** (se aplica). Es una convención tipo «transparencia»; la alternativa es aceptar que quede tapado.
+4. **Escenario 4:3 para poses horizontales** (no se aplica). Quitaría aire en plancha y flexiones, sin agrandar la figura, y cambia la cámara 1:1: necesitaría revisión de `arquitecto` (ADR 0016).

@@ -103,66 +103,72 @@ export function AnimationPlayer({ anim, exerciseName, muscles, reduced, active, 
   const hasSecondary = map ? map.wholeFigure === 'secondary' || [...Object.values(map.front), ...Object.values(map.back)].includes('secondary') : false;
 
   return (
-    <>
+    <div className="exec-own">
       <div className="exec-stage own" role="img" aria-label={t('execution.stage.alt.own', { ejercicio: exerciseName, descripcion: anim.alt })}>
         <Figure camera={camera} layers={initial} hatchId={hatchId} intensity={intensity} svgRef={svgRef} />
-        <div className="exec-chips" aria-hidden="true">
-          <span className="exec-chip" data-on="true">
-            {t(`execution.phase.${phase}` as MessageKey)}
-          </span>
-        </div>
-        {muscles ? <PhaseMiniMap primary={muscles.primary} secondary={muscles.secondary} intensity={intensity} /> : null}
+      </div>
+      {/* Fuera del escenario (anexo v2.2 §A): el chip y el mini mapa ya no tapan la figura. */}
+      <div className="exec-chips" aria-hidden="true">
+        <span className="exec-chip" data-on="true">
+          {t(`execution.phase.${phase}` as MessageKey)}
+        </span>
+      </div>
+      {/* Controles juntos: en ventana baja van justo debajo del escenario, antes que el chip (features.css). */}
+      <div className="exec-own-ctl">
+        {reduced ? (
+          <ReducedControls
+            pose={position}
+            count={Math.max(2, times.length)}
+            numbered
+            onPose={choosePosition}
+            playing={playing}
+            started={once}
+            onPlay={() => {
+              setPosition(1);
+              clock.seek(0);
+              setOnce(true);
+              setPlaying(true);
+            }}
+            onToggle={() => setPlaying((p) => !p)}
+          />
+        ) : (
+          <PlayerControls
+            playing={playing}
+            onToggle={() => setPlaying((p) => !p)}
+            onRestart={() => {
+              clock.seek(0);
+              setPlaying(true);
+            }}
+            speed={speed}
+            onSpeed={setSpeed}
+          />
+        )}
       </div>
       {map?.mode === 'highlight' && muscles ? (
-        <>
-          <ul className="mm-legend" aria-hidden="true">
-            <li>
-              <Swatch kind="primary" />
-              {t('ficha.map.legend.primary')}
-            </li>
-            {hasSecondary ? (
+        <div className="exec-muscles">
+          <PhaseMiniMap primary={muscles.primary} secondary={muscles.secondary} intensity={intensity} />
+          <div>
+            <ul className="mm-legend" aria-hidden="true">
               <li>
-                <Swatch kind="secondary" />
-                {t('ficha.map.legend.secondary')}
+                <Swatch kind="primary" />
+                {t('ficha.map.legend.primary')}
               </li>
-            ) : null}
-          </ul>
-          <div className="mm-list">
-            <p>{t('ficha.muscles.primary', { principal: muscleLabel(muscles.primary) })}</p>
-            <p>{secondaries.length === 0 ? t('ficha.muscles.secondary.none') : t('ficha.muscles.secondary', { secundarios: joinList(secondaries.map(muscleLabel)), n: secondaries.length })}</p>
+              {hasSecondary ? (
+                <li>
+                  <Swatch kind="secondary" />
+                  {t('ficha.map.legend.secondary')}
+                </li>
+              ) : null}
+            </ul>
+            <div className="mm-list">
+              <p>{t('ficha.muscles.primary', { principal: muscleLabel(muscles.primary) })}</p>
+              <p>{secondaries.length === 0 ? t('ficha.muscles.secondary.none') : t('ficha.muscles.secondary', { secundarios: joinList(secondaries.map(muscleLabel)), n: secondaries.length })}</p>
+            </div>
           </div>
-        </>
+        </div>
       ) : null}
-      {reduced ? (
-        <ReducedControls
-          pose={position}
-          count={Math.max(2, times.length)}
-          numbered
-          onPose={choosePosition}
-          playing={playing}
-          started={once}
-          onPlay={() => {
-            setPosition(1);
-            clock.seek(0);
-            setOnce(true);
-            setPlaying(true);
-          }}
-          onToggle={() => setPlaying((p) => !p)}
-        />
-      ) : (
-        <PlayerControls
-          playing={playing}
-          onToggle={() => setPlaying((p) => !p)}
-          onRestart={() => {
-            clock.seek(0);
-            setPlaying(true);
-          }}
-          speed={speed}
-          onSpeed={setSpeed}
-        />
-      )}
       <AnimationCredit author={anim.author} />
       {showNotice ? <OrientativeNotice /> : null}
-    </>
+    </div>
   );
 }

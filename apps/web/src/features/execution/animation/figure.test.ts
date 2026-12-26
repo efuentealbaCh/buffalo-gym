@@ -2,7 +2,20 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { REST_POSE, type ResolvedAnimation, STAGE, animationPatternSchema, exerciseMap, indexAnimations } from '@app/shared';
 import { describe, expect, it } from 'vitest';
-import { type ElementSpec, type Layer, SHAPES, boundsOf, buildLayers, cameraFor, drawFrameAt, figureMuscles, flatItems, shapeBox } from './figure.ts';
+import {
+  type ElementSpec,
+  type Layer,
+  SHAPES,
+  boundsOf,
+  buildLayers,
+  cameraFor,
+  drawFrameAt,
+  figureMuscles,
+  flatItems,
+  hatchOf,
+  insideShape,
+  shapeBox,
+} from './figure.ts';
 import { seed, squatMuscles } from './test-fixtures.ts';
 
 const squat = seed('Barbell back squat');
@@ -101,8 +114,9 @@ function belowFloor(anim: ResolvedAnimation): { depth: number; part: string } {
 }
 
 describe('buildLayers: estructura (figura-v2 §9)', () => {
-  it('lateral: suelo, equipo de atrás, miembros lejanos, borde del grupo, tronco, pierna y brazo cercanos y equipo de delante', () => {
-    expect(layersAt(squat, 0).map((l) => l.id)).toEqual(['props-behind', 'far-arm', 'far-leg', 'body-rim', 'torso', 'near-leg', 'near-arm', 'props-front']);
+  it('lateral: suelo, equipo de atrás, miembros lejanos, borde del grupo, tronco, pierna y brazo cercanos, contorno del principal y equipo de delante', () => {
+    // `near-arm-over` (anexo v2.2, CAV-21): contorno del músculo principal encima del brazo cercano.
+    expect(layersAt(squat, 0).map((l) => l.id)).toEqual(['props-behind', 'far-arm', 'far-leg', 'body-rim', 'torso', 'near-leg', 'near-arm', 'near-arm-over', 'props-front']);
   });
 
   it('frontal: borde de todo, piernas, tronco, borde de brazos y brazos', () => {
@@ -384,3 +398,300 @@ function invert(m: string, p: { x: number; y: number }) {
   const y = p.y - f;
   return { x: (d * x - c * y) / det, y: (-b * x + a * y) / det };
 }
+
+// ------------------------------------------------------------------ Ola A (figura-v2, anexo v2.2)
+
+/** Todos los ejercicios de la biblioteca (borradores incluidos). */
+const everyAnimation = () => indexAnimations(library, { includeDraft: true });
+/** Instantes del muestreo de la cámara: 40 muestras y el inicio y fin de la pausa de cada fotograma. */
+function sampled(anim: ResolvedAnimation): number[] {
+  const times = new Set(instants(anim));
+  let acc = 0;
+  for (const k of anim.keyframes) {
+    times.add(acc);
+    times.add(acc + k.holdMs);
+    acc += k.holdMs + k.toNextMs;
+  }
+  return [...times].filter((t) => t < anim.cycleMs);
+}
+/** Puntos de una rejilla de paso `step` dentro de una silueta, en su marco local. */
+function gridIn(shape: keyof typeof SHAPES, step = 0.25) {
+  const box = shapeBox(shape);
+  const pts: { x: number; y: number }[] = [];
+  for (let x = box.minX; x <= box.maxX; x += step) for (let y = box.minY; y <= box.maxY; y += step) if (insideShape(shape, { x, y })) pts.push({ x, y });
+  return pts;
+}
+/** Elemento con la marca translúcida (CAV-27). */
+const isGhost = (spec: ElementSpec) => spec.className.split(' ').includes('an-ghost');
+const grids = new Map<string, { x: number; y: number }[]>();
+const headGridOf = (shape: 's-hd' | 'f-hd') => grids.get(shape) ?? (grids.set(shape, gridIn(shape, 0.3)), grids.get(shape)!);
+const pectoral = figureMuscles(exerciseMap('pectorals', ['triceps', 'deltoids']));
+
+describe('CAV-25: piezas rellenas y brazo cercano con volumen', () => {
+  it('toda pieza cercana (muslo, pierna, pie, brazo, antebrazo, mano y tronco) tiene un use relleno con el tono de piel', () => {
+    for (const anim of [pattern('hip-thrust'), squat, pattern('frontal-shoulder')]) {
+      const layers = layersAt(anim, 0, []);
+      const near = anim.view === 'side' ? ['near-leg', 'near-arm', 'torso'] : ['legs', 'arms', 'torso'];
+      for (const id of near) expect(layers.find((l) => l.id === id)!.className, id).toBe('an-skin');
+      const keys = ['L:th:f', 'L:sh:f', 'L:ft:f', 'L:ua:f', 'L:fa:f', 'L:hn:f', 'T:pv:f', 'T:ab:f', 'T:ch:f', 'T:hd:f'];
+      for (const key of keys) {
+        const fill = item(layers, key);
+        expect(fill.tag, key).toBe('use');
+        expect(fill.className, key).toBe('');
+        expect(fill.attrs.fill, key).toBeUndefined();
+      }
+    }
+  });
+
+  it.each(['s-ua', 's-fa'] as const)('en lateral la sombra de %s cubre cerca del 45 % de la pieza (se lee como volumen sobre el tronco)', (shape) => {
+    const pts = gridIn(shape, 0.1);
+    const shaded = pts.filter((pt) => insideShape(`${shape}-s`, pt)).length / pts.length;
+    expect(shaded).toBeGreaterThanOrEqual(0.4);
+    expect(shaded).toBeLessThanOrEqual(0.5);
+  });
+});
+
+describe('CAV-21: contorno del principal sobre el brazo cercano', () => {
+  // El orden de capas con `near-arm-over` lo comprueba «buildLayers: estructura».
+  it('en frontal no cambian las capas', () => {
+    expect(layersAt(pattern('frontal-shoulder'), 0, pectoral).map((l) => l.id)).not.toContain('near-arm-over');
+  });
+
+  it('un solo contorno (halo y línea) por pieza, recortado por ella y con su matriz, aunque el principal tenga dos regiones; el secundario no', () => {
+    const anim = pattern('push-up');
+    const layers = layersAt(anim, peak(anim, 'elbowL'), pectoral);
+    const over = layers.find((l) => l.id === 'near-arm-over')!;
+    expect(over.items).toHaveLength(1);
+    const chest = over.items[0]!;
+    expect(chest.attrs.transform).toBe(item(layers, 'T:ch').attrs.transform);
+    const clip = chest.children!.find((c) => c.clip)!;
+    expect(clip.clip).toBe('s-ch');
+    expect(clip.children!.map((c) => c.className)).toEqual(['an-mo-h', 'an-mo']);
+    expect(clip.children![1]!.attrs['data-outline']).toBe('pectoral-lower pectoral-upper');
+    // Secundario (tríceps en ua) y piezas que no son de tronco o muslo: sin contorno.
+    expect(regionsOfOver(layersAt(squat, 0, squatMuscles))).toEqual(['quadriceps']);
+  });
+
+  it('con una región, el contorno coincide con su elipse', () => {
+    const layers = layersAt(squat, 0, squatMuscles);
+    const outline = flatItems(layers).find((i) => i.className === 'an-mo')!;
+    const muscle = flatItems(layers).find((i) => i.attrs['data-region'] === 'quadriceps')!;
+    for (const k of ['cx', 'cy', 'rx', 'ry']) expect(outline.attrs[k], k).toBe(muscle.attrs[k]);
+  });
+
+  it.each([
+    ['pectorals', 'pectoral-lower pectoral-upper', { cx: 9.3, cy: 3.9, rx: 4.1, ry: 1.6 }],
+    ['glutes', 'glute-medius glutes', { cx: 0, cy: -3.8, rx: 4.6, ry: 2.6 }],
+  ] as const)('con dos regiones (%s), el contorno es la elipse que envuelve la caja de ambas', (muscle, regions, geo) => {
+    const layers = layersAt(squat, 0, figureMuscles(exerciseMap(muscle, [])));
+    const outline = flatItems(layers).find((i) => i.className === 'an-mo')!;
+    expect(outline.attrs['data-outline']).toBe(regions);
+    for (const [k, v] of Object.entries(geo)) expect(Number(outline.attrs[k]), k).toBeCloseTo(v, 2);
+  });
+
+  it('está siempre presente: la estructura no cambia entre cuadros (CAV-14)', () => {
+    const anim = pattern('push-up');
+    const base = keysOf(layersAt(anim, 0, pectoral));
+    for (const t of instants(anim)) expect(keysOf(layersAt(anim, t, pectoral))).toEqual(base);
+  });
+});
+function regionsOfOver(layers: readonly Layer[]): string[] {
+  const over = layers.find((l) => l.id === 'near-arm-over');
+  return over ? flatItems([over]).flatMap((c) => c.attrs['data-outline']?.split(' ') ?? []).sort() : [];
+}
+
+describe('músculos de una pieza: todos los halos antes que los rellenos', () => {
+  it.each([
+    ['pectoral', pectoral],
+    ['glúteo', figureMuscles(exerciseMap('glutes', ['hamstrings', 'spinal_erectors']))],
+  ] as const)('ningún halo .an-mh tapa el relleno de otra región de la misma pieza (%s)', (_name, muscles) => {
+    // El glúteo no se ve de frente: basta con que haya piezas con músculos en el conjunto.
+    let checked = 0;
+    for (const anim of [squat, pattern('push-up'), pattern('frontal-shoulder')]) {
+      const pieces = flatItems(layersAt(anim, 0, muscles)).filter((i) => i.children?.some((c) => c.className === 'an-mh'));
+      checked += pieces.length;
+      for (const piece of pieces) {
+        const classes = piece.children!.map((c) => c.className).filter((c) => c.startsWith('an-m'));
+        const lastHalo = classes.lastIndexOf('an-mh');
+        const firstFill = classes.findIndex((c) => c !== 'an-mh');
+        expect(lastHalo, `${anim.nameEn} ${piece.key}: ${classes.join(',')}`).toBeLessThan(firstFill);
+      }
+    }
+    expect(checked).toBeGreaterThan(1);
+  });
+});
+
+describe('CAV-24: trama del secundario', () => {
+  const many = figureMuscles(exerciseMap('quadriceps', ['glutes', 'hamstrings', 'calves', 'spinal_erectors', 'adductors', 'rectus_abdominis']));
+  const secondaries = (layers: readonly Layer[]) => new Set(flatItems(layers).filter((i) => i.className === 'an-m2').map((i) => i.attrs['data-region']));
+
+  it('como máximo 3 regiones secundarias dibujadas, las de mayor área (empate por id)', () => {
+    expect(many.filter((m) => m.level === 'secondary').length).toBeGreaterThan(3);
+    const side = secondaries(layersAt(squat, 0, many));
+    expect(side.size).toBe(3);
+    // Áreas laterales (rx × ry): hamstrings 22,56, calves 10,64, glutes 6,4, lower-back 5,28, abs-lower 4,8, abs-upper 3,2.
+    expect([...side].sort()).toEqual(['calves', 'glutes', 'hamstrings']);
+    const front = secondaries(layersAt(pattern('frontal-shoulder'), 0, many));
+    expect(front.size).toBeLessThanOrEqual(3);
+  });
+
+  it('en el primer ejercicio de cada patrón, con 6 secundarios de muestra, nunca hay más de 3 regiones .an-m2', () => {
+    for (const anim of [...firsts.values()]) expect(secondaries(layersAt(anim, 0, many)).size, anim.nameEn).toBeLessThanOrEqual(3);
+  });
+
+  it.each([...firsts.keys()])('franja ≥ 1,6 px y hueco ≥ 2 px en el póster de 164 px (%s)', (id) => {
+    const camera = cameraFor(pattern(id));
+    const { period, stripe } = hatchOf(camera);
+    const px = 164 / camera.size;
+    expect(stripe * px).toBeGreaterThanOrEqual(1.6 - 1e-9);
+    expect((period - stripe) * px).toBeGreaterThanOrEqual(2 - 1e-9);
+  });
+
+  it('con una cámara pequeña conserva los mínimos en unidades (periodo 1,4 y franja 0,6)', () => {
+    expect(hatchOf({ ...cameraFor(squat), size: 20 })).toEqual({ period: 1.4, stripe: 0.6 });
+  });
+});
+
+describe('CAV-23: cabeza frontal con rasgos mínimos', () => {
+  it('f-hd tiene dos salientes (orejas) a |y| ≥ 4,5 u', () => {
+    const box = shapeBox('f-hd');
+    expect(box.maxY).toBeGreaterThanOrEqual(4.5);
+    expect(box.minY).toBeLessThanOrEqual(-4.5);
+  });
+
+  it('f-hd-s incluye la nariz (cuña bajo el centro) y no hay ojos ni boca', () => {
+    expect(insideShape('f-hd-s', { x: -0.9, y: 0 })).toBe(true);
+    expect(insideShape('f-hd-s', { x: 1.5, y: 1.5 })).toBe(false);
+    expect(SHAPES['f-hd-s'].match(/M/gu)).toHaveLength(2);
+    expect(Object.keys(SHAPES).filter((k) => /eye|ojo|mouth|boca|brow/u.test(k))).toEqual([]);
+  });
+
+  it('el perfil lateral no cambia (nariz que sobresale ≥ 0,5 u)', () => {
+    expect(shapeBox('s-hd').maxY - 4.3).toBeGreaterThanOrEqual(0.5);
+  });
+});
+
+/**
+ * CAV-26: ejercicios de la biblioteca (borradores incluidos) que no cumplen «figura ≥ 75 % del recuadro y lado ≤ 120 u» con la
+ * cámara actual. Nombre → [relleno, lado]. Se corrigen sus datos en la Ola B; al corregir uno, el test obliga a quitarlo de aquí.
+ */
+const CAV26_KNOWN_EXCEPTIONS: Record<string, readonly [fill: number, size: number]> = {
+  // Polea alta o baja lejos de la figura: el cable alarga el recuadro. Corregir en Ola B.
+  'Cable crunch': [0.593, 104.2],
+  'Cable rope pushdown': [0.726, 104.2],
+  'Cable bar pushdown': [0.726, 104.2],
+  'Single-arm cable pushdown': [0.726, 104.2],
+  'Reverse-grip pushdown': [0.726, 104.2],
+  'Cable double biceps curl': [0.652, 123.2],
+  'Cable fly': [0.668, 118.9],
+  'High-to-low cable crossover': [0.668, 118.9],
+  'Low-to-high cable crossover': [0.637, 118.9],
+  'Cable rear delt fly': [0.668, 118.9],
+  'Cable wood chop': [0.726, 104.2],
+  'Seated cable row': [0.572, 88.4],
+  'Wide-grip seated cable row': [0.572, 88.4],
+  // Máquina, Smith o anillas: el soporte (barra alta, palanca o guía) sobresale de la figura. Corregir en Ola B.
+  'Smith machine bench press': [0.663, 95.9],
+  'Smith machine incline press': [0.704, 95.9],
+  'Smith machine close-grip press': [0.663, 95.9],
+  'Smith machine Bulgarian split squat': [0.734, 98.1],
+  'Smith machine row': [0.697, 82.9],
+  'Smith machine squat': [0.723, 104.6],
+  'Machine row': [0.6, 84.2],
+  'Chest-supported machine row': [0.6, 84.2],
+  'Ring push-up': [0.73, 104.2],
+  'Ring row': [0.744, 104.2],
+  // Banda anclada lejos de la figura y cuerdas largas. Corregir en Ola B.
+  'Banded glute bridge': [0.717, 80.3],
+  'Battle ropes': [0.722, 93.8],
+};
+
+describe('CAV-26: tamaño de la figura en su recuadro', () => {
+  it('el mástil de la polea nace 8 u sobre la polea (no en y = 0)', () => {
+    const anim = everyAnimation().get('Cable fly')!;
+    const layers = layersAt(anim, 0, []);
+    const pulley = anim.props.find((p) => p.kind === 'pulley');
+    if (!pulley || pulley.kind !== 'pulley') throw new Error('Cable fly sin polea');
+    const mast = item(layers, 'p0:m');
+    expect(Number(mast.attrs.y1)).toBeCloseTo(Math.max(0, pulley.at.y - 8), 2);
+  });
+
+  it('en toda la biblioteca la figura ocupa ≥ 75 % del recuadro y el lado es ≤ 120 u (salvo excepciones conocidas)', () => {
+    const failing: string[] = [];
+    const obsolete: string[] = [];
+    const all = everyAnimation();
+    for (const [name, anim] of all) {
+      const camera = cameraFor(anim);
+      const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+      for (const t of sampled(anim)) {
+        const b = boundsOf(bodyLayers(layersAt(anim, t, [])));
+        box.minX = Math.min(box.minX, b.minX);
+        box.minY = Math.min(box.minY, b.minY);
+        box.maxX = Math.max(box.maxX, b.maxX);
+        box.maxY = Math.max(box.maxY, b.maxY);
+      }
+      const fill = Math.max(box.maxX - box.minX, box.maxY - box.minY) / camera.size;
+      const ok = fill >= 0.75 && camera.size <= 120;
+      const known = CAV26_KNOWN_EXCEPTIONS[name];
+      if (!ok && !known) failing.push(`'${name}': [${Math.floor(fill * 1000) / 1000}, ${Math.ceil(camera.size * 10) / 10}],`);
+      if (!ok && known && (fill < known[0] - 1e-9 || camera.size > known[1] + 1e-9)) failing.push(`${name}: empeora (${fill.toFixed(3)}, ${camera.size.toFixed(1)})`);
+      if (ok && known) obsolete.push(`${name}: ya cumple, quitar de CAV26_KNOWN_EXCEPTIONS`);
+    }
+    obsolete.push(...Object.keys(CAV26_KNOWN_EXCEPTIONS).filter((name) => !all.has(name)).map((name) => `${name}: no está en la biblioteca`));
+    expect(failing).toEqual([]);
+    expect(obsolete).toEqual([]);
+  }, 120_000);
+});
+
+describe('CAV-27: el disco cercano no tapa la cara', () => {
+  /** Parte de la cabeza (rejilla dentro de su silueta) que tapan las elipses y círculos opacos de props-front. */
+  function covered(layers: readonly Layer[], anim: ResolvedAnimation): number {
+    const head = item(layers, 'T:hd');
+    const pts = headGridOf(anim.view === 'side' ? 's-hd' : 'f-hd').map((pt) => apply(head.attrs.transform!, pt));
+    const front = layers.find((l) => l.id === 'props-front')!;
+    const blockers: ((p: { x: number; y: number }) => boolean)[] = [];
+    const walk = (spec: ElementSpec, dx: number, dy: number) => {
+      if (isGhost(spec) || spec.className === 'an-ghost-r') return;
+      const n = (k: string) => Number(spec.attrs[k] ?? 0);
+      if (spec.tag === 'ellipse') blockers.push((p) => ((p.x - n('cx') - dx) / n('rx')) ** 2 + ((p.y - n('cy') - dy) / n('ry')) ** 2 <= 1);
+      if (spec.tag === 'circle') blockers.push((p) => Math.hypot(p.x - n('cx') - dx, p.y - n('cy') - dy) <= n('r'));
+      const move = /translate\((\S+) (\S+)\)/u.exec(spec.attrs.transform ?? '');
+      spec.children?.forEach((c) => walk(c, dx + (move ? Number(move[1]) : 0), dy + (move ? Number(move[2]) : 0)));
+    };
+    front.items.forEach((s) => walk(s, 0, 0));
+    return pts.filter((p) => blockers.some((hit) => hit(p))).length / pts.length;
+  }
+
+  it('si en algún cuadro el disco tapa > 15 % de la cabeza (Skull crusher), va translúcido en toda la animación (cara y canto con borde; buje opaco)', () => {
+    const anim = everyAnimation().get('Skull crusher')!;
+    for (const t of [0, anim.cycleMs / 2]) {
+      const layers = layersAt(anim, t, []);
+      const ghost = flatItems(layers).filter((i) => isGhost(i));
+      expect(ghost.length).toBeGreaterThan(0);
+      const key = ghost[0]!.key.replace(/:[de]$/u, '');
+      expect(item(layers, `${key}:d`).className).toBe('an-plate an-ghost');
+      expect(item(layers, `${key}:e`).className).toBe('an-edge an-ghost');
+      expect(item(layers, `${key}:dr`).className).toBe('an-ghost-r');
+      expect(item(layers, `${key}:h`).className).toBe('an-hub');
+    }
+  });
+
+  it('los discos que tapan ≤ 15 % siguen opacos (sentadilla: 6,9 %; press de banca y peso muerto: casi nada)', () => {
+    for (const anim of [squat, everyAnimation().get('Barbell bench press')!, pattern('deadlift')]) {
+      const discs = flatItems(layersAt(anim, 0, [])).filter((i) => /^p\d+:n:[de]$/u.test(i.key));
+      expect(discs.length, anim.nameEn).toBeGreaterThan(0);
+      expect([...new Set(discs.map((i) => i.className))].sort(), anim.nameEn).toEqual(['an-edge', 'an-plate']);
+      expect(flatItems(layersAt(anim, 0, [])).filter((i) => isGhost(i)), anim.nameEn).toEqual([]);
+    }
+  });
+
+  it('en toda la biblioteca, en todo cuadro del muestreo queda visible ≥ 85 % de la cabeza', () => {
+    const hidden: string[] = [];
+    for (const [name, anim] of everyAnimation()) {
+      let worst = 0;
+      for (const t of sampled(anim)) worst = Math.max(worst, covered(layersAt(anim, t, []), anim));
+      if (worst > 0.15) hidden.push(`${name}: tapa ${(worst * 100).toFixed(1)} %`);
+    }
+    expect(hidden).toEqual([]);
+  }, 120_000);
+});
