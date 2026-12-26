@@ -103,36 +103,16 @@ export function AnimationPlayer({ anim, exerciseName, muscles, reduced, active, 
   const hasSecondary = map ? map.wholeFigure === 'secondary' || [...Object.values(map.front), ...Object.values(map.back)].includes('secondary') : false;
 
   return (
-    <>
+    <div className="exec-own">
       <div className="exec-stage own" role="img" aria-label={t('execution.stage.alt.own', { ejercicio: exerciseName, descripcion: anim.alt })}>
         <Figure camera={camera} layers={initial} hatchId={hatchId} intensity={intensity} svgRef={svgRef} />
-        <div className="exec-chips" aria-hidden="true">
-          <span className="exec-chip" data-on="true">
-            {t(`execution.phase.${phase}` as MessageKey)}
-          </span>
-        </div>
-        {muscles ? <PhaseMiniMap primary={muscles.primary} secondary={muscles.secondary} intensity={intensity} /> : null}
       </div>
-      {map?.mode === 'highlight' && muscles ? (
-        <>
-          <ul className="mm-legend" aria-hidden="true">
-            <li>
-              <Swatch kind="primary" />
-              {t('ficha.map.legend.primary')}
-            </li>
-            {hasSecondary ? (
-              <li>
-                <Swatch kind="secondary" />
-                {t('ficha.map.legend.secondary')}
-              </li>
-            ) : null}
-          </ul>
-          <div className="mm-list">
-            <p>{t('ficha.muscles.primary', { principal: muscleLabel(muscles.primary) })}</p>
-            <p>{secondaries.length === 0 ? t('ficha.muscles.secondary.none') : t('ficha.muscles.secondary', { secundarios: joinList(secondaries.map(muscleLabel)), n: secondaries.length })}</p>
-          </div>
-        </>
-      ) : null}
+      {/* Fuera del escenario (anexo v2.2 §A): el chip y el mini mapa ya no tapan la figura. */}
+      <div className="exec-chips" aria-hidden="true">
+        <span className="exec-chip" data-on="true">
+          {t(`execution.phase.${phase}` as MessageKey)}
+        </span>
+      </div>
       {reduced ? (
         <ReducedControls
           pose={position}
@@ -161,8 +141,31 @@ export function AnimationPlayer({ anim, exerciseName, muscles, reduced, active, 
           onSpeed={setSpeed}
         />
       )}
+      {map?.mode === 'highlight' && muscles ? (
+        <div className="exec-muscles">
+          <PhaseMiniMap primary={muscles.primary} secondary={muscles.secondary} intensity={intensity} />
+          <div>
+            <ul className="mm-legend" aria-hidden="true">
+              <li>
+                <Swatch kind="primary" />
+                {t('ficha.map.legend.primary')}
+              </li>
+              {hasSecondary ? (
+                <li>
+                  <Swatch kind="secondary" />
+                  {t('ficha.map.legend.secondary')}
+                </li>
+              ) : null}
+            </ul>
+            <div className="mm-list">
+              <p>{t('ficha.muscles.primary', { principal: muscleLabel(muscles.primary) })}</p>
+              <p>{secondaries.length === 0 ? t('ficha.muscles.secondary.none') : t('ficha.muscles.secondary', { secundarios: joinList(secondaries.map(muscleLabel)), n: secondaries.length })}</p>
+            </div>
+          </div>
+        </div>
+      ) : null}
       <AnimationCredit author={anim.author} />
       {showNotice ? <OrientativeNotice /> : null}
-    </>
+    </div>
   );
 }

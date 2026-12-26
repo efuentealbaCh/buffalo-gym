@@ -50,9 +50,9 @@ export const SHAPES = {
   'f-ab': 'M0.5-6C4-5.3 7.5-4.9 11.5-5.7L11.5 5.7C7.5 4.9 4 5.3 0.5 6Z',
   'f-ch': 'M-2-5.2C2-5.6 6-6.6 10-7.6C11.8-8 13.2-7.6 14.2-6.4L15.2-2.2C15.4-1 15.4 1 15.2 2.2L14.2 6.4C13.2 7.6 11.8 8 10 7.6C6 6.6 2 5.6-2 5.2Z',
   'f-nk': 'M-8.6-2.3L-2.2-1.9L-2.2 1.9L-8.6 2.3Z',
-  'f-hd': 'M4.7 0C4.7 2.4 3.2 3.9 0.8 3.9C-1.2 3.9-3 3-4 1.6C-4.5 0.8-4.5-0.8-4-1.6C-3-3-1.2-3.9 0.8-3.9C3.2-3.9 4.7-2.4 4.7 0Z',
-  's-ua-s': 'M-3-1.4C3-1.8 9-1.6 16-0.6L16-4L-3-4Z',
-  's-fa-s': 'M-2-1C3-1 8-0.6 13-0.3L13-3L-2-3Z',
+  'f-hd': 'M4.7 0C4.7 2.4 3.2 3.9 0.8 3.9C-1.2 3.9-3 3-4 1.6C-4.5 0.8-4.5-0.8-4-1.6C-3-3-1.2-3.9 0.8-3.9C3.2-3.9 4.7-2.4 4.7 0ZM1.2 3.6C1.2 5-1 5-1 3.6ZM-1-3.6C-1-5 1.2-5 1.2-3.6Z',
+  's-ua-s': 'M-3-0.3C3-0.4 9-0.4 16-0.3L16-4L-3-4Z',
+  's-fa-s': 'M-2 0C3 0 8 0 13-0.1L13-3L-2-3Z',
   's-th-s': 'M-3-2C5-2.6 13-1.8 21-0.8L21-6L-3-6Z',
   's-sh-s': 'M-2-1.4C4-1.9 10-1 19-0.5L19-5L-2-5Z',
   's-ft-s': 'M-3-1.3L9-1.3L9-3L-3-3Z',
@@ -67,7 +67,7 @@ export const SHAPES = {
   'f-ab-s': 'M-1 4.4C4 3.6 8 3.6 13 4.6L13 7L-1 7ZM-1-4.4C4-3.6 8-3.6 13-4.6L13-7L-1-7Z',
   'f-pv-s': 'M-5 3C-2 4.4 2 4.8 5.5 4.4L5.5 8L-5 8ZM-5-3C-2-4.4 2-4.8 5.5-4.4L5.5-8L-5-8Z',
   'f-ch-s': 'M-3 4.4C3 4.8 9 5.8 16 5.4L16 9L-3 9ZM-3-4.4C3-4.8 9-5.8 16-5.4L16-9L-3-9Z',
-  'f-hd-s': 'M6-6L6 6L2.6 6C3.2 3 3.4 1 3.4 0C3.4-1 3.2-3 2.6-6Z',
+  'f-hd-s': 'M6-6L6 6L2.6 6C3.2 3 3.4 1 3.4 0C3.4-1 3.2-3 2.6-6ZM0.5-0.2L-1.3-0.55C-1.7-0.3-1.7 0.3-1.3 0.55L0.5 0.2Z',
 } as const;
 export type ShapeId = keyof typeof SHAPES;
 
@@ -85,12 +85,17 @@ function grow(box: Box, x: number, y: number, m: number): void {
   box.maxY = Math.max(box.maxY, y + m);
 }
 
-/** Puntos del contorno de cada silueta (M, L y C absolutos): los vértices y 5 muestras por curva. */
-function outline(d: string): Vec[] {
-  const pts: Vec[] = [];
+/** Contorno de cada subtrayecto de una silueta (M, L y C absolutos): los vértices y 5 muestras por curva. */
+function rings(d: string): Vec[][] {
+  const out: Vec[][] = [];
+  let pts: Vec[] = [];
   let at: Vec = { x: 0, y: 0 };
   for (const [, cmd, args] of d.matchAll(/([MLCZ])([^MLCZ]*)/gu)) {
     const n = (args?.match(/-?\d*\.?\d+/gu) ?? []).map(Number);
+    if (cmd === 'M' && pts.length) {
+      out.push(pts);
+      pts = [];
+    }
     if (cmd === 'C') {
       for (let i = 0; i + 5 < n.length; i += 6) {
         const [x1, y1, x2, y2, x, y] = n.slice(i, i + 6) as [number, number, number, number, number, number];
@@ -110,9 +115,11 @@ function outline(d: string): Vec[] {
       }
     }
   }
-  return pts;
+  if (pts.length) out.push(pts);
+  return out;
 }
-const POINTS = Object.fromEntries(Object.entries(SHAPES).map(([id, d]) => [id, outline(d)])) as Record<ShapeId, Vec[]>;
+const RINGS = Object.fromEntries(Object.entries(SHAPES).map(([id, d]) => [id, rings(d)])) as Record<ShapeId, Vec[][]>;
+const POINTS = Object.fromEntries(Object.entries(RINGS).map(([id, r]) => [id, r.flat()])) as Record<ShapeId, Vec[]>;
 const BOXES = Object.fromEntries(
   Object.entries(POINTS).map(([id, pts]) => {
     const box: Box = { ...EMPTY };
@@ -121,6 +128,20 @@ const BOXES = Object.fromEntries(
   }),
 ) as Record<ShapeId, Box>;
 export const shapeBox = (id: ShapeId): Box => BOXES[id];
+/** Si un punto local cae dentro de una silueta (regla nonzero, como el SVG: orejas y óvalo suman, no se anulan). */
+export function insideShape(id: ShapeId, pt: Vec): boolean {
+  let winding = 0;
+  for (const ring of RINGS[id]) {
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i]!;
+      const b = ring[(i + 1) % ring.length]!;
+      const side = (b.x - a.x) * (pt.y - a.y) - (pt.x - a.x) * (b.y - a.y);
+      if (a.y <= pt.y && b.y > pt.y && side > 0) winding++;
+      else if (a.y > pt.y && b.y <= pt.y && side < 0) winding--;
+    }
+  }
+  return winding !== 0;
+}
 
 export type Attrs = Record<string, string>;
 export interface ElementSpec {
@@ -291,31 +312,54 @@ const moved = (key: string, c: Vec, box: Box, children: ElementSpec[]): ElementS
   });
 const pulleyWheel = (key: string, c: Vec): ElementSpec[] => [circle(`${key}w`, 'an-pulley', c, 2.4), circle(`${key}b`, 'an-plate', c, 0.9)];
 
-/** Disco: canto 0,5 u hacia el fondo por el eje, cara 0,5 u hacia la cámara y buje. */
-function disc(key: string, c: Vec, axis: Vec, rx: number, ry: number): ElementSpec[] {
+/**
+ * Disco: canto 0,5 u hacia el fondo por el eje, cara 0,5 u hacia la cámara y buje. Translúcido (`ghost`, CAV-27): cara y canto
+ * casi transparentes con contorno sobre un borde ancho debajo; el buje sigue opaco.
+ */
+function disc(key: string, c: Vec, axis: Vec, rx: number, ry: number, ghost = false): ElementSpec[] {
   const face = add(c, mul(axis, 0.5));
-  return [ellipse(`${key}:e`, 'an-edge', sub(c, mul(axis, 0.5)), rx, ry), ellipse(`${key}:d`, 'an-plate', face, rx, ry), ellipse(`${key}:h`, 'an-hub', face, Math.min(0.8, rx * 0.4), 1.6 * (ry / BAR.r))];
+  const edge = sub(c, mul(axis, 0.5));
+  const hub = ellipse(`${key}:h`, 'an-hub', face, Math.min(0.8, rx * 0.4), 1.6 * (ry / BAR.r));
+  if (!ghost) return [ellipse(`${key}:e`, 'an-edge', edge, rx, ry), ellipse(`${key}:d`, 'an-plate', face, rx, ry), hub];
+  return [
+    ellipse(`${key}:er`, 'an-ghost-r', edge, rx, ry),
+    ellipse(`${key}:e`, 'an-edge an-ghost', edge, rx, ry),
+    ellipse(`${key}:dr`, 'an-ghost-r', face, rx, ry),
+    ellipse(`${key}:d`, 'an-plate an-ghost', face, rx, ry),
+    hub,
+  ];
+}
+/** Elipses opacas de un disco (canto y cara) en pantalla: lo que puede tapar la cara (CAV-27). */
+function discCover(c: Vec, axis: Vec, rx: number, ry: number): (p: Vec) => boolean {
+  const centers = [sub(c, mul(axis, 0.5)), add(c, mul(axis, 0.5))];
+  return (p) => centers.some((o) => ((p.x - o.x) / rx) ** 2 + ((p.y - o.y) / ry) ** 2 <= 1);
 }
 /** Barra o mancuerna de lado: el eje va en profundidad, en perspectiva oblicua (props.md). */
-function weight(key: string, c: Vec, k: typeof BAR, scale = 1): PropParts {
+function weight(key: string, c: Vec, k: typeof BAR, scale: number, ghosts: ReadonlySet<string>, covers: Covers): PropParts {
   const axis = unit(sub(k.near, k.far));
+  const near = add(c, mul(k.near, scale));
+  covers.set(`${key}:n`, discCover(near, axis, k.rx * scale, k.r * scale));
   return {
     behind: [...tube(`${key}:t`, 'an-tube', add(c, mul(k.far, 1.18 * scale)), add(c, mul(k.near, 1.18 * scale)), k.tube), ...disc(`${key}:f`, add(c, mul(k.far, scale)), axis, k.rx * scale, k.r * scale)],
-    front: disc(`${key}:n`, add(c, mul(k.near, scale)), axis, k.rx * scale, k.r * scale),
+    front: disc(`${key}:n`, near, axis, k.rx * scale, k.r * scale, ghosts.has(`${key}:n`)),
   };
 }
 /** De frente, el eje va a lo ancho de la pantalla; el canto de cada disco mira hacia afuera. */
-function weightFront(key: string, c: Vec, half: number, r: number, width: number): PropParts {
+function weightFront(key: string, c: Vec, half: number, r: number, width: number, ghosts: ReadonlySet<string>, covers: Covers): PropParts {
   const a = { x: c.x - half, y: c.y };
   const b = { x: c.x + half, y: c.y };
   const rx = Math.max(1, r * 0.27);
+  covers.set(`${key}:a`, discCover(a, { x: 1.6, y: 0 }, rx, r));
+  covers.set(`${key}:b`, discCover(b, { x: -1.6, y: 0 }, rx, r));
   return {
     behind: tube(`${key}:t`, 'an-tube', { x: a.x - 1.2, y: a.y }, { x: b.x + 1.2, y: b.y }, width),
-    front: [...disc(`${key}:a`, a, { x: 1.6, y: 0 }, rx, r), ...disc(`${key}:b`, b, { x: -1.6, y: 0 }, rx, r)],
+    front: [...disc(`${key}:a`, a, { x: 1.6, y: 0 }, rx, r, ghosts.has(`${key}:a`)), ...disc(`${key}:b`, b, { x: -1.6, y: 0 }, rx, r, ghosts.has(`${key}:b`))],
   };
 }
+/** Disco del equipo anterior (clave del disco → si un punto de pantalla cae sobre su canto o su cara). */
+type Covers = Map<string, (p: Vec) => boolean>;
 
-function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationProp, index: number): PropParts {
+function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationProp, index: number, ghosts: ReadonlySet<string> = NO_GHOSTS, covers: Covers = new Map()): PropParts {
   const key = `p${index}`;
   const side = anim.view === 'side';
   const e = frame.effectors;
@@ -372,7 +416,8 @@ function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationP
       behind.push(circle(`${key}:b`, 'an-pad', prop.at, prop.r), ellipse(`${key}:s`, 'an-pad-e', { x: prop.at.x, y: prop.at.y + prop.r * 0.62 }, prop.r * 0.62, prop.r * 0.22));
       break;
     case 'pulley':
-      behind.push(...tube(`${key}:m`, 'an-tube', { x: prop.at.x, y: 0 }, prop.at, 1.2), ...pulleyWheel(`${key}:p`, prop.at));
+      // El mástil sube solo 8 u sobre la polea: nacer en y = 0 agrandaba el recuadro sin aportar nada (CAV-26).
+      behind.push(...tube(`${key}:m`, 'an-tube', { x: prop.at.x, y: Math.max(0, prop.at.y - 8) }, prop.at, 1.2), ...pulleyWheel(`${key}:p`, prop.at));
       break;
     case 'cable': {
       const pulley = anim.props.find((p) => p.kind === 'pulley' && p.id === prop.from);
@@ -389,14 +434,18 @@ function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationP
     case 'ezbar':
     case 'trapbar': {
       const c = place(prop.at);
-      const parts = side ? weight(key, c, BAR, prop.kind === 'barbell' ? 1 : 0.85) : weightFront(key, c, 17, 6, BAR.tube);
+      const mine: Covers = new Map();
+      const parts = side ? weight(key, c, BAR, prop.kind === 'barbell' ? 1 : 0.85, ghosts, mine) : weightFront(key, c, 17, 6, BAR.tube, ghosts, mine);
+      if (!farHand(prop.at)) for (const [k, hit] of mine) covers.set(k, hit);
       (farHand(prop.at) ? behind : front).push(...parts.front);
       behind.push(...parts.behind);
       break;
     }
     case 'dumbbell': {
       const c = place(prop.at);
-      const parts = side ? weight(key, c, DUMBBELL) : weightFront(key, c, 3.2, 3.7, DUMBBELL.tube);
+      const mine: Covers = new Map();
+      const parts = side ? weight(key, c, DUMBBELL, 1, ghosts, mine) : weightFront(key, c, 3.2, 3.7, DUMBBELL.tube, ghosts, mine);
+      if (!farHand(prop.at)) for (const [k, hit] of mine) covers.set(k, hit);
       // La mancuerna del lado lejano queda detrás de todo el cuerpo.
       behind.push(...parts.behind, ...(farHand(prop.at) ? parts.front : []));
       if (!farHand(prop.at)) front.push(...parts.front);
@@ -412,7 +461,9 @@ function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationP
       break;
     case 'plate': {
       const c = place(prop.at);
-      front.push(...disc(key, c, side ? unit(sub(BAR.near, BAR.far)) : { x: 0.5, y: 0 }, side ? 1.9 : 6.4, 7));
+      const axis = side ? unit(sub(BAR.near, BAR.far)) : { x: 0.5, y: 0 };
+      covers.set(key, discCover(c, axis, side ? 1.9 : 6.4, 7));
+      front.push(...disc(key, c, axis, side ? 1.9 : 6.4, 7, ghosts.has(key)));
       break;
     }
     case 'medball':
@@ -463,7 +514,74 @@ function gripsOf(anim: ResolvedAnimation): { L: boolean; R: boolean } {
   return grips;
 }
 
+// ------------------------------------------------------------------ disco translúcido (anexo v2.2 §D, CAV-27)
+
+const NO_GHOSTS: ReadonlySet<string> = new Set();
+/** Parte de la cabeza que puede tapar el equipo anterior opaco en un cuadro antes de volverlo translúcido. */
+const HEAD_COVER_MAX = 0.15;
+/** Marco de la cabeza: el eje del cuello, con origen en el centro de la cabeza. */
+const headFrame = (p: FigureFrame['points']): Fr => ({ ...frameOf(p.chestTop, p.headCenter, ccwV), o: p.headCenter });
+/** Rejilla de puntos (paso 0,3 u) dentro de la silueta de la cabeza, en su marco local. */
+const HEAD_GRIDS = new Map<ShapeId, Vec[]>();
+function headGrid(shape: ShapeId): Vec[] {
+  const cached = HEAD_GRIDS.get(shape);
+  if (cached) return cached;
+  const box = BOXES[shape];
+  const pts: Vec[] = [];
+  for (let x = box.minX; x <= box.maxX; x += 0.3) for (let y = box.minY; y <= box.maxY; y += 0.3) if (insideShape(shape, { x, y })) pts.push({ x, y });
+  HEAD_GRIDS.set(shape, pts);
+  return pts;
+}
+const WEIGHTS = new Set<string>(['barbell', 'ezbar', 'trapbar', 'dumbbell', 'plate']);
+/**
+ * Discos anteriores que van translúcidos en toda la animación: si en algún cuadro del muestreo los discos opacos tapan más
+ * del 15 % de la cabeza, el que más tapa pasa a translúcido (y se repite). Se decide una vez por animación, como los agarres.
+ */
+const GHOSTS = new WeakMap<ResolvedAnimation, ReadonlySet<string>>();
+function ghostsOf(anim: ResolvedAnimation): ReadonlySet<string> {
+  const cached = GHOSTS.get(anim);
+  if (cached) return cached;
+  const ghosts = new Set<string>();
+  if (anim.props.some((p) => WEIGHTS.has(p.kind))) {
+    const grid = headGrid(anim.view === 'side' ? 's-hd' : 'f-hd');
+    for (const t of sampleTimes(anim)) {
+      const frame = drawFrameAt(anim, t);
+      const covers: Covers = new Map();
+      anim.props.forEach((prop, i) => propParts(anim, frame, prop, i, NO_GHOSTS, covers));
+      if (!covers.size) continue;
+      const fr = headFrame(frame.points);
+      const head = grid.map((pt) => toScreen(fr, pt));
+      for (;;) {
+        const live = [...covers].filter(([k]) => !ghosts.has(k));
+        const hits = live.map(([k, hit]) => [k, head.filter(hit).length] as const);
+        const union = head.filter((pt) => live.some(([, hit]) => hit(pt))).length;
+        if (union <= HEAD_COVER_MAX * head.length) break;
+        const [worst] = hits.reduce((a, b) => (b[1] > a[1] ? b : a));
+        ghosts.add(worst);
+      }
+    }
+  }
+  GHOSTS.set(anim, ghosts);
+  return ghosts;
+}
+
 // ------------------------------------------------------------------ figura
+
+/** Músculos secundarios que se dibujan en la figura como máximo (el resto queda en la lista de texto y en el mini mapa). */
+const MAX_SECONDARY = 3;
+/** Los principales y los 3 secundarios de mayor área (`rx × ry`) en esta vista; el empate se resuelve por id. */
+function drawnMuscles(muscles: readonly FigureMuscle[], table: Record<string, MuscleShape>): FigureMuscle[] {
+  const area = (m: FigureMuscle) => (table[m.region]?.[3] ?? 0) * (table[m.region]?.[4] ?? 0);
+  const kept = new Set(
+    muscles
+      .filter((m) => m.level === 'secondary' && m.region in table)
+      .sort((a, b) => area(b) - area(a) || a.region.localeCompare(b.region))
+      .slice(0, MAX_SECONDARY),
+  );
+  return muscles.filter((m) => m.level === 'primary' || kept.has(m));
+}
+/** Piezas cuyo músculo principal puede quedar bajo el brazo cercano en lateral (CAV-21). */
+const UNDER_ARM = new Set<MusclePiece>(['pv', 'ab', 'ch', 'th']);
 
 /**
  * Capas de la figura en un cuadro, de atrás hacia delante (figura-v2 §9). La estructura (capas, claves y número de
@@ -473,7 +591,8 @@ function gripsOf(anim: ResolvedAnimation): { L: boolean; R: boolean } {
 export function buildLayers(anim: ResolvedAnimation, frame: DrawFrame, muscles: readonly FigureMuscle[] = [], rimWidth = 1): Layer[] {
   const p = frame.points;
   const side = anim.view === 'side';
-  const props = anim.props.map((prop, i) => propParts(anim, frame, prop, i));
+  const ghosts = ghostsOf(anim);
+  const props = anim.props.map((prop, i) => propParts(anim, frame, prop, i, ghosts));
   const layer = (id: string, className: string, items: ElementSpec[]): Layer => ({ id, className, items });
   const grips = gripsOf(anim);
   const shapeOf = (name: PieceName, s?: 'L' | 'R'): ShapeId => (name === 'hn' ? (grips[s ?? 'L'] ? 's-hg' : 's-ho') : (`${side ? 's' : 'f'}-${name}` as ShapeId));
@@ -485,11 +604,9 @@ export function buildLayers(anim: ResolvedAnimation, frame: DrawFrame, muscles: 
     pv: { u: pelvisU, v: ccwV(pelvisU), o: p.root },
     ab: frameOf(p.root, p.waist, ccwV),
     ch: frameOf(p.waist, p.chestTop, ccwV),
-    nk: frameOf(p.chestTop, p.headCenter, ccwV),
-    hd: frameOf(p.chestTop, p.headCenter, ccwV),
+    nk: headFrame(p),
+    hd: headFrame(p),
   };
-  trunk.nk.o = p.headCenter;
-  trunk.hd.o = p.headCenter;
 
   // Miembros: en frontal `+V` es la cara lateral de cada lado; en lateral, la anterior (y el lado lejano, desplazado).
   const limbs = (s: 'L' | 'R') => {
@@ -509,9 +626,10 @@ export function buildLayers(anim: ResolvedAnimation, frame: DrawFrame, muscles: 
 
   // Músculos de una pieza (solo lado cercano en lateral).
   const table = side ? SIDE_MUSCLES : FRONT_MUSCLES;
+  const drawn = drawnMuscles(muscles, table);
   const overhead = side && angle(unit(sub(p.waist, p.chestTop)), L.ua.u) > OVERHEAD;
   const musclesOf = (name: PieceName, suffix: string): ElementSpec[] =>
-    muscles.flatMap((m) => {
+    drawn.flatMap((m) => {
       const shape = table[m.region];
       if (!shape || shape[0] !== name) return [];
       const [, cx, cy, rx, ry, mirror] = shape;
@@ -559,6 +677,22 @@ export function buildLayers(anim: ResolvedAnimation, frame: DrawFrame, muscles: 
     piece(`${s}:ft`, shapeOf('ft', s), l.ft),
   ];
 
+  // Contorno de cada principal de tronco o muslo encima del brazo cercano (lateral): el brazo va delante, pero el límite
+  // del músculo se sigue viendo, como una transparencia. Siempre presente: la estructura no cambia entre cuadros.
+  const outlines = side
+    ? drawn.flatMap((m) => {
+        const shape = SIDE_MUSCLES[m.region];
+        if (m.level !== 'primary' || !shape || !UNDER_ARM.has(shape[0])) return [];
+        const [name, cx, cy, rx, ry] = shape;
+        const geo: Attrs = { cx: f(cx), cy: f(cy), rx: f(rx), ry: f(ry) };
+        const k = `O:${m.region}`;
+        return [
+          spec(k, 'g', '', { transform: matrixOf(name === 'th' ? L.th : trunk[name as 'pv' | 'ab' | 'ch']) }, {
+            children: [spec(`${k}:c`, 'g', '', {}, { clip: shapeOf(name), children: [spec(`${k}:h`, 'ellipse', 'an-mo-h', { ...geo }), spec(`${k}:o`, 'ellipse', 'an-mo', { ...geo, 'data-outline': m.region })] })],
+          }),
+        ];
+      })
+    : [];
   const behind = layer('props-behind', '', props.flatMap((x) => x.behind));
   const before = layer('props-front', '', props.flatMap((x) => x.front));
   if (side) {
@@ -570,6 +704,7 @@ export function buildLayers(anim: ResolvedAnimation, frame: DrawFrame, muscles: 
       layer('torso', 'an-skin', torsoItems),
       layer('near-leg', 'an-skin', leg('L', L, true)),
       layer('near-arm', 'an-skin', arm('L', L, true)),
+      layer('near-arm-over', '', outlines),
       before,
     ];
   }
@@ -601,6 +736,17 @@ export interface Camera {
 }
 /** Lado del póster más pequeño (px) en que el borde visible (la mitad del trazo) debe medir al menos 1 px. */
 const POSTER_PX = 164;
+
+/**
+ * Trama del secundario (CAV-24): franja ≥ 1,6 px y hueco ≥ 2 px en el póster de 164 px, con mínimos en unidades del escenario.
+ * Redondeada hacia arriba a centésimas (como se escribe en el SVG).
+ */
+export function hatchOf(camera: Pick<Camera, 'size'>): { period: number; stripe: number } {
+  const k = camera.size / POSTER_PX;
+  const up = (n: number) => Math.ceil(n * 100 - 1e-9) / 100;
+  const stripe = Math.max(0.6, up(1.6 * k));
+  return { period: Math.max(1.4, up(stripe + 2 * k)), stripe };
+}
 
 /** Caja en pantalla: las piezas por sus esquinas (más el borde), el resto por su geometría. Los hijos no cuentan. */
 function growLayers(box: Box, layers: readonly Layer[], rimMargin: number): void {

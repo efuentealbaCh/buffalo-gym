@@ -124,6 +124,30 @@ describe('AnimationPlayer: accesibilidad y contenido', () => {
     expect(container.querySelector('[aria-live], [role="status"], [role="alert"]')).toBeNull();
   });
 
+  it('CAV-17: el escenario solo lleva la figura; chip, controles y bloque de músculos van debajo, en ese orden', () => {
+    const { container } = render(<AnimationPlayer {...props} />);
+    const stage = container.querySelector('.exec-stage')!;
+    expect(stage.querySelector('.exec-chip, .exec-mini')).toBeNull();
+    expect([...stage.children].map((c) => c.tagName.toLowerCase())).toEqual(['svg']);
+    const chip = container.querySelector('.exec-chips')!;
+    const pause = screen.getByRole('button', { name: 'Pausar' });
+    const block = container.querySelector('.exec-muscles')!;
+    const follows = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(stage, chip)).toBe(true);
+    expect(follows(chip, pause)).toBe(true);
+    expect(follows(pause, block)).toBe(true);
+    expect(block.querySelector('.exec-mini')).not.toBeNull();
+    expect(block.querySelector('.mm-list')).not.toBeNull();
+  });
+
+  it('con movimiento reducido el orden es el mismo, con el selector en lugar de los controles', () => {
+    const { container } = render(<AnimationPlayer {...props} reduced />);
+    const chip = container.querySelector('.exec-chips')!;
+    const play = screen.getByRole('button', { name: 'Reproducir' });
+    expect(Boolean(chip.compareDocumentPosition(play) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(play.compareDocumentPosition(container.querySelector('.exec-muscles')!) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  });
+
   it('la figura no lleva style ni fill/stroke en línea (CSP)', () => {
     const { container } = render(<AnimationPlayer {...props} />);
     expect(container.querySelector('svg [style]')).toBeNull();
