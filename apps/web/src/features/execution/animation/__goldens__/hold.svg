@@ -11,7 +11,7 @@
 .an-mh { fill: none; stroke: var(--_skin); stroke-width: 3.5px; vector-effect: non-scaling-stroke; }
 .an-m1 { fill: var(--_pri); stroke: var(--_pri); stroke-width: 1.5px; stroke-opacity: 1; vector-effect: non-scaling-stroke; transition: fill-opacity var(--dur) linear; }
 .an-m2 { stroke: var(--_pri); stroke-width: 1px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
-.an-mo-h { fill: none; stroke: var(--_skin); stroke-width: 4px; vector-effect: non-scaling-stroke; }
+.an-mo-h { fill: none; stroke: var(--_skin); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .an-mo { fill: none; stroke: var(--_pri); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .an-ph { fill: var(--_pri); }
 .an[data-intensity='normal'] .an-m1 { fill-opacity: 0.6; }

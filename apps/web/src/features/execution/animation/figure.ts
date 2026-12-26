@@ -581,7 +581,7 @@ function drawnMuscles(muscles: readonly FigureMuscle[], table: Record<string, Mu
   return muscles.filter((m) => m.level === 'primary' || kept.has(m));
 }
 /** Piezas cuyo músculo principal puede quedar bajo el brazo cercano en lateral (CAV-21). */
-const UNDER_ARM = new Set<MusclePiece>(['pv', 'ab', 'ch', 'th']);
+const UNDER_ARM = ['pv', 'ab', 'ch', 'th'] as const;
 
 /**
  * Capas de la figura en un cuadro, de atrás hacia delante (figura-v2 §9). La estructura (capas, claves y número de
@@ -628,21 +628,24 @@ export function buildLayers(anim: ResolvedAnimation, frame: DrawFrame, muscles: 
   const table = side ? SIDE_MUSCLES : FRONT_MUSCLES;
   const drawn = drawnMuscles(muscles, table);
   const overhead = side && angle(unit(sub(p.waist, p.chestTop)), L.ua.u) > OVERHEAD;
-  const musclesOf = (name: PieceName, suffix: string): ElementSpec[] =>
-    drawn.flatMap((m) => {
+  // Todos los halos van antes que los rellenos: el halo de una región no corta el relleno de la vecina (pectoral, glúteo).
+  const musclesOf = (name: PieceName, suffix: string): ElementSpec[] => {
+    const pairs = drawn.flatMap((m) => {
       const shape = table[m.region];
       if (!shape || shape[0] !== name) return [];
       const [, cx, cy, rx, ry, mirror] = shape;
-      return (mirror ? [cy, -cy] : [cy]).flatMap((y, i) => {
+      return (mirror ? [cy, -cy] : [cy]).map((y, i) => {
         const k = `m:${m.region}${suffix}${mirror ? `:${i}` : ''}`;
         const geo: Attrs = { cx: f(cx), cy: f(y), rx: f(rx), ry: f(ry) };
         if (side && ARM_FACES.has(m.region)) geo.visibility = overhead ? 'hidden' : 'visible';
         return [
           spec(`${k}:h`, 'ellipse', 'an-mh', { ...geo }),
           spec(k, 'ellipse', m.level === 'primary' ? 'an-m1' : 'an-m2', { ...geo, 'data-region': m.region }, m.level === 'primary' ? {} : { hatch: true }),
-        ];
+        ] as const;
       });
     });
+    return [...pairs.map(([halo]) => halo), ...pairs.map(([, fill]) => fill)];
+  };
 
   // Pliegues progresivos (figura-v2 §4.4).
   const kneeW = (l: typeof L) => clamp01((angle(l.th.u, l.sh.u) - 60) / 40);
@@ -677,18 +680,32 @@ export function buildLayers(anim: ResolvedAnimation, frame: DrawFrame, muscles: 
     piece(`${s}:ft`, shapeOf('ft', s), l.ft),
   ];
 
-  // Contorno de cada principal de tronco o muslo encima del brazo cercano (lateral): el brazo va delante, pero el límite
-  // del músculo se sigue viendo, como una transparencia. Siempre presente: la estructura no cambia entre cuadros.
+  // Contorno del principal de tronco o muslo encima del brazo cercano (lateral): el brazo va delante, pero el límite del
+  // músculo se sigue viendo, como una transparencia. Uno por pieza: si el principal tiene dos regiones en ella (pectoral,
+  // glúteo), la elipse que envuelve la caja de ambas, para no dibujar dos contornos cruzados. Siempre presente: la
+  // estructura no cambia entre cuadros.
   const outlines = side
-    ? drawn.flatMap((m) => {
-        const shape = SIDE_MUSCLES[m.region];
-        if (m.level !== 'primary' || !shape || !UNDER_ARM.has(shape[0])) return [];
-        const [name, cx, cy, rx, ry] = shape;
-        const geo: Attrs = { cx: f(cx), cy: f(cy), rx: f(rx), ry: f(ry) };
-        const k = `O:${m.region}`;
+    ? UNDER_ARM.flatMap((name) => {
+        const shapes = drawn
+          .filter((m) => m.level === 'primary' && SIDE_MUSCLES[m.region]?.[0] === name)
+          .map((m) => [m.region, SIDE_MUSCLES[m.region]!] as const)
+          .sort(([a], [b]) => a.localeCompare(b));
+        if (!shapes.length) return [];
+        const box: Box = { ...EMPTY };
+        for (const [, [, cx, cy, rx, ry]] of shapes) {
+          grow(box, cx - rx, cy - ry, 0);
+          grow(box, cx + rx, cy + ry, 0);
+        }
+        const geo: Attrs = { cx: f((box.minX + box.maxX) / 2), cy: f((box.minY + box.maxY) / 2), rx: f((box.maxX - box.minX) / 2), ry: f((box.maxY - box.minY) / 2) };
+        const k = `O:${name}`;
         return [
-          spec(k, 'g', '', { transform: matrixOf(name === 'th' ? L.th : trunk[name as 'pv' | 'ab' | 'ch']) }, {
-            children: [spec(`${k}:c`, 'g', '', {}, { clip: shapeOf(name), children: [spec(`${k}:h`, 'ellipse', 'an-mo-h', { ...geo }), spec(`${k}:o`, 'ellipse', 'an-mo', { ...geo, 'data-outline': m.region })] })],
+          spec(k, 'g', '', { transform: matrixOf(name === 'th' ? L.th : trunk[name]) }, {
+            children: [
+              spec(`${k}:c`, 'g', '', {}, {
+                clip: shapeOf(name),
+                children: [spec(`${k}:h`, 'ellipse', 'an-mo-h', { ...geo }), spec(`${k}:o`, 'ellipse', 'an-mo', { ...geo, 'data-outline': shapes.map(([r]) => r).join(' ') })],
+              }),
+            ],
           }),
         ];
       })

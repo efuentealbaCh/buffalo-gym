@@ -225,10 +225,11 @@
 .exec-own { display: flex; flex-direction: column; container: exec-own / inline-size; }
 .exec-own > .exec-chips { position: static; justify-content: center; margin-top: var(--s2); }
 .exec-own > .notice { margin-top: var(--s3); }
-.exec-muscles { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; margin-top: var(--s4); }
+/* Leyenda y mini mapa con el tono de la figura: principal y secundario en `--an-primary` (la trama los distingue). */
+.exec-muscles { --mm-primary: var(--an-primary); --mm-secondary: var(--an-primary); --mm-base: var(--surface); display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; margin-top: var(--s4); }
 .exec-muscles .mm-list { margin-top: var(--s2); }
 .exec-mini {
-  --mm-primary: var(--an-primary); --mm-base: var(--surface);
+  --mm-primary: var(--an-primary); --mm-secondary: var(--an-primary); --mm-base: var(--surface);
   width: 72px; padding: 4px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--surface); pointer-events: none;
 }
 @container exec-own (min-width: 360px) {
@@ -245,9 +246,11 @@
   .exec-sheet > * { flex: none; }
   .exec-body { overflow: visible; min-height: auto; }
   .exec-stage.own { max-width: min(100%, max(164px, calc(100dvh - 96px))); scroll-margin-top: var(--s2); }
-  .exec-own > * { order: 2; }
+  .exec-own > * { order: 3; }
   .exec-own > .exec-stage { order: 0; }
-  .exec-own > .exec-ctl { order: 1; margin-top: var(--s2); }
+  .exec-own > .exec-own-ctl { order: 1; }
+  .exec-own > .exec-own-ctl > :first-child { margin-top: var(--s2); }
+  .exec-own > .exec-chips { order: 2; }
 }
 /* Póster propio: alto mínimo para que el SVG mida ≥ 164 px a 320 de ancho (CAV-30; `POSTER_PX` de figure.ts). */
 .exec-poster .pv.own { background: var(--surface); width: 100%; min-height: 166px; }
@@ -265,7 +268,7 @@
 .an-mh { fill: none; stroke: var(--_skin); stroke-width: 3.5px; vector-effect: non-scaling-stroke; }
 .an-m1 { fill: var(--_pri); stroke: var(--_pri); stroke-width: 1.5px; stroke-opacity: 1; vector-effect: non-scaling-stroke; transition: fill-opacity var(--dur) linear; }
 .an-m2 { stroke: var(--_pri); stroke-width: 1px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
-.an-mo-h { fill: none; stroke: var(--_skin); stroke-width: 4px; vector-effect: non-scaling-stroke; }
+.an-mo-h { fill: none; stroke: var(--_skin); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .an-mo { fill: none; stroke: var(--_pri); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .an-ph { fill: var(--_pri); }
 .an[data-intensity='normal'] .an-m1 { fill-opacity: 0.6; }

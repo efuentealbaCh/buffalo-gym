@@ -290,6 +290,26 @@ test.describe('composición de la hoja (anexo v2.2 §A)', () => {
     expect(problems).toEqual([]);
   });
 
+  test('con movimiento reducido a 320 × 256, el selector de posición y «Reproducir» van debajo del escenario y antes que el chip', async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await bootApp(page);
+    await openFicha(page, BENCH);
+    await page.setViewportSize({ width: 320, height: 256 });
+    const sheet = await openSheet(page, BENCH);
+    const stage = stageOf(sheet);
+    await expect(stage.locator('svg.an')).toBeAttached();
+    await sheetSettled(sheet);
+    const play = sheet.getByRole('button', { name: 'Reproducir' });
+    const selector = sheet.getByRole('button', { name: /^Posición 1 de \d$/u });
+    const [stageBox, playBox, selectorBox, chipBox] = await Promise.all([boxOf(stage), boxOf(play), boxOf(selector), boxOf(sheet.locator('.exec-chip'))]);
+    expect(selectorBox.y).toBeGreaterThanOrEqual(stageBox.y + stageBox.height);
+    expect(chipBox.y).toBeGreaterThanOrEqual(playBox.y + playBox.height);
+    expect(chipBox.y).toBeGreaterThanOrEqual(selectorBox.y + selectorBox.height);
+    expect(problems).toEqual([]);
+  });
+
   test('CAV-20 y CAV-22: borde del principal de 1,5 px y opaco en fase fuerte y normal, en la figura y en el mini mapa, con el mismo tono', async ({ page }, testInfo) => {
     const problems = watchConsole(page);
     await bootApp(page);
@@ -306,7 +326,13 @@ test.describe('composición de la hoja (anexo v2.2 §A)', () => {
               const css = getComputedStyle(node);
               return { width: css.strokeWidth, opacity: css.strokeOpacity, stroke: css.stroke, effect: css.getPropertyValue('vector-effect') };
             };
-            return { figure: read(el.querySelector('svg.an .an-m1')!), mini: read(el.querySelector(".exec-mini .r[data-state='primary']")!) };
+            const legend = (kind: string) => getComputedStyle(el.querySelector(`.mm-legend ${kind}`)!);
+            return {
+              figure: read(el.querySelector('svg.an .an-m1')!),
+              mini: read(el.querySelector(".exec-mini .r[data-state='primary']")!),
+              tone: getComputedStyle(el.querySelector('svg.an .an-m1')!).fill,
+              legend: { primary: legend('.sw-p').fill, secondary: legend('.sw-s').stroke },
+            };
           },
           { theme, intensity },
         );
@@ -316,6 +342,8 @@ test.describe('composición de la hoja (anexo v2.2 §A)', () => {
           expect(part.effect).toBe('non-scaling-stroke');
         }
         expect(styles.mini.stroke).toBe(styles.figure.stroke);
+        // La leyenda usa el mismo tono que la figura y el mini mapa, en principal y secundario.
+        expect(styles.legend).toEqual({ primary: styles.tone, secondary: styles.tone });
       }
       await testInfo.attach(`borde-${theme}`, { body: await sheetOf(page).screenshot(), contentType: 'image/png' });
     }
@@ -336,7 +364,7 @@ test.describe('composición de la hoja (anexo v2.2 §A)', () => {
 test.describe('figura: contorno sobre el brazo y relleno (anexo v2.2 §B y §C)', () => {
   test.use({ demoOptions: { items: DEFAULT_ITEMS, animationSource: activatedLibrarySource({ 'Push-up': 'Push-up' }) } });
 
-  test('CAV-21 y CAV-25: en flexiones abajo el contorno del pectoral va encima del brazo cercano y el muslo está relleno', async ({ page }, testInfo) => {
+  test('CAV-21: en flexiones abajo el contorno del pectoral va encima del brazo cercano', async ({ page }, testInfo) => {
     const problems = watchConsole(page);
     const csp = await watchCsp(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -352,17 +380,40 @@ test.describe('figura: contorno sobre el brazo y relleno (anexo v2.2 §B y §C)'
     });
     expect(order).toEqual({ hasOutline: true, after: true });
     await testInfo.attach('flexiones-abajo', { body: await stageOf(sheet).screenshot(), contentType: 'image/png' });
-
-    // Muestreo de píxel: el centro del muslo cercano no es color de fondo (1 × 1 px CSS, comparado con una esquina vacía).
-    const points = await svg.evaluate((el) => {
-      const thigh = el.querySelector('[data-k="L:th"]') as SVGGraphicsElement;
-      const m = thigh.getScreenCTM()!;
-      const box = el.getBoundingClientRect();
-      return { thigh: { x: m.a * 9 + m.e, y: m.b * 9 + m.f }, corner: { x: box.left + box.width / 2, y: box.top + 8 } };
-    });
-    const pixel = (p: { x: number; y: number }) => page.screenshot({ clip: { x: Math.round(p.x), y: Math.round(p.y), width: 1, height: 1 } });
-    expect((await pixel(points.thigh)).equals(await pixel(points.corner))).toBe(false);
     expect(csp).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+});
+
+// El catálogo simulado no tiene puente de glúteo: su animación se asigna a «Elevación de talones», que no tiene animación propia.
+const CALF = 'Elevación de talones';
+test.describe('figura: puente de glúteo relleno (anexo v2.2 §C)', () => {
+  test.use({ demoOptions: { items: DEFAULT_ITEMS, animationSource: activatedLibrarySource({ 'Glute bridge': 'Calf Raise' }) } });
+
+  test('CAV-25: en cada posición del puente de glúteo, el centro del muslo cercano no es color de fondo', async ({ page }, testInfo) => {
+    const problems = watchConsole(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await bootApp(page);
+    const sheet = await openAnimation(page, CALF);
+    await sheetSettled(sheet);
+    const svg = stageOf(sheet).locator('svg.an');
+    const positions = sheet.getByRole('button', { name: /^Posición \d de \d$/u });
+    const count = await positions.count();
+    expect(count).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < count; i++) {
+      await positions.nth(i).click();
+      await settle(page);
+      // Muestreo de píxel (1 × 1 px CSS): el centro del muslo cercano frente a una zona vacía del escenario.
+      const points = await svg.evaluate((el) => {
+        const thigh = el.querySelector('[data-k="L:th"]') as SVGGraphicsElement;
+        const m = thigh.getScreenCTM()!;
+        const box = el.getBoundingClientRect();
+        return { thigh: { x: m.a * 9 + m.e, y: m.b * 9 + m.f }, empty: { x: box.left + 6, y: box.top + 6 } };
+      });
+      const pixel = (p: { x: number; y: number }) => page.screenshot({ clip: { x: Math.round(p.x), y: Math.round(p.y), width: 1, height: 1 } });
+      expect((await pixel(points.thigh)).equals(await pixel(points.empty)), `posición ${i + 1}`).toBe(false);
+      await testInfo.attach(`puente-${i + 1}`, { body: await stageOf(sheet).screenshot(), contentType: 'image/png' });
+    }
     expect(problems).toEqual([]);
   });
 });

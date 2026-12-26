@@ -35,18 +35,20 @@ function hasLevel(map: ExerciseMap, level: 'primary' | 'secondary'): boolean {
   return map.wholeFigure === level || [...Object.values(map.front), ...Object.values(map.back)].includes(level);
 }
 
+/** Muestra de la leyenda. La trama lleva un id propio por instancia (con varias leyendas en la página, `url()` tomaría la primera). */
 export function Swatch({ kind }: { kind: 'primary' | 'secondary' }) {
+  const hatchId = `mm-sw-${useId().replace(/:/gu, '')}`;
   return (
     <svg className="mm-sw" viewBox="0 0 28 16" aria-hidden="true" focusable="false">
       {kind === 'secondary' ? (
         <defs>
-          <pattern id="mm-sw-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect className="ph" width="6" height="6" />
             <rect className="pl" width="2.4" height="6" />
           </pattern>
         </defs>
       ) : null}
-      <rect className={kind === 'primary' ? 'sw-p' : 'sw-s'} x="1" y="1" width="26" height="14" rx="3" />
+      {kind === 'primary' ? <rect className="sw-p" x="1" y="1" width="26" height="14" rx="3" /> : <rect className="sw-s" fill={`url(#${hatchId})`} x="1" y="1" width="26" height="14" rx="3" />}
     </svg>
   );
 }

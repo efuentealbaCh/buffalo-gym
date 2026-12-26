@@ -36,6 +36,14 @@ describe('CAV-22: tono único del músculo en la figura y en el mini mapa', () =
     const body = rule('.exec-mini');
     expect(body).toMatch(/--mm-primary:\s*var\(--an-primary\)/u);
     expect(body).toMatch(/--mm-base:\s*var\(--surface\)/u);
+    expect(body).toMatch(/--mm-secondary:\s*var\(--an-primary\)/u);
+  });
+
+  it('la leyenda del bloque de músculos (.exec-muscles) usa el mismo tono para principal y secundario', () => {
+    const body = rule('.exec-muscles');
+    expect(body).toMatch(/--mm-primary:\s*var\(--an-primary\)/u);
+    expect(body).toMatch(/--mm-secondary:\s*var\(--an-primary\)/u);
+    expect(body).toMatch(/--mm-base:\s*var\(--surface\)/u);
   });
 });
 
@@ -64,8 +72,8 @@ describe('CAV-20: borde sólido del músculo principal, de ancho fijo en pantall
 });
 
 describe('CAV-21 y CAV-24: contorno sobre el brazo y trama', () => {
-  it('el contorno lleva halo de piel de 4 px y línea del principal de 2 px, sin relleno y sin escalar', () => {
-    expect(rule('.an-mo-h')).toMatch(/fill:\s*none[\s\S]*stroke:\s*var\(--_skin\)[\s\S]*stroke-width:\s*4px[\s\S]*non-scaling-stroke/u);
+  it('el contorno lleva halo de piel de 3 px (sin doble línea) y línea del principal de 2 px, sin relleno y sin escalar', () => {
+    expect(rule('.an-mo-h')).toMatch(/fill:\s*none[\s\S]*stroke:\s*var\(--_skin\)[\s\S]*stroke-width:\s*3px[\s\S]*non-scaling-stroke/u);
     expect(rule('.an-mo')).toMatch(/fill:\s*none[\s\S]*stroke:\s*var\(--_pri\)[\s\S]*stroke-width:\s*2px[\s\S]*non-scaling-stroke/u);
   });
 
@@ -99,6 +107,13 @@ describe('CAV-30 y CAV-19: póster y ventana baja', () => {
     const low = atBlock('@media (max-height: 480px)');
     expect(rule('.exec-sheet', low)).toMatch(/overflow-y:\s*auto/u);
     expect(rule('.exec-stage.own', low)).toMatch(/max-width:\s*min\(100%,\s*max\(164px,\s*calc\(100dvh - 96px\)\)\)/u);
+  });
+
+  it('en ventana baja los controles (normales o con movimiento reducido) van justo debajo del escenario y el chip detrás', () => {
+    const low = atBlock('@media (max-height: 480px)');
+    expect(rule('.exec-own > .exec-stage', low)).toMatch(/order:\s*0/u);
+    expect(rule('.exec-own > .exec-own-ctl', low)).toMatch(/order:\s*1/u);
+    expect(rule('.exec-own > .exec-chips', low)).toMatch(/order:\s*2/u);
   });
 
   it('en ventana baja, al desplazar hasta el escenario queda un margen arriba (el redondeo del desplazamiento no lo recorta)', () => {

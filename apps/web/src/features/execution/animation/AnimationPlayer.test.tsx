@@ -1,5 +1,5 @@
 import { frameAt } from '@app/shared';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnimationPlayer, positionTimes } from './AnimationPlayer.tsx';
 import { seed } from './test-fixtures.ts';
@@ -140,6 +140,17 @@ describe('AnimationPlayer: accesibilidad y contenido', () => {
     expect(block.querySelector('.mm-list')).not.toBeNull();
   });
 
+  it('los controles, normales o con movimiento reducido, van juntos en .exec-own-ctl (la ventana baja los sube sobre el chip)', () => {
+    for (const reduced of [false, true]) {
+      const { container, unmount } = render(<AnimationPlayer {...props} reduced={reduced} />);
+      const ctl = container.querySelector('.exec-own > .exec-own-ctl')!;
+      expect(ctl, String(reduced)).not.toBeNull();
+      expect(within(ctl as HTMLElement).getByRole('button', { name: reduced ? 'Reproducir' : 'Pausar' })).toBeTruthy();
+      expect(ctl.querySelector('.exec-speed')).not.toBeNull();
+      unmount();
+    }
+  });
+
   it('con movimiento reducido el orden es el mismo, con el selector en lugar de los controles', () => {
     const { container } = render(<AnimationPlayer {...props} reduced />);
     const chip = container.querySelector('.exec-chips')!;
@@ -151,7 +162,9 @@ describe('AnimationPlayer: accesibilidad y contenido', () => {
   it('la figura no lleva style ni fill/stroke en línea (CSP)', () => {
     const { container } = render(<AnimationPlayer {...props} />);
     expect(container.querySelector('svg [style]')).toBeNull();
-    expect(container.querySelector('svg [stroke], svg [fill]:not(.an-m2)')).toBeNull();
+    // Solo la trama va como atributo `fill="url(#…)"` (presentación, no `style`): la de la figura y la de la muestra de la leyenda.
+    expect(container.querySelector('svg [stroke], svg [fill]:not(.an-m2):not(.sw-s)')).toBeNull();
+    expect(container.querySelector('.mm-legend .sw-s')?.getAttribute('fill')).toMatch(/^url\(#mm-sw-/u);
   });
 
   it('lista los músculos del catálogo en texto y dibuja los husos en la figura', () => {

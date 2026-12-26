@@ -452,29 +452,41 @@ describe('CAV-25: piezas rellenas y brazo cercano con volumen', () => {
 });
 
 describe('CAV-21: contorno del principal sobre el brazo cercano', () => {
-  it('en lateral hay una capa near-arm-over entre near-arm y props-front', () => {
-    expect(layersAt(squat, 0).map((l) => l.id)).toEqual(['props-behind', 'far-arm', 'far-leg', 'body-rim', 'torso', 'near-leg', 'near-arm', 'near-arm-over', 'props-front']);
-  });
-
+  // El orden de capas con `near-arm-over` lo comprueba «buildLayers: estructura».
   it('en frontal no cambian las capas', () => {
     expect(layersAt(pattern('frontal-shoulder'), 0, pectoral).map((l) => l.id)).not.toContain('near-arm-over');
   });
 
-  it('cada principal de pv, ab, ch o th lleva su contorno (halo y línea) recortado por su pieza y con su matriz; el secundario no', () => {
+  it('un solo contorno (halo y línea) por pieza, recortado por ella y con su matriz, aunque el principal tenga dos regiones; el secundario no', () => {
     const anim = pattern('push-up');
     const layers = layersAt(anim, peak(anim, 'elbowL'), pectoral);
     const over = layers.find((l) => l.id === 'near-arm-over')!;
-    const regions = (spec: ElementSpec) => flatItems([{ id: 'x', className: '', items: [spec] }]).map((c) => c.attrs['data-outline']).filter(Boolean);
-    expect(over.items.flatMap(regions).sort()).toEqual(['pectoral-lower', 'pectoral-upper']);
-    const upper = over.items.find((i) => regions(i).includes('pectoral-upper'))!;
-    expect(upper.attrs.transform).toBe(item(layers, 'T:ch').attrs.transform);
-    const clip = upper.children!.find((c) => c.clip)!;
+    expect(over.items).toHaveLength(1);
+    const chest = over.items[0]!;
+    expect(chest.attrs.transform).toBe(item(layers, 'T:ch').attrs.transform);
+    const clip = chest.children!.find((c) => c.clip)!;
     expect(clip.clip).toBe('s-ch');
     expect(clip.children!.map((c) => c.className)).toEqual(['an-mo-h', 'an-mo']);
-    const muscle = flatItems(layers).find((i) => i.attrs['data-region'] === 'pectoral-upper')!;
-    for (const k of ['cx', 'cy', 'rx', 'ry']) expect(clip.children![1]!.attrs[k]).toBe(muscle.attrs[k]);
+    expect(clip.children![1]!.attrs['data-outline']).toBe('pectoral-lower pectoral-upper');
     // Secundario (tríceps en ua) y piezas que no son de tronco o muslo: sin contorno.
     expect(regionsOfOver(layersAt(squat, 0, squatMuscles))).toEqual(['quadriceps']);
+  });
+
+  it('con una región, el contorno coincide con su elipse', () => {
+    const layers = layersAt(squat, 0, squatMuscles);
+    const outline = flatItems(layers).find((i) => i.className === 'an-mo')!;
+    const muscle = flatItems(layers).find((i) => i.attrs['data-region'] === 'quadriceps')!;
+    for (const k of ['cx', 'cy', 'rx', 'ry']) expect(outline.attrs[k], k).toBe(muscle.attrs[k]);
+  });
+
+  it.each([
+    ['pectorals', 'pectoral-lower pectoral-upper', { cx: 9.3, cy: 3.9, rx: 4.1, ry: 1.6 }],
+    ['glutes', 'glute-medius glutes', { cx: 0, cy: -3.8, rx: 4.6, ry: 2.6 }],
+  ] as const)('con dos regiones (%s), el contorno es la elipse que envuelve la caja de ambas', (muscle, regions, geo) => {
+    const layers = layersAt(squat, 0, figureMuscles(exerciseMap(muscle, [])));
+    const outline = flatItems(layers).find((i) => i.className === 'an-mo')!;
+    expect(outline.attrs['data-outline']).toBe(regions);
+    for (const [k, v] of Object.entries(geo)) expect(Number(outline.attrs[k]), k).toBeCloseTo(v, 2);
   });
 
   it('está siempre presente: la estructura no cambia entre cuadros (CAV-14)', () => {
@@ -485,8 +497,29 @@ describe('CAV-21: contorno del principal sobre el brazo cercano', () => {
 });
 function regionsOfOver(layers: readonly Layer[]): string[] {
   const over = layers.find((l) => l.id === 'near-arm-over');
-  return over ? flatItems([over]).map((c) => c.attrs['data-outline']).filter((r): r is string => Boolean(r)).sort() : [];
+  return over ? flatItems([over]).flatMap((c) => c.attrs['data-outline']?.split(' ') ?? []).sort() : [];
 }
+
+describe('músculos de una pieza: todos los halos antes que los rellenos', () => {
+  it.each([
+    ['pectoral', pectoral],
+    ['glúteo', figureMuscles(exerciseMap('glutes', ['hamstrings', 'spinal_erectors']))],
+  ] as const)('ningún halo .an-mh tapa el relleno de otra región de la misma pieza (%s)', (_name, muscles) => {
+    // El glúteo no se ve de frente: basta con que haya piezas con músculos en el conjunto.
+    let checked = 0;
+    for (const anim of [squat, pattern('push-up'), pattern('frontal-shoulder')]) {
+      const pieces = flatItems(layersAt(anim, 0, muscles)).filter((i) => i.children?.some((c) => c.className === 'an-mh'));
+      checked += pieces.length;
+      for (const piece of pieces) {
+        const classes = piece.children!.map((c) => c.className).filter((c) => c.startsWith('an-m'));
+        const lastHalo = classes.lastIndexOf('an-mh');
+        const firstFill = classes.findIndex((c) => c !== 'an-mh');
+        expect(lastHalo, `${anim.nameEn} ${piece.key}: ${classes.join(',')}`).toBeLessThan(firstFill);
+      }
+    }
+    expect(checked).toBeGreaterThan(1);
+  });
+});
 
 describe('CAV-24: trama del secundario', () => {
   const many = figureMuscles(exerciseMap('quadriceps', ['glutes', 'hamstrings', 'calves', 'spinal_erectors', 'adductors', 'rectus_abdominis']));
@@ -502,7 +535,7 @@ describe('CAV-24: trama del secundario', () => {
     expect(front.size).toBeLessThanOrEqual(3);
   });
 
-  it('en toda la biblioteca, con los músculos del catálogo, nunca hay más de 3 regiones .an-m2', () => {
+  it('en el primer ejercicio de cada patrón, con 6 secundarios de muestra, nunca hay más de 3 regiones .an-m2', () => {
     for (const anim of [...firsts.values()]) expect(secondaries(layersAt(anim, 0, many)).size, anim.nameEn).toBeLessThanOrEqual(3);
   });
 
@@ -539,8 +572,8 @@ describe('CAV-23: cabeza frontal con rasgos mínimos', () => {
 });
 
 /**
- * CAV-26: patrones cuyo primer ejercicio no cumple «figura ≥ 75 % del recuadro y lado ≤ 120 u» con la cámara actual.
- * Nombre → [relleno, lado]. Se corrigen sus datos en la Ola B; al corregir uno, el test obliga a quitarlo de aquí.
+ * CAV-26: ejercicios de la biblioteca (borradores incluidos) que no cumplen «figura ≥ 75 % del recuadro y lado ≤ 120 u» con la
+ * cámara actual. Nombre → [relleno, lado]. Se corrigen sus datos en la Ola B; al corregir uno, el test obliga a quitarlo de aquí.
  */
 const CAV26_KNOWN_EXCEPTIONS: Record<string, readonly [fill: number, size: number]> = {
   // Polea alta o baja lejos de la figura: el cable alarga el recuadro. Corregir en Ola B.

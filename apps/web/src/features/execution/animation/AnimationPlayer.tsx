@@ -113,34 +113,37 @@ export function AnimationPlayer({ anim, exerciseName, muscles, reduced, active, 
           {t(`execution.phase.${phase}` as MessageKey)}
         </span>
       </div>
-      {reduced ? (
-        <ReducedControls
-          pose={position}
-          count={Math.max(2, times.length)}
-          numbered
-          onPose={choosePosition}
-          playing={playing}
-          started={once}
-          onPlay={() => {
-            setPosition(1);
-            clock.seek(0);
-            setOnce(true);
-            setPlaying(true);
-          }}
-          onToggle={() => setPlaying((p) => !p)}
-        />
-      ) : (
-        <PlayerControls
-          playing={playing}
-          onToggle={() => setPlaying((p) => !p)}
-          onRestart={() => {
-            clock.seek(0);
-            setPlaying(true);
-          }}
-          speed={speed}
-          onSpeed={setSpeed}
-        />
-      )}
+      {/* Controles juntos: en ventana baja van justo debajo del escenario, antes que el chip (features.css). */}
+      <div className="exec-own-ctl">
+        {reduced ? (
+          <ReducedControls
+            pose={position}
+            count={Math.max(2, times.length)}
+            numbered
+            onPose={choosePosition}
+            playing={playing}
+            started={once}
+            onPlay={() => {
+              setPosition(1);
+              clock.seek(0);
+              setOnce(true);
+              setPlaying(true);
+            }}
+            onToggle={() => setPlaying((p) => !p)}
+          />
+        ) : (
+          <PlayerControls
+            playing={playing}
+            onToggle={() => setPlaying((p) => !p)}
+            onRestart={() => {
+              clock.seek(0);
+              setPlaying(true);
+            }}
+            speed={speed}
+            onSpeed={setSpeed}
+          />
+        )}
+      </div>
       {map?.mode === 'highlight' && muscles ? (
         <div className="exec-muscles">
           <PhaseMiniMap primary={muscles.primary} secondary={muscles.secondary} intensity={intensity} />
