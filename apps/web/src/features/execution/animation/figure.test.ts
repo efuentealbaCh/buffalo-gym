@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { REST_POSE, type ResolvedAnimation, STAGE, animationPatternSchema, exerciseMap, indexAnimations } from '@app/shared';
+import { type FigureFrame, REST_POSE, type ResolvedAnimation, STAGE, animationPatternSchema, exerciseMap, frameAt, indexAnimations } from '@app/shared';
 import { describe, expect, it } from 'vitest';
 import {
   type ElementSpec,
@@ -79,7 +79,6 @@ const CAV04_KNOWN_EXCEPTIONS: Record<string, number> = {
   'Clam shell': 2.11,
   'Nordic hamstring curl': 1.71,
   // Pie bajo el suelo. Corregir en Ola B.
-  'Banded pulldown': 1.91,
   'Slider leg curl': 1.58,
   'Stability ball leg curl': 1.58,
   'Standing leg curl': 1.37,
@@ -694,4 +693,59 @@ describe('CAV-27: el disco cercano no tapa la cara', () => {
     }
     expect(hidden).toEqual([]);
   }, 120_000);
+});
+
+// ------------------------------------------------------------------ Ola B (datos de los patrones, anexo v2.2 §E)
+
+type Pt = { x: number; y: number };
+const sub = (a: Pt, b: Pt): Pt => ({ x: a.x - b.x, y: a.y - b.y });
+/** Ángulo entre dos vectores, en grados (0..180). */
+const angleBetween = (a: Pt, b: Pt) => (Math.acos(Math.max(-1, Math.min(1, (a.x * b.x + a.y * b.y) / (Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y))))) * 180) / Math.PI;
+/** ¿Se cortan los segmentos p1-p2 y q1-q2 (sin contar el roce en un extremo)? */
+function segmentsCross(p1: Pt, p2: Pt, q1: Pt, q2: Pt): boolean {
+  const cross = (o: Pt, a: Pt, b: Pt) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const d1 = cross(q1, q2, p1);
+  const d2 = cross(q1, q2, p2);
+  const d3 = cross(p1, p2, q1);
+  const d4 = cross(p1, p2, q2);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+const UP_VEC: Pt = { x: 0, y: -1 };
+
+describe('CAV-29: de frente, de pie o colgado, las piernas no se cruzan', () => {
+  /** De pie o colgado: el tronco a menos de 45° de la vertical. */
+  const upright = (p: FigureFrame['points']) => angleBetween(sub(p.chestTop, p.root), UP_VEC) < 45;
+  function legsProblem(p: FigureFrame['points']): string | null {
+    const hips = p.hipL.x - p.hipR.x;
+    const ankles = p.ankleL.x - p.ankleR.x;
+    if (Math.sign(ankles) !== Math.sign(hips)) return 'tobillos cruzados';
+    if (Math.abs(ankles) < 4) return `tobillos a ${Math.abs(ankles).toFixed(1)} u`;
+    if (segmentsCross(p.kneeL, p.ankleL, p.kneeR, p.ankleR)) return 'piernas en X';
+    return null;
+  }
+
+  it('el tobillo L queda del lado de la cadera L, a ≥ 4 u del R, y las piernas no se cortan', () => {
+    const failing: string[] = [];
+    for (const [name, anim] of everyAnimation()) {
+      if (anim.view !== 'front') continue;
+      for (const t of sampled(anim)) {
+        const p = frameAt(anim, t).frame.points;
+        const problem = upright(p) ? legsProblem(p) : null;
+        if (problem) {
+          failing.push(`${name}: ${problem} a los ${Math.round(t)} ms`);
+          break;
+        }
+      }
+    }
+    expect(failing).toEqual([]);
+  }, 120_000);
+
+  it('la regla detecta las piernas en X (rodillas a -40, como las dominadas)', () => {
+    const anim = standing('front');
+    const crossed = { ...anim, keyframes: anim.keyframes.map((k) => ({ ...k, pose: { ...k.pose, kneeL: -40, kneeR: -40 } })) };
+    const p = frameAt(crossed, 0).frame.points;
+    expect(upright(p)).toBe(true);
+    expect(legsProblem(p)).not.toBeNull();
+    expect(legsProblem(frameAt(anim, 0).frame.points)).toBeNull();
+  });
 });
