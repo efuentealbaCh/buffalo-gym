@@ -13,7 +13,7 @@
   "alt": "Figura de lado, con el tronco inclinado y la espalda recta: lleva la barra hacia el abdomen juntando los omóplatos y la baja con control.",
   "setups": {
     "bent": {"props": [{"kind": "barbell", "at": "hands"}]},
-    "smith": {"props": [{"kind": "rails", "x": 77, "top": 30, "bottom": 94}, {"kind": "barbell", "at": "hands"}], "alt": "Figura de lado, con el tronco inclinado ante una máquina Smith: lleva la barra guiada hacia el abdomen y la baja con control."},
+    "smith": {"props": [{"kind": "rails", "x": 79.6, "top": 30, "bottom": 94}, {"kind": "barbell", "at": "hands"}], "alt": "Figura de lado, con el tronco inclinado ante una máquina Smith: lleva la barra guiada hacia el abdomen y la baja con control."},
     "banded": {"props": [{"kind": "band", "from": {"x": 68, "y": 90}, "to": "hands"}], "alt": "Figura de lado, con el tronco inclinado y los pies sobre una banda: lleva las manos hacia el abdomen estirando la banda y las baja con control."},
     "db2": {"props": [{"kind": "dumbbell", "at": "handL"}, {"kind": "dumbbell", "at": "handR"}], "alt": "Figura de lado, con el tronco inclinado: lleva dos mancuernas hacia las costillas juntando los omóplatos y las baja con control."},
     "kb": {"props": [{"kind": "kettlebell", "at": "handL"}, {"kind": "kettlebell", "at": "handR"}], "alt": "Figura de lado, con el tronco inclinado: lleva dos kettlebells hacia las costillas juntando los omóplatos y las baja con control."},

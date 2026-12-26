@@ -293,6 +293,8 @@ interface PropParts {
   behind: ElementSpec[];
   front: ElementSpec[];
 }
+/** Barra en la espalda alta (de lado): cuánto va el centro detrás del eje del tronco y bajo chestTop (el disco cercano baja 2,9 y avanza 3,7). */
+const UPPER_BACK = { behind: 7, down: 0 } as const;
 const BAR = { far: { x: -6.43, y: -5.08 }, near: { x: 3.67, y: 2.94 }, r: 7.96, rx: 2.14, tube: 1.3 };
 const DUMBBELL = { far: { x: -2.75, y: -2.45 }, near: { x: 2.45, y: 2.14 }, r: 4.9, rx: 1.8, tube: 1.6 };
 
@@ -365,6 +367,11 @@ function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationP
   const e = frame.effectors;
   const farHand = (at: Effector) => side && (at === 'handR' || at === 'kneeR' || at === 'ankleR' || at === 'toeR');
   const place = (at: Effector): Vec => (farHand(at) ? add(e[at], FAR) : e[at]);
+  /** Barra en chestTop, de lado: va sobre la espalda alta, con el disco cercano detrás del eje del tronco. */
+  const upperBack = (): Vec => {
+    const u = unit(sub(frame.points.chestTop, frame.points.waist));
+    return add(e.chestTop, add(mul({ x: u.y, y: -u.x }, UPPER_BACK.behind), mul(u, -UPPER_BACK.down)));
+  };
   const behind: ElementSpec[] = [];
   const front: ElementSpec[] = [];
   const zero = { x: 0, y: 0 };
@@ -433,7 +440,7 @@ function propParts(anim: ResolvedAnimation, frame: FigureFrame, prop: AnimationP
     case 'barbell':
     case 'ezbar':
     case 'trapbar': {
-      const c = place(prop.at);
+      const c = side && prop.at === 'chestTop' ? upperBack() : place(prop.at);
       const mine: Covers = new Map();
       const parts = side ? weight(key, c, BAR, prop.kind === 'barbell' ? 1 : 0.85, ghosts, mine) : weightFront(key, c, 17, 6, BAR.tube, ghosts, mine);
       if (!farHand(prop.at)) for (const [k, hit] of mine) covers.set(k, hit);

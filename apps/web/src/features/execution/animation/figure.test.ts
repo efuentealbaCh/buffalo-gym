@@ -326,17 +326,6 @@ describe('equipo', () => {
     expect(behind.some((k) => k.startsWith('p1:'))).toBe(true);
   });
 
-  it('la barra de la sentadilla va en las manos, sobre los hombros: sigue al tórax a ≤ 4 u de chestTop', () => {
-    const at = (t: number) => {
-      const frame = drawFrameAt(squat, t);
-      const disc = item(buildLayers(squat, frame), 'p0:n:d').attrs;
-      const hand = frame.points.handTipL;
-      return { dx: Number(disc.cx) - hand.x, dy: Number(disc.cy) - hand.y, reach: Math.hypot(hand.x - frame.points.chestTop.x, hand.y - frame.points.chestTop.y) };
-    };
-    for (const t of [0, 1700]) expect(at(t).reach).toBeLessThanOrEqual(4);
-    expect(at(1700).dx).toBeCloseTo(at(0).dx, 1);
-    expect(at(1700).dy).toBeCloseTo(at(0).dy, 1);
-  });
 });
 
 describe('cameraFor', () => {
@@ -847,4 +836,74 @@ describe('remo sentado: polea baja y palanca rígida', () => {
       expect(Math.max(...lengths) / Math.min(...lengths)).toBeLessThanOrEqual(1.05);
     }
   });
+});
+
+describe('barra en la espalda, en las manos y en la guía Smith', () => {
+  /** Centro del disco cercano (el que se ve sobre el cuerpo) de la barra en el instante t. */
+  function barAt(anim: ResolvedAnimation, t: number): Pt {
+    const index = anim.props.findIndex((p) => p.kind === 'barbell');
+    const near = item(buildLayers(anim, drawFrameAt(anim, t), []), `p${index}:n:d`).attrs;
+    return { x: Number(near.cx), y: Number(near.cy) };
+  }
+  /** Avance de q respecto de chestTop, perpendicular al tronco y hacia donde mira la figura (+x de pie). */
+  function forwardOf(p: FigureFrame['points'], q: Pt): number {
+    const axis = sub(p.chestTop, p.waist);
+    const len = Math.hypot(axis.x, axis.y);
+    return ((q.x - p.chestTop.x) * -axis.y + (q.y - p.chestTop.y) * axis.x) / len;
+  }
+  const withBar = () => [...everyAnimation()].filter(([, a]) => a.view === 'side' && a.props.some((p) => p.kind === 'barbell'));
+
+  it('con la barra en chestTop (espalda alta) su disco cercano va detrás del eje del tronco (≥ 1,5 u) y a ≤ 6 u de chestTop', () => {
+    const failing: string[] = [];
+    const onBack = withBar().filter(([, a]) => a.props.some((p) => p.kind === 'barbell' && p.at === 'chestTop'));
+    expect(onBack.map(([n]) => n)).toContain('Barbell back squat');
+    for (const [name, anim] of onBack) {
+      for (const t of sampled(anim)) {
+        const p = frameAt(anim, t).frame.points;
+        const bar = barAt(anim, t);
+        const ahead = forwardOf(p, bar);
+        const reach = Math.hypot(bar.x - p.chestTop.x, bar.y - p.chestTop.y);
+        if (ahead > -1.5 || reach > 6) {
+          failing.push(`${name}: avance ${ahead.toFixed(1)}, distancia ${reach.toFixed(1)} a los ${Math.round(t)} ms`);
+          break;
+        }
+      }
+    }
+    expect(failing).toEqual([]);
+  }, 120_000);
+
+  it('en la sentadilla frontal el disco cercano va delante del tronco (≥ 2 u) y a ≤ 9 u de chestTop', () => {
+    const anim = everyAnimation().get('Front squat')!;
+    for (const t of sampled(anim)) {
+      const p = frameAt(anim, t).frame.points;
+      const bar = barAt(anim, t);
+      expect(forwardOf(p, bar)).toBeGreaterThanOrEqual(2);
+      expect(Math.hypot(bar.x - p.chestTop.x, bar.y - p.chestTop.y)).toBeLessThanOrEqual(9);
+    }
+  });
+
+  it('en las sentadillas con barra, la barra queda sobre el centro del pie (± 6 u) en todo el ciclo', () => {
+    const failing: string[] = [];
+    for (const [name, anim] of withBar()) {
+      if (anim.patternId !== 'squat') continue;
+      let worst = 0;
+      for (const t of sampled(anim)) {
+        const p = frameAt(anim, t).frame.points;
+        worst = Math.max(worst, Math.abs(barAt(anim, t).x - (p.ankleL.x + p.toeL.x) / 2));
+      }
+      if (worst > 6) failing.push(`${name}: ${worst.toFixed(1)} u`);
+    }
+    expect(failing).toEqual([]);
+  }, 120_000);
+
+  it('en la máquina Smith la barra no sale de la guía (|x barra - x guía| ≤ 3 u)', () => {
+    const failing: string[] = [];
+    for (const [name, anim] of withBar()) {
+      const rails = anim.props.find((p) => p.kind === 'rails');
+      if (!rails || rails.kind !== 'rails') continue;
+      const worst = Math.max(...sampled(anim).map((t) => Math.abs(barAt(anim, t).x - rails.x)));
+      if (worst > 3) failing.push(`${name}: ${worst.toFixed(1)} u`);
+    }
+    expect(failing).toEqual([]);
+  }, 120_000);
 });
