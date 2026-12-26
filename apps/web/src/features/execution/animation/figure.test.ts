@@ -805,3 +805,18 @@ describe('agarre fijo y colgados', () => {
     expect(failing).toEqual([]);
   });
 });
+
+describe('abducción de cadera en máquina (P13e)', () => {
+  it('cadera entre 5° y 40° y tibia vertical en todo el ciclo', () => {
+    for (const name of ['Machine hip abduction', 'Machine hip adduction']) {
+      const anim = everyAnimation().get(name)!;
+      for (const t of sampled(anim)) {
+        const { frame } = frameAt(anim, t);
+        const hips = [anim.keyframes[0]!.pose.hipL, anim.keyframes[1]!.pose.hipL];
+        expect(Math.min(...hips)).toBe(5);
+        expect(Math.max(...hips)).toBe(40);
+        for (const s of ['L', 'R'] as const) expect(Math.abs(frame.points[`ankle${s}`].x - frame.points[`knee${s}`].x)).toBeLessThan(0.5);
+      }
+    }
+  });
+});
