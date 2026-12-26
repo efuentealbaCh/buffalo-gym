@@ -84,8 +84,6 @@ const CAV04_KNOWN_EXCEPTIONS: Record<string, number> = {
   'Hanging knee raise': 0.96,
   'Ring leg raise': 0.96,
   // Desviaciones pequeñas del pie. Corregir en Ola B.
-  'Inverted row': 0.21,
-  'Ring row': 0.21,
   'Tibialis raise': 0.16,
   'Stability ball crunch': 0.12,
 };
@@ -333,12 +331,16 @@ describe('equipo', () => {
     expect(behind.some((k) => k.startsWith('p1:'))).toBe(true);
   });
 
-  it('la barra de la sentadilla sigue al tórax', () => {
+  it('la barra de la sentadilla va en las manos, sobre los hombros: sigue al tórax a ≤ 4 u de chestTop', () => {
     const at = (t: number) => {
       const frame = drawFrameAt(squat, t);
-      return { cx: Number(item(buildLayers(squat, frame), 'p0:n:d').attrs.cx), chest: frame.points.chestTop.x };
+      const disc = item(buildLayers(squat, frame), 'p0:n:d').attrs;
+      const hand = frame.points.handTipL;
+      return { dx: Number(disc.cx) - hand.x, dy: Number(disc.cy) - hand.y, reach: Math.hypot(hand.x - frame.points.chestTop.x, hand.y - frame.points.chestTop.y) };
     };
-    expect(at(1700).cx - at(1700).chest).toBeCloseTo(at(0).cx - at(0).chest, 1);
+    for (const t of [0, 1700]) expect(at(t).reach).toBeLessThanOrEqual(4);
+    expect(at(1700).dx).toBeCloseTo(at(0).dx, 1);
+    expect(at(1700).dy).toBeCloseTo(at(0).dy, 1);
   });
 });
 
@@ -587,12 +589,9 @@ const CAV26_KNOWN_EXCEPTIONS: Record<string, readonly [fill: number, size: numbe
   'Wide-grip seated cable row': [0.572, 88.4],
   // Máquina, Smith o anillas: el soporte (barra alta, palanca o guía) sobresale de la figura. Corregir en Ola B.
   'Smith machine Bulgarian split squat': [0.734, 98.1],
-  'Smith machine row': [0.697, 82.9],
-  'Smith machine squat': [0.723, 104.6],
   'Machine row': [0.6, 84.2],
   'Chest-supported machine row': [0.6, 84.2],
   'Ring push-up': [0.73, 104.2],
-  'Ring row': [0.744, 104.2],
   // Cuerdas largas. Corregir en Ola B.
   'Battle ropes': [0.722, 93.8],
 };
