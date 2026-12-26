@@ -124,6 +124,20 @@
         "rootRot": 45,
         "rootY": 6
       },
+      "pose": [
+        {},
+        {
+          "rootRot": 62,
+          "hipL": 72,
+          "hipR": 72,
+          "kneeL": 18,
+          "kneeR": 18,
+          "ankleL": 8,
+          "ankleR": 8,
+          "shoulderL": 68,
+          "shoulderR": 68
+        }
+      ],
       "props": [
         {
           "kind": "pad",

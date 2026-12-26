@@ -174,7 +174,7 @@ describe('proporciones y apoyo (CAV-01, CAV-02, CAV-04)', () => {
     const all = indexAnimations(library, { includeDraft: true });
     const expected = library.flatMap((p) => p.exercises).filter((e) => e.status !== 'retired');
     expect(all.size).toBe(expected.length);
-    expect(all.size).toBeGreaterThanOrEqual(232);
+    expect(all.size).toBeGreaterThanOrEqual(231); // 232 menos Muscle-up, retirado (excluido en plantillas.md)
 
     const regressions: string[] = [];
     const obsolete: string[] = [];
@@ -918,5 +918,31 @@ describe('cintas de anillas', () => {
     const keys = (id: string) => layers.find((l) => l.id === id)!.items.map((i) => i.key);
     expect(keys('props-front').some((k) => k.startsWith(`p${near}:r`))).toBe(true);
     expect(keys('props-behind').some((k) => k.startsWith(`p${far}:r`))).toBe(true);
+  });
+});
+
+describe('apoyos fijos: la cadera y la espalda no se separan del banco o del respaldo', () => {
+  /** Distancia de p a la almohadilla (rectángulo girado como lo dibuja figure.ts); 0 si cae dentro. */
+  function toPad(pad: { at: Pt; w: number; h: number; angle: number }, p: Pt): number {
+    const r = (pad.angle * Math.PI) / 180;
+    const u = { x: Math.cos(r), y: Math.sin(r) };
+    const v = { x: -Math.sin(r), y: Math.cos(r) };
+    const d = sub(p, pad.at);
+    const a = d.x * u.x + d.y * u.y;
+    const b = d.x * v.x + d.y * v.y;
+    return Math.hypot(Math.max(0, -a, a - pad.w), Math.max(0, -b, b - pad.h));
+  }
+  const cases: readonly [name: string, padIndex: number, points: readonly (keyof FigureFrame['points'])[], max: number][] = [
+    ['Back extension', 0, ['root'], 6.5],
+    ['Hack squat', 0, ['root', 'waist'], 7],
+  ];
+  it.each(cases)('%s: los puntos de apoyo quedan a ≤ el máximo de su almohadilla en todo el ciclo', (name, padIndex, points, max) => {
+    const anim = everyAnimation().get(name)!;
+    const pad = anim.props.filter((p) => p.kind === 'pad')[padIndex];
+    if (!pad || pad.kind !== 'pad') throw new Error(`${name} sin almohadilla ${padIndex}`);
+    for (const t of sampled(anim)) {
+      const p = frameAt(anim, t).frame.points;
+      for (const k of points) expect(toPad(pad, p[k]), `${k} a los ${Math.round(t)} ms`).toBeLessThanOrEqual(max);
+    }
   });
 });
