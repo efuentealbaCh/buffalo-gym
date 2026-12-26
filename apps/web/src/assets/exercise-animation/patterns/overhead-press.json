@@ -4,10 +4,10 @@
   "view": "side",
   "author": "ai-assistant",
   "anchor": "ankles",
-  "base": {"shoulderL": 40, "shoulderR": 40, "elbowL": 140, "elbowR": 140, "rootX": 70.0, "rootY": 55.0},
+  "base": {"shoulderL": 20, "shoulderR": 20, "elbowL": 150, "elbowR": 150, "wristL": 10, "wristR": 10, "rootX": 70.0, "rootY": 55.0},
   "keyframes": [
     {"pose": {}, "holdMs": 300, "toNextMs": 1200, "phase": "concentric"},
-    {"pose": {"shoulderL": 175, "shoulderR": 175, "elbowL": 5, "elbowR": 5}, "holdMs": 300, "holdPhase": "isometric", "toNextMs": 1500, "phase": "eccentric"}
+    {"pose": {"shoulderL": 175, "shoulderR": 175, "elbowL": 5, "elbowR": 5, "wristL": 0, "wristR": 0}, "holdMs": 300, "holdPhase": "isometric", "toNextMs": 1500, "phase": "eccentric"}
   ],
   "contacts": [{"at": "ankles"}],
   "alt": "Figura de lado, de pie: empuja el peso desde los hombros hasta estirar los brazos sobre la cabeza y lo baja con control.",
